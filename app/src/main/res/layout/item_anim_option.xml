@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/card_anim_option"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="10dp"
+    android:background="@drawable/morsalin_button_bg"
+    android:clickable="true"
+    android:focusable="true"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingHorizontal="14dp"
+    android:paddingVertical="14dp">
+
+    <!-- Radio Indicator Circle -->
+    <RadioButton
+        android:id="@+id/rb_anim_select"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:buttonTint="@color/morsalin_cyan"
+        android:clickable="false"
+        android:focusable="false" />
+
+    <!-- Name and Description -->
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tv_anim_name"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="1. Slide Horizontal (Classic)"
+            android:textColor="@color/white"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tv_anim_desc"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="Smooth glide from right with slide back to left"
+            android:textColor="@color/morsalin_text_muted"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <!-- Test Preview Button -->
+    <Button
+        android:id="@+id/btn_test_preview"
+        android:layout_width="wrap_content"
+        android:layout_height="34dp"
+        android:layout_marginStart="8dp"
+        android:background="@drawable/morsalin_bg"
+        android:paddingHorizontal="10dp"
+        android:text="Test"
+        android:textColor="@color/morsalin_cyan"
+        android:textSize="11sp"
+        android:textStyle="bold" />
+</LinearLayout>

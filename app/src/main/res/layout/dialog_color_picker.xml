@@ -1,0 +1,313 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/morsalin_bg"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <!-- Title -->
+    <TextView
+        android:id="@+id/tv_dialog_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:text="Select Color"
+        android:textColor="@color/morsalin_cyan"
+        android:textSize="20sp"
+        android:textStyle="bold" />
+
+    <!-- Color Circle Preview -->
+    <View
+        android:id="@+id/view_color_preview"
+        android:layout_width="72dp"
+        android:layout_height="72dp"
+        android:layout_gravity="center"
+        android:layout_marginTop="16dp"
+        android:layout_marginBottom="12dp"
+        android:background="@drawable/morsalin_button_bg" />
+
+    <!-- Hex Input -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="HEX: "
+            android:textColor="@color/morsalin_text_muted"
+            android:textSize="14sp" />
+
+        <EditText
+            android:id="@+id/et_hex_input"
+            android:layout_width="140dp"
+            android:layout_height="40dp"
+            android:background="@drawable/morsalin_code_bg"
+            android:gravity="center"
+            android:hint="#AARRGGBB"
+            android:paddingHorizontal="8dp"
+            android:singleLine="true"
+            android:textColor="@color/morsalin_cyan"
+            android:textColorHint="@color/morsalin_text_muted"
+            android:textSize="14sp" />
+    </LinearLayout>
+
+    <!-- Sliders Container -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:orientation="vertical">
+
+        <!-- Alpha Row -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Alpha"
+                android:textColor="@color/morsalin_cyan"
+                android:textSize="13sp" />
+            <TextView
+                android:id="@+id/tv_alpha_val"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="255"
+                android:textColor="@color/morsalin_cyan"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+            <Button
+                android:id="@+id/btn_alpha_minus"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:background="@drawable/morsalin_button_bg"
+                android:text="-"
+                android:textColor="@color/white"
+                android:textSize="14sp" />
+            <SeekBar
+                android:id="@+id/seek_alpha"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:max="255"
+                android:progress="255" />
+            <Button
+                android:id="@+id/btn_alpha_plus"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:background="@drawable/morsalin_button_bg"
+                android:text="+"
+                android:textColor="@color/white"
+                android:textSize="14sp" />
+        </LinearLayout>
+
+        <!-- Red Row -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:orientation="horizontal">
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Red"
+                android:textColor="@color/morsalin_cyan"
+                android:textSize="13sp" />
+            <TextView
+                android:id="@+id/tv_red_val"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="0"
+                android:textColor="@color/morsalin_cyan"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+            <Button
+                android:id="@+id/btn_red_minus"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:background="@drawable/morsalin_button_bg"
+                android:text="-"
+                android:textColor="@color/white"
+                android:textSize="14sp" />
+            <SeekBar
+                android:id="@+id/seek_red"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:max="255"
+                android:progress="0" />
+            <Button
+                android:id="@+id/btn_red_plus"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:background="@drawable/morsalin_button_bg"
+                android:text="+"
+                android:textColor="@color/white"
+                android:textSize="14sp" />
+        </LinearLayout>
+
+        <!-- Green Row -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:orientation="horizontal">
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Green"
+                android:textColor="@color/morsalin_cyan"
+                android:textSize="13sp" />
+            <TextView
+                android:id="@+id/tv_green_val"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="255"
+                android:textColor="@color/morsalin_cyan"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+            <Button
+                android:id="@+id/btn_green_minus"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:background="@drawable/morsalin_button_bg"
+                android:text="-"
+                android:textColor="@color/white"
+                android:textSize="14sp" />
+            <SeekBar
+                android:id="@+id/seek_green"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:max="255"
+                android:progress="255" />
+            <Button
+                android:id="@+id/btn_green_plus"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:background="@drawable/morsalin_button_bg"
+                android:text="+"
+                android:textColor="@color/white"
+                android:textSize="14sp" />
+        </LinearLayout>
+
+        <!-- Blue Row -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:orientation="horizontal">
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Blue"
+                android:textColor="@color/morsalin_cyan"
+                android:textSize="13sp" />
+            <TextView
+                android:id="@+id/tv_blue_val"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="230"
+                android:textColor="@color/morsalin_cyan"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+            <Button
+                android:id="@+id/btn_blue_minus"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:background="@drawable/morsalin_button_bg"
+                android:text="-"
+                android:textColor="@color/white"
+                android:textSize="14sp" />
+            <SeekBar
+                android:id="@+id/seek_blue"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:max="255"
+                android:progress="230" />
+            <Button
+                android:id="@+id/btn_blue_plus"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:background="@drawable/morsalin_button_bg"
+                android:text="+"
+                android:textColor="@color/white"
+                android:textSize="14sp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Quick Presets -->
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:scrollbars="none">
+        <LinearLayout
+            android:id="@+id/layout_preset_colors"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal" />
+    </HorizontalScrollView>
+
+    <!-- Action Buttons -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/btn_cancel_color"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/button_height"
+            android:layout_marginEnd="8dp"
+            android:layout_weight="1"
+            android:background="@drawable/morsalin_button_bg"
+            android:text="Cancel"
+            android:textColor="@color/morsalin_text_muted" />
+
+        <Button
+            android:id="@+id/btn_set_color"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/button_height"
+            android:layout_weight="1"
+            android:background="@drawable/morsalin_button_bg"
+            android:text="Set Color"
+            android:textColor="@color/white"
+            android:textStyle="bold" />
+    </LinearLayout>
+</LinearLayout>

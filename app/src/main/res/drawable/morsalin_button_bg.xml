@@ -1,0 +1,259 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="true">
+        <layer-list>
+            <item
+                android:left="7dp"
+                android:top="3dp"
+                android:right="7dp"
+                android:bottom="15dp">
+                <shape>
+                    <gradient
+                        android:startColor="#41000000"
+                        android:endColor="#41000000"
+                        android:angle="90"
+                        android:type="linear"
+                        android:centerColor="#41000000" />
+                    <corners
+                        android:topLeftRadius="4dp"
+                        android:topRightRadius="4dp"
+                        android:bottomLeftRadius="4dp"
+                        android:bottomRightRadius="4dp" />
+                </shape>
+            </item>
+            <item
+                android:left="0dp"
+                android:top="0dp"
+                android:right="0dp"
+                android:bottom="4dp">
+                <shape>
+                    <gradient
+                        android:startColor="#ffffff00"
+                        android:endColor="#ff000000"
+                        android:angle="270"
+                        android:type="linear"
+                        android:centerColor="#ffff0000" />
+                    <corners
+                        android:topLeftRadius="4dp"
+                        android:topRightRadius="4dp"
+                        android:bottomLeftRadius="4dp"
+                        android:bottomRightRadius="4dp" />
+                    <stroke
+                        android:width="1dp"
+                        android:color="#ffff0000" />
+                </shape>
+            </item>
+            <item
+                android:left="7dp"
+                android:top="3dp"
+                android:right="7dp"
+                android:bottom="15dp">
+                <shape>
+                    <gradient
+                        android:startColor="#41000000"
+                        android:endColor="#41000000"
+                        android:angle="90"
+                        android:type="linear"
+                        android:centerColor="#41000000" />
+                    <corners
+                        android:topLeftRadius="4dp"
+                        android:topRightRadius="4dp"
+                        android:bottomLeftRadius="4dp"
+                        android:bottomRightRadius="4dp" />
+                </shape>
+            </item>
+        </layer-list>
+    </item>
+    <item android:state_checked="true">
+        <layer-list>
+            <item
+                android:left="7dp"
+                android:top="3dp"
+                android:right="7dp"
+                android:bottom="15dp">
+                <shape>
+                    <gradient
+                        android:startColor="#77ff7900"
+                        android:endColor="#4541ffff"
+                        android:angle="90"
+                        android:type="linear"
+                        android:centerColor="#6dad0000" />
+                    <corners
+                        android:topLeftRadius="4dp"
+                        android:topRightRadius="4dp"
+                        android:bottomLeftRadius="4dp"
+                        android:bottomRightRadius="4dp" />
+                </shape>
+            </item>
+            <item
+                android:left="0dp"
+                android:top="0dp"
+                android:right="0dp"
+                android:bottom="4dp">
+                <shape>
+                    <gradient
+                        android:startColor="#ff00ff00"
+                        android:endColor="#ff3e0000"
+                        android:angle="90"
+                        android:type="linear"
+                        android:centerColor="#d0000000" />
+                    <corners
+                        android:topLeftRadius="4dp"
+                        android:topRightRadius="4dp"
+                        android:bottomLeftRadius="4dp"
+                        android:bottomRightRadius="4dp" />
+                    <stroke
+                        android:width="1dp"
+                        android:color="#ff00ff00" />
+                </shape>
+            </item>
+            <item
+                android:left="7dp"
+                android:top="3dp"
+                android:right="7dp"
+                android:bottom="15dp">
+                <shape>
+                    <gradient
+                        android:startColor="#77ff7900"
+                        android:endColor="#4541ffff"
+                        android:angle="90"
+                        android:type="linear"
+                        android:centerColor="#6dad0000" />
+                    <corners
+                        android:topLeftRadius="4dp"
+                        android:topRightRadius="4dp"
+                        android:bottomLeftRadius="4dp"
+                        android:bottomRightRadius="4dp" />
+                </shape>
+            </item>
+        </layer-list>
+    </item>
+    <item android:state_selected="true">
+        <layer-list>
+            <item
+                android:left="7dp"
+                android:top="3dp"
+                android:right="7dp"
+                android:bottom="15dp">
+                <shape>
+                    <gradient
+                        android:startColor="#77ff7900"
+                        android:endColor="#4541ffff"
+                        android:angle="90"
+                        android:type="linear"
+                        android:centerColor="#6dad0000" />
+                    <corners
+                        android:topLeftRadius="4dp"
+                        android:topRightRadius="4dp"
+                        android:bottomLeftRadius="4dp"
+                        android:bottomRightRadius="4dp" />
+                </shape>
+            </item>
+            <item
+                android:left="0dp"
+                android:top="0dp"
+                android:right="0dp"
+                android:bottom="4dp">
+                <shape>
+                    <gradient
+                        android:startColor="#ff00ff00"
+                        android:endColor="#ff3e0000"
+                        android:angle="90"
+                        android:type="linear"
+                        android:centerColor="#d0000000" />
+                    <corners
+                        android:topLeftRadius="4dp"
+                        android:topRightRadius="4dp"
+                        android:bottomLeftRadius="4dp"
+                        android:bottomRightRadius="4dp" />
+                    <stroke
+                        android:width="1dp"
+                        android:color="#ff00ff00" />
+                </shape>
+            </item>
+            <item
+                android:left="7dp"
+                android:top="3dp"
+                android:right="7dp"
+                android:bottom="15dp">
+                <shape>
+                    <gradient
+                        android:startColor="#77ff7900"
+                        android:endColor="#4541ffff"
+                        android:angle="90"
+                        android:type="linear"
+                        android:centerColor="#6dad0000" />
+                    <corners
+                        android:topLeftRadius="4dp"
+                        android:topRightRadius="4dp"
+                        android:bottomLeftRadius="4dp"
+                        android:bottomRightRadius="4dp" />
+                </shape>
+            </item>
+        </layer-list>
+    </item>
+    <item>
+        <layer-list>
+            <item
+                android:left="7dp"
+                android:top="3dp"
+                android:right="7dp"
+                android:bottom="15dp">
+                <shape>
+                    <gradient
+                        android:startColor="#13ffffff"
+                        android:endColor="#13ffffff"
+                        android:angle="90"
+                        android:type="linear"
+                        android:centerColor="#13ffffff" />
+                    <corners
+                        android:topLeftRadius="4dp"
+                        android:topRightRadius="4dp"
+                        android:bottomLeftRadius="4dp"
+                        android:bottomRightRadius="4dp" />
+                </shape>
+            </item>
+            <item
+                android:left="0dp"
+                android:top="0dp"
+                android:right="0dp"
+                android:bottom="4dp">
+                <shape>
+                    <gradient
+                        android:startColor="#97000000"
+                        android:endColor="#ff121817"
+                        android:angle="90"
+                        android:type="linear"
+                        android:centerColor="#66000000" />
+                    <corners
+                        android:topLeftRadius="4dp"
+                        android:topRightRadius="4dp"
+                        android:bottomLeftRadius="4dp"
+                        android:bottomRightRadius="4dp" />
+                    <stroke
+                        android:width="1dp"
+                        android:color="#ff02ffff" />
+                </shape>
+            </item>
+            <item
+                android:left="7dp"
+                android:top="3dp"
+                android:right="7dp"
+                android:bottom="15dp">
+                <shape>
+                    <gradient
+                        android:startColor="#13ffffff"
+                        android:endColor="#13ffffff"
+                        android:angle="90"
+                        android:type="linear"
+                        android:centerColor="#13ffffff" />
+                    <corners
+                        android:topLeftRadius="4dp"
+                        android:topRightRadius="4dp"
+                        android:bottomLeftRadius="4dp"
+                        android:bottomRightRadius="4dp" />
+                </shape>
+            </item>
+        </layer-list>
+    </item>
+</selector>

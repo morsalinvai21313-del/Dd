@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Morsalin XML Creator</string>
+    <string name="app_subtitle">Professional Android XML Generator</string>
+    
+    <!-- Navigation & Titles -->
+    <string name="title_normal_xml">Normal XML Creator</string>
+    <string name="title_gradient_xml">Gradient XML Creator</string>
+    <string name="title_selector_xml">Selector XML Creator</string>
+    <string name="title_3d_xml">3D XML Creator</string>
+    <string name="title_layout_xml">Layout XML Creator</string>
+    <string name="title_ripple_xml">Ripple XML Creator</string>
+    <string name="title_history">Saved Projects &amp; History</string>
+    <string name="title_presets">XML Presets Gallery</string>
+    
+    <!-- Actions -->
+    <string name="action_back">← Back</string>
+    <string name="action_reset">Reset</string>
+    <string name="action_copy_code">COPY CODE</string>
+    <string name="action_save_history">SAVE HISTORY</string>
+    <string name="action_download_xml">DOWNLOAD XML</string>
+    <string name="action_share_export">SHARE / EXPORT</string>
+    <string name="action_format_xml">FORMAT XML</string>
+    <string name="action_validate_xml">VALIDATE XML</string>
+    <string name="action_apply">Apply</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_set_color">Set Color</string>
+    <string name="action_pick_color">PICK COLOR</string>
+    <string name="action_set_custom_stroke">SET CUSTOM STROKE</string>
+    <string name="action_set_custom_corners">SET CUSTOM CORNERS</string>
+    <string name="action_set_custom_insets">SET CUSTOM INSETS (SIZE/POS)</string>
+    
+    <!-- States -->
+    <string name="state_normal">Normal</string>
+    <string name="state_checked">Checked</string>
+    <string name="state_pressed">Pressed</string>
+    <string name="state_focused">Focused</string>
+    <string name="state_disabled">Disabled</string>
+    <string name="state_selected">Selected</string>
+    <string name="edit_normal">Edit Normal</string>
+    <string name="edit_checked">Edit Checked</string>
+    <string name="edit_pressed">Edit Pressed</string>
+    
+    <!-- Section Headers -->
+    <string name="header_layer_properties">Layer Properties</string>
+    <string name="header_select_layer">Select Layer to Edit</string>
+    <string name="header_generated_xml">Generated XML Code</string>
+    <string name="header_background_color">Background Color</string>
+    <string name="header_stroke_color">Stroke Color &amp; Outline</string>
+    <string name="header_gradient_type">Gradient Type</string>
+    <string name="header_angle">Angle (degrees)</string>
+    
+    <!-- Layer Properties -->
+    <string name="label_start_color">Start Color</string>
+    <string name="label_center_color">Center Color</string>
+    <string name="label_end_color">End Color</string>
+    <string name="label_three_color_gradient">3-Color Gradient (Center Color Active)</string>
+    <string name="label_linear">Linear</string>
+    <string name="label_radial">Radial</string>
+    <string name="label_sweep">Sweep</string>
+    <string name="label_gradient_radius">Gradient Radius</string>
+    <string name="label_center_x">Center X</string>
+    <string name="label_center_y">Center Y</string>
+    
+    <!-- Default XML placeholder -->
+    <string name="xml_placeholder">&lt;!-- XML will be generated here when you select colors or configure layers --&gt;</string>
+</resources>
