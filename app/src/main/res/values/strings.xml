@@ -12,6 +12,7 @@
     <string name="title_ripple_xml">Ripple XML Creator</string>
     <string name="title_history">Saved Projects &amp; History</string>
     <string name="title_presets">XML Presets Gallery</string>
+    <string name="title_java_kotlin_converter">Java ↔ Kotlin Converter</string>
     
     <!-- Actions -->
     <string name="action_back">← Back</string>

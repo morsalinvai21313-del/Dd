@@ -298,7 +298,30 @@
                     android:textStyle="bold" />
             </LinearLayout>
 
-            <!-- Category 6: Animation & App Settings -->
+            <!-- Category 6: Java ↔ Kotlin Converter -->
+            <LinearLayout
+                android:id="@+id/card_cat_java_kotlin"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/morsalin_button_bg"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="16dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Java ↔ Kotlin Converter"
+                    android:textColor="@color/white"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- Category 7: Animation & App Settings -->
             <LinearLayout
                 android:id="@+id/card_cat_settings"
                 android:layout_width="match_parent"

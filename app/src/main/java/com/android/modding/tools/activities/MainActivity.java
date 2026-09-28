@@ -77,6 +77,10 @@ public class MainActivity extends AppCompatActivity {
             launchWithAnimation(v, new Intent(MainActivity.this, GradientEditorActivity.class));
         });
 
+        findViewById(R.id.card_cat_java_kotlin).setOnClickListener(v -> {
+            launchWithAnimation(v, new Intent(MainActivity.this, JavaKotlinConverterActivity.class));
+        });
+
         findViewById(R.id.card_cat_settings).setOnClickListener(v -> {
             launchWithAnimation(v, new Intent(MainActivity.this, SettingsActivity.class));
         });
