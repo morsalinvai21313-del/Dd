@@ -1,0 +1,123 @@
+package com.android.modding.tools
+
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
+import com.android.modding.tools.models.CornersModel
+import com.android.modding.tools.models.GradientModel
+import com.android.modding.tools.models.LayerModel
+import com.android.modding.tools.models.StateModel
+import com.android.modding.tools.models.StrokeModel
+import com.android.modding.tools.generators.XmlGenerator
+import com.android.modding.tools.generators.XmlFormatter
+import com.android.modding.tools.generators.XmlValidator
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import java.util.LinkedHashMap
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36])
+class ExampleRobolectricTest {
+
+  @Test
+  fun `read string from context`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    val appName = context.getString(R.string.app_name)
+    assertEquals("Morsalin XML Creator", appName)
+  }
+
+  @Test
+  fun `verify shape xml generation and validation`() {
+    val layer = LayerModel("TestLayer")
+    layer.setSolidColor("#FF081A24")
+    layer.corners.setCorners(8, 8, 8, 8, true)
+    layer.stroke.widthDp = 2
+    layer.stroke.color = "#FF00E5FF"
+
+    val xml = XmlGenerator.generateShapeXml(layer)
+    val formatted = XmlFormatter.formatXml(xml)
+    val validation = XmlValidator.validateXml(formatted)
+
+    assertTrue("Shape XML should be valid: ${validation.summary}", validation.isValid)
+  }
+
+  @Test
+  fun `verify linear and radial gradient xml generation and validation`() {
+    val layerLinear = LayerModel("Linear")
+    layerLinear.isGradient = true
+    layerLinear.gradient.type = GradientModel.TYPE_LINEAR
+    layerLinear.gradient.startColor = "#FF00FFFF"
+    layerLinear.gradient.endColor = "#FF052219"
+    layerLinear.gradient.angle = 270
+
+    val xmlLinear = XmlGenerator.generateShapeXml(layerLinear)
+    val valLinear = XmlValidator.validateXml(xmlLinear)
+    assertTrue("Linear gradient XML must be valid: ${valLinear.summary}", valLinear.isValid)
+
+    val layerRadial = LayerModel("Radial")
+    layerRadial.isGradient = true
+    layerRadial.gradient.type = GradientModel.TYPE_RADIAL
+    layerRadial.gradient.startColor = "#00FFFF"
+    layerRadial.gradient.endColor = "#020B08"
+    layerRadial.gradient.gradientRadiusDp = 50
+
+    val xmlRadial = XmlGenerator.generateShapeXml(layerRadial)
+    val valRadial = XmlValidator.validateXml(xmlRadial)
+    assertTrue("Radial gradient XML must be valid: ${valRadial.summary}", valRadial.isValid)
+    assertTrue("Radial XML must include positive gradientRadius", xmlRadial.contains("android:gradientRadius=\"50dp\""))
+  }
+
+  @Test
+  fun `verify selector xml generation with states and fallback`() {
+    val normal = StateModel(StateModel.STATE_NORMAL)
+    normal.layers[0].setSolidColor("#FF00FFE6")
+
+    val pressed = StateModel(StateModel.STATE_PRESSED)
+    pressed.layers[0].setSolidColor("#FF005544")
+
+    val checked = StateModel(StateModel.STATE_CHECKED)
+    checked.layers[0].setSolidColor("#FF00B39E")
+
+    val map = LinkedHashMap<String, StateModel>()
+    map[StateModel.STATE_NORMAL] = normal
+    map[StateModel.STATE_PRESSED] = pressed
+    map[StateModel.STATE_CHECKED] = checked
+
+    val selectorXml = XmlGenerator.generateSelectorXml(map)
+    val validation = XmlValidator.validateXml(selectorXml)
+
+    assertTrue("Generated selector XML must be strictly valid: ${validation.summary}", validation.isValid)
+    assertTrue("Selector must have item", selectorXml.contains("<item"))
+    assertTrue("Selector must have state_pressed", selectorXml.contains("android:state_pressed=\"true\""))
+  }
+
+  @Test
+  fun `verify dash width and gap compliance in stroke`() {
+    val layer = LayerModel("Dashed")
+    layer.stroke.widthDp = 2
+    layer.stroke.color = "#FF00E5FF"
+    layer.stroke.dashWidthDp = 4
+    layer.stroke.dashGapDp = 3
+
+    val xml = XmlGenerator.generateShapeXml(layer)
+    assertTrue(xml.contains("android:dashWidth=\"4dp\""))
+    assertTrue(xml.contains("android:dashGap=\"3dp\""))
+    val validation = XmlValidator.validateXml(xml)
+    assertTrue(validation.isValid)
+  }
+
+  @Test
+  fun `verify color sanitizer handles invalid colors safely`() {
+    val safeColor = XmlGenerator.sanitizeColor("", "#00000000")
+    assertEquals("#00000000", safeColor)
+
+    val fixedHex = XmlGenerator.sanitizeColor("00FFE6", "#00000000")
+    assertEquals("#00FFE6", fixedHex)
+
+    val validHex = XmlGenerator.sanitizeColor("#FF00FFE6", "#00000000")
+    assertEquals("#FF00FFE6", validHex)
+  }
+}
