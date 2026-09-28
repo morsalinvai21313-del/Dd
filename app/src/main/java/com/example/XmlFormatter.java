@@ -7,6 +7,7 @@ public class XmlFormatter {
 
     /**
      * Pretty formats and indents XML cleanly with 4 spaces per nesting level.
+     * Accurately handles multiline tags, self-closing tags (/>), and comments without runaway indentation.
      */
     public static String formatXml(String input) {
         if (input == null || input.trim().isEmpty()) {
@@ -17,6 +18,7 @@ public class XmlFormatter {
         String[] lines = input.split("\n");
         int indentLevel = 0;
         final String INDENT = "    ";
+        boolean inTagAttributes = false;
 
         for (String rawLine : lines) {
             String line = rawLine.trim();
@@ -24,9 +26,21 @@ public class XmlFormatter {
                 continue;
             }
 
-            // If line starts with closing tag </
+            // XML declaration always at root
+            if (line.startsWith("<?")) {
+                result.append(line).append("\n");
+                continue;
+            }
+
+            // Standalone closing tag </tag>
             if (line.startsWith("</")) {
                 indentLevel = Math.max(0, indentLevel - 1);
+                inTagAttributes = false;
+            } else if (line.equals("/>") || line.startsWith("/>")) {
+                if (inTagAttributes) {
+                    indentLevel = Math.max(0, indentLevel - 1);
+                    inTagAttributes = false;
+                }
             }
 
             for (int i = 0; i < indentLevel; i++) {
@@ -34,10 +48,29 @@ public class XmlFormatter {
             }
             result.append(line).append("\n");
 
-            // If line starts with opening tag <... and does not end with /> or </...
-            if (line.startsWith("<") && !line.startsWith("<?") && !line.startsWith("<!--")
-                    && !line.startsWith("</") && !line.endsWith("/>") && !line.contains("</")) {
-                indentLevel++;
+            // Check if line opens a multiline tag or element
+            if (line.startsWith("<") && !line.startsWith("<!--") && !line.startsWith("</")) {
+                if (line.endsWith("/>")) {
+                    // Self-closing on single line: indent stays unchanged
+                    inTagAttributes = false;
+                } else if (line.endsWith(">")) {
+                    // Regular opening tag <tag> or <tag attr="val">
+                    if (!line.contains("</")) {
+                        indentLevel++;
+                    }
+                    inTagAttributes = false;
+                } else {
+                    // Multiline opening tag like <gradient or <stroke
+                    indentLevel++;
+                    inTagAttributes = true;
+                }
+            } else if (inTagAttributes) {
+                if (line.endsWith("/>")) {
+                    indentLevel = Math.max(0, indentLevel - 1);
+                    inTagAttributes = false;
+                } else if (line.endsWith(">")) {
+                    inTagAttributes = false;
+                }
             }
         }
 
@@ -46,7 +79,7 @@ public class XmlFormatter {
 
     /**
      * Prevents parent ScrollViews from intercepting touch events when scrolling inside the code box.
-     * Ensures both vertical and horizontal dragging scrolls the code box content directly.
+     * Ensures both vertical and horizontal dragging scrolls the code box content cleanly without crashes.
      */
     public static void enableCodeBoxScroll(final View codeView, final View verticalScroll, final View horizontalScroll) {
         View.OnTouchListener listener = new View.OnTouchListener() {
@@ -66,17 +99,11 @@ public class XmlFormatter {
                         parent = parent.getParent();
                     }
                 }
-
-                if (v == codeView && verticalScroll != null) {
-                    verticalScroll.dispatchTouchEvent(event);
-                    return true;
-                }
                 return false;
             }
         };
 
         if (codeView != null) {
-            codeView.setClickable(true);
             codeView.setOnTouchListener(listener);
         }
         if (verticalScroll != null) {

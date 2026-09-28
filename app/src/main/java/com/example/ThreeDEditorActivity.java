@@ -4,6 +4,7 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
@@ -30,6 +31,9 @@ import java.util.List;
 import java.util.Map;
 
 public class ThreeDEditorActivity extends AppCompatActivity {
+
+    public static final String XML_INITIAL_PLACEHOLDER =
+            "<!-- XML will be generated here when you select colors or configure layers -->";
 
     private final Map<String, StateModel> stateMap = new HashMap<>();
     private String currentState = StateModel.STATE_NORMAL;
@@ -72,7 +76,7 @@ public class ThreeDEditorActivity extends AppCompatActivity {
 
         historyManager = new HistoryManager(this);
 
-        initDefault3dLayers();
+        initBlank3dStates();
         initViews();
 
         String importedXml = getIntent().getStringExtra("EXTRA_IMPORTED_XML");
@@ -86,98 +90,70 @@ public class ThreeDEditorActivity extends AppCompatActivity {
         }
     }
 
-    private void initDefault3dLayers() {
+    /**
+     * Initializes all 3D states completely blank (no pre-filled colors, no auto-generated XML).
+     * Just like Normal and Gradient editors, XML is only generated once the user configures layers!
+     */
+    private void initBlank3dStates() {
         stateMap.clear();
 
-        // Normal State: 4 layers
+        // Normal State: starts blank & inactive
         StateModel normal = new StateModel(StateModel.STATE_NORMAL);
-        normal.setActive(true);
+        normal.setActive(false);
         normal.getLayers().clear();
-
-        // Layer 1: Base Shadow/Depth
-        LayerModel l1 = new LayerModel("Layer 1");
-        l1.setGradient(true);
-        l1.getGradient().setStartColor("#41000000");
-        l1.getGradient().setCenterColor("#41000000");
-        l1.getGradient().setEndColor("#41000000");
-        l1.getGradient().setAngle(90);
-        l1.getGradient().setUseCenterColor(false);
-        l1.setInsets(new InsetsModel(7, 3, 7, 15));
-        l1.getCorners().setCorners(4, 4, 4, 4, false);
-        l1.getStroke().setColor("#00000000");
-        l1.getStroke().setWidthDp(0);
-        normal.getLayers().add(l1);
-
-        // Layer 2: Main Body with stroke
-        LayerModel l2 = new LayerModel("Layer 2");
-        l2.setGradient(true);
-        l2.getGradient().setStartColor("#FF007F");
-        l2.getGradient().setCenterColor("#00000000");
-        l2.getGradient().setEndColor("#00E5FF");
-        l2.getGradient().setAngle(90);
-        l2.getGradient().setUseCenterColor(false);
-        l2.setInsets(new InsetsModel(0, 0, 0, 4));
-        l2.getCorners().setCorners(4, 4, 4, 4, false);
-        l2.getStroke().setColor("#00E5FF");
-        l2.getStroke().setWidthDp(1);
-        normal.getLayers().add(l2);
-
-        // Layer 3: Inner Depth / Glow
-        LayerModel l3 = new LayerModel("Layer 3");
-        l3.setGradient(true);
-        l3.getGradient().setStartColor("#13FFFFFF");
-        l3.getGradient().setCenterColor("#00000000");
-        l3.getGradient().setEndColor("#13FFFFFF");
-        l3.getGradient().setAngle(90);
-        l3.getGradient().setUseCenterColor(false);
-        l3.setInsets(new InsetsModel(7, 3, 7, 15));
-        l3.getCorners().setCorners(4, 4, 4, 4, false);
-        l3.getStroke().setColor("#00000000");
-        l3.getStroke().setWidthDp(0);
-        normal.getLayers().add(l3);
-
-        // Layer 4: Highlight
-        LayerModel l4 = new LayerModel("Layer 4");
-        l4.setGradient(true);
-        l4.getGradient().setStartColor("#40FFFFFF");
-        l4.getGradient().setCenterColor("#00000000");
-        l4.getGradient().setEndColor("#00FFFFFF");
-        l4.getGradient().setAngle(90);
-        l4.getGradient().setUseCenterColor(false);
-        l4.setInsets(new InsetsModel(7, 3, 7, 20));
-        l4.getCorners().setCorners(4, 4, 2, 2, false);
-        l4.getStroke().setColor("#00000000");
-        l4.getStroke().setWidthDp(0);
-        normal.getLayers().add(l4);
-
+        for (int i = 1; i <= 4; i++) {
+            LayerModel l = new LayerModel("Layer " + i);
+            l.setGradient(true);
+            l.getGradient().setStartColor("#00000000");
+            l.getGradient().setCenterColor("#00000000");
+            l.getGradient().setEndColor("#00000000");
+            l.getGradient().setAngle(90);
+            l.getGradient().setUseCenterColor(false);
+            l.setInsets(new InsetsModel(0, 0, 0, 0));
+            l.getCorners().setCorners(0, 0, 0, 0, false);
+            l.getStroke().setColor("#00000000");
+            l.getStroke().setWidthDp(0);
+            normal.getLayers().add(l);
+        }
         stateMap.put(StateModel.STATE_NORMAL, normal);
 
-        // Checked State: 4 layers
-        StateModel checked = normal.copy();
-        checked.setStateName(StateModel.STATE_CHECKED);
-        checked.setActive(true);
-        if (checked.getLayers().size() > 1) {
-            LayerModel cl2 = checked.getLayers().get(1);
-            cl2.getGradient().setStartColor("#FF00FF00");
-            cl2.getGradient().setCenterColor("#00000000");
-            cl2.getGradient().setEndColor("#FF3E0000");
-            cl2.getGradient().setUseCenterColor(false);
-            cl2.getStroke().setColor("#FF00FF00");
+        // Checked State: starts blank & inactive
+        StateModel checked = new StateModel(StateModel.STATE_CHECKED);
+        checked.setActive(false);
+        checked.getLayers().clear();
+        for (int i = 1; i <= 4; i++) {
+            LayerModel l = new LayerModel("Layer " + i);
+            l.setGradient(true);
+            l.getGradient().setStartColor("#00000000");
+            l.getGradient().setCenterColor("#00000000");
+            l.getGradient().setEndColor("#00000000");
+            l.getGradient().setAngle(90);
+            l.getGradient().setUseCenterColor(false);
+            l.setInsets(new InsetsModel(0, 0, 0, 0));
+            l.getCorners().setCorners(0, 0, 0, 0, false);
+            l.getStroke().setColor("#00000000");
+            l.getStroke().setWidthDp(0);
+            checked.getLayers().add(l);
         }
         stateMap.put(StateModel.STATE_CHECKED, checked);
 
-        // Pressed State: 4 layers
-        StateModel pressed = normal.copy();
-        pressed.setStateName(StateModel.STATE_PRESSED);
-        pressed.setActive(true);
-        if (pressed.getLayers().size() > 1) {
-            LayerModel pl2 = pressed.getLayers().get(1);
-            pl2.getGradient().setStartColor("#FFFFFF00");
-            pl2.getGradient().setCenterColor("#00000000");
-            pl2.getGradient().setEndColor("#FF000000");
-            pl2.getGradient().setAngle(270);
-            pl2.getGradient().setUseCenterColor(false);
-            pl2.getStroke().setColor("#FFFF0000");
+        // Pressed State: starts blank & inactive
+        StateModel pressed = new StateModel(StateModel.STATE_PRESSED);
+        pressed.setActive(false);
+        pressed.getLayers().clear();
+        for (int i = 1; i <= 4; i++) {
+            LayerModel l = new LayerModel("Layer " + i);
+            l.setGradient(true);
+            l.getGradient().setStartColor("#00000000");
+            l.getGradient().setCenterColor("#00000000");
+            l.getGradient().setEndColor("#00000000");
+            l.getGradient().setAngle(90);
+            l.getGradient().setUseCenterColor(false);
+            l.setInsets(new InsetsModel(0, 0, 0, 0));
+            l.getCorners().setCorners(0, 0, 0, 0, false);
+            l.getStroke().setColor("#00000000");
+            l.getStroke().setWidthDp(0);
+            pressed.getLayers().add(l);
         }
         stateMap.put(StateModel.STATE_PRESSED, pressed);
     }
@@ -328,22 +304,29 @@ public class ThreeDEditorActivity extends AppCompatActivity {
 
         // 3-Color Checkbox: only toggles active state, never injects random colors!
         cbThreeColor.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            ensureCurrentStateActive();
             getActiveLayer().getGradient().setUseCenterColor(isChecked);
             updateUiForActiveLayer();
             updatePreviewAndXml();
         });
 
-        // Color Picker Listeners
+        // Color Picker Listeners with live instant preview
         btnPickStartColor.setOnClickListener(v -> {
             LayerModel layer = getActiveLayer();
             GradientModel g = layer.getGradient();
             String initial = g.getStartColor();
+            if (initial == null || initial.equals("#00000000")) {
+                initial = "#00FFFF";
+            }
             ColorPickerDialog dialog = new ColorPickerDialog(this, initial,
                     color -> {
+                        ensureCurrentStateActive();
                         g.setStartColor(color);
-                        updatePreviewAndXml();
+                        updateUiForActiveLayer();
+                        updatePreviewOnly();
                     },
                     color -> {
+                        ensureCurrentStateActive();
                         g.setStartColor(color);
                         updateUiForActiveLayer();
                         updatePreviewAndXml();
@@ -357,12 +340,18 @@ public class ThreeDEditorActivity extends AppCompatActivity {
             LayerModel layer = getActiveLayer();
             GradientModel g = layer.getGradient();
             String initial = g.getCenterColor();
+            if (initial == null || initial.equals("#00000000")) {
+                initial = "#FF007F";
+            }
             ColorPickerDialog dialog = new ColorPickerDialog(this, initial,
                     color -> {
+                        ensureCurrentStateActive();
                         g.setCenterColor(color);
-                        updatePreviewAndXml();
+                        updateUiForActiveLayer();
+                        updatePreviewOnly();
                     },
                     color -> {
+                        ensureCurrentStateActive();
                         g.setCenterColor(color);
                         updateUiForActiveLayer();
                         updatePreviewAndXml();
@@ -375,12 +364,18 @@ public class ThreeDEditorActivity extends AppCompatActivity {
             LayerModel layer = getActiveLayer();
             GradientModel g = layer.getGradient();
             String initial = g.getEndColor();
+            if (initial == null || initial.equals("#00000000")) {
+                initial = "#00E5FF";
+            }
             ColorPickerDialog dialog = new ColorPickerDialog(this, initial,
                     color -> {
+                        ensureCurrentStateActive();
                         g.setEndColor(color);
-                        updatePreviewAndXml();
+                        updateUiForActiveLayer();
+                        updatePreviewOnly();
                     },
                     color -> {
+                        ensureCurrentStateActive();
                         g.setEndColor(color);
                         updateUiForActiveLayer();
                         updatePreviewAndXml();
@@ -393,13 +388,19 @@ public class ThreeDEditorActivity extends AppCompatActivity {
             LayerModel layer = getActiveLayer();
             StrokeModel s = layer.getStroke();
             String initial = s.getColor();
+            if (initial == null || initial.equals("#00000000")) {
+                initial = "#00FFFF";
+            }
             ColorPickerDialog dialog = new ColorPickerDialog(this, initial,
                     color -> {
+                        ensureCurrentStateActive();
                         s.setColor(color);
                         if (s.getWidthDp() == 0) s.setWidthDp(1);
-                        updatePreviewAndXml();
+                        updateUiForActiveLayer();
+                        updatePreviewOnly();
                     },
                     color -> {
+                        ensureCurrentStateActive();
                         s.setColor(color);
                         if (s.getWidthDp() == 0) s.setWidthDp(1);
                         updateUiForActiveLayer();
@@ -416,6 +417,7 @@ public class ThreeDEditorActivity extends AppCompatActivity {
 
         // Stepper buttons for angle
         findViewById(R.id.btn_angle_minus).setOnClickListener(v -> {
+            ensureCurrentStateActive();
             int newAngle = Math.max(0, seekAngle.getProgress() - 15);
             seekAngle.setProgress(newAngle);
             getActiveLayer().getGradient().setAngle(newAngle);
@@ -423,6 +425,7 @@ public class ThreeDEditorActivity extends AppCompatActivity {
             updatePreviewAndXml();
         });
         findViewById(R.id.btn_angle_plus).setOnClickListener(v -> {
+            ensureCurrentStateActive();
             int newAngle = Math.min(360, seekAngle.getProgress() + 15);
             seekAngle.setProgress(newAngle);
             getActiveLayer().getGradient().setAngle(newAngle);
@@ -435,6 +438,7 @@ public class ThreeDEditorActivity extends AppCompatActivity {
             @Override
             public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
                 if (fromUser) {
+                    ensureCurrentStateActive();
                     getActiveLayer().getGradient().setAngle(progress);
                     tvAngleVal.setText(progress + "°");
                     updatePreviewAndXml();
@@ -450,6 +454,7 @@ public class ThreeDEditorActivity extends AppCompatActivity {
             @Override
             public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
                 if (fromUser) {
+                    ensureCurrentStateActive();
                     getActiveLayer().getGradient().setGradientRadiusDp(progress);
                     tvRadiusVal.setText(progress + "dp");
                     updatePreviewAndXml();
@@ -465,6 +470,7 @@ public class ThreeDEditorActivity extends AppCompatActivity {
             @Override
             public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
                 if (fromUser) {
+                    ensureCurrentStateActive();
                     float val = progress / 100f;
                     getActiveLayer().getGradient().setCenterX(val);
                     tvCenterXVal.setText(String.format(java.util.Locale.US, "%.2f", val));
@@ -481,6 +487,7 @@ public class ThreeDEditorActivity extends AppCompatActivity {
             @Override
             public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
                 if (fromUser) {
+                    ensureCurrentStateActive();
                     float val = progress / 100f;
                     getActiveLayer().getGradient().setCenterY(val);
                     tvCenterYVal.setText(String.format(java.util.Locale.US, "%.2f", val));
@@ -498,13 +505,15 @@ public class ThreeDEditorActivity extends AppCompatActivity {
             LayerModel layer = getActiveLayer();
             CustomCornersDialog dialog = new CustomCornersDialog(this, layer.getCorners(),
                     (tl, tr, bl, br, linked) -> {
+                        ensureCurrentStateActive();
                         layer.getCorners().setCorners(tl, tr, bl, br, linked);
                         updatePreviewAndXml();
                     }
             );
             dialog.setLiveListener((tl, tr, bl, br, linked) -> {
+                ensureCurrentStateActive();
                 layer.getCorners().setCorners(tl, tr, bl, br, linked);
-                updatePreviewAndXml();
+                updatePreviewOnly();
             });
             dialog.show();
         });
@@ -513,6 +522,7 @@ public class ThreeDEditorActivity extends AppCompatActivity {
             LayerModel layer = getActiveLayer();
             CustomStrokeDialog dialog = new CustomStrokeDialog(this, layer.getStroke(),
                     (widthDp, dashWidthDp, dashGapDp) -> {
+                        ensureCurrentStateActive();
                         layer.getStroke().setWidthDp(widthDp);
                         layer.getStroke().setDashWidthDp(dashWidthDp);
                         layer.getStroke().setDashGapDp(dashGapDp);
@@ -521,10 +531,11 @@ public class ThreeDEditorActivity extends AppCompatActivity {
                     }
             );
             dialog.setLiveListener((widthDp, dashWidthDp, dashGapDp) -> {
+                ensureCurrentStateActive();
                 layer.getStroke().setWidthDp(widthDp);
                 layer.getStroke().setDashWidthDp(dashWidthDp);
                 layer.getStroke().setDashGapDp(dashGapDp);
-                updatePreviewAndXml();
+                updatePreviewOnly();
             });
             dialog.show();
         });
@@ -533,13 +544,15 @@ public class ThreeDEditorActivity extends AppCompatActivity {
             LayerModel layer = getActiveLayer();
             CustomInsetsDialog dialog = new CustomInsetsDialog(this, layer.getInsets(),
                     (left, top, right, bottom, linked) -> {
+                        ensureCurrentStateActive();
                         layer.getInsets().setInsets(left, top, right, bottom, linked);
                         updatePreviewAndXml();
                     }
             );
             dialog.setLiveListener((left, top, right, bottom, linked) -> {
+                ensureCurrentStateActive();
                 layer.getInsets().setInsets(left, top, right, bottom, linked);
-                updatePreviewAndXml();
+                updatePreviewOnly();
             });
             dialog.show();
         });
@@ -588,16 +601,24 @@ public class ThreeDEditorActivity extends AppCompatActivity {
     }
 
     private void setGradientType(String type) {
+        ensureCurrentStateActive();
         getActiveLayer().getGradient().setType(type);
         updateUiForActiveLayer();
         updatePreviewAndXml();
+    }
+
+    private void ensureCurrentStateActive() {
+        StateModel state = getCurrentStateModel();
+        if (!state.isActive()) {
+            state.setActive(true);
+        }
     }
 
     private StateModel getCurrentStateModel() {
         StateModel state = stateMap.get(currentState);
         if (state == null) {
             state = new StateModel(currentState);
-            state.setActive(true);
+            state.setActive(false);
             for (int i = 1; i <= 4; i++) {
                 state.getLayers().add(new LayerModel("Layer " + i));
             }
@@ -627,20 +648,25 @@ public class ThreeDEditorActivity extends AppCompatActivity {
         boolean hasCenter = g.getCenterColor() != null && !g.getCenterColor().isEmpty() && !g.getCenterColor().equals("#00000000");
         boolean hasEnd = g.getEndColor() != null && !g.getEndColor().isEmpty() && !g.getEndColor().equals("#00000000");
 
-        tvStartColorHex.setText(hasStart ? g.getStartColor() : "None");
-        tvStartColorHex.setTextColor(getColor(hasStart ? R.color.morsalin_cyan : R.color.morsalin_text_muted));
+        applyColorBadge(tvStartColorHex, hasStart ? g.getStartColor() : null, "None");
+        applyColorBadge(tvEndColorHex, hasEnd ? g.getEndColor() : null, "None");
 
-        tvEndColorHex.setText(hasEnd ? g.getEndColor() : "None");
-        tvEndColorHex.setTextColor(getColor(hasEnd ? R.color.morsalin_cyan : R.color.morsalin_text_muted));
-
-        boolean hasStroke = layer.getStroke().getWidthDp() > 0 && layer.getStroke().getColor() != null && !layer.getStroke().getColor().equals("#00000000");
-        tvStrokeColorHex.setText(hasStroke ? (layer.getStroke().getColor() + " (" + layer.getStroke().getWidthDp() + "dp)") : "None (0dp)");
-        tvStrokeColorHex.setTextColor(getColor(hasStroke ? R.color.morsalin_cyan : R.color.morsalin_text_muted));
+        StrokeModel stroke = layer.getStroke();
+        boolean hasStroke = stroke != null && stroke.getWidthDp() > 0 && stroke.getColor() != null && !stroke.getColor().equals("#00000000");
+        if (hasStroke) {
+            applyColorBadge(tvStrokeColorHex, stroke.getColor(), "None (0dp)");
+            tvStrokeColorHex.setText(stroke.getColor() + " (" + stroke.getWidthDp() + "dp)");
+        } else {
+            tvStrokeColorHex.setText("None (0dp)");
+            tvStrokeColorHex.setTextColor(getColor(R.color.morsalin_text_muted));
+            tvStrokeColorHex.setBackgroundResource(R.drawable.morsalin_code_bg);
+        }
 
         boolean is3Color = g.isUseCenterColor();
         cbThreeColor.setOnCheckedChangeListener(null);
         cbThreeColor.setChecked(is3Color);
         cbThreeColor.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            ensureCurrentStateActive();
             getActiveLayer().getGradient().setUseCenterColor(isChecked);
             updateUiForActiveLayer();
             updatePreviewAndXml();
@@ -650,14 +676,14 @@ public class ThreeDEditorActivity extends AppCompatActivity {
             layoutCenterColor.setAlpha(1.0f);
             btnPickCenterColor.setEnabled(true);
             btnPickCenterColor.setText(R.string.action_pick_color);
-            tvCenterColorHex.setText(hasCenter ? g.getCenterColor() : "None");
-            tvCenterColorHex.setTextColor(getColor(hasCenter ? R.color.morsalin_cyan : R.color.morsalin_text_muted));
+            applyColorBadge(tvCenterColorHex, hasCenter ? g.getCenterColor() : null, "None");
         } else {
             layoutCenterColor.setAlpha(0.35f);
             btnPickCenterColor.setEnabled(false);
             btnPickCenterColor.setText("DISABLED");
             tvCenterColorHex.setText("Disabled");
             tvCenterColorHex.setTextColor(getColor(R.color.morsalin_text_muted));
+            tvCenterColorHex.setBackgroundResource(R.drawable.morsalin_code_bg);
         }
 
         btnTypeLinear.setSelected(GradientModel.TYPE_LINEAR.equals(g.getType()));
@@ -690,12 +716,63 @@ public class ThreeDEditorActivity extends AppCompatActivity {
         }
     }
 
+    private void applyColorBadge(TextView tv, String hexColor, String defaultLabel) {
+        if (hexColor == null || hexColor.isEmpty() || hexColor.equals("#00000000")) {
+            tv.setText(defaultLabel);
+            tv.setTextColor(getColor(R.color.morsalin_text_muted));
+            tv.setBackgroundResource(R.drawable.morsalin_code_bg);
+        } else {
+            tv.setText(hexColor);
+            int color = LiveDrawableRenderer.parseColorSafe(hexColor, Color.CYAN);
+            GradientDrawable gd = new GradientDrawable();
+            gd.setCornerRadius(LiveDrawableRenderer.dpToPx(this, 4));
+            gd.setColor(color);
+            gd.setStroke((int) LiveDrawableRenderer.dpToPx(this, 1), getColor(R.color.morsalin_cyan));
+            tv.setBackground(gd);
+            tv.setTextColor(isLightColor(color) ? Color.BLACK : Color.WHITE);
+        }
+    }
+
+    private boolean isLightColor(int color) {
+        if (Color.alpha(color) < 80) return false;
+        double darkness = 1 - (0.299 * Color.red(color) + 0.587 * Color.green(color) + 0.114 * Color.blue(color)) / 255.0;
+        return darkness < 0.45;
+    }
+
+    private void updatePreviewOnly() {
+        StateModel cur = getCurrentStateModel();
+        if (cur.isActive()) {
+            if (StateModel.STATE_NORMAL.equals(currentState)) {
+                cardNormal.setBackground(LiveDrawableRenderer.createLayerListDrawable(this, cur.getLayers()));
+                tvPreviewNormalLabel.setVisibility(View.GONE);
+            } else if (StateModel.STATE_CHECKED.equals(currentState)) {
+                cardChecked.setBackground(LiveDrawableRenderer.createLayerListDrawable(this, cur.getLayers()));
+                tvPreviewCheckedLabel.setVisibility(View.GONE);
+            } else if (StateModel.STATE_PRESSED.equals(currentState)) {
+                cardPressed.setBackground(LiveDrawableRenderer.createLayerListDrawable(this, cur.getLayers()));
+                tvPreviewPressedLabel.setVisibility(View.GONE);
+            }
+        }
+    }
+
     private void updatePreviewAndXml() {
+        boolean hasAnyActive = false;
+        for (StateModel sm : stateMap.values()) {
+            if (sm.isActive()) {
+                hasAnyActive = true;
+                break;
+            }
+        }
+
         // Normal State Preview
         StateModel normal = stateMap.get(StateModel.STATE_NORMAL);
-        if (normal != null) {
+        if (normal != null && normal.isActive()) {
             cardNormal.setBackground(LiveDrawableRenderer.createLayerListDrawable(this, normal.getLayers()));
             tvPreviewNormalLabel.setVisibility(View.GONE);
+        } else {
+            cardNormal.setBackgroundResource(R.drawable.morsalin_preview_placeholder);
+            tvPreviewNormalLabel.setText("Normal\n(Not Set)");
+            tvPreviewNormalLabel.setVisibility(View.VISIBLE);
         }
 
         // Checked State Preview
@@ -721,13 +798,21 @@ public class ThreeDEditorActivity extends AppCompatActivity {
         }
 
         // Generate Selector XML
-        String xml = XmlGenerator.generateSelectorXml(stateMap);
-        xml = XmlFormatter.formatXml(xml);
-        etGeneratedXml.setText(xml);
+        if (!hasAnyActive) {
+            etGeneratedXml.setText(XML_INITIAL_PLACEHOLDER);
+        } else {
+            String xml = XmlGenerator.generateSelectorXml(stateMap);
+            xml = XmlFormatter.formatXml(xml);
+            etGeneratedXml.setText(xml);
+        }
     }
 
     private void copyXmlToClipboard() {
         String xml = etGeneratedXml.getText().toString();
+        if (XML_INITIAL_PLACEHOLDER.equals(xml)) {
+            MorsalinToast.show(this, R.drawable.ic_content_copy, "No XML Yet", "Configure a 3D layer or color first.");
+            return;
+        }
         ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
         ClipData clip = ClipData.newPlainText("3D Shape XML", xml);
         cm.setPrimaryClip(clip);
@@ -736,6 +821,10 @@ public class ThreeDEditorActivity extends AppCompatActivity {
 
     private void saveToHistory() {
         String xml = etGeneratedXml.getText().toString();
+        if (XML_INITIAL_PLACEHOLDER.equals(xml)) {
+            MorsalinToast.show(this, R.drawable.ic_save, "No XML Yet", "Configure a 3D layer or color first.");
+            return;
+        }
         XmlProject project = new XmlProject(
                 "3D Shape " + System.currentTimeMillis() % 1000,
                 XmlProject.TYPE_3D,
@@ -747,12 +836,20 @@ public class ThreeDEditorActivity extends AppCompatActivity {
 
     private void downloadXmlFile() {
         String xml = etGeneratedXml.getText().toString();
+        if (XML_INITIAL_PLACEHOLDER.equals(xml)) {
+            MorsalinToast.show(this, R.drawable.ic_download, "No XML Yet", "Configure a 3D layer or color first.");
+            return;
+        }
         FileExporter.exportXmlToFile(this, "shape_3d_" + (System.currentTimeMillis() % 1000) + ".xml", xml);
         MorsalinToast.showDownload(this, "shape_3d.xml");
     }
 
     private void shareXml() {
         String xml = etGeneratedXml.getText().toString();
+        if (XML_INITIAL_PLACEHOLDER.equals(xml)) {
+            MorsalinToast.show(this, R.drawable.ic_share, "No XML Yet", "Configure a 3D layer or color first.");
+            return;
+        }
         ShareHelper.shareXmlText(this, xml, "Share 3D Shape XML");
     }
 
@@ -760,16 +857,16 @@ public class ThreeDEditorActivity extends AppCompatActivity {
         MorsalinDialogHelper.showResetDialog(
                 this,
                 "Reset 3D Shape",
-                "Are you sure you want to reset all 3D layers to default settings?",
+                "Are you sure you want to reset all 3D layers to default blank state?",
                 () -> {
-                    initDefault3dLayers();
+                    initBlank3dStates();
                     currentState = StateModel.STATE_NORMAL;
                     activeLayerIndex = 0;
                     updateStateFrameSelection();
                     updateLayerButtons();
                     updateUiForActiveLayer();
                     updatePreviewAndXml();
-                    MorsalinToast.show(this, R.drawable.ic_refresh, "Shape Reset", "Reset to original defaults.");
+                    MorsalinToast.show(this, R.drawable.ic_refresh, "Shape Reset", "Reset to initial blank state.");
                 }
         );
     }

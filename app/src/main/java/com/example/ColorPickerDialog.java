@@ -110,6 +110,10 @@ public class ColorPickerDialog extends Dialog {
             chip.setOnClickListener(v -> {
                 parseAndSetColor(preset);
                 notifyLiveChange();
+                if (listener != null) {
+                    listener.onColorSelected(preset);
+                }
+                dismiss();
             });
             layoutPresets.addView(chip);
         }

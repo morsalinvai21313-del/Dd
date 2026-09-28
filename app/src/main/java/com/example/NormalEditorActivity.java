@@ -4,6 +4,7 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
@@ -191,7 +192,8 @@ public class NormalEditorActivity extends AppCompatActivity {
                         // Live preview as user drags
                         markCurrentStateConfigured();
                         layer.setSolidColor(color);
-                        updatePreviewAndXml();
+                        updateUiForCurrentState();
+                        updatePreviewOnly();
                     },
                     finalColor -> {
                         // User clicks set / apply
@@ -217,7 +219,8 @@ public class NormalEditorActivity extends AppCompatActivity {
                         if (layer.getStroke().getWidthDp() == 0) {
                             layer.getStroke().setWidthDp(2);
                         }
-                        updatePreviewAndXml();
+                        updateUiForCurrentState();
+                        updatePreviewOnly();
                     },
                     finalColor -> {
                         markCurrentStateConfigured();
@@ -337,11 +340,39 @@ public class NormalEditorActivity extends AppCompatActivity {
         boolean hasSolid = layer.getSolidColor() != null && !layer.getSolidColor().isEmpty() && !layer.getSolidColor().equals("#00000000");
         boolean hasStroke = layer.getStroke().getWidthDp() > 0 && layer.getStroke().getColor() != null && !layer.getStroke().getColor().isEmpty() && !layer.getStroke().getColor().equals("#00000000");
 
-        tvBgColorHex.setText(hasSolid ? layer.getSolidColor() : "None");
-        tvBgColorHex.setTextColor(getColor(hasSolid ? R.color.morsalin_cyan : R.color.morsalin_text_muted));
+        applyColorBadge(tvBgColorHex, hasSolid ? layer.getSolidColor() : null, "None");
 
-        tvStrokeColorHex.setText(hasStroke ? (layer.getStroke().getColor() + " (" + layer.getStroke().getWidthDp() + "dp)") : "None (0dp)");
-        tvStrokeColorHex.setTextColor(getColor(hasStroke ? R.color.morsalin_cyan : R.color.morsalin_text_muted));
+        if (hasStroke) {
+            applyColorBadge(tvStrokeColorHex, layer.getStroke().getColor(), "None (0dp)");
+            tvStrokeColorHex.setText(layer.getStroke().getColor() + " (" + layer.getStroke().getWidthDp() + "dp)");
+        } else {
+            tvStrokeColorHex.setText("None (0dp)");
+            tvStrokeColorHex.setTextColor(getColor(R.color.morsalin_text_muted));
+            tvStrokeColorHex.setBackgroundResource(R.drawable.morsalin_code_bg);
+        }
+    }
+
+    private void applyColorBadge(TextView tv, String hexColor, String defaultLabel) {
+        if (hexColor == null || hexColor.isEmpty() || hexColor.equals("#00000000")) {
+            tv.setText(defaultLabel);
+            tv.setTextColor(getColor(R.color.morsalin_text_muted));
+            tv.setBackgroundResource(R.drawable.morsalin_code_bg);
+        } else {
+            tv.setText(hexColor);
+            int color = LiveDrawableRenderer.parseColorSafe(hexColor, Color.CYAN);
+            GradientDrawable gd = new GradientDrawable();
+            gd.setCornerRadius(LiveDrawableRenderer.dpToPx(this, 4));
+            gd.setColor(color);
+            gd.setStroke((int) LiveDrawableRenderer.dpToPx(this, 1), getColor(R.color.morsalin_cyan));
+            tv.setBackground(gd);
+            tv.setTextColor(isLightColor(color) ? Color.BLACK : Color.WHITE);
+        }
+    }
+
+    private boolean isLightColor(int color) {
+        if (Color.alpha(color) < 80) return false;
+        double darkness = 1 - (0.299 * Color.red(color) + 0.587 * Color.green(color) + 0.114 * Color.blue(color)) / 255.0;
+        return darkness < 0.45;
     }
 
     private boolean isStateConfigured(StateModel sm) {
@@ -361,6 +392,20 @@ public class NormalEditorActivity extends AppCompatActivity {
             if (isStateConfigured(sm)) return true;
         }
         return false;
+    }
+
+    private void updatePreviewOnly() {
+        StateModel normal = stateMap.get(StateModel.STATE_NORMAL);
+        StateModel checked = stateMap.get(StateModel.STATE_CHECKED);
+        StateModel pressed = stateMap.get(StateModel.STATE_PRESSED);
+
+        if (StateModel.STATE_NORMAL.equals(currentState) && isStateConfigured(normal)) {
+            cardNormal.setBackground(LiveDrawableRenderer.createLayerListDrawable(this, normal.getLayers()));
+        } else if (StateModel.STATE_CHECKED.equals(currentState) && isStateConfigured(checked)) {
+            cardChecked.setBackground(LiveDrawableRenderer.createLayerListDrawable(this, checked.getLayers()));
+        } else if (StateModel.STATE_PRESSED.equals(currentState) && isStateConfigured(pressed)) {
+            cardPressed.setBackground(LiveDrawableRenderer.createLayerListDrawable(this, pressed.getLayers()));
+        }
     }
 
     private void updatePreviewAndXml() {

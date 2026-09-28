@@ -107,8 +107,11 @@ public class HistoryActivity extends AppCompatActivity {
                 } else {
                     intent = new Intent(HistoryActivity.this, NormalEditorActivity.class);
                 }
-                startActivity(intent);
-                overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left);
+                intent.putExtra("EXTRA_IMPORTED_XML", p.getXmlCode());
+                try {
+                    startActivity(intent);
+                    TransitionAnimationManager.applyForward(HistoryActivity.this);
+                } catch (Exception ignored) {}
             });
 
             holder.btnCopy.setOnClickListener(v -> {

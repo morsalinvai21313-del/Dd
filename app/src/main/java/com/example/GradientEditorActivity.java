@@ -4,6 +4,7 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
@@ -276,7 +277,7 @@ public class GradientEditorActivity extends AppCompatActivity {
             });
         }
 
-        // Color Picker Listeners with LIVE preview
+        // Color Picker Listeners with LIVE instant preview
         findViewById(R.id.btn_pick_start_color).setOnClickListener(v -> {
             GradientModel g = getCurrentLayer().getGradient();
             String initial = g.getStartColor();
@@ -287,7 +288,8 @@ public class GradientEditorActivity extends AppCompatActivity {
                     color -> {
                         ensureCurrentStateActive();
                         g.setStartColor(color);
-                        updatePreviewAndXml();
+                        updateUiForCurrentState();
+                        updatePreviewOnly();
                     },
                     color -> {
                         ensureCurrentStateActive();
@@ -310,7 +312,8 @@ public class GradientEditorActivity extends AppCompatActivity {
                         color -> {
                             ensureCurrentStateActive();
                             g.setCenterColor(color);
-                            updatePreviewAndXml();
+                            updateUiForCurrentState();
+                            updatePreviewOnly();
                         },
                         color -> {
                             ensureCurrentStateActive();
@@ -332,7 +335,8 @@ public class GradientEditorActivity extends AppCompatActivity {
                     color -> {
                         ensureCurrentStateActive();
                         g.setEndColor(color);
-                        updatePreviewAndXml();
+                        updateUiForCurrentState();
+                        updatePreviewOnly();
                     },
                     color -> {
                         ensureCurrentStateActive();
@@ -479,7 +483,8 @@ public class GradientEditorActivity extends AppCompatActivity {
                         if (stroke.getWidthDp() == 0) {
                             stroke.setWidthDp(2);
                         }
-                        updatePreviewAndXml();
+                        updateUiForCurrentState();
+                        updatePreviewOnly();
                     },
                     color -> {
                         ensureCurrentStateActive();
@@ -510,7 +515,7 @@ public class GradientEditorActivity extends AppCompatActivity {
                 stroke.setWidthDp(width);
                 stroke.setDashWidthDp(dashW);
                 stroke.setDashGapDp(dashG);
-                updatePreviewAndXml();
+                updatePreviewOnly();
             });
             dialog.setOnCancelListener(d -> {
                 stroke.setWidthDp(original.getWidthDp());
@@ -535,7 +540,7 @@ public class GradientEditorActivity extends AppCompatActivity {
             dialog.setLiveListener((tl, tr, bl, br, unified) -> {
                 ensureCurrentStateActive();
                 corners.setCorners(tl, tr, bl, br, unified);
-                updatePreviewAndXml();
+                updatePreviewOnly();
             });
             dialog.setOnCancelListener(d -> {
                 corners.setTopLeftDp(original.getTopLeftDp());
@@ -566,13 +571,10 @@ public class GradientEditorActivity extends AppCompatActivity {
         boxFramePressed.setBackgroundResource(StateModel.STATE_PRESSED.equals(stateKey) ?
                 R.drawable.morsalin_preview_frame : R.drawable.morsalin_preview_frame_inactive);
 
-        // Tab selection styles
-        tabNormal.setBackgroundResource(StateModel.STATE_NORMAL.equals(stateKey) ?
-                R.drawable.morsalin_tab_active : R.drawable.morsalin_tab_inactive);
-        tabChecked.setBackgroundResource(StateModel.STATE_CHECKED.equals(stateKey) ?
-                R.drawable.morsalin_tab_active : R.drawable.morsalin_tab_inactive);
-        tabPressed.setBackgroundResource(StateModel.STATE_PRESSED.equals(stateKey) ?
-                R.drawable.morsalin_tab_active : R.drawable.morsalin_tab_inactive);
+        // Tab selection styles keeping morsalin_button_bg intact
+        tabNormal.setSelected(StateModel.STATE_NORMAL.equals(stateKey));
+        tabChecked.setSelected(StateModel.STATE_CHECKED.equals(stateKey));
+        tabPressed.setSelected(StateModel.STATE_PRESSED.equals(stateKey));
 
         updateUiForCurrentState();
         updatePreviewAndXml();
@@ -583,6 +585,20 @@ public class GradientEditorActivity extends AppCompatActivity {
         getCurrentLayer().getGradient().setType(type);
         updateUiForCurrentState();
         updatePreviewAndXml();
+    }
+
+    private void updatePreviewOnly() {
+        StateModel sNormal = stateMap.get(StateModel.STATE_NORMAL);
+        StateModel sChecked = stateMap.get(StateModel.STATE_CHECKED);
+        StateModel sPressed = stateMap.get(StateModel.STATE_PRESSED);
+
+        if (StateModel.STATE_NORMAL.equals(currentState) && isStateConfigured(sNormal)) {
+            cardNormal.setBackground(LiveDrawableRenderer.createLayerListDrawable(this, sNormal.getLayers()));
+        } else if (StateModel.STATE_CHECKED.equals(currentState) && isStateConfigured(sChecked)) {
+            cardChecked.setBackground(LiveDrawableRenderer.createLayerListDrawable(this, sChecked.getLayers()));
+        } else if (StateModel.STATE_PRESSED.equals(currentState) && isStateConfigured(sPressed)) {
+            cardPressed.setBackground(LiveDrawableRenderer.createLayerListDrawable(this, sPressed.getLayers()));
+        }
     }
 
     private void ensureCurrentStateActive() {
@@ -616,21 +632,8 @@ public class GradientEditorActivity extends AppCompatActivity {
         boolean hasEnd = g.getEndColor() != null && !g.getEndColor().isEmpty() && !g.getEndColor().equals("#00000000");
 
         // Color Hexes: Only show hex if explicitly chosen, otherwise "None"
-        if (!hasStart) {
-            tvStartColorHex.setText("None");
-            tvStartColorHex.setTextColor(getColor(R.color.morsalin_text_muted));
-        } else {
-            tvStartColorHex.setText(g.getStartColor());
-            tvStartColorHex.setTextColor(getColor(R.color.morsalin_cyan));
-        }
-
-        if (!hasEnd) {
-            tvEndColorHex.setText("None");
-            tvEndColorHex.setTextColor(getColor(R.color.morsalin_text_muted));
-        } else {
-            tvEndColorHex.setText(g.getEndColor());
-            tvEndColorHex.setTextColor(getColor(R.color.morsalin_cyan));
-        }
+        applyColorBadge(tvStartColorHex, hasStart ? g.getStartColor() : null, "None");
+        applyColorBadge(tvEndColorHex, hasEnd ? g.getEndColor() : null, "None");
 
         boolean useCenter = g.isUseCenterColor();
         if (cbThreeColor != null) {
@@ -648,38 +651,31 @@ public class GradientEditorActivity extends AppCompatActivity {
             layoutCenterColor.setAlpha(1.0f);
             btnPickCenterColor.setEnabled(true);
             btnPickCenterColor.setText(R.string.action_pick_color);
-            if (!hasCenter) {
-                tvCenterColorHex.setText("None");
-                tvCenterColorHex.setTextColor(getColor(R.color.morsalin_text_muted));
-            } else {
-                tvCenterColorHex.setText(g.getCenterColor());
-                tvCenterColorHex.setTextColor(getColor(R.color.morsalin_cyan));
-            }
+            applyColorBadge(tvCenterColorHex, hasCenter ? g.getCenterColor() : null, "None");
         } else {
             layoutCenterColor.setAlpha(0.35f);
             btnPickCenterColor.setEnabled(false);
             btnPickCenterColor.setText("DISABLED");
             tvCenterColorHex.setText("Disabled");
             tvCenterColorHex.setTextColor(getColor(R.color.morsalin_text_muted));
+            tvCenterColorHex.setBackgroundResource(R.drawable.morsalin_code_bg);
         }
 
         // Stroke
         if (stroke.getWidthDp() > 0 && !stroke.getColor().equals("#00000000")) {
+            applyColorBadge(tvStrokeColorHex, stroke.getColor(), "None (0dp)");
             tvStrokeColorHex.setText(stroke.getColor() + " (" + stroke.getWidthDp() + "dp)");
-            tvStrokeColorHex.setTextColor(getColor(R.color.morsalin_cyan));
         } else {
             tvStrokeColorHex.setText("None (0dp)");
             tvStrokeColorHex.setTextColor(getColor(R.color.morsalin_text_muted));
+            tvStrokeColorHex.setBackgroundResource(R.drawable.morsalin_code_bg);
         }
 
-        // Gradient Type Selection styling
+        // Gradient Type Selection styling keeping morsalin_button_bg
         String type = g.getType();
-        btnTypeLinear.setBackgroundResource(GradientModel.TYPE_LINEAR.equals(type) ?
-                R.drawable.morsalin_tab_active : R.drawable.morsalin_button_bg);
-        btnTypeRadial.setBackgroundResource(GradientModel.TYPE_RADIAL.equals(type) ?
-                R.drawable.morsalin_tab_active : R.drawable.morsalin_button_bg);
-        btnTypeSweep.setBackgroundResource(GradientModel.TYPE_SWEEP.equals(type) ?
-                R.drawable.morsalin_tab_active : R.drawable.morsalin_button_bg);
+        btnTypeLinear.setSelected(GradientModel.TYPE_LINEAR.equals(type));
+        btnTypeRadial.setSelected(GradientModel.TYPE_RADIAL.equals(type));
+        btnTypeSweep.setSelected(GradientModel.TYPE_SWEEP.equals(type));
 
         // Angle vs Radius visibility
         if (GradientModel.TYPE_LINEAR.equals(type)) {
@@ -698,6 +694,29 @@ public class GradientEditorActivity extends AppCompatActivity {
             seekCenterY.setProgress(Math.round(g.getCenterY() * 100));
             tvCenterYVal.setText(String.format("%.2f", g.getCenterY()));
         }
+    }
+
+    private void applyColorBadge(TextView tv, String hexColor, String defaultLabel) {
+        if (hexColor == null || hexColor.isEmpty() || hexColor.equals("#00000000")) {
+            tv.setText(defaultLabel);
+            tv.setTextColor(getColor(R.color.morsalin_text_muted));
+            tv.setBackgroundResource(R.drawable.morsalin_code_bg);
+        } else {
+            tv.setText(hexColor);
+            int color = LiveDrawableRenderer.parseColorSafe(hexColor, Color.CYAN);
+            GradientDrawable gd = new GradientDrawable();
+            gd.setCornerRadius(LiveDrawableRenderer.dpToPx(this, 4));
+            gd.setColor(color);
+            gd.setStroke((int) LiveDrawableRenderer.dpToPx(this, 1), getColor(R.color.morsalin_cyan));
+            tv.setBackground(gd);
+            tv.setTextColor(isLightColor(color) ? Color.BLACK : Color.WHITE);
+        }
+    }
+
+    private boolean isLightColor(int color) {
+        if (Color.alpha(color) < 80) return false;
+        double darkness = 1 - (0.299 * Color.red(color) + 0.587 * Color.green(color) + 0.114 * Color.blue(color)) / 255.0;
+        return darkness < 0.45;
     }
 
     private void updatePreviewAndXml() {
@@ -742,7 +761,11 @@ public class GradientEditorActivity extends AppCompatActivity {
             xml = XmlGenerator.generateSelectorXml(stateMap);
         } else {
             StateModel activeModel = isStateConfigured(sNormal) ? sNormal : getCurrentStateModel();
-            xml = XmlGenerator.generateLayerListXml(activeModel.getLayers());
+            if (activeModel.getLayers().size() == 1) {
+                xml = XmlGenerator.generateShapeXml(activeModel.getLayers().get(0));
+            } else {
+                xml = XmlGenerator.generateLayerListXml(activeModel.getLayers());
+            }
         }
 
         String formatted = XmlFormatter.formatXml(xml);

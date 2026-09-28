@@ -29,7 +29,7 @@ public class LayoutXmlEditorActivity extends AppCompatActivity {
     private static final String TYPE_BUTTON = "Button";
     private static final String TYPE_TEXTVIEW = "TextView";
     private static final String TYPE_EDITTEXT = "EditText";
-    private static final String TYPE_CARD = "CardView";
+    private static final String TYPE_CARD = "androidx.cardview.widget.CardView";
     private static final String TYPE_SWITCH = "Switch";
     private static final String TYPE_PROGRESS = "ProgressBar";
 
@@ -285,6 +285,24 @@ public class LayoutXmlEditorActivity extends AppCompatActivity {
         etGeneratedXml.setText(xml);
     }
 
+    private String escapeXml(String text) {
+        if (text == null) return "";
+        return text.replace("&", "&amp;")
+                .replace("<", "&lt;")
+                .replace(">", "&gt;")
+                .replace("\"", "&quot;")
+                .replace("'", "&apos;");
+    }
+
+    private String sanitizeIdentifier(String id) {
+        if (id == null || id.trim().isEmpty()) return "view_item";
+        String clean = id.trim().replaceAll("[^a-zA-Z0-9_]", "_");
+        if (clean.matches("^[0-9].*")) {
+            clean = "id_" + clean;
+        }
+        return clean;
+    }
+
     private String generateLayoutXml() {
         StringBuilder sb = new StringBuilder();
         sb.append("<?xml version=\"1.0\" encoding=\"utf-8\"?>\n");
@@ -295,15 +313,18 @@ public class LayoutXmlEditorActivity extends AppCompatActivity {
         sb.append("    android:gravity=\"center\"\n");
         sb.append("    android:padding=\"16dp\">\n\n");
 
+        String safeId = sanitizeIdentifier(viewId);
+        String safeText = escapeXml(viewText);
+
         sb.append("    <").append(currentViewType).append("\n");
-        sb.append("        android:id=\"@+id/").append(viewId).append("\"\n");
+        sb.append("        android:id=\"@+id/").append(safeId).append("\"\n");
         sb.append("        android:layout_width=\"").append(layoutWidth).append("\"\n");
         sb.append("        android:layout_height=\"").append(layoutHeight).append("\"\n");
 
         if (!TYPE_PROGRESS.equals(currentViewType)) {
-            sb.append("        android:text=\"").append(viewText).append("\"\n");
+            sb.append("        android:text=\"").append(safeText).append("\"\n");
             sb.append("        android:textSize=\"").append(textSizeSp).append("sp\"\n");
-            sb.append("        android:textColor=\"").append(textColor).append("\"\n");
+            sb.append("        android:textColor=\"").append(XmlGenerator.sanitizeColor(textColor, "#FFFFFF")).append("\"\n");
         }
 
         if (paddingDp > 0) {
@@ -311,7 +332,7 @@ public class LayoutXmlEditorActivity extends AppCompatActivity {
         }
 
         if (!"#00000000".equals(backgroundColor) && !TYPE_BUTTON.equals(currentViewType)) {
-            sb.append("        android:background=\"").append(backgroundColor).append("\"\n");
+            sb.append("        android:background=\"").append(XmlGenerator.sanitizeColor(backgroundColor, "#142A22")).append("\"\n");
         }
 
         sb.append("        android:gravity=\"center\" />\n\n");

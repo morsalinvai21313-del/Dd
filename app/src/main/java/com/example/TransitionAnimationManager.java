@@ -139,13 +139,17 @@ public class TransitionAnimationManager {
 
     public static void applyForward(Activity activity) {
         if (activity == null) return;
-        AnimItem item = getSelectedAnimation(activity);
-        activity.overridePendingTransition(item.enterAnim, item.exitAnim);
+        try {
+            AnimItem item = getSelectedAnimation(activity);
+            activity.overridePendingTransition(item.enterAnim, item.exitAnim);
+        } catch (Exception ignored) {}
     }
 
     public static void applyBackward(Activity activity) {
         if (activity == null) return;
-        AnimItem item = getSelectedAnimation(activity);
-        activity.overridePendingTransition(item.popEnterAnim, item.popExitAnim);
+        try {
+            AnimItem item = getSelectedAnimation(activity);
+            activity.overridePendingTransition(item.popEnterAnim, item.popExitAnim);
+        } catch (Exception ignored) {}
     }
 }

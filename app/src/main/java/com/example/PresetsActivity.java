@@ -141,7 +141,7 @@ public class PresetsActivity extends AppCompatActivity {
                 "        android:endColor=\"#052219\"\n" +
                 "        android:angle=\"270\" />\n" +
                 "    <corners android:radius=\"8dp\" />\n" +
-                "    <stroke android:width=\"1.5dp\" android:color=\"#00FFFF\" />\n" +
+                "    <stroke android:width=\"2dp\" android:color=\"#00FFFF\" />\n" +
                 "</shape>"
         ));
 
@@ -159,7 +159,7 @@ public class PresetsActivity extends AppCompatActivity {
                 "        android:endColor=\"#7928CA\"\n" +
                 "        android:angle=\"270\" />\n" +
                 "    <corners android:radius=\"12dp\" />\n" +
-                "    <stroke android:width=\"1.5dp\" android:color=\"#FF007F\" />\n" +
+                "    <stroke android:width=\"2dp\" android:color=\"#FF007F\" />\n" +
                 "</shape>"
         ));
 
@@ -274,9 +274,12 @@ public class PresetsActivity extends AppCompatActivity {
             holder.previewPreset.setBackground(gd);
 
             holder.btnLoad.setOnClickListener(v -> {
-                Intent intent = new Intent(PresetsActivity.this, item.targetActivity);
-                startActivity(intent);
-                overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left);
+                try {
+                    Intent intent = new Intent(PresetsActivity.this, item.targetActivity);
+                    intent.putExtra("EXTRA_IMPORTED_XML", item.xmlCode);
+                    startActivity(intent);
+                    TransitionAnimationManager.applyForward(PresetsActivity.this);
+                } catch (Exception ignored) {}
             });
 
             holder.btnCopy.setOnClickListener(v -> {

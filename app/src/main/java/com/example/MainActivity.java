@@ -148,6 +148,7 @@ public class MainActivity extends AppCompatActivity {
                 } else {
                     intent = new Intent(MainActivity.this, NormalEditorActivity.class);
                 }
+                intent.putExtra("EXTRA_IMPORTED_XML", p.getXmlCode());
                 launchWithAnimation(v, intent);
             });
 

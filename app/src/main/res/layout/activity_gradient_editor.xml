@@ -163,7 +163,7 @@
         <!-- Edit State Tabs -->
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="38dp"
+            android:layout_height="40dp"
             android:layout_marginTop="8dp"
             android:gravity="center"
             android:orientation="horizontal">
@@ -174,7 +174,7 @@
                 android:layout_height="match_parent"
                 android:layout_marginEnd="4dp"
                 android:layout_weight="1"
-                android:background="@drawable/morsalin_tab_active"
+                android:background="@drawable/morsalin_button_bg"
                 app:backgroundTint="@null"
                 android:text="Edit Normal"
                 android:textColor="@color/white"
@@ -187,7 +187,7 @@
                 android:layout_height="match_parent"
                 android:layout_marginHorizontal="2dp"
                 android:layout_weight="1"
-                android:background="@drawable/morsalin_tab_inactive"
+                android:background="@drawable/morsalin_button_bg"
                 app:backgroundTint="@null"
                 android:text="Edit Checked"
                 android:textColor="@color/white"
@@ -200,7 +200,7 @@
                 android:layout_height="match_parent"
                 android:layout_marginStart="4dp"
                 android:layout_weight="1"
-                android:background="@drawable/morsalin_tab_inactive"
+                android:background="@drawable/morsalin_button_bg"
                 app:backgroundTint="@null"
                 android:text="Edit Pressed"
                 android:textColor="@color/white"
