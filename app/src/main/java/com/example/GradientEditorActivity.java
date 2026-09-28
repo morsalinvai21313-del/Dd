@@ -97,8 +97,43 @@ public class GradientEditorActivity extends AppCompatActivity {
         historyManager = new HistoryManager(this);
 
         initBlankStates();
+        String importedXml = getIntent().getStringExtra("EXTRA_IMPORTED_XML");
+        if (importedXml != null && !importedXml.trim().isEmpty()) {
+            loadImportedXml(importedXml.trim());
+        }
         initViews();
         switchState(StateModel.STATE_NORMAL);
+    }
+
+    private void loadImportedXml(String xml) {
+        XmlParser.ParseResult result = XmlParser.parseXml(xml);
+        if (!result.success) return;
+
+        if (result.selectorStates != null && !result.selectorStates.isEmpty()) {
+            stateMap.clear();
+            stateMap.putAll(result.selectorStates);
+            for (StateModel sm : stateMap.values()) {
+                sm.setActive(true);
+                for (LayerModel l : sm.getLayers()) {
+                    l.setGradient(true);
+                }
+            }
+        } else if (result.singleLayer != null) {
+            StateModel normal = new StateModel(StateModel.STATE_NORMAL);
+            normal.setActive(true);
+            normal.getLayers().clear();
+            result.singleLayer.setGradient(true);
+            normal.getLayers().add(result.singleLayer);
+            stateMap.put(StateModel.STATE_NORMAL, normal);
+        } else if (result.layerList != null && !result.layerList.isEmpty()) {
+            StateModel normal = new StateModel(StateModel.STATE_NORMAL);
+            normal.setActive(true);
+            normal.getLayers().clear();
+            LayerModel l = result.layerList.get(0);
+            l.setGradient(true);
+            normal.getLayers().add(l);
+            stateMap.put(StateModel.STATE_NORMAL, normal);
+        }
     }
 
     /**
@@ -554,17 +589,6 @@ public class GradientEditorActivity extends AppCompatActivity {
         StateModel sm = getCurrentStateModel();
         if (!sm.isActive()) {
             sm.setActive(true);
-            GradientModel g = getCurrentLayer().getGradient();
-            // If colors are still unselected, provide vibrant defaults
-            if (g.getStartColor() == null || g.getStartColor().equals("#00000000")) {
-                g.setStartColor("#FF007F");
-            }
-            if (g.getEndColor() == null || g.getEndColor().equals("#00000000")) {
-                g.setEndColor("#00FFFF");
-            }
-            if (g.getCenterColor() == null || g.getCenterColor().equals("#00000000")) {
-                g.setCenterColor("#0055FF");
-            }
         }
     }
 
@@ -586,10 +610,13 @@ public class GradientEditorActivity extends AppCompatActivity {
         LayerModel layer = getCurrentLayer();
         GradientModel g = layer.getGradient();
         StrokeModel stroke = layer.getStroke();
-        boolean isConfigured = isStateConfigured(getCurrentStateModel());
 
-        // Color Hexes
-        if (!isConfigured && (g.getStartColor() == null || g.getStartColor().equals("#00000000"))) {
+        boolean hasStart = g.getStartColor() != null && !g.getStartColor().isEmpty() && !g.getStartColor().equals("#00000000");
+        boolean hasCenter = g.getCenterColor() != null && !g.getCenterColor().isEmpty() && !g.getCenterColor().equals("#00000000");
+        boolean hasEnd = g.getEndColor() != null && !g.getEndColor().isEmpty() && !g.getEndColor().equals("#00000000");
+
+        // Color Hexes: Only show hex if explicitly chosen, otherwise "None"
+        if (!hasStart) {
             tvStartColorHex.setText("None");
             tvStartColorHex.setTextColor(getColor(R.color.morsalin_text_muted));
         } else {
@@ -597,7 +624,7 @@ public class GradientEditorActivity extends AppCompatActivity {
             tvStartColorHex.setTextColor(getColor(R.color.morsalin_cyan));
         }
 
-        if (!isConfigured && (g.getEndColor() == null || g.getEndColor().equals("#00000000"))) {
+        if (!hasEnd) {
             tvEndColorHex.setText("None");
             tvEndColorHex.setTextColor(getColor(R.color.morsalin_text_muted));
         } else {
@@ -607,14 +634,21 @@ public class GradientEditorActivity extends AppCompatActivity {
 
         boolean useCenter = g.isUseCenterColor();
         if (cbThreeColor != null) {
+            cbThreeColor.setOnCheckedChangeListener(null);
             cbThreeColor.setChecked(useCenter);
+            cbThreeColor.setOnCheckedChangeListener((buttonView, isChecked) -> {
+                ensureCurrentStateActive();
+                getCurrentLayer().getGradient().setUseCenterColor(isChecked);
+                updateUiForCurrentState();
+                updatePreviewAndXml();
+            });
         }
 
         if (useCenter) {
             layoutCenterColor.setAlpha(1.0f);
             btnPickCenterColor.setEnabled(true);
             btnPickCenterColor.setText(R.string.action_pick_color);
-            if (!isConfigured && (g.getCenterColor() == null || g.getCenterColor().equals("#00000000"))) {
+            if (!hasCenter) {
                 tvCenterColorHex.setText("None");
                 tvCenterColorHex.setTextColor(getColor(R.color.morsalin_text_muted));
             } else {

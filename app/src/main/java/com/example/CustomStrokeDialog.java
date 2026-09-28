@@ -25,7 +25,7 @@ public class CustomStrokeDialog extends Dialog {
     private TextView tvWidthVal, tvDashWidthVal, tvDashGapVal;
 
     public CustomStrokeDialog(Context context, StrokeModel initialStroke, OnStrokeAppliedListener listener) {
-        super(context);
+        super(context, R.style.Theme_MyApplication_Dialog);
         this.initialStroke = initialStroke != null ? initialStroke.copy() : new StrokeModel();
         this.listener = listener;
     }

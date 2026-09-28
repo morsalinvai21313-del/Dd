@@ -27,7 +27,7 @@ public class CustomInsetsDialog extends Dialog {
     private TextView tvLeftVal, tvTopVal, tvRightVal, tvBottomVal;
 
     public CustomInsetsDialog(Context context, InsetsModel initialInsets, OnInsetsAppliedListener listener) {
-        super(context);
+        super(context, R.style.Theme_MyApplication_Dialog);
         this.initialInsets = initialInsets != null ? initialInsets.copy() : new InsetsModel();
         this.listener = listener;
     }

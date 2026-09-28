@@ -43,12 +43,17 @@ public class LiveDrawableRenderer {
         // Fill: Gradient or Solid
         if (layer.isGradient()) {
             GradientModel g = layer.getGradient();
-            int start = parseColorSafe(g.getStartColor(), Color.MAGENTA);
-            int center = parseColorSafe(g.getCenterColor(), Color.BLUE);
-            int end = parseColorSafe(g.getEndColor(), Color.CYAN);
+            int start = parseColorSafe(g.getStartColor(), Color.TRANSPARENT);
+            int end = parseColorSafe(g.getEndColor(), Color.TRANSPARENT);
 
             int[] colors;
-            if (g.isUseCenterColor()) {
+            boolean hasValidCenter = g.isUseCenterColor()
+                    && g.getCenterColor() != null
+                    && !g.getCenterColor().isEmpty()
+                    && !g.getCenterColor().equals("#00000000");
+
+            if (hasValidCenter) {
+                int center = parseColorSafe(g.getCenterColor(), Color.TRANSPARENT);
                 colors = new int[]{start, center, end};
             } else {
                 colors = new int[]{start, end};

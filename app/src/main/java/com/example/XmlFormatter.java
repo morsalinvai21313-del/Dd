@@ -54,18 +54,29 @@ public class XmlFormatter {
             public boolean onTouch(View v, MotionEvent event) {
                 int action = event.getActionMasked();
                 if (action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_MOVE) {
-                    v.getParent().requestDisallowInterceptTouchEvent(true);
+                    android.view.ViewParent parent = v.getParent();
+                    while (parent != null) {
+                        parent.requestDisallowInterceptTouchEvent(true);
+                        parent = parent.getParent();
+                    }
                 } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
-                    v.getParent().requestDisallowInterceptTouchEvent(false);
+                    android.view.ViewParent parent = v.getParent();
+                    while (parent != null) {
+                        parent.requestDisallowInterceptTouchEvent(false);
+                        parent = parent.getParent();
+                    }
+                }
+
+                if (v == codeView && verticalScroll != null) {
+                    verticalScroll.dispatchTouchEvent(event);
+                    return true;
                 }
                 return false;
             }
         };
 
         if (codeView != null) {
-            codeView.setFocusable(false);
-            codeView.setClickable(false);
-            codeView.setLongClickable(false);
+            codeView.setClickable(true);
             codeView.setOnTouchListener(listener);
         }
         if (verticalScroll != null) {

@@ -193,7 +193,8 @@ public class XmlGenerator {
             sb.append(indent).append("<gradient\n");
             sb.append(indent).append("    android:type=\"").append(g.getType()).append("\"\n");
             sb.append(indent).append("    android:startColor=\"").append(g.getStartColor()).append("\"\n");
-            if (g.isUseCenterColor()) {
+            if (g.isUseCenterColor() && g.getCenterColor() != null
+                    && !g.getCenterColor().isEmpty() && !g.getCenterColor().equals("#00000000")) {
                 sb.append(indent).append("    android:centerColor=\"").append(g.getCenterColor()).append("\"\n");
             }
             sb.append(indent).append("    android:endColor=\"").append(g.getEndColor()).append("\"");

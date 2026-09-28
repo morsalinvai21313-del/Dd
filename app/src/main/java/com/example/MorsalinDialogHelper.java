@@ -16,7 +16,7 @@ public class MorsalinDialogHelper {
 
     public static void showResetDialog(Context context, String title, String message, OnConfirmedListener listener) {
         if (context == null) return;
-        Dialog dialog = new Dialog(context);
+        Dialog dialog = new Dialog(context, R.style.Theme_MyApplication_Dialog);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         dialog.setContentView(R.layout.dialog_custom_confirm);
 

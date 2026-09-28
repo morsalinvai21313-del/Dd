@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@drawable/morsalin_bg"
@@ -24,11 +25,26 @@
         android:textColor="@color/morsalin_text_muted"
         android:textSize="12sp" />
 
+    <Button
+        android:id="@+id/btn_import_paste"
+        android:layout_width="match_parent"
+        android:layout_height="42dp"
+        android:layout_marginTop="10dp"
+        android:background="@drawable/morsalin_button_bg"
+        app:backgroundTint="@null"
+        android:drawableStart="@drawable/ic_content_copy"
+        android:drawablePadding="8dp"
+        android:paddingHorizontal="16dp"
+        android:text="PASTE FROM CLIPBOARD"
+        android:textColor="@color/white"
+        android:textSize="12sp"
+        android:textStyle="bold" />
+
     <EditText
         android:id="@+id/et_import_xml_input"
         android:layout_width="match_parent"
-        android:layout_height="180dp"
-        android:layout_marginTop="12dp"
+        android:layout_height="170dp"
+        android:layout_marginTop="10dp"
         android:background="@drawable/morsalin_code_bg"
         android:fontFamily="monospace"
         android:gravity="top|start"
@@ -51,6 +67,7 @@
             android:layout_marginEnd="8dp"
             android:layout_weight="1"
             android:background="@drawable/morsalin_button_bg"
+            app:backgroundTint="@null"
             android:text="Cancel"
             android:textColor="@color/morsalin_text_muted" />
 
@@ -58,9 +75,10 @@
             android:id="@+id/btn_import_confirm"
             android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:layout_weight="1.2"
+            android:layout_weight="1.3"
             android:background="@drawable/morsalin_button_bg"
-            android:text="Parse &amp; Open"
+            app:backgroundTint="@null"
+            android:text="REVIEW &amp; OPEN"
             android:textColor="@color/morsalin_green"
             android:textStyle="bold" />
     </LinearLayout>

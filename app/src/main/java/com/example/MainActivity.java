@@ -171,7 +171,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void showImportDialog() {
-        Dialog dialog = new Dialog(this);
+        Dialog dialog = new Dialog(this, R.style.Theme_MyApplication_Dialog);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         dialog.setContentView(R.layout.dialog_import_xml);
 
@@ -182,8 +182,27 @@ public class MainActivity extends AppCompatActivity {
         }
 
         EditText etXml = dialog.findViewById(R.id.et_import_xml_input);
+        Button btnPaste = dialog.findViewById(R.id.btn_import_paste);
         Button btnCancel = dialog.findViewById(R.id.btn_import_cancel);
         Button btnConfirm = dialog.findViewById(R.id.btn_import_confirm);
+
+        if (btnPaste != null) {
+            btnPaste.setOnClickListener(v -> {
+                android.content.ClipboardManager clipboard = (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                if (clipboard != null && clipboard.hasPrimaryClip() && clipboard.getPrimaryClip() != null
+                        && clipboard.getPrimaryClip().getItemCount() > 0) {
+                    CharSequence text = clipboard.getPrimaryClip().getItemAt(0).getText();
+                    if (text != null && text.length() > 0) {
+                        etXml.setText(text.toString());
+                        MorsalinToast.show(this, R.drawable.ic_content_copy, "Pasted", "XML code pasted from clipboard!");
+                    } else {
+                        Toast.makeText(this, "Clipboard is empty.", Toast.LENGTH_SHORT).show();
+                    }
+                } else {
+                    Toast.makeText(this, "Clipboard is empty.", Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
 
         btnCancel.setOnClickListener(v -> dialog.dismiss());
         btnConfirm.setOnClickListener(v -> {
@@ -200,21 +219,34 @@ public class MainActivity extends AppCompatActivity {
             }
 
             dialog.dismiss();
-            Toast.makeText(this, result.message, Toast.LENGTH_SHORT).show();
 
-            // Direct user to appropriate editor
+            // Direct user to appropriate editor with the imported XML
             Intent intent;
-            if ("layer-list".equals(result.rootTag)) {
+            String typeName;
+            boolean hasGradient = xml.contains("<gradient");
+            boolean isMultiLayer = "layer-list".equals(result.rootTag) || (result.layerList != null && result.layerList.size() > 1);
+
+            if (isMultiLayer) {
                 intent = new Intent(MainActivity.this, ThreeDEditorActivity.class);
-            } else if ("shape".equals(result.rootTag) && result.singleLayer.isGradient()) {
+                typeName = "3D / Multi-Layer XML";
+            } else if (hasGradient || ("shape".equals(result.rootTag) && result.singleLayer != null && result.singleLayer.isGradient())) {
                 intent = new Intent(MainActivity.this, GradientEditorActivity.class);
-            } else if ("selector".equals(result.rootTag)) {
-                intent = new Intent(MainActivity.this, ThreeDEditorActivity.class);
-            } else {
+                typeName = "Gradient XML";
+            } else if ("shape".equals(result.rootTag) || ("selector".equals(result.rootTag) && !hasGradient)) {
                 intent = new Intent(MainActivity.this, NormalEditorActivity.class);
+                typeName = "Normal Shape XML";
+            } else if (xml.contains("<LinearLayout") || xml.contains("<RelativeLayout") || xml.contains("<ConstraintLayout") || xml.contains("<FrameLayout")) {
+                intent = new Intent(MainActivity.this, LayoutXmlEditorActivity.class);
+                typeName = "Layout XML";
+            } else {
+                intent = new Intent(MainActivity.this, ThreeDEditorActivity.class);
+                typeName = "Custom XML";
             }
+
+            intent.putExtra("EXTRA_IMPORTED_XML", xml);
+            MorsalinToast.show(this, R.drawable.ic_content_copy, "XML Detected", "Detected " + typeName + "! Opening for review and editing...");
             startActivity(intent);
-            overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left);
+            TransitionAnimationManager.applyForward(MainActivity.this);
         });
 
         dialog.show();

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/morsalin_bg"
@@ -17,6 +18,7 @@
             android:layout_width="wrap_content"
             android:layout_height="38dp"
             android:background="@drawable/morsalin_button_bg"
+            app:backgroundTint="@null"
             android:drawableStart="@drawable/ic_arrow_back"
             android:drawablePadding="4dp"
             android:paddingHorizontal="12dp"
@@ -39,6 +41,7 @@
             android:layout_width="wrap_content"
             android:layout_height="38dp"
             android:background="@drawable/morsalin_button_bg"
+            app:backgroundTint="@null"
             android:drawableStart="@drawable/ic_refresh"
             android:drawablePadding="4dp"
             android:paddingHorizontal="12dp"
@@ -171,6 +174,7 @@
                 android:layout_marginEnd="4dp"
                 android:layout_weight="1"
                 android:background="@drawable/morsalin_button_bg"
+                app:backgroundTint="@null"
                 android:text="Edit Normal"
                 android:textColor="@color/white"
                 android:textSize="12sp"
@@ -183,6 +187,7 @@
                 android:layout_marginHorizontal="2dp"
                 android:layout_weight="1"
                 android:background="@drawable/morsalin_button_bg"
+                app:backgroundTint="@null"
                 android:text="Edit Checked"
                 android:textColor="@color/white"
                 android:textSize="12sp"
@@ -195,6 +200,7 @@
                 android:layout_marginStart="4dp"
                 android:layout_weight="1"
                 android:background="@drawable/morsalin_button_bg"
+                app:backgroundTint="@null"
                 android:text="Edit Pressed"
                 android:textColor="@color/white"
                 android:textSize="12sp"
@@ -225,83 +231,64 @@
                 android:textSize="14sp"
                 android:textStyle="bold" />
 
-            <!-- Horizontal Scroll of Layers -->
-            <HorizontalScrollView
-                android:layout_width="match_parent"
-                android:layout_height="44dp"
-                android:layout_marginTop="6dp"
-                android:scrollbars="none">
-
-                <LinearLayout
-                    android:id="@+id/layout_layer_chips"
-                    android:layout_width="wrap_content"
-                    android:layout_height="match_parent"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal" />
-            </HorizontalScrollView>
-
-            <!-- Layer Action Controls (Add, Delete, Move, Duplicate) -->
+            <!-- Row of Exactly 4 Layers (Clean matching screenshots) -->
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="36dp"
+                android:layout_height="40dp"
                 android:layout_marginTop="6dp"
                 android:orientation="horizontal">
 
                 <Button
-                    android:id="@+id/btn_add_layer"
+                    android:id="@+id/btn_layer_1"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
                     android:layout_marginEnd="3dp"
                     android:layout_weight="1"
                     android:background="@drawable/morsalin_button_bg"
-                    android:text="+ Add"
-                    android:textColor="@color/morsalin_green"
-                    android:textSize="11sp"
+                    app:backgroundTint="@null"
+                    android:text="Layer 1"
+                    android:textColor="@color/white"
+                    android:textSize="12sp"
                     android:textStyle="bold" />
 
                 <Button
-                    android:id="@+id/btn_duplicate_layer"
+                    android:id="@+id/btn_layer_2"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
                     android:layout_marginHorizontal="2dp"
                     android:layout_weight="1"
                     android:background="@drawable/morsalin_button_bg"
-                    android:text="Duplicate"
+                    app:backgroundTint="@null"
+                    android:text="Layer 2"
                     android:textColor="@color/white"
-                    android:textSize="11sp" />
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
 
                 <Button
-                    android:id="@+id/btn_move_layer_up"
+                    android:id="@+id/btn_layer_3"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
                     android:layout_marginHorizontal="2dp"
-                    android:layout_weight="0.8"
+                    android:layout_weight="1"
                     android:background="@drawable/morsalin_button_bg"
-                    android:text="▲ Up"
+                    app:backgroundTint="@null"
+                    android:text="Layer 3"
                     android:textColor="@color/white"
-                    android:textSize="11sp" />
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
 
                 <Button
-                    android:id="@+id/btn_move_layer_down"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_marginHorizontal="2dp"
-                    android:layout_weight="0.8"
-                    android:background="@drawable/morsalin_button_bg"
-                    android:text="▼ Down"
-                    android:textColor="@color/white"
-                    android:textSize="11sp" />
-
-                <Button
-                    android:id="@+id/btn_delete_layer"
+                    android:id="@+id/btn_layer_4"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
                     android:layout_marginStart="3dp"
-                    android:layout_weight="0.9"
+                    android:layout_weight="1"
                     android:background="@drawable/morsalin_button_bg"
-                    android:text="Delete"
-                    android:textColor="@color/morsalin_magenta"
-                    android:textSize="11sp" />
+                    app:backgroundTint="@null"
+                    android:text="Layer 4"
+                    android:textColor="@color/white"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
             </LinearLayout>
 
             <!-- Layer Properties Panel -->
@@ -321,71 +308,6 @@
                     android:textColor="@color/morsalin_cyan"
                     android:textSize="14sp"
                     android:textStyle="bold" />
-
-                <!-- State Status Row for Checked / Pressed -->
-                <LinearLayout
-                    android:id="@+id/layout_state_status"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:padding="6dp"
-                    android:background="@drawable/morsalin_code_bg">
-
-                    <TextView
-                        android:id="@+id/tv_state_status_label"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="State: Normal (Always Active)"
-                        android:textColor="@color/morsalin_cyan"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
-
-                    <Button
-                        android:id="@+id/btn_toggle_state_active"
-                        android:layout_width="wrap_content"
-                        android:layout_height="32dp"
-                        android:background="@drawable/morsalin_button_bg"
-                        android:paddingHorizontal="10dp"
-                        android:text="Active in XML"
-                        android:textColor="@color/white"
-                        android:textSize="10sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-
-                <!-- 2-Color vs 3-Color Mode Selector -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="36dp"
-                    android:layout_marginTop="10dp"
-                    android:orientation="horizontal">
-
-                    <Button
-                        android:id="@+id/btn_gradient_2_colors"
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_marginEnd="4dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/morsalin_button_bg"
-                        android:text="2 Colors Gradient"
-                        android:textColor="@color/white"
-                        android:textSize="11sp"
-                        android:textStyle="bold" />
-
-                    <Button
-                        android:id="@+id/btn_gradient_3_colors"
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_marginStart="4dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/morsalin_button_bg"
-                        android:text="3 Colors Gradient"
-                        android:textColor="@color/white"
-                        android:textSize="11sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
 
                 <!-- Gradient 3 Colors Row -->
                 <LinearLayout
@@ -430,6 +352,7 @@
                             android:layout_height="34dp"
                             android:layout_marginTop="4dp"
                             android:background="@drawable/morsalin_button_bg"
+                            app:backgroundTint="@null"
                             android:text="PICK COLOR"
                             android:textColor="@color/white"
                             android:textSize="9sp"
@@ -473,6 +396,7 @@
                             android:layout_height="34dp"
                             android:layout_marginTop="4dp"
                             android:background="@drawable/morsalin_button_bg"
+                            app:backgroundTint="@null"
                             android:text="PICK COLOR"
                             android:textColor="@color/white"
                             android:textSize="9sp"
@@ -515,6 +439,7 @@
                             android:layout_height="34dp"
                             android:layout_marginTop="4dp"
                             android:background="@drawable/morsalin_button_bg"
+                            app:backgroundTint="@null"
                             android:text="PICK COLOR"
                             android:textColor="@color/white"
                             android:textSize="9sp"
@@ -557,6 +482,7 @@
                         android:layout_marginEnd="4dp"
                         android:layout_weight="1"
                         android:background="@drawable/morsalin_button_bg"
+                        app:backgroundTint="@null"
                         android:text="Linear"
                         android:textColor="@color/white"
                         android:textSize="12sp"
@@ -569,6 +495,7 @@
                         android:layout_marginHorizontal="2dp"
                         android:layout_weight="1"
                         android:background="@drawable/morsalin_button_bg"
+                        app:backgroundTint="@null"
                         android:text="Radial"
                         android:textColor="@color/white"
                         android:textSize="12sp"
@@ -581,6 +508,7 @@
                         android:layout_marginStart="4dp"
                         android:layout_weight="1"
                         android:background="@drawable/morsalin_button_bg"
+                        app:backgroundTint="@null"
                         android:text="Sweep"
                         android:textColor="@color/white"
                         android:textSize="12sp"
@@ -630,6 +558,7 @@
                             android:layout_width="36dp"
                             android:layout_height="36dp"
                             android:background="@drawable/morsalin_button_bg"
+                            app:backgroundTint="@null"
                             android:text="-"
                             android:textColor="@color/white"
                             android:textSize="14sp" />
@@ -647,6 +576,7 @@
                             android:layout_width="36dp"
                             android:layout_height="36dp"
                             android:background="@drawable/morsalin_button_bg"
+                            app:backgroundTint="@null"
                             android:text="+"
                             android:textColor="@color/white"
                             android:textSize="14sp" />
@@ -702,6 +632,7 @@
                                 android:layout_width="36dp"
                                 android:layout_height="36dp"
                                 android:background="@drawable/morsalin_button_bg"
+                                app:backgroundTint="@null"
                                 android:text="-"
                                 android:textColor="@color/white" />
 
@@ -718,6 +649,7 @@
                                 android:layout_width="36dp"
                                 android:layout_height="36dp"
                                 android:background="@drawable/morsalin_button_bg"
+                                app:backgroundTint="@null"
                                 android:text="+"
                                 android:textColor="@color/white" />
                         </LinearLayout>
@@ -821,6 +753,7 @@
                         android:layout_height="42dp"
                         android:layout_marginTop="6dp"
                         android:background="@drawable/morsalin_button_bg"
+                        app:backgroundTint="@null"
                         android:text="PICK COLOR"
                         android:textColor="@color/white"
                         android:textStyle="bold" />
@@ -832,6 +765,7 @@
                     android:layout_height="42dp"
                     android:layout_marginTop="10dp"
                     android:background="@drawable/morsalin_button_bg"
+                    app:backgroundTint="@null"
                     android:text="SET CUSTOM STROKE"
                     android:textColor="@color/white"
                     android:textStyle="bold" />
@@ -842,6 +776,7 @@
                     android:layout_height="42dp"
                     android:layout_marginTop="10dp"
                     android:background="@drawable/morsalin_button_bg"
+                    app:backgroundTint="@null"
                     android:text="SET CUSTOM CORNERS"
                     android:textColor="@color/white"
                     android:textStyle="bold" />
@@ -853,6 +788,7 @@
                     android:layout_height="42dp"
                     android:layout_marginTop="10dp"
                     android:background="@drawable/morsalin_button_bg"
+                    app:backgroundTint="@null"
                     android:text="SET CUSTOM INSETS (SIZE/POS)"
                     android:textColor="@color/white"
                     android:textStyle="bold" />
@@ -924,6 +860,7 @@
                         android:layout_marginEnd="4dp"
                         android:layout_weight="1"
                         android:background="@drawable/morsalin_button_bg"
+                        app:backgroundTint="@null"
                         android:text="COPY CODE"
                         android:textColor="@color/white"
                         android:textSize="12sp"
@@ -936,6 +873,7 @@
                         android:layout_marginStart="4dp"
                         android:layout_weight="1"
                         android:background="@drawable/morsalin_button_bg"
+                        app:backgroundTint="@null"
                         android:text="SAVE HISTORY"
                         android:textColor="@color/white"
                         android:textSize="12sp"
@@ -956,6 +894,7 @@
                         android:layout_marginEnd="4dp"
                         android:layout_weight="1"
                         android:background="@drawable/morsalin_button_bg"
+                        app:backgroundTint="@null"
                         android:text="DOWNLOAD XML"
                         android:textColor="@color/white"
                         android:textSize="12sp"
@@ -968,6 +907,7 @@
                         android:layout_marginStart="4dp"
                         android:layout_weight="1"
                         android:background="@drawable/morsalin_button_bg"
+                        app:backgroundTint="@null"
                         android:text="SHARE / EXPORT"
                         android:textColor="@color/white"
                         android:textSize="12sp"

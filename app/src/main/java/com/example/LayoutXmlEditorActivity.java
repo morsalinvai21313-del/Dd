@@ -60,7 +60,12 @@ public class LayoutXmlEditorActivity extends AppCompatActivity {
         historyManager = new HistoryManager(this);
 
         initViews();
-        updatePreviewAndXml();
+        String importedXml = getIntent().getStringExtra("EXTRA_IMPORTED_XML");
+        if (importedXml != null && !importedXml.trim().isEmpty()) {
+            etGeneratedXml.setText(importedXml.trim());
+        } else {
+            updatePreviewAndXml();
+        }
     }
 
     private void initViews() {

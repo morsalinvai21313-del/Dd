@@ -27,7 +27,7 @@ public class CustomCornersDialog extends Dialog {
     private TextView tvTlVal, tvTrVal, tvBlVal, tvBrVal;
 
     public CustomCornersDialog(Context context, CornersModel initialCorners, OnCornersAppliedListener listener) {
-        super(context);
+        super(context, R.style.Theme_MyApplication_Dialog);
         this.initialCorners = initialCorners != null ? initialCorners.copy() : new CornersModel();
         this.listener = listener;
     }

@@ -55,11 +55,46 @@ public class NormalEditorActivity extends AppCompatActivity {
         historyManager = new HistoryManager(this);
 
         initBlankStates();
+        String importedXml = getIntent().getStringExtra("EXTRA_IMPORTED_XML");
+        if (importedXml != null && !importedXml.trim().isEmpty()) {
+            loadImportedXml(importedXml.trim());
+        }
         initViews();
         updateTabsSelection();
         updateStateFrameSelection();
         updateUiForCurrentState();
         updatePreviewAndXml();
+    }
+
+    private void loadImportedXml(String xml) {
+        XmlParser.ParseResult result = XmlParser.parseXml(xml);
+        if (!result.success) return;
+
+        if (result.selectorStates != null && !result.selectorStates.isEmpty()) {
+            stateMap.clear();
+            stateMap.putAll(result.selectorStates);
+            for (StateModel sm : stateMap.values()) {
+                sm.setActive(true);
+                for (LayerModel l : sm.getLayers()) {
+                    l.setGradient(false);
+                }
+            }
+        } else if (result.singleLayer != null) {
+            StateModel normal = new StateModel(StateModel.STATE_NORMAL);
+            normal.setActive(true);
+            normal.getLayers().clear();
+            result.singleLayer.setGradient(false);
+            normal.getLayers().add(result.singleLayer);
+            stateMap.put(StateModel.STATE_NORMAL, normal);
+        } else if (result.layerList != null && !result.layerList.isEmpty()) {
+            StateModel normal = new StateModel(StateModel.STATE_NORMAL);
+            normal.setActive(true);
+            normal.getLayers().clear();
+            LayerModel l = result.layerList.get(0);
+            l.setGradient(false);
+            normal.getLayers().add(l);
+            stateMap.put(StateModel.STATE_NORMAL, normal);
+        }
     }
 
     /**
@@ -299,8 +334,14 @@ public class NormalEditorActivity extends AppCompatActivity {
 
     private void updateUiForCurrentState() {
         LayerModel layer = getCurrentLayer();
-        tvBgColorHex.setText(layer.getSolidColor());
-        tvStrokeColorHex.setText(layer.getStroke().getColor());
+        boolean hasSolid = layer.getSolidColor() != null && !layer.getSolidColor().isEmpty() && !layer.getSolidColor().equals("#00000000");
+        boolean hasStroke = layer.getStroke().getWidthDp() > 0 && layer.getStroke().getColor() != null && !layer.getStroke().getColor().isEmpty() && !layer.getStroke().getColor().equals("#00000000");
+
+        tvBgColorHex.setText(hasSolid ? layer.getSolidColor() : "None");
+        tvBgColorHex.setTextColor(getColor(hasSolid ? R.color.morsalin_cyan : R.color.morsalin_text_muted));
+
+        tvStrokeColorHex.setText(hasStroke ? (layer.getStroke().getColor() + " (" + layer.getStroke().getWidthDp() + "dp)") : "None (0dp)");
+        tvStrokeColorHex.setTextColor(getColor(hasStroke ? R.color.morsalin_cyan : R.color.morsalin_text_muted));
     }
 
     private boolean isStateConfigured(StateModel sm) {

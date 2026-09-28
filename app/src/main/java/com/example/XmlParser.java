@@ -43,13 +43,16 @@ public class XmlParser {
 
             int eventType = parser.getEventType();
             LayerModel currentLayer = null;
-            String currentState = StateModel.STATE_NORMAL;
+            String currentSelectorState = StateModel.STATE_NORMAL;
+            int selectorItemDepth = -1;
+            int currentDepth = 0;
             InsetsModel currentInsets = null;
 
             while (eventType != XmlPullParser.END_DOCUMENT) {
                 String tagName = parser.getName();
 
                 if (eventType == XmlPullParser.START_TAG) {
+                    currentDepth++;
                     if (result.rootTag.isEmpty()) {
                         result.rootTag = tagName;
                     }
@@ -145,17 +148,26 @@ public class XmlParser {
                             if (dashG != null) s.setDashGapDp(parseDp(dashG));
                         }
                     } else if ("item".equals(tagName)) {
-                        // Check for selector states
                         String pressed = getAttribute(parser, "state_pressed");
                         String checked = getAttribute(parser, "state_checked");
                         String focused = getAttribute(parser, "state_focused");
+                        String selected = getAttribute(parser, "state_selected");
 
                         if ("true".equalsIgnoreCase(pressed)) {
-                            currentState = StateModel.STATE_PRESSED;
+                            currentSelectorState = StateModel.STATE_PRESSED;
+                            selectorItemDepth = currentDepth;
                         } else if ("true".equalsIgnoreCase(checked)) {
-                            currentState = StateModel.STATE_CHECKED;
+                            currentSelectorState = StateModel.STATE_CHECKED;
+                            selectorItemDepth = currentDepth;
                         } else if ("true".equalsIgnoreCase(focused)) {
-                            currentState = StateModel.STATE_FOCUSED;
+                            currentSelectorState = StateModel.STATE_FOCUSED;
+                            selectorItemDepth = currentDepth;
+                        } else if ("true".equalsIgnoreCase(selected)) {
+                            currentSelectorState = StateModel.STATE_SELECTED;
+                            selectorItemDepth = currentDepth;
+                        } else if (pressed == null && checked == null && focused == null && selected == null && selectorItemDepth == -1) {
+                            currentSelectorState = StateModel.STATE_NORMAL;
+                            selectorItemDepth = currentDepth;
                         }
 
                         // Check insets
@@ -180,21 +192,26 @@ public class XmlParser {
                                 currentInsets = null;
                             }
                             result.singleLayer = currentLayer.copy();
-                            result.layerList.add(currentLayer);
+                            result.layerList.add(currentLayer.copy());
 
-                            StateModel state = result.selectorStates.get(currentState);
+                            StateModel state = result.selectorStates.get(currentSelectorState);
                             if (state == null) {
-                                state = new StateModel(currentState);
+                                state = new StateModel(currentSelectorState);
+                                state.setActive(true);
                                 state.getLayers().clear();
-                                result.selectorStates.put(currentState, state);
+                                result.selectorStates.put(currentSelectorState, state);
                             }
                             state.getLayers().add(currentLayer);
                             currentLayer = null;
                         }
                     } else if ("item".equals(tagName)) {
-                        currentState = StateModel.STATE_NORMAL;
+                        if (currentDepth == selectorItemDepth) {
+                            currentSelectorState = StateModel.STATE_NORMAL;
+                            selectorItemDepth = -1;
+                        }
                         currentInsets = null;
                     }
+                    currentDepth--;
                 }
 
                 eventType = parser.next();

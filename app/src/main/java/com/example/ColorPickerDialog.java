@@ -37,13 +37,13 @@ public class ColorPickerDialog extends Dialog {
     };
 
     public ColorPickerDialog(Context context, String initialHex, OnColorSelectedListener listener) {
-        super(context);
+        super(context, R.style.Theme_MyApplication_Dialog);
         this.initialHex = initialHex != null ? initialHex : "#00FFFF";
         this.listener = listener;
     }
 
     public ColorPickerDialog(Context context, String initialHex, OnColorSelectedListener liveListener, OnColorSelectedListener finalListener) {
-        super(context);
+        super(context, R.style.Theme_MyApplication_Dialog);
         this.initialHex = initialHex != null ? initialHex : "#00FFFF";
         this.liveListener = liveListener;
         this.listener = finalListener;
