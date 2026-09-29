@@ -5,6 +5,7 @@ import com.android.modding.tools.dialogs.ColorPickerDialog;
 import com.android.modding.tools.dialogs.MorsalinDialogHelper;
 import com.android.modding.tools.helpers.FileExporter;
 import com.android.modding.tools.helpers.GeneratedPackageExporter;
+import com.android.modding.tools.helpers.GlobalTouchParticleManager;
 import com.android.modding.tools.helpers.HistoryManager;
 import com.android.modding.tools.helpers.MorsalinDexGenerator;
 import com.android.modding.tools.helpers.MorsalinToast;
@@ -113,6 +114,8 @@ public class AdvancedDialogMakerActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_advanced_dialog_maker);
+
+        GlobalTouchParticleManager.attach(this);
 
         historyManager = new HistoryManager(this);
 

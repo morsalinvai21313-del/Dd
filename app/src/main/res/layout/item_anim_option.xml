@@ -17,58 +17,49 @@
         android:id="@+id/rb_anim_select"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:buttonTint="@color/morsalin_cyan"
+        android:buttonTint="@color/white"
         android:clickable="false"
         android:focusable="false" />
 
-    <!-- Name, Badge, and Description -->
+    <!-- Name and Badge -->
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="6dp"
         android:layout_weight="1"
-        android:orientation="vertical">
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
 
-        <LinearLayout
-            android:layout_width="match_parent"
+        <TextView
+            android:id="@+id/tv_anim_name"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:singleLine="true"
+            android:text="1. Slide Horizontal (Classic)"
+            android:textColor="@color/white"
+            android:textSize="13.5sp"
+            android:textStyle="bold" />
 
-            <TextView
-                android:id="@+id/tv_anim_name"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:ellipsize="end"
-                android:singleLine="true"
-                android:text="1. Slide Horizontal (Classic)"
-                android:textColor="@color/white"
-                android:textSize="13.5sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tv_anim_category_badge"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:background="@drawable/morsalin_code_bg"
-                android:paddingHorizontal="6dp"
-                android:paddingVertical="2dp"
-                android:text="CYBER"
-                android:textColor="@color/morsalin_cyan"
-                android:textSize="9sp"
-                android:textStyle="bold" />
-        </LinearLayout>
+        <TextView
+            android:id="@+id/tv_anim_category_badge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:background="@drawable/morsalin_code_bg"
+            android:paddingHorizontal="6dp"
+            android:paddingVertical="2dp"
+            android:text="CYBER"
+            android:textColor="@color/white"
+            android:textSize="9.5sp"
+            android:textStyle="bold" />
 
         <TextView
             android:id="@+id/tv_anim_desc"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
-            android:text="Smooth glide from right with slide back to left"
-            android:textColor="@color/morsalin_text_muted"
-            android:textSize="11.5sp" />
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:visibility="gone" />
     </LinearLayout>
 
     <!-- Optional Delete Button for user-created custom animations -->
@@ -83,7 +74,7 @@
         android:padding="0dp"
         android:text="✕"
         android:textAllCaps="false"
-        android:textColor="@color/morsalin_magenta"
+        android:textColor="@color/white"
         android:textSize="12sp"
         android:textStyle="bold"
         android:visibility="gone" />
@@ -102,7 +93,7 @@
         android:paddingVertical="0dp"
         android:text="▶ Test"
         android:textAllCaps="false"
-        android:textColor="@color/morsalin_cyan"
+        android:textColor="@color/white"
         android:textSize="11sp"
         android:textStyle="bold" />
 </LinearLayout>

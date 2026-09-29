@@ -37,7 +37,7 @@
             android:gravity="center"
             android:singleLine="true"
             android:text="Settings"
-            android:textColor="@color/morsalin_cyan"
+            android:textColor="@color/white"
             android:textSize="19sp"
             android:textStyle="bold" />
 
@@ -63,12 +63,25 @@
             android:paddingTop="8dp"
             android:paddingBottom="28dp">
 
+            <!-- ============================================== -->
+            <!-- CATEGORY 1: SCREEN & MOTION ANIMATIONS          -->
+            <!-- ============================================== -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:layout_marginBottom="4dp"
+                android:text="🎬 SCREEN &amp; MOTION TRANSITIONS"
+                android:textColor="@color/white"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
             <!-- Button 1: Screen Transition Animations -->
             <LinearLayout
                 android:id="@+id/card_menu_transitions"
                 android:layout_width="match_parent"
                 android:layout_height="52dp"
-                android:layout_marginTop="6dp"
+                android:layout_marginTop="4dp"
                 android:background="@drawable/morsalin_button_bg"
                 android:clickable="true"
                 android:focusable="true"
@@ -80,7 +93,7 @@
                     android:layout_width="22dp"
                     android:layout_height="22dp"
                     android:src="@drawable/ic_settings_anim"
-                    android:tint="@color/morsalin_cyan" />
+                    android:tint="@color/white" />
 
                 <TextView
                     android:layout_width="0dp"
@@ -89,8 +102,8 @@
                     android:layout_weight="1"
                     android:ellipsize="end"
                     android:singleLine="true"
-                    android:text="Transition Animations"
-                    android:textColor="@color/morsalin_cyan"
+                    android:text="Screen Transitions"
+                    android:textColor="@color/white"
                     android:textSize="15sp"
                     android:textStyle="bold" />
 
@@ -115,7 +128,7 @@
                 android:id="@+id/card_menu_converter_anims"
                 android:layout_width="match_parent"
                 android:layout_height="52dp"
-                android:layout_marginTop="10dp"
+                android:layout_marginTop="8dp"
                 android:background="@drawable/morsalin_button_bg"
                 android:clickable="true"
                 android:focusable="true"
@@ -127,7 +140,7 @@
                     android:layout_width="22dp"
                     android:layout_height="22dp"
                     android:src="@drawable/ic_code_convert"
-                    android:tint="@color/morsalin_magenta" />
+                    android:tint="@color/white" />
 
                 <TextView
                     android:layout_width="0dp"
@@ -136,8 +149,8 @@
                     android:layout_weight="1"
                     android:ellipsize="end"
                     android:singleLine="true"
-                    android:text="Conversion Animations"
-                    android:textColor="@color/morsalin_magenta"
+                    android:text="Conversion Visual Shaders"
+                    android:textColor="@color/white"
                     android:textSize="15sp"
                     android:textStyle="bold" />
 
@@ -157,12 +170,12 @@
                     android:textStyle="bold" />
             </LinearLayout>
 
-            <!-- Button 3: Animation Speed -->
+            <!-- Button 3: Master Animation Speed -->
             <LinearLayout
                 android:id="@+id/card_menu_converter_speed"
                 android:layout_width="match_parent"
                 android:layout_height="52dp"
-                android:layout_marginTop="10dp"
+                android:layout_marginTop="8dp"
                 android:background="@drawable/morsalin_button_bg"
                 android:clickable="true"
                 android:focusable="true"
@@ -174,7 +187,7 @@
                     android:layout_width="22dp"
                     android:layout_height="22dp"
                     android:src="@drawable/ic_refresh"
-                    android:tint="@color/morsalin_green" />
+                    android:tint="@color/white" />
 
                 <TextView
                     android:layout_width="0dp"
@@ -183,7 +196,7 @@
                     android:layout_weight="1"
                     android:ellipsize="end"
                     android:singleLine="true"
-                    android:text="Animation Speed"
+                    android:text="Master Animation Speed"
                     android:textColor="@color/white"
                     android:textSize="15sp"
                     android:textStyle="bold" />
@@ -197,17 +210,345 @@
                     android:paddingVertical="4dp"
                     android:singleLine="true"
                     android:text="Normal"
-                    android:textColor="@color/morsalin_green"
+                    android:textColor="@color/white"
                     android:textSize="11.5sp"
                     android:textStyle="bold" />
             </LinearLayout>
 
-            <!-- Button 4: Code & XML Indentation -->
+            <!-- Button 4: Staggered Screen Entrance Motion -->
+            <LinearLayout
+                android:id="@+id/card_menu_staggered_entrance"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/morsalin_button_bg"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="14dp">
+
+                <ImageView
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:src="@drawable/ic_settings_anim"
+                    android:tint="@color/white" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:singleLine="true"
+                    android:text="Card Staggered Entrance"
+                    android:textColor="@color/white"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tv_menu_staggered_entrance"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/morsalin_code_bg"
+                    android:ellipsize="end"
+                    android:maxWidth="130dp"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="4dp"
+                    android:singleLine="true"
+                    android:text="Cascade ›"
+                    android:textColor="@color/white"
+                    android:textSize="11.5sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- ============================================== -->
+            <!-- CATEGORY 2: LIVE VISUAL & INTERACTIVE FX       -->
+            <!-- ============================================== -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:layout_marginBottom="4dp"
+                android:text="✨ LIVE INTERACTIVE &amp; VISUAL FX"
+                android:textColor="@color/white"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <!-- Button 5: Touch Particle Effect -->
+            <LinearLayout
+                android:id="@+id/card_menu_touch_particles"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="4dp"
+                android:background="@drawable/morsalin_button_bg"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="14dp">
+
+                <ImageView
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:src="@drawable/ic_settings_anim"
+                    android:tint="@color/white" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:singleLine="true"
+                    android:text="Touch Tap Particle Bursts"
+                    android:textColor="@color/white"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tv_menu_touch_particles"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/morsalin_code_bg"
+                    android:ellipsize="end"
+                    android:maxWidth="130dp"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="4dp"
+                    android:singleLine="true"
+                    android:text="15 Styles ›"
+                    android:textColor="@color/white"
+                    android:textSize="11.5sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- Button 6: Button Press Micro-Interactions -->
+            <LinearLayout
+                android:id="@+id/card_menu_button_press"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/morsalin_button_bg"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="14dp">
+
+                <ImageView
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:src="@drawable/ic_refresh"
+                    android:tint="@color/white" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:singleLine="true"
+                    android:text="Button Click Micro-Interactions"
+                    android:textColor="@color/white"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tv_menu_button_press"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/morsalin_code_bg"
+                    android:ellipsize="end"
+                    android:maxWidth="130dp"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="4dp"
+                    android:singleLine="true"
+                    android:text="Spring ›"
+                    android:textColor="@color/white"
+                    android:textSize="11.5sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- Button 7: Ambient Live Background FX -->
+            <LinearLayout
+                android:id="@+id/card_menu_ambient_bg"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/morsalin_button_bg"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="14dp">
+
+                <ImageView
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:src="@drawable/ic_settings_anim"
+                    android:tint="@color/white" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:singleLine="true"
+                    android:text="Ambient Live Background FX"
+                    android:textColor="@color/white"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tv_menu_ambient_bg"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/morsalin_code_bg"
+                    android:ellipsize="end"
+                    android:maxWidth="130dp"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="4dp"
+                    android:singleLine="true"
+                    android:text="Starfield ›"
+                    android:textColor="@color/white"
+                    android:textSize="11.5sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- Button 8: Pulsing Neon Glow Border -->
+            <LinearLayout
+                android:id="@+id/card_menu_ambient_glow"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/morsalin_button_bg"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="14dp">
+
+                <ImageView
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:src="@drawable/ic_about_dev"
+                    android:tint="@color/white" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:singleLine="true"
+                    android:text="Pulsing Neon Glow Border"
+                    android:textColor="@color/white"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tv_menu_ambient_glow"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/morsalin_code_bg"
+                    android:ellipsize="end"
+                    android:maxWidth="130dp"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="4dp"
+                    android:singleLine="true"
+                    android:text="Cyber Neon ›"
+                    android:textColor="@color/white"
+                    android:textSize="11.5sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- Button 9: Typing & Text Animations -->
+            <LinearLayout
+                android:id="@+id/card_menu_typing_anim"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/morsalin_button_bg"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="14dp">
+
+                <ImageView
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:src="@drawable/ic_code_convert"
+                    android:tint="@color/white" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:singleLine="true"
+                    android:text="Typing &amp; Text Animations"
+                    android:textColor="@color/white"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tv_menu_typing_anim"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/morsalin_code_bg"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="4dp"
+                    android:singleLine="true"
+                    android:text="ON ›"
+                    android:textColor="@color/white"
+                    android:textSize="11.5sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- Interactive Touch Particle Test Card -->
+            <LinearLayout
+                android:id="@+id/card_touch_playground"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/morsalin_preview_frame"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:paddingHorizontal="16dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="✨ Tap Here to Test Touch &amp; Click FX"
+                    android:textColor="@color/white"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- ============================================== -->
+            <!-- CATEGORY 3: CODE & SYSTEM SETTINGS             -->
+            <!-- ============================================== -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:layout_marginBottom="4dp"
+                android:text="🛠️ CODE &amp; WORKSPACE CONFIG"
+                android:textColor="@color/white"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <!-- Button 10: Code & XML Indentation -->
             <LinearLayout
                 android:id="@+id/card_menu_xml_indent"
                 android:layout_width="match_parent"
                 android:layout_height="52dp"
-                android:layout_marginTop="10dp"
+                android:layout_marginTop="4dp"
                 android:background="@drawable/morsalin_button_bg"
                 android:clickable="true"
                 android:focusable="true"
@@ -219,7 +560,7 @@
                     android:layout_width="22dp"
                     android:layout_height="22dp"
                     android:src="@drawable/ic_cat_layout"
-                    android:tint="@color/morsalin_cyan" />
+                    android:tint="@color/white" />
 
                 <TextView
                     android:layout_width="0dp"
@@ -242,139 +583,17 @@
                     android:paddingVertical="4dp"
                     android:singleLine="true"
                     android:text="4 Spaces"
-                    android:textColor="@color/morsalin_cyan"
+                    android:textColor="@color/white"
                     android:textSize="11.5sp"
                     android:textStyle="bold" />
             </LinearLayout>
 
-            <!-- Button 5: Touch Particle Animations (10 Styles + None) -->
-            <LinearLayout
-                android:id="@+id/card_menu_touch_particles"
-                android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:layout_marginTop="10dp"
-                android:background="@drawable/morsalin_button_bg"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingHorizontal="14dp">
-
-                <ImageView
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
-                    android:src="@drawable/ic_settings_anim"
-                    android:tint="@color/morsalin_cyan" />
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
-                    android:layout_weight="1"
-                    android:ellipsize="end"
-                    android:singleLine="true"
-                    android:text="Touch Particle Effect"
-                    android:textColor="@color/morsalin_cyan"
-                    android:textSize="15sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/tv_menu_touch_particles"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:background="@drawable/morsalin_code_bg"
-                    android:ellipsize="end"
-                    android:maxWidth="130dp"
-                    android:paddingHorizontal="10dp"
-                    android:paddingVertical="4dp"
-                    android:singleLine="true"
-                    android:text="10 Styles ›"
-                    android:textColor="@color/morsalin_green"
-                    android:textSize="11.5sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
-
-            <!-- Button 6: Typing & Text Animations -->
-            <LinearLayout
-                android:id="@+id/card_menu_typing_anim"
-                android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:layout_marginTop="10dp"
-                android:background="@drawable/morsalin_button_bg"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingHorizontal="14dp">
-
-                <ImageView
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
-                    android:src="@drawable/ic_code_convert"
-                    android:tint="@color/morsalin_magenta" />
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
-                    android:layout_weight="1"
-                    android:ellipsize="end"
-                    android:singleLine="true"
-                    android:text="Typing &amp; Text Animations"
-                    android:textColor="@color/morsalin_magenta"
-                    android:textSize="15sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/tv_menu_typing_anim"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:background="@drawable/morsalin_code_bg"
-                    android:paddingHorizontal="10dp"
-                    android:paddingVertical="4dp"
-                    android:singleLine="true"
-                    android:text="ON (Typewriter) ›"
-                    android:textColor="@color/morsalin_magenta"
-                    android:textSize="11.5sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
-
-            <!-- Interactive Touch Particle Test Card -->
-            <LinearLayout
-                android:id="@+id/card_touch_playground"
-                android:layout_width="match_parent"
-                android:layout_height="72dp"
-                android:layout_marginTop="10dp"
-                android:background="@drawable/morsalin_preview_frame"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center"
-                android:orientation="vertical"
-                android:paddingHorizontal="16dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="✨ Tap Here to Test Touch Particles"
-                    android:textColor="@color/morsalin_green"
-                    android:textSize="13.5sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp"
-                    android:text="এখানে টাচ করে কণা ছড়ানো এনিমেশন পরীক্ষা করুন"
-                    android:textColor="@color/morsalin_text_secondary"
-                    android:textSize="11sp" />
-            </LinearLayout>
-
-            <!-- Button 7: Reset Default Settings -->
+            <!-- Button 11: Reset Default Settings -->
             <LinearLayout
                 android:id="@+id/card_menu_reset_defaults"
                 android:layout_width="match_parent"
                 android:layout_height="52dp"
-                android:layout_marginTop="10dp"
+                android:layout_marginTop="8dp"
                 android:background="@drawable/morsalin_button_bg"
                 android:clickable="true"
                 android:focusable="true"
@@ -395,7 +614,7 @@
                     android:layout_weight="1"
                     android:ellipsize="end"
                     android:singleLine="true"
-                    android:text="Reset Default Settings"
+                    android:text="Reset All Settings to Default"
                     android:textColor="@color/white"
                     android:textSize="15sp"
                     android:textStyle="bold" />
@@ -408,17 +627,30 @@
                     android:paddingVertical="4dp"
                     android:singleLine="true"
                     android:text="Reset"
-                    android:textColor="#CCFFFFFF"
+                    android:textColor="@color/white"
                     android:textSize="11.5sp"
                     android:textStyle="bold" />
             </LinearLayout>
 
-            <!-- Button 6: About Developer (NEW!) -->
+            <!-- ============================================== -->
+            <!-- CATEGORY 4: DEVELOPER & COMMUNITY CREDITS      -->
+            <!-- ============================================== -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:layout_marginBottom="4dp"
+                android:text="👤 DEVELOPER &amp; CREDITS"
+                android:textColor="@color/white"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <!-- Button 12: About Developer -->
             <LinearLayout
                 android:id="@+id/card_menu_about_developer"
                 android:layout_width="match_parent"
                 android:layout_height="52dp"
-                android:layout_marginTop="10dp"
+                android:layout_marginTop="4dp"
                 android:background="@drawable/morsalin_button_bg"
                 android:clickable="true"
                 android:focusable="true"
@@ -430,7 +662,7 @@
                     android:layout_width="22dp"
                     android:layout_height="22dp"
                     android:src="@drawable/ic_about_dev"
-                    android:tint="@color/morsalin_cyan" />
+                    android:tint="@color/white" />
 
                 <TextView
                     android:layout_width="0dp"
@@ -440,7 +672,7 @@
                     android:ellipsize="end"
                     android:singleLine="true"
                     android:text="About Developer"
-                    android:textColor="@color/morsalin_cyan"
+                    android:textColor="@color/white"
                     android:textSize="15sp"
                     android:textStyle="bold" />
 
@@ -452,7 +684,7 @@
                     android:paddingVertical="4dp"
                     android:singleLine="true"
                     android:text="Open ›"
-                    android:textColor="@color/morsalin_cyan"
+                    android:textColor="@color/white"
                     android:textSize="11.5sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -492,7 +724,7 @@
                     android:layout_height="wrap_content"
                     android:singleLine="true"
                     android:text="Active: 1. Slide Horizontal (Classic)"
-                    android:textColor="@color/morsalin_green"
+                    android:textColor="@color/white"
                     android:textSize="13sp"
                     android:textStyle="bold" />
 
@@ -515,7 +747,7 @@
                         android:singleLine="true"
                         android:text="✓ Selected"
                         android:textAllCaps="false"
-                        android:textColor="@color/morsalin_cyan"
+                        android:textColor="@color/white"
                         android:textSize="11sp"
                         android:textStyle="bold" />
 
@@ -568,7 +800,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="🎛️ Custom Screen Transition Builder"
-                    android:textColor="@color/morsalin_magenta"
+                    android:textColor="@color/white"
                     android:textSize="13.5sp"
                     android:textStyle="bold" />
 
@@ -606,7 +838,7 @@
                         android:singleLine="true"
                         android:text="Enter: Cyber Glitch"
                         android:textAllCaps="false"
-                        android:textColor="@color/morsalin_cyan"
+                        android:textColor="@color/white"
                         android:textSize="11sp"
                         android:textStyle="bold" />
 
@@ -624,7 +856,7 @@
                         android:singleLine="true"
                         android:text="Back: Hologram Beam"
                         android:textAllCaps="false"
-                        android:textColor="@color/morsalin_green"
+                        android:textColor="@color/white"
                         android:textSize="11sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -639,7 +871,7 @@
                     android:includeFontPadding="false"
                     android:text="➕ Add &amp; Apply Custom Transition"
                     android:textAllCaps="false"
-                    android:textColor="@color/morsalin_cyan"
+                    android:textColor="@color/white"
                     android:textSize="12sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -664,7 +896,7 @@
                     android:singleLine="true"
                     android:text="✓ All"
                     android:textAllCaps="false"
-                    android:textColor="@color/morsalin_cyan"
+                    android:textColor="@color/white"
                     android:textSize="11sp"
                     android:textStyle="bold" />
 
@@ -771,7 +1003,7 @@
                         android:ellipsize="end"
                         android:singleLine="true"
                         android:text="🎬 1. Quantum Core Reactor"
-                        android:textColor="@color/morsalin_cyan"
+                        android:textColor="@color/white"
                         android:textSize="13.5sp"
                         android:textStyle="bold" />
 
@@ -783,7 +1015,7 @@
                         android:paddingHorizontal="8dp"
                         android:paddingVertical="3dp"
                         android:text="LIVE 60FPS"
-                        android:textColor="@color/morsalin_green"
+                        android:textColor="@color/white"
                         android:textSize="10sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -815,7 +1047,7 @@
                         android:singleLine="true"
                         android:text="▶ Replay 0→100%"
                         android:textAllCaps="false"
-                        android:textColor="@color/morsalin_cyan"
+                        android:textColor="@color/white"
                         android:textSize="11sp"
                         android:textStyle="bold" />
 
@@ -849,7 +1081,7 @@
                         android:singleLine="true"
                         android:text="⚡ Speed: Normal"
                         android:textAllCaps="false"
-                        android:textColor="@color/morsalin_green"
+                        android:textColor="@color/white"
                         android:textSize="11sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -874,7 +1106,7 @@
                         android:singleLine="true"
                         android:text="✓ Fixed Style"
                         android:textAllCaps="false"
-                        android:textColor="@color/morsalin_cyan"
+                        android:textColor="@color/white"
                         android:textSize="10.5sp"
                         android:textStyle="bold" />
 
@@ -927,7 +1159,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="🎨 Custom Conversion Animation Builder"
-                    android:textColor="@color/morsalin_magenta"
+                    android:textColor="@color/white"
                     android:textSize="13.5sp"
                     android:textStyle="bold" />
 
@@ -965,7 +1197,7 @@
                         android:singleLine="true"
                         android:text="Engine: Matrix Breach"
                         android:textAllCaps="false"
-                        android:textColor="@color/morsalin_cyan"
+                        android:textColor="@color/white"
                         android:textSize="11sp"
                         android:textStyle="bold" />
 
@@ -983,7 +1215,7 @@
                         android:singleLine="true"
                         android:text="Theme: Cyber Cyan"
                         android:textAllCaps="false"
-                        android:textColor="@color/morsalin_green"
+                        android:textColor="@color/white"
                         android:textSize="11sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -1007,7 +1239,7 @@
                         android:singleLine="true"
                         android:text="🔥 Overdrive FX: ON"
                         android:textAllCaps="false"
-                        android:textColor="@color/morsalin_magenta"
+                        android:textColor="@color/white"
                         android:textSize="11sp"
                         android:textStyle="bold" />
 
@@ -1024,7 +1256,7 @@
                         android:singleLine="true"
                         android:text="➕ Add &amp; Activate"
                         android:textAllCaps="false"
-                        android:textColor="@color/morsalin_cyan"
+                        android:textColor="@color/white"
                         android:textSize="11.5sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -1050,7 +1282,7 @@
                     android:singleLine="true"
                     android:text="✓ All (17)"
                     android:textAllCaps="false"
-                    android:textColor="@color/morsalin_cyan"
+                    android:textColor="@color/white"
                     android:textSize="11sp"
                     android:textStyle="bold" />
 
@@ -1162,7 +1394,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
                         android:text="Sanny"
-                        android:textColor="#00F5D4"
+                        android:textColor="@color/white"
                         android:textSize="18sp"
                         android:textStyle="bold" />
 
@@ -1173,7 +1405,7 @@
                         android:gravity="center"
                         android:lineSpacingExtra="2dp"
                         android:text="Program Creator,\nDeveloper,\nDesigner &amp; Modder"
-                        android:textColor="#B2DFDB"
+                        android:textColor="@color/white"
                         android:textSize="12sp" />
                 </LinearLayout>
 
@@ -1198,7 +1430,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
                         android:text="Morsalin"
-                        android:textColor="#00F5D4"
+                        android:textColor="@color/white"
                         android:textSize="18sp"
                         android:textStyle="bold" />
 
@@ -1209,7 +1441,7 @@
                         android:gravity="center"
                         android:lineSpacingExtra="2dp"
                         android:text="Student\nGraphic designer,\nApp Modder"
-                        android:textColor="#B2DFDB"
+                        android:textColor="@color/white"
                         android:textSize="12sp" />
                 </LinearLayout>
             </LinearLayout>
@@ -1244,7 +1476,7 @@
                 android:layout_height="1.5dp"
                 android:layout_marginTop="14dp"
                 android:layout_marginBottom="10dp"
-                android:background="#00F5D4" />
+                android:background="#33FFFFFF" />
 
             <!-- ROW 3: 4 Full-Width Social Media Link Buttons Matching Screenshot 2 -->
             <Button
@@ -1309,7 +1541,7 @@
                 android:layout_marginTop="14dp"
                 android:gravity="center"
                 android:text="This Tools By Morsalin"
-                android:textColor="#00F5D4"
+                android:textColor="@color/white"
                 android:textSize="16sp"
                 android:textStyle="bold" />
 

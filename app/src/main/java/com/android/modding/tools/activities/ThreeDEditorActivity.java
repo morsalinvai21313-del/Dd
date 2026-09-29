@@ -82,6 +82,8 @@ public class ThreeDEditorActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_3d_editor);
 
+        GlobalTouchParticleManager.attach(this);
+
         historyManager = new HistoryManager(this);
 
         initBlank3dStates();
@@ -227,6 +229,12 @@ public class ThreeDEditorActivity extends AppCompatActivity {
         updateStateFrameSelection();
         updateUiForActiveLayer();
         updatePreviewAndXml();
+    }
+
+    @Override
+    public void onBackPressed() {
+        super.onBackPressed();
+        TransitionAnimationManager.applyBackward(this);
     }
 
     private void initViews() {

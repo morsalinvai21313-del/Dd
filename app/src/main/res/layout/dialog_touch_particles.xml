@@ -4,7 +4,7 @@
     android:layout_height="wrap_content"
     android:background="@drawable/dialog_neon_card_bg"
     android:orientation="vertical"
-    android:padding="18dp">
+    android:padding="16dp">
 
     <!-- Header -->
     <LinearLayout
@@ -14,41 +14,27 @@
         android:orientation="horizontal">
 
         <ImageView
-            android:layout_width="26dp"
-            android:layout_height="26dp"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
             android:src="@drawable/ic_settings_anim"
-            android:tint="@color/morsalin_cyan" />
+            android:tint="@color/white" />
 
-        <LinearLayout
+        <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="10dp"
             android:layout_weight="1"
-            android:orientation="vertical">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Touch Particle Animation"
-                android:textColor="@color/morsalin_cyan"
-                android:textSize="17sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:text="Ultra-Dense Mini Particles • অতি ঘন ও নিখুঁত কণা"
-                android:textColor="@color/morsalin_green"
-                android:textSize="11.5sp" />
-        </LinearLayout>
+            android:text="Touch Particle Animations"
+            android:textColor="@color/white"
+            android:textSize="16.5sp"
+            android:textStyle="bold" />
     </LinearLayout>
 
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:layout_marginVertical="12dp"
-        android:background="@color/morsalin_cyan" />
+        android:layout_marginVertical="10dp"
+        android:background="#33FFFFFF" />
 
     <!-- Scrollable list of styles -->
     <ScrollView
@@ -68,9 +54,9 @@
         android:id="@+id/btn_close_particle_dialog"
         android:layout_width="match_parent"
         android:layout_height="44dp"
-        android:layout_marginTop="12dp"
+        android:layout_marginTop="10dp"
         android:background="@drawable/morsalin_button_bg"
-        android:text="Close / বন্ধ করুন"
+        android:text="Close"
         android:textAllCaps="false"
         android:textColor="@color/white"
         android:textSize="13sp"

@@ -60,29 +60,44 @@ public class GlobalTouchParticleManager {
                 if (decor.getChildAt(i) instanceof TouchParticleOverlayView) {
                     TouchParticleOverlayView existing = (TouchParticleOverlayView) decor.getChildAt(i);
                     existing.setStyle(getSavedStyle(activity));
+                    existing.setAmbientStyle(AmbientBackgroundAnimationManager.getSavedStyle(activity));
                     return existing;
                 }
             }
 
             final TouchParticleOverlayView overlay = new TouchParticleOverlayView(activity);
             overlay.setStyle(getSavedStyle(activity));
+            overlay.setAmbientStyle(AmbientBackgroundAnimationManager.getSavedStyle(activity));
             FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.MATCH_PARENT
             );
             decor.addView(overlay, lp);
 
-            // Wrap window callback to detect touches cleanly
+            // Apply universal screen transitions, scroll transitions and typing text
+            try {
+                TransitionAnimationManager.applyForward(activity);
+                UniversalMotionTransitionHelper.attach(activity);
+                MorsalinTypingTextHelper.applyUniversalTextAnimation(activity);
+            } catch (Throwable ignored) {}
+
+            // Wrap window callback to detect touches and micro-interactions cleanly
             final Window window = activity.getWindow();
             final Window.Callback originalCallback = window.getCallback();
             window.setCallback(new WindowCallbackWrapper(originalCallback) {
                 @Override
                 public boolean dispatchTouchEvent(MotionEvent event) {
-                    if (event != null && (event.getAction() == MotionEvent.ACTION_DOWN || event.getAction() == MotionEvent.ACTION_POINTER_DOWN)) {
-                        int current = getSavedStyle(activity);
-                        overlay.setStyle(current);
-                        if (current != TouchParticleOverlayView.STYLE_NONE) {
-                            overlay.spawnBurst(event.getX(), event.getY());
+                    if (event != null) {
+                        int action = event.getAction();
+                        if (action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_POINTER_DOWN) {
+                            int current = getSavedStyle(activity);
+                            overlay.setStyle(current);
+                            if (current != TouchParticleOverlayView.STYLE_NONE) {
+                                overlay.spawnBurst(event.getX(), event.getY());
+                            }
+                            ButtonPressAnimationHelper.handleTouchDown(activity, event.getRawX(), event.getRawY());
+                        } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+                            ButtonPressAnimationHelper.handleTouchUp();
                         }
                     }
                     return super.dispatchTouchEvent(event);
@@ -92,6 +107,14 @@ public class GlobalTouchParticleManager {
             return overlay;
         } catch (Throwable ignored) {
             return null;
+        }
+    }
+
+    public static void refreshAll(Activity activity) {
+        TouchParticleOverlayView overlay = getOverlay(activity);
+        if (overlay != null) {
+            overlay.setStyle(getSavedStyle(activity));
+            overlay.setAmbientStyle(AmbientBackgroundAnimationManager.getSavedStyle(activity));
         }
     }
 }

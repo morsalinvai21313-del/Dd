@@ -31,6 +31,7 @@ import com.android.modding.tools.generators.JavaKotlinConverterEngine.Conversion
 import com.android.modding.tools.generators.JavaKotlinConverterEngine.Direction;
 import com.android.modding.tools.helpers.CodeConversionHistoryManager;
 import com.android.modding.tools.helpers.ConversionAnimationView;
+import com.android.modding.tools.helpers.GlobalTouchParticleManager;
 import com.android.modding.tools.helpers.MorsalinToast;
 import com.android.modding.tools.helpers.SyntaxHighlighter;
 import com.android.modding.tools.helpers.TransitionAnimationManager;
@@ -143,6 +144,8 @@ public class JavaKotlinConverterActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_java_kotlin_converter);
+
+        GlobalTouchParticleManager.attach(this);
 
         bindViews();
         setupEditors();

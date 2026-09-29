@@ -60,6 +60,8 @@ public class PresetsActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_presets);
 
+        GlobalTouchParticleManager.attach(this);
+
         findViewById(R.id.btn_back).setOnClickListener(v -> {
             finish();
             TransitionAnimationManager.applyBackward(this);

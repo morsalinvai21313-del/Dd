@@ -39,11 +39,18 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        // Attach global touch particles (10 styles + None)
+        // Attach global touch particles and ambient background
         GlobalTouchParticleManager.attach(this);
 
         tvMainAppTitle = findViewById(R.id.tv_main_app_title);
         playHeaderTypingAnimation();
+        AmbientGlowAnimationHelper.attachPulseToView(tvMainAppTitle, this);
+
+        // Staggered entrance animation for category cards
+        View cardContainer = findViewById(R.id.layout_main_cards);
+        if (cardContainer instanceof android.view.ViewGroup) {
+            StaggeredEntranceAnimationHelper.animateContainer((android.view.ViewGroup) cardContainer, this);
+        }
 
         initClickListeners();
     }

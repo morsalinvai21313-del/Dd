@@ -5,6 +5,7 @@ import com.android.modding.tools.dialogs.ColorPickerDialog;
 import com.android.modding.tools.dialogs.MorsalinDialogHelper;
 import com.android.modding.tools.helpers.FileExporter;
 import com.android.modding.tools.helpers.GeneratedPackageExporter;
+import com.android.modding.tools.helpers.GlobalTouchParticleManager;
 import com.android.modding.tools.helpers.HistoryManager;
 import com.android.modding.tools.helpers.MorsalinDexGenerator;
 import com.android.modding.tools.helpers.MorsalinToast;
@@ -101,6 +102,8 @@ public class NotificationDesignerActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_notification_designer);
+
+        GlobalTouchParticleManager.attach(this);
 
         historyManager = new HistoryManager(this);
 

@@ -5,6 +5,7 @@ import com.android.modding.tools.dialogs.MorsalinDialogHelper;
 import com.android.modding.tools.helpers.ConversionAnimationView;
 import com.android.modding.tools.helpers.FileExporter;
 import com.android.modding.tools.helpers.GeneratedPackageExporter;
+import com.android.modding.tools.helpers.GlobalTouchParticleManager;
 import com.android.modding.tools.helpers.HistoryManager;
 import com.android.modding.tools.helpers.MorsalinDexGenerator;
 import com.android.modding.tools.helpers.MorsalinToast;
@@ -119,6 +120,8 @@ public class AnimationMakerActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_animation_maker);
+
+        GlobalTouchParticleManager.attach(this);
 
         historyManager = new HistoryManager(this);
         initViews();

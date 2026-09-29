@@ -37,22 +37,22 @@ public class TouchParticleOverlayView extends View {
     public static final int STYLE_NEON_LASERS = 15;
 
     public static final String[] STYLE_NAMES = {
-            "None / বন্ধ (Normal)",
-            "⭐ Golden Sparkles (সোনার তারা)",
-            "🔮 Neon Spheres (নিয়ন গ্লো কণা)",
-            "✨ Magic Fairy Dust (ম্যাজিক ডাস্ট)",
-            "🔥 Fire & Embers (জ্বলন্ত অগ্নিকণা)",
-            "💖 Romantic Hearts (লাভ হার্ট কণা)",
-            "🫧 Rainbow Bubbles (রঙিন বুদ্বুদ)",
-            "⚡ Electric Sparks (বজ্র বিদ্যুৎ কণা)",
-            "🌌 Cosmic Galaxy (মহাজাগতিক গ্যালাক্সি)",
-            "💧 Water Splash (জলবিন্দু স্প্ল্যাশ)",
-            "💎 Sparkling Crystals (হীরক ক্রিস্টাল)",
-            "💻 Cyber Matrix Rain (সাইবার ম্যাট্রিক্স কণা)",
-            "🌸 Sakura Blossom Petals (চেরি ব্লসম পাপড়ি)",
-            "❄️ Frozen Ice Shards (হিমায়িত বরফ স্ফটিক)",
-            "💫 Starlight Supernova (নক্ষত্র সুপারনোভা)",
-            "🔴 Neon Laser Sparks (নিয়ন লেজার স্পার্ক)"
+            "None (Normal)",
+            "Golden Sparkles",
+            "Neon Spheres",
+            "Magic Fairy Dust",
+            "Fire & Embers",
+            "Romantic Hearts",
+            "Rainbow Bubbles",
+            "Electric Sparks",
+            "Cosmic Galaxy",
+            "Water Splash",
+            "Sparkling Crystals",
+            "Cyber Matrix Rain",
+            "Sakura Petals",
+            "Frozen Ice Shards",
+            "Starlight Supernova",
+            "Neon Laser Sparks"
     };
 
     private static class Particle {
@@ -75,6 +75,20 @@ public class TouchParticleOverlayView extends View {
     private final Path path = new Path();
     private final Random random = new Random();
     private int currentStyle = STYLE_GOLDEN_STARS;
+    private int ambientStyle = AmbientBackgroundAnimationManager.STYLE_CYBER_STARFIELD;
+
+    private static class AmbientParticle {
+        float x, y;
+        float vx, vy;
+        float size;
+        int color;
+        float baseAlpha;
+        float pulseSpeed;
+        float pulsePhase;
+        int shape; // 0=circle, 1=star, 2=matrix_dash, 3=spark, 4=diamond
+    }
+
+    private final List<AmbientParticle> ambientParticles = new ArrayList<>(40);
 
     public TouchParticleOverlayView(Context context) {
         super(context);
@@ -89,6 +103,7 @@ public class TouchParticleOverlayView extends View {
     private void init() {
         setWillNotDraw(false);
         paint.setStyle(Paint.Style.FILL);
+        ambientStyle = AmbientBackgroundAnimationManager.getSavedStyle(getContext());
     }
 
     public void setStyle(int style) {
@@ -97,6 +112,113 @@ public class TouchParticleOverlayView extends View {
 
     public int getStyle() {
         return currentStyle;
+    }
+
+    public void setAmbientStyle(int style) {
+        this.ambientStyle = Math.max(0, Math.min(style, AmbientBackgroundAnimationManager.STYLE_NAMES.length - 1));
+        ambientParticles.clear();
+        if (getWidth() > 0 && getHeight() > 0 && ambientStyle != AmbientBackgroundAnimationManager.STYLE_NONE) {
+            initAmbientParticles(getWidth(), getHeight());
+        }
+        postInvalidateOnAnimation();
+    }
+
+    public int getAmbientStyle() {
+        return ambientStyle;
+    }
+
+    @Override
+    protected void onSizeChanged(int w, int h, int oldw, int oldh) {
+        super.onSizeChanged(w, h, oldw, oldh);
+        if (w > 0 && h > 0 && ambientStyle != AmbientBackgroundAnimationManager.STYLE_NONE) {
+            initAmbientParticles(w, h);
+            postInvalidateOnAnimation();
+        }
+    }
+
+    private void initAmbientParticles(int width, int height) {
+        ambientParticles.clear();
+        int count = 34;
+        for (int i = 0; i < count; i++) {
+            AmbientParticle ap = new AmbientParticle();
+            resetAmbientParticle(ap, width, height, true);
+            ambientParticles.add(ap);
+        }
+    }
+
+    private void resetAmbientParticle(AmbientParticle ap, int width, int height, boolean randomY) {
+        ap.x = random.nextFloat() * width;
+        ap.y = randomY ? (random.nextFloat() * height) : (height + 15f);
+        ap.pulsePhase = random.nextFloat() * (float) (Math.PI * 2);
+        ap.pulseSpeed = 0.025f + random.nextFloat() * 0.045f;
+
+        switch (ambientStyle) {
+            case AmbientBackgroundAnimationManager.STYLE_CYBER_STARFIELD:
+                ap.shape = random.nextInt(3) == 0 ? 1 : 0;
+                ap.size = 2.5f + random.nextFloat() * 3.5f;
+                ap.vx = (random.nextFloat() - 0.5f) * 0.25f;
+                ap.vy = -0.35f - random.nextFloat() * 0.55f;
+                ap.baseAlpha = 0.28f + random.nextFloat() * 0.35f;
+                int[] stars = {0xFF00E5FF, 0xFFFFD700, 0xFFFFFFFF, 0xFF7C4DFF};
+                ap.color = stars[random.nextInt(stars.length)];
+                break;
+
+            case AmbientBackgroundAnimationManager.STYLE_MATRIX_RAIN:
+                ap.shape = 2; // Dash
+                ap.size = 3.2f + random.nextFloat() * 3.0f;
+                ap.vx = 0;
+                ap.vy = 2.5f + random.nextFloat() * 3.5f;
+                ap.baseAlpha = 0.20f + random.nextFloat() * 0.32f;
+                if (!randomY) ap.y = -20f;
+                int[] mats = {0xFF00FF66, 0xFF39FF14, 0xFF00E5FF, 0xFF00CC44};
+                ap.color = mats[random.nextInt(mats.length)];
+                break;
+
+            case AmbientBackgroundAnimationManager.STYLE_QUANTUM_ORBS:
+                ap.shape = 0; // Soft circle
+                ap.size = 6.0f + random.nextFloat() * 12.0f;
+                ap.vx = (random.nextFloat() - 0.5f) * 0.45f;
+                ap.vy = -0.20f - random.nextFloat() * 0.40f;
+                ap.baseAlpha = 0.16f + random.nextFloat() * 0.22f;
+                int[] orbs = {0xFF00E5FF, 0xFFE040FB, 0xFF00E676, 0xFF7C4DFF};
+                ap.color = orbs[random.nextInt(orbs.length)];
+                break;
+
+            case AmbientBackgroundAnimationManager.STYLE_CYBER_EMBERS:
+                ap.shape = 0;
+                ap.size = 2.8f + random.nextFloat() * 4.0f;
+                ap.vx = (random.nextFloat() - 0.5f) * 0.6f;
+                ap.vy = -0.85f - random.nextFloat() * 1.35f;
+                ap.baseAlpha = 0.25f + random.nextFloat() * 0.35f;
+                int[] embers = {0xFFFF3D00, 0xFFFF9100, 0xFFFFD600, 0xFFFF1744};
+                ap.color = embers[random.nextInt(embers.length)];
+                break;
+
+            case AmbientBackgroundAnimationManager.STYLE_FROZEN_SNOW:
+                ap.shape = 4; // Diamond shard
+                ap.size = 3.0f + random.nextFloat() * 3.5f;
+                ap.vx = (random.nextFloat() - 0.5f) * 0.4f;
+                ap.vy = 0.65f + random.nextFloat() * 1.15f;
+                ap.baseAlpha = 0.25f + random.nextFloat() * 0.32f;
+                if (!randomY) ap.y = -15f;
+                int[] snow = {0xFFE1F5FE, 0xFFB3E5FC, 0xFFFFFFFF, 0xFF81D4FA};
+                ap.color = snow[random.nextInt(snow.length)];
+                break;
+
+            case AmbientBackgroundAnimationManager.STYLE_AURORA_WAVE:
+                ap.shape = 3; // Sparkle
+                ap.size = 3.5f + random.nextFloat() * 4.5f;
+                ap.vx = (random.nextFloat() - 0.5f) * 0.3f;
+                ap.vy = -0.30f - random.nextFloat() * 0.45f;
+                ap.baseAlpha = 0.22f + random.nextFloat() * 0.30f;
+                int[] aurora = {0xFF00E5FF, 0xFF69F0AE, 0xFFE040FB, 0xFF00B0FF};
+                ap.color = aurora[random.nextInt(aurora.length)];
+                break;
+
+            default:
+                ap.baseAlpha = 0f;
+                break;
+        }
     }
 
     /**
@@ -267,80 +389,139 @@ public class TouchParticleOverlayView extends View {
     @Override
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
-        if (particles.isEmpty()) return;
 
-        long now = SystemClock.uptimeMillis();
-        for (int i = particles.size() - 1; i >= 0; i--) {
-            Particle p = particles.get(i);
-            long age = now - p.birthTime;
-            if (age >= p.lifeMs) {
-                particles.remove(i);
-                pool.add(p);
-                continue;
+        int w = getWidth();
+        int h = getHeight();
+
+        // 1. Render Ambient Background Particles (if enabled)
+        if (ambientStyle != AmbientBackgroundAnimationManager.STYLE_NONE && w > 0 && h > 0) {
+            if (ambientParticles.isEmpty()) {
+                initAmbientParticles(w, h);
             }
 
-            float progress = (float) age / (float) p.lifeMs;
-            p.alpha = 1.0f - progress;
-            p.size = p.maxSize * (1.0f - (progress * 0.40f));
+            for (int i = 0; i < ambientParticles.size(); i++) {
+                AmbientParticle ap = ambientParticles.get(i);
+                ap.x += ap.vx;
+                ap.y += ap.vy;
+                ap.pulsePhase += ap.pulseSpeed;
 
-            // Physics update
-            p.x += p.vx;
-            p.y += p.vy;
-            p.vx *= 0.95f;
-            p.vy *= 0.95f;
-            if (currentStyle == STYLE_WATER_SPLASH || currentStyle == STYLE_CYBER_MATRIX) {
-                p.vy += 0.45f;
-            } else if (currentStyle == STYLE_FIRE_EMBERS) {
-                p.vy -= 0.30f;
-            } else if (currentStyle == STYLE_SAKURA_PETALS) {
-                p.vx += (float) Math.sin((age / 80.0)) * 0.4f;
-                p.vy += 0.15f;
+                // Out of screen bounds wrap
+                if (ap.y < -30f) {
+                    resetAmbientParticle(ap, w, h, false);
+                } else if (ap.y > h + 30f) {
+                    ap.y = -10f;
+                    ap.x = random.nextFloat() * w;
+                }
+                if (ap.x < -30f) ap.x = w + 10f;
+                else if (ap.x > w + 30f) ap.x = -10f;
+
+                float pulse = 0.8f + 0.2f * (float) Math.sin(ap.pulsePhase);
+                float a = Math.max(0f, Math.min(1f, ap.baseAlpha * pulse));
+                int alphaInt = (int) (a * 255);
+                int col = (ap.color & 0x00FFFFFF) | (alphaInt << 24);
+                paint.setColor(col);
+
+                canvas.save();
+                canvas.translate(ap.x, ap.y);
+
+                switch (ap.shape) {
+                    case 1: // Star
+                        drawStar(canvas, ap.size);
+                        break;
+                    case 2: // Matrix Dash
+                        canvas.drawRect(-ap.size * 0.4f, -ap.size * 1.6f, ap.size * 0.4f, ap.size * 1.6f, paint);
+                        break;
+                    case 3: // Sparkle
+                        drawSpark(canvas, ap.size);
+                        break;
+                    case 4: // Diamond
+                        drawDiamond(canvas, ap.size);
+                        break;
+                    case 0: // Soft Circle
+                    default:
+                        canvas.drawCircle(0, 0, ap.size, paint);
+                        break;
+                }
+                canvas.restore();
             }
-            p.rotation += p.rotSpeed;
-
-            int alphaInt = Math.max(0, Math.min(255, (int) (p.alpha * 255)));
-            int col = (p.color & 0x00FFFFFF) | (alphaInt << 24);
-            paint.setColor(col);
-
-            canvas.save();
-            canvas.translate(p.x, p.y);
-            canvas.rotate(p.rotation);
-
-            switch (p.shapeType) {
-                case 1: // Star
-                    drawStar(canvas, p.size);
-                    break;
-                case 2: // Heart
-                    drawHeart(canvas, p.size);
-                    break;
-                case 3: // Electric spark
-                    drawSpark(canvas, p.size);
-                    break;
-                case 4: // Diamond
-                    drawDiamond(canvas, p.size);
-                    break;
-                case 5: // Ring / Bubble
-                    paint.setStyle(Paint.Style.STROKE);
-                    paint.setStrokeWidth(Math.max(1.5f, p.size * 0.22f));
-                    canvas.drawCircle(0, 0, p.size, paint);
-                    paint.setStyle(Paint.Style.FILL);
-                    break;
-                case 6: // Matrix dash
-                    canvas.drawRect(-p.size * 0.4f, -p.size * 1.5f, p.size * 0.4f, p.size * 1.5f, paint);
-                    break;
-                case 7: // Sakura Petal
-                    drawPetal(canvas, p.size);
-                    break;
-                case 0: // Circle / Sphere
-                default:
-                    canvas.drawCircle(0, 0, p.size, paint);
-                    break;
-            }
-
-            canvas.restore();
         }
 
+        // 2. Render Foreground Touch Tap Burst Particles
         if (!particles.isEmpty()) {
+            long now = SystemClock.uptimeMillis();
+            for (int i = particles.size() - 1; i >= 0; i--) {
+                Particle p = particles.get(i);
+                long age = now - p.birthTime;
+                if (age >= p.lifeMs) {
+                    particles.remove(i);
+                    pool.add(p);
+                    continue;
+                }
+
+                float progress = (float) age / (float) p.lifeMs;
+                p.alpha = 1.0f - progress;
+                p.size = p.maxSize * (1.0f - (progress * 0.40f));
+
+                // Physics update
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vx *= 0.95f;
+                p.vy *= 0.95f;
+                if (currentStyle == STYLE_WATER_SPLASH || currentStyle == STYLE_CYBER_MATRIX) {
+                    p.vy += 0.45f;
+                } else if (currentStyle == STYLE_FIRE_EMBERS) {
+                    p.vy -= 0.30f;
+                } else if (currentStyle == STYLE_SAKURA_PETALS) {
+                    p.vx += (float) Math.sin((age / 80.0)) * 0.4f;
+                    p.vy += 0.15f;
+                }
+                p.rotation += p.rotSpeed;
+
+                int alphaInt = Math.max(0, Math.min(255, (int) (p.alpha * 255)));
+                int col = (p.color & 0x00FFFFFF) | (alphaInt << 24);
+                paint.setColor(col);
+
+                canvas.save();
+                canvas.translate(p.x, p.y);
+                canvas.rotate(p.rotation);
+
+                switch (p.shapeType) {
+                    case 1: // Star
+                        drawStar(canvas, p.size);
+                        break;
+                    case 2: // Heart
+                        drawHeart(canvas, p.size);
+                        break;
+                    case 3: // Electric spark
+                        drawSpark(canvas, p.size);
+                        break;
+                    case 4: // Diamond
+                        drawDiamond(canvas, p.size);
+                        break;
+                    case 5: // Ring / Bubble
+                        paint.setStyle(Paint.Style.STROKE);
+                        paint.setStrokeWidth(Math.max(1.5f, p.size * 0.22f));
+                        canvas.drawCircle(0, 0, p.size, paint);
+                        paint.setStyle(Paint.Style.FILL);
+                        break;
+                    case 6: // Matrix dash
+                        canvas.drawRect(-p.size * 0.4f, -p.size * 1.5f, p.size * 0.4f, p.size * 1.5f, paint);
+                        break;
+                    case 7: // Sakura Petal
+                        drawPetal(canvas, p.size);
+                        break;
+                    case 0: // Circle / Sphere
+                    default:
+                        canvas.drawCircle(0, 0, p.size, paint);
+                        break;
+                }
+
+                canvas.restore();
+            }
+        }
+
+        // Continue rendering loop if ambient particles or touch burst active
+        if ((ambientStyle != AmbientBackgroundAnimationManager.STYLE_NONE) || !particles.isEmpty()) {
             postInvalidateOnAnimation();
         }
     }

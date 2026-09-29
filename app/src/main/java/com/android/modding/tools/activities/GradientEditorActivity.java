@@ -103,6 +103,8 @@ public class GradientEditorActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_gradient_editor);
 
+        GlobalTouchParticleManager.attach(this);
+
         historyManager = new HistoryManager(this);
 
         initBlankStates();
@@ -202,6 +204,12 @@ public class GradientEditorActivity extends AppCompatActivity {
         lPressed.getStroke().setColor("#00000000");
         lPressed.getStroke().setWidthDp(0);
         stateMap.put(StateModel.STATE_PRESSED, pressed);
+    }
+
+    @Override
+    public void onBackPressed() {
+        super.onBackPressed();
+        TransitionAnimationManager.applyBackward(this);
     }
 
     private void initViews() {

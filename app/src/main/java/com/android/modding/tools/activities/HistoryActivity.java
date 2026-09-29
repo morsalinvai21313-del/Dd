@@ -44,6 +44,8 @@ public class HistoryActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_history);
 
+        GlobalTouchParticleManager.attach(this);
+
         historyManager = new HistoryManager(this);
 
         findViewById(R.id.btn_back).setOnClickListener(v -> {

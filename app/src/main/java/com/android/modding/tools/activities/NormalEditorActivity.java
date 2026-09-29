@@ -62,6 +62,8 @@ public class NormalEditorActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_normal_editor);
 
+        GlobalTouchParticleManager.attach(this);
+
         historyManager = new HistoryManager(this);
         isRippleMode = getIntent().getBooleanExtra("EXTRA_MODE_RIPPLE", false);
 
@@ -147,6 +149,12 @@ public class NormalEditorActivity extends AppCompatActivity {
         lPressed.getStroke().setWidthDp(0);
         lPressed.getCorners().setCorners(0, 0, 0, 0, false);
         stateMap.put(StateModel.STATE_PRESSED, pressed);
+    }
+
+    @Override
+    public void onBackPressed() {
+        super.onBackPressed();
+        TransitionAnimationManager.applyBackward(this);
     }
 
     private void initViews() {

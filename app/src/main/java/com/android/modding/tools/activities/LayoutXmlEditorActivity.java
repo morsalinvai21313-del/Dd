@@ -66,6 +66,8 @@ public class LayoutXmlEditorActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_layout_editor);
 
+        GlobalTouchParticleManager.attach(this);
+
         historyManager = new HistoryManager(this);
 
         initViews();

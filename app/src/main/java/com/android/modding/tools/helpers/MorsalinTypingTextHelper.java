@@ -33,6 +33,9 @@ public class MorsalinTypingTextHelper {
     public static final int STYLE_RAINBOW_SHIMMER = 3;
     public static final int STYLE_BOUNCE_DROP = 4;
     public static final int STYLE_CINEMATIC_FADE = 5;
+    public static final int STYLE_QUANTUM_GLITCH = 6;
+    public static final int STYLE_ELASTIC_POP = 7;
+    public static final int STYLE_GOLD_SHIMMER = 8;
 
     public static final String[] STYLE_NAMES = {
             "1. Classic Typewriter (Cursor)",
@@ -40,7 +43,10 @@ public class MorsalinTypingTextHelper {
             "3. Neon Glow Pulse",
             "4. Rainbow Shimmer Wave",
             "5. Bounce Letter Drop",
-            "6. Cinematic Smooth Fade"
+            "6. Cinematic Smooth Fade",
+            "7. Quantum Teleport Glitch",
+            "8. Elastic Word Pop",
+            "9. Cyber Gold Shimmer"
     };
 
     public static final String[] STYLE_DESCRIPTIONS = {
@@ -49,7 +55,10 @@ public class MorsalinTypingTextHelper {
             "Glowing neon pulse that sweeps across words with breathing brightness",
             "Dynamic iridescent rainbow spectrum gradient traveling across letters",
             "Playful letter-by-letter spring drop-in from top into position",
-            "High-end cinematic word-by-word smooth alpha transition"
+            "High-end cinematic word-by-word smooth alpha transition",
+            "Reverse binary quantum glitch pulse resolving into razor cyan",
+            "Playful elastic scale overshoot pop for friendly titles",
+            "Luxurious golden metallic wave shimmer across characters"
     };
 
     public static final String[] CURSOR_SYMBOLS = {"|", "_", "█", ""};
@@ -159,6 +168,15 @@ public class MorsalinTypingTextHelper {
                 break;
             case STYLE_CINEMATIC_FADE:
                 runCinematicFade(textView, targetText, onComplete);
+                break;
+            case STYLE_QUANTUM_GLITCH:
+                runQuantumGlitch(textView, targetText, speed, onComplete);
+                break;
+            case STYLE_ELASTIC_POP:
+                runElasticPop(textView, targetText, onComplete);
+                break;
+            case STYLE_GOLD_SHIMMER:
+                runGoldShimmer(textView, targetText, speed, onComplete);
                 break;
             case STYLE_TYPEWRITER:
             default:
@@ -344,5 +362,135 @@ public class MorsalinTypingTextHelper {
                     if (onComplete != null) onComplete.run();
                 })
                 .start();
+    }
+
+    // 7. Quantum Teleport Glitch
+    private static void runQuantumGlitch(final TextView tv, final String text, final int delayMs, final Runnable onComplete) {
+        final int length = text.length();
+        final int[] index = {0};
+        final Runnable glitchStep = new Runnable() {
+            @Override
+            public void run() {
+                if (index[0] <= length) {
+                    StringBuilder sb = new StringBuilder(text.substring(0, index[0]));
+                    if (index[0] < length) {
+                        sb.append(RANDOM.nextBoolean() ? "01" : "10");
+                    }
+                    tv.setText(sb.toString());
+                    tv.setAlpha(0.7f + RANDOM.nextFloat() * 0.3f);
+                    index[0]++;
+                    MAIN_HANDLER.postDelayed(this, Math.max(25, delayMs));
+                } else {
+                    tv.setText(text);
+                    tv.setAlpha(1f);
+                    tv.setTag(com.android.modding.tools.R.id.tag_typing_runnable, null);
+                    if (onComplete != null) onComplete.run();
+                }
+            }
+        };
+        tv.setTag(com.android.modding.tools.R.id.tag_typing_runnable, glitchStep);
+        MAIN_HANDLER.post(glitchStep);
+    }
+
+    // 8. Elastic Word Pop
+    private static void runElasticPop(final TextView tv, final String text, final Runnable onComplete) {
+        tv.setText(text);
+        tv.setScaleX(0.7f);
+        tv.setScaleY(0.7f);
+        tv.setAlpha(0f);
+        tv.animate()
+                .scaleX(1f)
+                .scaleY(1f)
+                .alpha(1f)
+                .setDuration(550)
+                .setInterpolator(new android.view.animation.OvershootInterpolator(2.2f))
+                .withEndAction(() -> {
+                    if (onComplete != null) onComplete.run();
+                })
+                .start();
+    }
+
+    // 9. Cyber Gold Shimmer
+    private static void runGoldShimmer(final TextView tv, final String text, final int delayMs, final Runnable onComplete) {
+        final int length = text.length();
+        final int[] wavePos = {0};
+        final int totalWaves = length + 6;
+        final int[] goldPalette = {0xFFFFD700, 0xFFFFA000, 0xFFFFE082, 0xFFFFFFFF, 0xFFFFD700};
+
+        final Runnable waveStep = new Runnable() {
+            @Override
+            public void run() {
+                if (wavePos[0] < totalWaves) {
+                    SpannableString ss = new SpannableString(text);
+                    for (int i = 0; i < length; i++) {
+                        int dist = Math.abs(i - wavePos[0]);
+                        if (dist < goldPalette.length) {
+                            ss.setSpan(new ForegroundColorSpan(goldPalette[dist]), i, i + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                        }
+                    }
+                    tv.setText(ss);
+                    wavePos[0]++;
+                    MAIN_HANDLER.postDelayed(this, Math.max(35, delayMs));
+                } else {
+                    tv.setText(text);
+                    tv.setTag(com.android.modding.tools.R.id.tag_typing_runnable, null);
+                    if (onComplete != null) onComplete.run();
+                }
+            }
+        };
+        tv.setTag(com.android.modding.tools.R.id.tag_typing_runnable, waveStep);
+        MAIN_HANDLER.post(waveStep);
+    }
+
+    /**
+     * Applies Universal Typing / Animated Text to all appropriate TextViews in the Activity hierarchy.
+     */
+    public static void applyUniversalTextAnimation(final android.app.Activity activity) {
+        if (activity == null || !isTypingEnabled(activity)) return;
+        try {
+            android.view.View content = activity.findViewById(android.R.id.content);
+            if (content != null) {
+                content.postDelayed(() -> applyUniversalTextAnimation(content), 120);
+            }
+        } catch (Throwable ignored) {}
+    }
+
+    public static void applyUniversalTextAnimation(final android.view.View root) {
+        if (root == null || !isTypingEnabled(root.getContext())) return;
+        java.util.List<TextView> targets = new java.util.ArrayList<>();
+        collectEligibleTextViews(root, targets);
+
+        int count = Math.min(targets.size(), 16);
+        for (int i = 0; i < count; i++) {
+            final TextView tv = targets.get(i);
+            final String original = tv.getText().toString();
+            final long delay = i * 40L;
+            MAIN_HANDLER.postDelayed(() -> animateText(tv, original), delay);
+        }
+    }
+
+    private static void collectEligibleTextViews(android.view.View v, java.util.List<TextView> list) {
+        if (v == null || list.size() >= 20) return;
+        if (v instanceof android.widget.EditText) {
+            return; // Never disrupt inputs
+        }
+        if (v instanceof TextView) {
+            TextView tv = (TextView) v;
+            CharSequence cs = tv.getText();
+            if (cs != null) {
+                String str = cs.toString().trim();
+                // Pick headers, titles, cards, labels between 3 and 70 characters
+                if (str.length() >= 3 && str.length() <= 70 && !str.startsWith("0x") && !str.contains("<?xml") && !str.contains("class ")) {
+                    list.add(tv);
+                }
+            }
+            return;
+        }
+        if (v instanceof android.view.ViewGroup) {
+            android.view.ViewGroup vg = (android.view.ViewGroup) v;
+            for (int i = 0; i < vg.getChildCount(); i++) {
+                collectEligibleTextViews(vg.getChildAt(i), list);
+            }
+        }
     }
 }

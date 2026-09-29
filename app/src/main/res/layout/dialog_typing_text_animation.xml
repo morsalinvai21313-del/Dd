@@ -14,41 +14,27 @@
         android:orientation="horizontal">
 
         <ImageView
-            android:layout_width="26dp"
-            android:layout_height="26dp"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
             android:src="@drawable/ic_code_convert"
-            android:tint="@color/morsalin_cyan" />
+            android:tint="@color/white" />
 
-        <LinearLayout
+        <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="10dp"
             android:layout_weight="1"
-            android:orientation="vertical">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Typing &amp; Text Animations"
-                android:textColor="@color/morsalin_cyan"
-                android:textSize="16.5sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:text="টাইপিং টেক্সট এনিমেশন ও স্টাইল কাস্টমাইজেশন"
-                android:textColor="@color/morsalin_green"
-                android:textSize="11sp" />
-        </LinearLayout>
+            android:text="Typing &amp; Text Animations"
+            android:textColor="@color/white"
+            android:textSize="16.5sp"
+            android:textStyle="bold" />
     </LinearLayout>
 
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
         android:layout_marginVertical="10dp"
-        android:background="@color/morsalin_cyan" />
+        android:background="#33FFFFFF" />
 
     <!-- Master Toggle -->
     <Button
@@ -56,9 +42,9 @@
         android:layout_width="match_parent"
         android:layout_height="40dp"
         android:background="@drawable/morsalin_button_bg"
-        android:text="⚡ Typing Animation: ENABLED"
+        android:text="Typing Animation: ENABLED"
         android:textAllCaps="false"
-        android:textColor="@color/morsalin_green"
+        android:textColor="@color/white"
         android:textSize="12.5sp"
         android:textStyle="bold" />
 
@@ -82,7 +68,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="LIVE PREVIEW"
-                android:textColor="@color/morsalin_yellow"
+                android:textColor="@color/white"
                 android:textSize="10.5sp"
                 android:textStyle="bold" />
 
@@ -96,7 +82,7 @@
                 android:paddingHorizontal="10dp"
                 android:text="▶ Test Animation"
                 android:textAllCaps="false"
-                android:textColor="@color/morsalin_cyan"
+                android:textColor="@color/white"
                 android:textSize="10.5sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -132,7 +118,7 @@
             android:background="@drawable/morsalin_button_bg"
             android:text="Speed: Fast (38ms)"
             android:textAllCaps="false"
-            android:textColor="@color/morsalin_cyan"
+            android:textColor="@color/white"
             android:textSize="11sp" />
 
         <!-- Cursor Button -->
@@ -145,7 +131,7 @@
             android:background="@drawable/morsalin_button_bg"
             android:text="Cursor: Bar (|)"
             android:textAllCaps="false"
-            android:textColor="@color/morsalin_magenta"
+            android:textColor="@color/white"
             android:textSize="11sp" />
     </LinearLayout>
 
@@ -155,7 +141,7 @@
         android:layout_marginTop="8dp"
         android:layout_marginBottom="4dp"
         android:text="CHOOSE ANIMATION STYLE"
-        android:textColor="@color/morsalin_cyan"
+        android:textColor="@color/white"
         android:textSize="11sp"
         android:textStyle="bold" />
 
@@ -179,7 +165,7 @@
         android:layout_height="40dp"
         android:layout_marginTop="10dp"
         android:background="@drawable/morsalin_button_bg"
-        android:text="Save &amp; Close / বন্ধ করুন"
+        android:text="Close"
         android:textAllCaps="false"
         android:textColor="@color/white"
         android:textSize="13sp"

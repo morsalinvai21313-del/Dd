@@ -6,6 +6,7 @@ import com.android.modding.tools.dialogs.MorsalinDialogHelper;
 import com.android.modding.tools.helpers.ConversionAnimationView;
 import com.android.modding.tools.helpers.FileExporter;
 import com.android.modding.tools.helpers.GeneratedPackageExporter;
+import com.android.modding.tools.helpers.GlobalTouchParticleManager;
 import com.android.modding.tools.helpers.HistoryManager;
 import com.android.modding.tools.helpers.LiveTextAnimationView;
 import com.android.modding.tools.helpers.MorsalinDexGenerator;
@@ -83,6 +84,8 @@ public class TextAnimationMakerActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_text_animation_maker);
+
+        GlobalTouchParticleManager.attach(this);
 
         historyManager = new HistoryManager(this);
         initViews();
