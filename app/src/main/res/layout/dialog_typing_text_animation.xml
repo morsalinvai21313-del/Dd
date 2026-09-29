@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/dialog_neon_card_bg"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <!-- Header -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:layout_width="26dp"
+            android:layout_height="26dp"
+            android:src="@drawable/ic_code_convert"
+            android:tint="@color/morsalin_cyan" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Typing &amp; Text Animations"
+                android:textColor="@color/morsalin_cyan"
+                android:textSize="16.5sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="টাইপিং টেক্সট এনিমেশন ও স্টাইল কাস্টমাইজেশন"
+                android:textColor="@color/morsalin_green"
+                android:textSize="11sp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginVertical="10dp"
+        android:background="@color/morsalin_cyan" />
+
+    <!-- Master Toggle -->
+    <Button
+        android:id="@+id/btn_typing_master_toggle"
+        android:layout_width="match_parent"
+        android:layout_height="40dp"
+        android:background="@drawable/morsalin_button_bg"
+        android:text="⚡ Typing Animation: ENABLED"
+        android:textAllCaps="false"
+        android:textColor="@color/morsalin_green"
+        android:textSize="12.5sp"
+        android:textStyle="bold" />
+
+    <!-- Live Preview Interactive Card -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/morsalin_code_bg"
+        android:orientation="vertical"
+        android:padding="10dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="LIVE PREVIEW"
+                android:textColor="@color/morsalin_yellow"
+                android:textSize="10.5sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btn_test_typing_anim"
+                android:layout_width="wrap_content"
+                android:layout_height="30dp"
+                android:background="@drawable/dialog_step_button_bg"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:paddingHorizontal="10dp"
+                android:text="▶ Test Animation"
+                android:textAllCaps="false"
+                android:textColor="@color/morsalin_cyan"
+                android:textSize="10.5sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tv_typing_preview_display"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/morsalin_preview_frame"
+            android:minHeight="44dp"
+            android:padding="8dp"
+            android:text="Morsalin XML Creator • Ultra Pro Modding Suite"
+            android:textColor="@color/white"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- Speed & Cursor Quick Selectors -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:orientation="horizontal">
+
+        <!-- Speed Button -->
+        <Button
+            android:id="@+id/btn_typing_speed_select"
+            android:layout_width="0dp"
+            android:layout_height="36dp"
+            android:layout_marginEnd="4dp"
+            android:layout_weight="1"
+            android:background="@drawable/morsalin_button_bg"
+            android:text="Speed: Fast (38ms)"
+            android:textAllCaps="false"
+            android:textColor="@color/morsalin_cyan"
+            android:textSize="11sp" />
+
+        <!-- Cursor Button -->
+        <Button
+            android:id="@+id/btn_typing_cursor_select"
+            android:layout_width="0dp"
+            android:layout_height="36dp"
+            android:layout_marginStart="4dp"
+            android:layout_weight="1"
+            android:background="@drawable/morsalin_button_bg"
+            android:text="Cursor: Bar (|)"
+            android:textAllCaps="false"
+            android:textColor="@color/morsalin_magenta"
+            android:textSize="11sp" />
+    </LinearLayout>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="4dp"
+        android:text="CHOOSE ANIMATION STYLE"
+        android:textColor="@color/morsalin_cyan"
+        android:textSize="11sp"
+        android:textStyle="bold" />
+
+    <!-- Scrollable list of styles -->
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="220dp"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:id="@+id/layout_typing_style_items"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+    </ScrollView>
+
+    <!-- Close button -->
+    <Button
+        android:id="@+id/btn_close_typing_dialog"
+        android:layout_width="match_parent"
+        android:layout_height="40dp"
+        android:layout_marginTop="10dp"
+        android:background="@drawable/morsalin_button_bg"
+        android:text="Save &amp; Close / বন্ধ করুন"
+        android:textAllCaps="false"
+        android:textColor="@color/white"
+        android:textSize="13sp"
+        android:textStyle="bold" />
+</LinearLayout>

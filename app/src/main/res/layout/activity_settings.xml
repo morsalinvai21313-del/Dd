@@ -294,9 +294,9 @@
                     android:textStyle="bold" />
             </LinearLayout>
 
-            <!-- Button 6: Concert Stage Lighting & Laser Beams -->
+            <!-- Button 6: Typing & Text Animations -->
             <LinearLayout
-                android:id="@+id/card_menu_concert_lights"
+                android:id="@+id/card_menu_typing_anim"
                 android:layout_width="match_parent"
                 android:layout_height="52dp"
                 android:layout_marginTop="10dp"
@@ -320,20 +320,20 @@
                     android:layout_weight="1"
                     android:ellipsize="end"
                     android:singleLine="true"
-                    android:text="Concert Stage Lighting"
+                    android:text="Typing &amp; Text Animations"
                     android:textColor="@color/morsalin_magenta"
                     android:textSize="15sp"
                     android:textStyle="bold" />
 
                 <TextView
-                    android:id="@+id/tv_menu_concert_lights"
+                    android:id="@+id/tv_menu_typing_anim"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:background="@drawable/morsalin_code_bg"
                     android:paddingHorizontal="10dp"
                     android:paddingVertical="4dp"
                     android:singleLine="true"
-                    android:text="ON (Rock) ›"
+                    android:text="ON (Typewriter) ›"
                     android:textColor="@color/morsalin_magenta"
                     android:textSize="11.5sp"
                     android:textStyle="bold" />

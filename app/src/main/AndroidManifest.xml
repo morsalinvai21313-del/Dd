@@ -84,11 +84,6 @@
             android:exported="false"
             android:label="Notification Designer" />
 
-        <activity
-            android:name=".activities.ImageToInfoActivity"
-            android:exported="false"
-            android:label="Image to Information" />
-
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

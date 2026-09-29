@@ -55,6 +55,7 @@ public class NormalEditorActivity extends AppCompatActivity {
     private HorizontalScrollView scrollCodeHorizontal;
 
     private HistoryManager historyManager;
+    private boolean isRippleMode = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -62,6 +63,7 @@ public class NormalEditorActivity extends AppCompatActivity {
         setContentView(R.layout.activity_normal_editor);
 
         historyManager = new HistoryManager(this);
+        isRippleMode = getIntent().getBooleanExtra("EXTRA_MODE_RIPPLE", false);
 
         initBlankStates();
         String importedXml = getIntent().getStringExtra("EXTRA_IMPORTED_XML");
@@ -69,6 +71,10 @@ public class NormalEditorActivity extends AppCompatActivity {
             loadImportedXml(importedXml.trim());
         }
         initViews();
+        if (isRippleMode) {
+            TextView tvTitle = findViewById(R.id.tv_normal_editor_title);
+            if (tvTitle != null) tvTitle.setText("Ripple XML Creator");
+        }
         updateTabsSelection();
         updateStateFrameSelection();
         updateUiForCurrentState();
@@ -446,7 +452,14 @@ public class NormalEditorActivity extends AppCompatActivity {
             etGeneratedXml.setText(XML_INITIAL_PLACEHOLDER);
         } else {
             // Generate XML with only the states configured by user
-            String xml = XmlGenerator.generateSelectorXml(stateMap);
+            String xml;
+            if (isRippleMode) {
+                StateModel norm = stateMap.get(StateModel.STATE_NORMAL);
+                LayerModel contentLayer = (norm != null && !norm.getLayers().isEmpty()) ? norm.getLayers().get(0) : null;
+                xml = XmlGenerator.generateRippleXml("#4000FFFF", contentLayer, null);
+            } else {
+                xml = XmlGenerator.generateSelectorXml(stateMap);
+            }
             xml = XmlFormatter.formatXml(xml);
             etGeneratedXml.setText(xml);
         }

@@ -572,6 +572,8 @@ public class AdvancedDialogMakerActivity extends AppCompatActivity {
         GeneratedPackageExporter.GeneratedPackage pkg =
                 new GeneratedPackageExporter.GeneratedPackage("Morsalin_Dialog_Package", "Advanced Dialog Maker");
         pkg.addDexBinary(dexBytes);
+        pkg.addFile("java/com/morsalin/xmlcreator/MorsalinCustomDialog.java", generateDialogJavaCode());
+        pkg.addFile("smali/com/morsalin/xmlcreator/MorsalinCustomDialog.smali", generateDialogSmaliCode());
         pkg.addFile("res/layout/dialog_morsalin_custom.xml", layoutXml);
         pkg.addFile("res/drawable/bg_morsalin_dialog.xml", drawableXml);
         pkg.addFile("res/anim/dialog_open_anim.xml", openAnimXml);

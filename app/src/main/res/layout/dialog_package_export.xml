@@ -66,6 +66,34 @@
         android:textStyle="bold"
         app:backgroundTint="@null" />
 
+    <!-- Option 1B: Download Java Source Class File (.java) -->
+    <Button
+        android:id="@+id/btn_export_java_class"
+        android:layout_width="match_parent"
+        android:layout_height="44dp"
+        android:layout_marginBottom="8dp"
+        android:background="@drawable/morsalin_button_bg"
+        android:text="☕ Download Java Class (.java)"
+        android:textAllCaps="false"
+        android:textColor="@color/morsalin_cyan"
+        android:textSize="12.5sp"
+        android:textStyle="bold"
+        app:backgroundTint="@null" />
+
+    <!-- Option 1C: Download Smali Class File (.smali) -->
+    <Button
+        android:id="@+id/btn_export_smali_class"
+        android:layout_width="match_parent"
+        android:layout_height="44dp"
+        android:layout_marginBottom="8dp"
+        android:background="@drawable/morsalin_button_bg"
+        android:text="🔧 Download Smali Class (.smali)"
+        android:textAllCaps="false"
+        android:textColor="@color/morsalin_magenta"
+        android:textSize="12.5sp"
+        android:textStyle="bold"
+        app:backgroundTint="@null" />
+
     <!-- Option 2: Download ZIP + Folder to Downloads -->
     <Button
         android:id="@+id/btn_export_zip"

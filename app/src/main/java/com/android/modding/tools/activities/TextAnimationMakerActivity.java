@@ -394,6 +394,8 @@ public class TextAnimationMakerActivity extends AppCompatActivity {
         GeneratedPackageExporter.GeneratedPackage pkg =
                 new GeneratedPackageExporter.GeneratedPackage("Morsalin_TextAnimation_Package", "Text Animation Maker");
         pkg.addDexBinary(dexBytes);
+        pkg.addFile("java/com/morsalin/xmlcreator/MorsalinAnimatedTextView.java", generateCustomTextViewJava());
+        pkg.addFile("smali/com/morsalin/xmlcreator/MorsalinAnimatedTextView.smali", generateCustomTextViewSmali());
         pkg.addFile("res/layout/layout_animated_text.xml", layoutXml);
         pkg.addFile("res/values/colors_text_anim.xml", colorsXml);
         pkg.setGuideContent("TEXT_ANIMATION_GUIDE.txt", guide);

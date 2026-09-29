@@ -11,6 +11,8 @@
     <color name="morsalin_magenta_accent">#FF1493</color>
     <color name="morsalin_green">#00FF88</color>
     <color name="morsalin_green_dim">#00C86A</color>
+    <color name="morsalin_yellow">#FFD600</color>
+    <color name="morsalin_amber">#FF9100</color>
     <color name="morsalin_border">#ff00e5ff</color>
     <color name="morsalin_border_subtle">#3300e5ff</color>
     <color name="morsalin_text_primary">#FFFFFF</color>

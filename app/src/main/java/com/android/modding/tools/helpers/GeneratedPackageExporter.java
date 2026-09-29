@@ -488,6 +488,8 @@ public class GeneratedPackageExporter {
         TextView tvSub = dialog.findViewById(R.id.tv_export_dialog_subtitle);
         Button btnZip = dialog.findViewById(R.id.btn_export_zip);
         Button btnDexOnly = dialog.findViewById(R.id.btn_export_smali_only);
+        Button btnJavaClass = dialog.findViewById(R.id.btn_export_java_class);
+        Button btnSmaliClass = dialog.findViewById(R.id.btn_export_smali_class);
         Button btnAllFiles = dialog.findViewById(R.id.btn_export_all_files);
         Button btnGuideOnly = dialog.findViewById(R.id.btn_export_guide_only);
         Button btnCurrent = dialog.findViewById(R.id.btn_export_current_file);
@@ -507,6 +509,59 @@ public class GeneratedPackageExporter {
                             "classes.dex", "application/octet-stream", dexBytes);
                     MorsalinToast.show(context, R.drawable.ic_download,
                             res.success ? "classes.dex Downloaded" : "Export Error", res.message);
+                } else {
+                    MorsalinToast.show(context, R.drawable.ic_download,
+                            "classes.dex Ready", "classes.dex compiled in package!");
+                }
+            });
+        }
+
+        if (btnJavaClass != null) {
+            btnJavaClass.setOnClickListener(v -> {
+                dialog.dismiss();
+                String javaPath = null;
+                String javaContent = null;
+                for (Map.Entry<String, String> e : pkg.files.entrySet()) {
+                    if (e.getKey().endsWith(".java")) {
+                        javaPath = e.getKey();
+                        javaContent = e.getValue();
+                        break;
+                    }
+                }
+                if (javaContent != null && javaPath != null) {
+                    String cleanName = javaPath.contains("/") ? javaPath.substring(javaPath.lastIndexOf('/') + 1) : javaPath;
+                    FileExporter.ExportResult res = saveSingleFileToDownloads(
+                            context, "MorsalinXML/" + pkg.projectFolderName,
+                            cleanName, "text/x-java-source", javaContent.getBytes(StandardCharsets.UTF_8));
+                    MorsalinToast.show(context, R.drawable.ic_download,
+                            res.success ? cleanName + " Downloaded" : "Export Error", res.message);
+                } else {
+                    MorsalinToast.show(context, R.drawable.ic_download, "Java Class", "Java class available in ZIP package!");
+                }
+            });
+        }
+
+        if (btnSmaliClass != null) {
+            btnSmaliClass.setOnClickListener(v -> {
+                dialog.dismiss();
+                String smaliPath = null;
+                String smaliContent = null;
+                for (Map.Entry<String, String> e : pkg.files.entrySet()) {
+                    if (e.getKey().endsWith(".smali")) {
+                        smaliPath = e.getKey();
+                        smaliContent = e.getValue();
+                        break;
+                    }
+                }
+                if (smaliContent != null && smaliPath != null) {
+                    String cleanName = smaliPath.contains("/") ? smaliPath.substring(smaliPath.lastIndexOf('/') + 1) : smaliPath;
+                    FileExporter.ExportResult res = saveSingleFileToDownloads(
+                            context, "MorsalinXML/" + pkg.projectFolderName,
+                            cleanName, "text/plain", smaliContent.getBytes(StandardCharsets.UTF_8));
+                    MorsalinToast.show(context, R.drawable.ic_download,
+                            res.success ? cleanName + " Downloaded" : "Export Error", res.message);
+                } else {
+                    MorsalinToast.show(context, R.drawable.ic_download, "Smali Class", "Smali class available in ZIP package!");
                 }
             });
         }

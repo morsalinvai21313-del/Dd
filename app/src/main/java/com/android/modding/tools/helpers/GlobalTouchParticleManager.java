@@ -17,8 +17,6 @@ public class GlobalTouchParticleManager {
 
     private static final String PREF_NAME = "morsalin_settings";
     public static final String KEY_PARTICLE_STYLE = "key_touch_particle_style";
-    public static final String KEY_CONCERT_LIGHTS_ENABLED = "key_concert_lights_enabled";
-    public static final String KEY_CONCERT_LIGHTS_STYLE = "key_concert_lights_style";
 
     private static int cachedStyle = -1;
 
@@ -35,24 +33,17 @@ public class GlobalTouchParticleManager {
         sp.edit().putInt(KEY_PARTICLE_STYLE, style).apply();
     }
 
-    public static boolean isConcertLightsEnabled(Context context) {
-        SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
-        return sp.getBoolean(KEY_CONCERT_LIGHTS_ENABLED, true);
-    }
-
-    public static void setConcertLightsEnabled(Context context, boolean enabled) {
-        SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
-        sp.edit().putBoolean(KEY_CONCERT_LIGHTS_ENABLED, enabled).apply();
-    }
-
-    public static int getConcertLightsStyle(Context context) {
-        SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
-        return sp.getInt(KEY_CONCERT_LIGHTS_STYLE, 0);
-    }
-
-    public static void setConcertLightsStyle(Context context, int style) {
-        SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
-        sp.edit().putInt(KEY_CONCERT_LIGHTS_STYLE, style).apply();
+    public static TouchParticleOverlayView getOverlay(Activity activity) {
+        if (activity == null) return null;
+        try {
+            ViewGroup decor = (ViewGroup) activity.getWindow().getDecorView();
+            for (int i = 0; i < decor.getChildCount(); i++) {
+                if (decor.getChildAt(i) instanceof TouchParticleOverlayView) {
+                    return (TouchParticleOverlayView) decor.getChildAt(i);
+                }
+            }
+        } catch (Throwable ignored) {}
+        return null;
     }
 
     /**

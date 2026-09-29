@@ -509,6 +509,8 @@ public class NotificationDesignerActivity extends AppCompatActivity {
         GeneratedPackageExporter.GeneratedPackage pkg =
                 new GeneratedPackageExporter.GeneratedPackage("Morsalin_Notification_Package", "Notification Designer");
         pkg.addDexBinary(dexBytes);
+        pkg.addFile("java/com/morsalin/xmlcreator/MorsalinNotificationHelper.java", generateNotificationJavaCode());
+        pkg.addFile("smali/com/morsalin/xmlcreator/MorsalinNotificationHelper.smali", generateNotificationSmaliCode());
         pkg.addFile("res/drawable/ic_morsalin_notif_small.xml", iconXml);
         pkg.addFile("AndroidManifest_Notification.xml", manifestXml);
 

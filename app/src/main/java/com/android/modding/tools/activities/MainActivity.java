@@ -32,7 +32,7 @@ import java.util.Locale;
 
 public class MainActivity extends AppCompatActivity {
 
-    private ConcertStageLightsView concertStageLights;
+    private TextView tvMainAppTitle;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -42,8 +42,8 @@ public class MainActivity extends AppCompatActivity {
         // Attach global touch particles (10 styles + None)
         GlobalTouchParticleManager.attach(this);
 
-        concertStageLights = findViewById(R.id.concert_stage_lights);
-        updateConcertLights();
+        tvMainAppTitle = findViewById(R.id.tv_main_app_title);
+        playHeaderTypingAnimation();
 
         initClickListeners();
     }
@@ -51,14 +51,12 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        updateConcertLights();
+        playHeaderTypingAnimation();
     }
 
-    private void updateConcertLights() {
-        if (concertStageLights != null) {
-            boolean enabled = GlobalTouchParticleManager.isConcertLightsEnabled(this);
-            concertStageLights.setLightingEnabled(enabled);
-            concertStageLights.setLightingStyle(GlobalTouchParticleManager.getConcertLightsStyle(this));
+    private void playHeaderTypingAnimation() {
+        if (tvMainAppTitle != null) {
+            MorsalinTypingTextHelper.animateText(tvMainAppTitle, getString(R.string.app_name));
         }
     }
 
@@ -96,7 +94,9 @@ public class MainActivity extends AppCompatActivity {
         });
 
         findViewById(R.id.card_cat_ripple).setOnClickListener(v -> {
-            launchWithAnimation(v, new Intent(MainActivity.this, GradientEditorActivity.class));
+            Intent rippleIntent = new Intent(MainActivity.this, NormalEditorActivity.class);
+            rippleIntent.putExtra("EXTRA_MODE_RIPPLE", true);
+            launchWithAnimation(v, rippleIntent);
         });
 
         findViewById(R.id.card_cat_java_kotlin).setOnClickListener(v -> {
@@ -117,10 +117,6 @@ public class MainActivity extends AppCompatActivity {
 
         findViewById(R.id.card_cat_notification_designer).setOnClickListener(v -> {
             launchWithAnimation(v, new Intent(MainActivity.this, NotificationDesignerActivity.class));
-        });
-
-        findViewById(R.id.card_cat_image_to_info).setOnClickListener(v -> {
-            launchWithAnimation(v, new Intent(MainActivity.this, ImageToInfoActivity.class));
         });
     }
 

@@ -640,6 +640,8 @@ public class AnimationMakerActivity extends AppCompatActivity {
         GeneratedPackageExporter.GeneratedPackage pkg =
                 new GeneratedPackageExporter.GeneratedPackage("Morsalin_Animation_Package", "Android Animation Maker");
         pkg.addDexBinary(dexBytes);
+        pkg.addFile("java/com/morsalin/xmlcreator/MorsalinAnimationHelper.java", generateJavaHelper(activeSteps));
+        pkg.addFile("smali/com/morsalin/xmlcreator/MorsalinAnimationHelper.smali", generateSmaliHelper(activeSteps));
         pkg.addFile("res/anim/morsalin_custom_anim.xml", xmlAnim);
         pkg.setGuideContent("ANIMATION_GUIDE.txt", guide);
         latestPackage = pkg;

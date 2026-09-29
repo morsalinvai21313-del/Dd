@@ -612,6 +612,7 @@ public class ConversionAnimationView extends View {
         canvas.drawText(sourceLang + "  ━━━▶  " + targetLang, cx, h * 0.122f, textPaint);
 
         // 4. Layout Coordinates for Left/Right Holographic Terminals & Central Core
+        boolean usesDualTerminals = (activeEngineType == ConverterAnimationManager.ENGINE_QUANTUM_REACTOR);
         float terminalWidth = Math.min(w * 0.265f, 114f * density);
         float terminalHeight = Math.min(h * 0.31f, 162f * density);
         float marginX = Math.max(10f * density, w * 0.03f);
@@ -629,57 +630,59 @@ public class ConversionAnimationView extends View {
                 cy + terminalHeight / 2f
         );
 
-        float coreRadius = Math.min(w * 0.155f, 64f * density);
+        float coreRadius = usesDualTerminals ? Math.min(w * 0.155f, 64f * density) : Math.min(w * 0.22f, 92f * density);
+        float leftBound = usesDualTerminals ? leftTerminalRect.right : (w * 0.06f);
+        float rightBound = usesDualTerminals ? rightTerminalRect.left : (w * 0.94f);
 
         // 5. Engine-Specific Central Spectacle & Stream Connectors (17 Engines)
         switch (activeEngineType) {
             case ConverterAnimationManager.ENGINE_MATRIX_RAIN:
-                drawMatrixBreachCenter(canvas, leftTerminalRect.right, rightTerminalRect.left, cx, cy, coreRadius, density);
+                drawMatrixBreachCenter(canvas, leftBound, rightBound, cx, cy, coreRadius, density);
                 break;
             case ConverterAnimationManager.ENGINE_NEURAL_SYNAPSE:
-                drawNeuralSynapseCenter(canvas, leftTerminalRect.right, rightTerminalRect.left, cx, cy, coreRadius, density);
+                drawNeuralSynapseCenter(canvas, leftBound, rightBound, cx, cy, coreRadius, density);
                 break;
             case ConverterAnimationManager.ENGINE_REDTEAM_EXPLOIT:
-                drawRedTeamExploitCenter(canvas, leftTerminalRect.right, rightTerminalRect.left, cx, cy, coreRadius, density);
+                drawRedTeamExploitCenter(canvas, leftBound, rightBound, cx, cy, coreRadius, density);
                 break;
             case ConverterAnimationManager.ENGINE_BLACKHOLE_SINGULARITY:
-                drawBlackHoleSingularityCenter(canvas, leftTerminalRect.right, rightTerminalRect.left, cx, cy, coreRadius, density);
+                drawBlackHoleSingularityCenter(canvas, leftBound, rightBound, cx, cy, coreRadius, density);
                 break;
             case ConverterAnimationManager.ENGINE_CYBERPUNK_GLITCH:
-                drawCyberpunkGlitchCenter(canvas, leftTerminalRect.right, rightTerminalRect.left, cx, cy, coreRadius, density);
+                drawCyberpunkGlitchCenter(canvas, leftBound, rightBound, cx, cy, coreRadius, density);
                 break;
             case ConverterAnimationManager.ENGINE_DNA_HELIX:
-                drawDnaDoubleHelixCenter(canvas, leftTerminalRect.right, rightTerminalRect.left, cx, cy, coreRadius, density);
+                drawDnaDoubleHelixCenter(canvas, leftBound, rightBound, cx, cy, coreRadius, density);
                 break;
             case ConverterAnimationManager.ENGINE_TESLA_LIGHTNING:
-                drawTeslaLightningCenter(canvas, leftTerminalRect.right, rightTerminalRect.left, cx, cy, coreRadius, density);
+                drawTeslaLightningCenter(canvas, leftBound, rightBound, cx, cy, coreRadius, density);
                 break;
             case ConverterAnimationManager.ENGINE_ORBITAL_RADAR:
-                drawOrbitalRadarCenter(canvas, leftTerminalRect.right, rightTerminalRect.left, cx, cy, coreRadius, density);
+                drawOrbitalRadarCenter(canvas, leftBound, rightBound, cx, cy, coreRadius, density);
                 break;
             case ConverterAnimationManager.ENGINE_4D_TESSERACT:
-                draw4DTesseractCenter(canvas, leftTerminalRect.right, rightTerminalRect.left, cx, cy, coreRadius, density);
+                draw4DTesseractCenter(canvas, leftBound, rightBound, cx, cy, coreRadius, density);
                 break;
             case ConverterAnimationManager.ENGINE_HYPERSPACE_WARP:
-                drawHyperspaceWarpCenter(canvas, leftTerminalRect.right, rightTerminalRect.left, cx, cy, coreRadius, density);
+                drawHyperspaceWarpCenter(canvas, leftBound, rightBound, cx, cy, coreRadius, density);
                 break;
             case ConverterAnimationManager.ENGINE_SAMURAI_KATANA:
-                drawSamuraiKatanaCenter(canvas, leftTerminalRect.right, rightTerminalRect.left, cx, cy, coreRadius, density);
+                drawSamuraiKatanaCenter(canvas, leftBound, rightBound, cx, cy, coreRadius, density);
                 break;
             case ConverterAnimationManager.ENGINE_MYSTIC_MANDALA:
-                drawMysticMandalaCenter(canvas, leftTerminalRect.right, rightTerminalRect.left, cx, cy, coreRadius, density);
+                drawMysticMandalaCenter(canvas, leftBound, rightBound, cx, cy, coreRadius, density);
                 break;
             case ConverterAnimationManager.ENGINE_JARVIS_HUD:
-                drawJarvisHudCenter(canvas, leftTerminalRect.right, rightTerminalRect.left, cx, cy, coreRadius, density);
+                drawJarvisHudCenter(canvas, leftBound, rightBound, cx, cy, coreRadius, density);
                 break;
             case ConverterAnimationManager.ENGINE_SUPERNOVA_PULSAR:
-                drawSupernovaPulsarCenter(canvas, leftTerminalRect.right, rightTerminalRect.left, cx, cy, coreRadius, density);
+                drawSupernovaPulsarCenter(canvas, leftBound, rightBound, cx, cy, coreRadius, density);
                 break;
             case ConverterAnimationManager.ENGINE_SYNTHWAVE_SPECTRUM:
-                drawSynthwaveSpectrumCenter(canvas, leftTerminalRect.right, rightTerminalRect.left, cx, cy, coreRadius, density);
+                drawSynthwaveSpectrumCenter(canvas, leftBound, rightBound, cx, cy, coreRadius, density);
                 break;
             case ConverterAnimationManager.ENGINE_CRYSTAL_PRISM:
-                drawCrystalPrismCenter(canvas, leftTerminalRect.right, rightTerminalRect.left, cx, cy, coreRadius, density);
+                drawCrystalPrismCenter(canvas, leftBound, rightBound, cx, cy, coreRadius, density);
                 break;
             case ConverterAnimationManager.ENGINE_QUANTUM_REACTOR:
             default:
@@ -688,9 +691,11 @@ public class ConversionAnimationView extends View {
                 break;
         }
 
-        // 6. Left Source Terminal & Right Target Terminal
-        drawCodeTerminal(canvas, leftTerminalRect, sourceLang, true, density);
-        drawCodeTerminal(canvas, rightTerminalRect, targetLang, false, density);
+        // 6. Left Source Terminal & Right Target Terminal (Only when dual terminals engine)
+        if (usesDualTerminals) {
+            drawCodeTerminal(canvas, leftTerminalRect, sourceLang, true, density);
+            drawCodeTerminal(canvas, rightTerminalRect, targetLang, false, density);
+        }
 
         // 7. Ambient Sparks
         for (SparkParticle sp : sparks) {
@@ -780,45 +785,52 @@ public class ConversionAnimationView extends View {
     // =========================================================================
     private void drawMatrixBreachCenter(Canvas canvas, float leftEdge, float rightEdge,
                                         float cx, float cy, float coreRadius, float density) {
-        for (int lane = -1; lane <= 1; lane++) {
-            float y = cy + lane * 22f * density;
-            streamPaint.setStrokeWidth(2f * density);
-            streamPaint.setColor((themePrimary & 0x00FFFFFF) | 0x55000000);
-            canvas.drawLine(leftEdge, y, rightEdge, y, streamPaint);
-        }
+        int w = getWidth();
+        int h = getHeight();
 
-        badgeTextPaint.setTextSize(8.5f * density);
-        for (StreamOrb orb : streamOrbs) {
-            float y = cy + orb.lane * 22f * density;
-            float x = orb.leftToCenter
-                    ? leftEdge + orb.t * (cx - coreRadius - leftEdge)
-                    : (cx + coreRadius) + orb.t * (rightEdge - (cx + coreRadius));
-            particlePaint.setColor(themePrimary);
-            particlePaint.setAlpha(230);
-            canvas.drawRect(x - 4f * density, y - 4f * density, x + 4f * density, y + 4f * density, particlePaint);
-            if (orb.lane != 0) {
-                badgeTextPaint.setColor(0xFFFFFFFF);
-                canvas.drawText(orb.token, x, y - 7f * density, badgeTextPaint);
-            }
-        }
+        // 1. Moving Cyber Laser Scanline with Bloom
+        laserPaint.setStrokeWidth(2.5f * density);
+        laserPaint.setColor(themeAccent);
+        laserPaint.setAlpha(175);
+        float scanY = ((continuousTime * 115f * density) % (h * 0.65f));
+        canvas.drawLine(0, scanY, w, scanY, laserPaint);
 
+        // 2. Retro Hacker Terminal Prompts at top-mid
+        matrixPaint.setColor(themePrimary);
+        matrixPaint.setTextSize(11f * density);
+        matrixPaint.setTypeface(Typeface.MONOSPACE);
+        canvas.drawText("> ROOT@TERMINAL: INITIATING KERNEL BYPASS...", w * 0.08f, cy - 84f * density, matrixPaint);
+        canvas.drawText("> TARGET: " + targetLang + " // 0x7FFA DECRYPTED", w * 0.08f, cy - 68f * density, matrixPaint);
+
+        // 3. Central Hex Lock Concentric Tumblers
         for (int r = 0; r < 3; r++) {
-            float rad = coreRadius * (1.20f - r * 0.16f);
+            float rad = coreRadius * (1.18f - r * 0.22f);
             coreOuterRect.set(cx - rad, cy - rad, cx + rad, cy + rad);
-            arcPaint.setStrokeWidth((3.2f - r * 0.6f) * density);
+            arcPaint.setStrokeWidth((3.8f - r * 0.8f) * density);
             arcPaint.setColor(r % 2 == 0 ? themePrimary : themeAccent);
-            float baseAngle = (r % 2 == 0 ? 1 : -1) * continuousTime * 95f;
+            float baseAngle = (r % 2 == 0 ? 1 : -1) * continuousTime * 110f;
             for (int seg = 0; seg < 6; seg++) {
-                canvas.drawArc(coreOuterRect, baseAngle + seg * 60f, 34f, false, arcPaint);
+                canvas.drawArc(coreOuterRect, baseAngle + seg * 60f, 32f, false, arcPaint);
             }
         }
 
+        // Concentric crosshair
         ringPaint.setStrokeWidth(1.5f * density);
         ringPaint.setColor(0x8800FF66);
         canvas.drawLine(cx - coreRadius * 1.35f, cy, cx + coreRadius * 1.35f, cy, ringPaint);
         canvas.drawLine(cx, cy - coreRadius * 1.35f, cx, cy + coreRadius * 1.35f, ringPaint);
 
-        drawCoreProgressReadout(canvas, cx, cy, coreRadius * 0.76f, "ROOT BREACH", density);
+        // Rotating digital hex bytes around the ring
+        badgeTextPaint.setTextSize(9f * density);
+        badgeTextPaint.setColor(themeAccent);
+        for (int i = 0; i < 8; i++) {
+            double ang = Math.toRadians(continuousTime * 50f + i * 45f);
+            float hx = cx + (float) Math.cos(ang) * (coreRadius * 1.32f);
+            float hy = cy + (float) Math.sin(ang) * (coreRadius * 1.32f);
+            canvas.drawText(HEX_BYTES[(i + (int) (continuousTime * 4)) % HEX_BYTES.length], hx, hy + 3f * density, badgeTextPaint);
+        }
+
+        drawCoreProgressReadout(canvas, cx, cy, coreRadius * 0.70f, "ROOT BREACH", density);
     }
 
     // =========================================================================
@@ -1206,41 +1218,49 @@ public class ConversionAnimationView extends View {
     // =========================================================================
     private void drawHyperspaceWarpCenter(Canvas canvas, float leftEdge, float rightEdge,
                                           float cx, float cy, float coreRadius, float density) {
-        for (int g = 0; g < 4; g++) {
-            float gateT = (animPhase + g * 0.25f) % 1f;
-            float rad = coreRadius * (0.35f + gateT * 1.15f);
-            hexPath.reset();
-            for (int i = 0; i < 8; i++) {
-                double a = Math.toRadians(i * 45.0 + gateT * 30.0);
-                float gx = cx + (float) Math.cos(a) * rad;
-                float gy = cy + (float) Math.sin(a) * rad;
-                if (i == 0) hexPath.moveTo(gx, gy);
-                else hexPath.lineTo(gx, gy);
-            }
-            hexPath.close();
-            ringPaint.setStrokeWidth((1.2f + gateT * 2.5f) * density);
+        int w = getWidth();
+        int h = getHeight();
+
+        // 1. Perspective Hyperdrive Star Streaks zooming towards the viewer
+        float maxDist = (float) Math.hypot(w, h) * 0.7f;
+        int starCount = 56;
+        for (int i = 0; i < starCount; i++) {
+            float baseAngle = (i / (float) starCount) * 360f;
+            float speed = 0.7f + (i % 4) * 0.2f;
+            float t = (continuousTime * speed + (i * 0.17f)) % 1.0f;
+            float rStart = t * t * maxDist;
+            float rEnd = rStart + (10f + t * 40f) * density;
+
+            double rad = Math.toRadians(baseAngle);
+            float x1 = cx + (float) Math.cos(rad) * rStart;
+            float y1 = cy + (float) Math.sin(rad) * rStart;
+            float x2 = cx + (float) Math.cos(rad) * rEnd;
+            float y2 = cy + (float) Math.sin(rad) * rEnd;
+
+            laserPaint.setStrokeWidth((1.4f + t * 3.2f) * density);
+            int color = (i % 3 == 0) ? themePrimary : ((i % 3 == 1) ? themeSecondary : Color.WHITE);
+            laserPaint.setColor(color);
+            laserPaint.setAlpha(Math.min(255, (int) (t * 260)));
+            canvas.drawLine(x1, y1, x2, y2, laserPaint);
+        }
+
+        // 2. Cockpit Navigational HUD Rings
+        for (int g = 0; g < 3; g++) {
+            float gateT = (animPhase + g * 0.33f) % 1f;
+            float rad = coreRadius * (0.35f + gateT * 1.05f);
+            ringPaint.setStrokeWidth((1.5f + gateT * 2f) * density);
             ringPaint.setColor(g % 2 == 0 ? themePrimary : themeSecondary);
-            ringPaint.setAlpha((int) ((1f - gateT) * 230));
-            canvas.drawPath(hexPath, ringPaint);
+            ringPaint.setAlpha((int) ((1f - gateT) * 200));
+            canvas.drawCircle(cx, cy, rad, ringPaint);
         }
 
-        for (int i = 0; i < sparks.size(); i++) {
-            SparkParticle sp = sparks.get(i);
-            float streakT = (animPhase * 1.5f + (i * 0.07f)) % 1f;
-            float r1 = coreRadius * (0.3f + streakT * 0.9f);
-            float r2 = r1 + (12f + streakT * 24f) * density;
-            float sx1 = cx + (float) Math.cos(sp.angle) * r1;
-            float sy1 = cy + (float) Math.sin(sp.angle) * r1;
-            float sx2 = cx + (float) Math.cos(sp.angle) * r2;
-            float sy2 = cy + (float) Math.sin(sp.angle) * r2;
-            streamPaint.setStrokeWidth(2.0f * density);
-            streamPaint.setColor(i % 2 == 0 ? 0xFFFFFFFF : themePrimary);
-            streamPaint.setAlpha((int) ((1f - streakT * 0.5f) * 220));
-            canvas.drawLine(sx1, sy1, sx2, sy2, streamPaint);
-        }
+        coreOuterRect.set(cx - coreRadius * 0.85f, cy - coreRadius * 0.85f, cx + coreRadius * 0.85f, cy + coreRadius * 0.85f);
+        arcPaint.setStrokeWidth(3.5f * density);
+        arcPaint.setColor(themeAccent);
+        canvas.drawArc(coreOuterRect, continuousTime * 110f, 60f, false, arcPaint);
+        canvas.drawArc(coreOuterRect, continuousTime * 110f + 180f, 60f, false, arcPaint);
 
-        drawBezierStreamsAndTokens(canvas, leftEdge, rightEdge, cx, cy, coreRadius, density);
-        drawCoreProgressReadout(canvas, cx, cy, coreRadius * 0.68f, "WARP JUMP", density);
+        drawCoreProgressReadout(canvas, cx, cy, coreRadius * 0.65f, "WARP 9.9", density);
     }
 
     // =========================================================================
@@ -1248,13 +1268,11 @@ public class ConversionAnimationView extends View {
     // =========================================================================
     private void drawSamuraiKatanaCenter(Canvas canvas, float leftEdge, float rightEdge,
                                          float cx, float cy, float coreRadius, float density) {
-        drawBezierStreamsAndTokens(canvas, leftEdge, rightEdge, cx, cy, coreRadius, density);
-
-        float slashReach = coreRadius * 1.45f;
+        float slashReach = coreRadius * 1.55f;
         float[][] slashes = {
                 {-slashReach, -slashReach * 0.7f, slashReach, slashReach * 0.7f},
                 {-slashReach, slashReach * 0.7f, slashReach, -slashReach * 0.7f},
-                {-slashReach * 0.6f, -slashReach, slashReach * 0.6f, slashReach}
+                {-slashReach * 0.8f, -slashReach, slashReach * 0.8f, slashReach}
         };
 
         for (int s = 0; s < slashes.length; s++) {
@@ -1262,23 +1280,30 @@ public class ConversionAnimationView extends View {
             float sx1 = cx + sl[0], sy1 = cy + sl[1];
             float sx2 = cx + sl[2], sy2 = cy + sl[3];
 
-            laserPaint.setStrokeWidth(5.5f * density);
-            laserPaint.setColor(((s % 2 == 0 ? themePrimary : themeSecondary) & 0x00FFFFFF) | 0x55000000);
+            laserPaint.setStrokeWidth(6.5f * density);
+            laserPaint.setColor(((s % 2 == 0 ? themePrimary : themeSecondary) & 0x00FFFFFF) | 0x66000000);
             canvas.drawLine(sx1, sy1, sx2, sy2, laserPaint);
 
-            laserPaint.setStrokeWidth(2.0f * density);
+            laserPaint.setStrokeWidth(2.2f * density);
             laserPaint.setColor(0xFFFFFFFF);
             canvas.drawLine(sx1, sy1, sx2, sy2, laserPaint);
 
-            float glintT = (animPhase * 1.6f + s * 0.33f) % 1f;
+            float glintT = (animPhase * 1.8f + s * 0.33f) % 1f;
             float gx = sx1 + glintT * (sx2 - sx1);
             float gy = sy1 + glintT * (sy2 - sy1);
             particlePaint.setColor(themeAccent);
             particlePaint.setAlpha(245);
-            canvas.drawCircle(gx, gy, 5.5f * density, particlePaint);
+            canvas.drawCircle(gx, gy, 6f * density, particlePaint);
         }
 
-        drawQuantumReactorCore(canvas, cx, cy, coreRadius * 0.92f, density);
+        // Concentric Ronin Seal
+        coreOuterRect.set(cx - coreRadius * 0.75f, cy - coreRadius * 0.75f, cx + coreRadius * 0.75f, cy + coreRadius * 0.75f);
+        arcPaint.setStrokeWidth(3f * density);
+        arcPaint.setColor(themePrimary);
+        canvas.drawArc(coreOuterRect, continuousTime * 90f, 90f, false, arcPaint);
+        canvas.drawArc(coreOuterRect, continuousTime * 90f + 180f, 90f, false, arcPaint);
+
+        drawCoreProgressReadout(canvas, cx, cy, coreRadius * 0.65f, "KATANA", density);
     }
 
     // =========================================================================
@@ -1286,8 +1311,6 @@ public class ConversionAnimationView extends View {
     // =========================================================================
     private void drawMysticMandalaCenter(Canvas canvas, float leftEdge, float rightEdge,
                                          float cx, float cy, float coreRadius, float density) {
-        drawBezierStreamsAndTokens(canvas, leftEdge, rightEdge, cx, cy, coreRadius, density);
-
         float mandalaR = coreRadius * 1.32f;
         ringPaint.setStrokeWidth(2.2f * density);
         ringPaint.setColor(themePrimary);
@@ -1329,8 +1352,6 @@ public class ConversionAnimationView extends View {
     // =========================================================================
     private void drawJarvisHudCenter(Canvas canvas, float leftEdge, float rightEdge,
                                      float cx, float cy, float coreRadius, float density) {
-        drawBezierStreamsAndTokens(canvas, leftEdge, rightEdge, cx, cy, coreRadius, density);
-
         // Multi-segmented Arc-Reactor Telemetry Rings
         for (int layer = 0; layer < 3; layer++) {
             float rad = coreRadius * (1.30f - layer * 0.16f);
@@ -1366,7 +1387,7 @@ public class ConversionAnimationView extends View {
                                            float cx, float cy, float coreRadius, float density) {
         // Twin Sweeping Relativistic Pulsar Lighthouse Beams
         double beamAngle = continuousTime * 2.2;
-        float beamLen = coreRadius * 1.65f;
+        float beamLen = coreRadius * 1.75f;
         float bx = (float) Math.cos(beamAngle) * beamLen;
         float by = (float) Math.sin(beamAngle) * beamLen;
 
@@ -1390,7 +1411,6 @@ public class ConversionAnimationView extends View {
             canvas.drawCircle(fx, fy, 6.5f * density, particlePaint);
         }
 
-        drawBezierStreamsAndTokens(canvas, leftEdge, rightEdge, cx, cy, coreRadius, density);
         drawCoreProgressReadout(canvas, cx, cy, coreRadius * 0.72f, "SUPERNOVA", density);
     }
 
