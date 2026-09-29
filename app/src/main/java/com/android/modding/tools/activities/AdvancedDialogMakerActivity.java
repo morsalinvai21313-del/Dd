@@ -3,6 +3,7 @@ package com.android.modding.tools.activities;
 import com.android.modding.tools.R;
 import com.android.modding.tools.dialogs.ColorPickerDialog;
 import com.android.modding.tools.dialogs.MorsalinDialogHelper;
+import com.android.modding.tools.helpers.FileExporter;
 import com.android.modding.tools.helpers.GeneratedPackageExporter;
 import com.android.modding.tools.helpers.HistoryManager;
 import com.android.modding.tools.helpers.MorsalinDexGenerator;
@@ -368,17 +369,6 @@ public class AdvancedDialogMakerActivity extends AppCompatActivity {
             refreshPreviewAndPackage();
         });
 
-        tabJava = findViewById(R.id.tab_dlg_java);
-        tabLayout = findViewById(R.id.tab_dlg_layout);
-        tabDrawable = findViewById(R.id.tab_dlg_drawable);
-        tabGuide = findViewById(R.id.tab_dlg_guide);
-        tvGeneratedCode = findViewById(R.id.tv_dlg_generated_code);
-
-        tabJava.setOnClickListener(v -> switchCodeTab(0));
-        tabLayout.setOnClickListener(v -> switchCodeTab(1));
-        tabDrawable.setOnClickListener(v -> switchCodeTab(2));
-        tabGuide.setOnClickListener(v -> switchCodeTab(3));
-
         android.widget.ScrollView scrollView = findViewById(R.id.scroll_dialog_maker);
         View panelGenAnim = findViewById(R.id.layout_pkg_anim_panel);
         com.android.modding.tools.helpers.ConversionAnimationView genAnimView = findViewById(R.id.view_pkg_conversion_anim);
@@ -386,6 +376,8 @@ public class AdvancedDialogMakerActivity extends AppCompatActivity {
         TextView tvGenStatus = findViewById(R.id.tv_pkg_anim_status);
         View panelDownloadReady = findViewById(R.id.layout_pkg_ready_panel);
         Button btnGeneratePackage = findViewById(R.id.btn_generate_package);
+        Button btnDownloadDex = findViewById(R.id.btn_download_dex);
+        Button btnDownloadZip = findViewById(R.id.btn_download_xml);
 
         btnGeneratePackage.setOnClickListener(v -> {
             refreshPreviewAndPackage();
@@ -400,39 +392,55 @@ public class AdvancedDialogMakerActivity extends AppCompatActivity {
                     "CLASSES.DEX",
                     () -> {
                         refreshPreviewAndPackage();
-                        GeneratedPackageExporter.showDownloadDialog(
-                                this, latestPackage, getCurrentTabFileName(), getCurrentTabContent());
+                        MorsalinToast.show(this, R.drawable.ic_download, "Package Ready",
+                                "classes.dex and ZIP ready to download!");
                     }
             );
         });
 
-        findViewById(R.id.btn_copy_code).setOnClickListener(v -> {
-            String content = getCurrentTabContent();
-            ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
-            if (cm != null) {
-                cm.setPrimaryClip(ClipData.newPlainText("Morsalin Dialog Code", content));
-                MorsalinToast.show(this, R.drawable.ic_content_copy, "Copied",
-                        "Copied " + getCurrentTabFileName() + " to clipboard!");
-            }
-        });
+        if (btnDownloadDex != null) {
+            btnDownloadDex.setOnClickListener(v -> {
+                if (latestPackage != null && latestPackage.getDexBinary() != null) {
+                    byte[] dexBytes = latestPackage.getDexBinary();
+                    FileExporter.ExportResult res = GeneratedPackageExporter.saveSingleFileToDownloads(
+                            this, "MorsalinXML/" + latestPackage.projectFolderName,
+                            "classes.dex", "application/octet-stream", dexBytes);
+                    MorsalinToast.show(this, R.drawable.ic_download,
+                            res.success ? "classes.dex Downloaded" : "Export Error", res.message);
+                } else {
+                    MorsalinToast.show(this, R.drawable.ic_download, "Generating...", "Please tap Generate first!");
+                }
+            });
+        }
+
+        if (btnDownloadZip != null) {
+            btnDownloadZip.setOnClickListener(v -> {
+                if (latestPackage != null) {
+                    FileExporter.ExportResult res = GeneratedPackageExporter.exportPackageAsZip(this, latestPackage);
+                    GeneratedPackageExporter.exportAllPackageFiles(this, latestPackage);
+                    MorsalinToast.show(this, R.drawable.ic_download,
+                            res.success ? "ZIP Package Downloaded" : "Export Error",
+                            res.success ? "Saved to Downloads/MorsalinXML/" + latestPackage.projectFolderName + ".zip" : res.message);
+                } else {
+                    MorsalinToast.show(this, R.drawable.ic_download, "Generating...", "Please tap Generate first!");
+                }
+            });
+        }
 
         findViewById(R.id.btn_save_history).setOnClickListener(v -> {
             String name = "Dialog_" + (dlgTitle.isEmpty() ? "Custom" : dlgTitle.replaceAll("\\s+", "_"));
             XmlProject proj = new XmlProject(name, XmlProject.TYPE_DIALOG,
-                    latestPackage.files.get("res/layout/dialog_morsalin_custom.xml"), buildJsonConfig());
+                    latestPackage != null ? latestPackage.files.get("res/layout/dialog_morsalin_custom.xml") : "", buildJsonConfig());
             historyManager.saveProject(proj);
             MorsalinToast.show(this, R.drawable.ic_save, "Saved to History",
                     "Dialog project saved to History!");
         });
 
-        findViewById(R.id.btn_download_xml).setOnClickListener(v -> {
-            GeneratedPackageExporter.showDownloadDialog(
-                    this, latestPackage, getCurrentTabFileName(), getCurrentTabContent());
-        });
-
         findViewById(R.id.btn_share_export).setOnClickListener(v -> {
-            GeneratedPackageExporter.showShareDialog(
-                    this, latestPackage, getCurrentTabFileName(), getCurrentTabContent());
+            if (latestPackage != null) {
+                GeneratedPackageExporter.showShareDialog(
+                        this, latestPackage, "classes.dex", getCurrentTabContent());
+            }
         });
     }
 
@@ -743,21 +751,10 @@ public class AdvancedDialogMakerActivity extends AppCompatActivity {
 
     private void switchCodeTab(int idx) {
         activeCodeTab = idx;
-        int cyan = getResources().getColor(R.color.morsalin_cyan);
-        tabJava.setTextColor(idx == 0 ? cyan : Color.WHITE);
-        tabLayout.setTextColor(idx == 1 ? cyan : Color.WHITE);
-        tabDrawable.setTextColor(idx == 2 ? cyan : Color.WHITE);
-        tabGuide.setTextColor(idx == 3 ? cyan : Color.WHITE);
-        displayActiveTabCode();
     }
 
     private void displayActiveTabCode() {
-        String content = getCurrentTabContent();
-        if (activeCodeTab == 1 || activeCodeTab == 2) {
-            tvGeneratedCode.setText(SyntaxHighlighter.highlightXml(content));
-        } else {
-            tvGeneratedCode.setText(content);
-        }
+        // Package files are prepared in memory for direct download without cluttering the UI
     }
 
     private String getCurrentTabFileName() {

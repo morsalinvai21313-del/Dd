@@ -247,7 +247,129 @@
                     android:textStyle="bold" />
             </LinearLayout>
 
-            <!-- Button 5: Reset Default Settings -->
+            <!-- Button 5: Touch Particle Animations (10 Styles + None) -->
+            <LinearLayout
+                android:id="@+id/card_menu_touch_particles"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/morsalin_button_bg"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="14dp">
+
+                <ImageView
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:src="@drawable/ic_settings_anim"
+                    android:tint="@color/morsalin_cyan" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:singleLine="true"
+                    android:text="Touch Particle Effect"
+                    android:textColor="@color/morsalin_cyan"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tv_menu_touch_particles"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/morsalin_code_bg"
+                    android:ellipsize="end"
+                    android:maxWidth="130dp"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="4dp"
+                    android:singleLine="true"
+                    android:text="10 Styles ›"
+                    android:textColor="@color/morsalin_green"
+                    android:textSize="11.5sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- Button 6: Concert Stage Lighting & Laser Beams -->
+            <LinearLayout
+                android:id="@+id/card_menu_concert_lights"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/morsalin_button_bg"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="14dp">
+
+                <ImageView
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:src="@drawable/ic_code_convert"
+                    android:tint="@color/morsalin_magenta" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:singleLine="true"
+                    android:text="Concert Stage Lighting"
+                    android:textColor="@color/morsalin_magenta"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tv_menu_concert_lights"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/morsalin_code_bg"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="4dp"
+                    android:singleLine="true"
+                    android:text="ON (Rock) ›"
+                    android:textColor="@color/morsalin_magenta"
+                    android:textSize="11.5sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- Interactive Touch Particle Test Card -->
+            <LinearLayout
+                android:id="@+id/card_touch_playground"
+                android:layout_width="match_parent"
+                android:layout_height="72dp"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/morsalin_preview_frame"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:paddingHorizontal="16dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="✨ Tap Here to Test Touch Particles"
+                    android:textColor="@color/morsalin_green"
+                    android:textSize="13.5sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:text="এখানে টাচ করে কণা ছড়ানো এনিমেশন পরীক্ষা করুন"
+                    android:textColor="@color/morsalin_text_secondary"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <!-- Button 7: Reset Default Settings -->
             <LinearLayout
                 android:id="@+id/card_menu_reset_defaults"
                 android:layout_width="match_parent"

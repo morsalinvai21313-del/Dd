@@ -32,12 +32,34 @@ import java.util.Locale;
 
 public class MainActivity extends AppCompatActivity {
 
+    private ConcertStageLightsView concertStageLights;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
+        // Attach global touch particles (10 styles + None)
+        GlobalTouchParticleManager.attach(this);
+
+        concertStageLights = findViewById(R.id.concert_stage_lights);
+        updateConcertLights();
+
         initClickListeners();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        updateConcertLights();
+    }
+
+    private void updateConcertLights() {
+        if (concertStageLights != null) {
+            boolean enabled = GlobalTouchParticleManager.isConcertLightsEnabled(this);
+            concertStageLights.setLightingEnabled(enabled);
+            concertStageLights.setLightingStyle(GlobalTouchParticleManager.getConcertLightsStyle(this));
+        }
     }
 
     private void initClickListeners() {
@@ -95,6 +117,10 @@ public class MainActivity extends AppCompatActivity {
 
         findViewById(R.id.card_cat_notification_designer).setOnClickListener(v -> {
             launchWithAnimation(v, new Intent(MainActivity.this, NotificationDesignerActivity.class));
+        });
+
+        findViewById(R.id.card_cat_image_to_info).setOnClickListener(v -> {
+            launchWithAnimation(v, new Intent(MainActivity.this, ImageToInfoActivity.class));
         });
     }
 

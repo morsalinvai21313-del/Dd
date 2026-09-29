@@ -56,6 +56,8 @@ public class SettingsActivity extends AppCompatActivity {
     private TextView tvMenuCurrentConverterAnim;
     private TextView tvMenuConverterSpeed;
     private TextView tvMenuXmlIndent;
+    private TextView tvMenuTouchParticles;
+    private TextView tvMenuConcertLights;
 
     // Transition Studio views
     private LinearLayout layoutAnimOptions;
@@ -96,6 +98,8 @@ public class SettingsActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_settings);
 
+        GlobalTouchParticleManager.attach(this);
+
         bindViews();
         setupMainMenuListeners();
         setupTransitionStudioListeners();
@@ -126,6 +130,8 @@ public class SettingsActivity extends AppCompatActivity {
         tvMenuCurrentConverterAnim = findViewById(R.id.tv_menu_current_converter_anim);
         tvMenuConverterSpeed = findViewById(R.id.tv_menu_converter_speed);
         tvMenuXmlIndent = findViewById(R.id.tv_menu_xml_indent);
+        tvMenuTouchParticles = findViewById(R.id.tv_menu_touch_particles);
+        tvMenuConcertLights = findViewById(R.id.tv_menu_concert_lights);
 
         // Transition Studio
         layoutAnimOptions = findViewById(R.id.layout_anim_options);
@@ -188,6 +194,17 @@ public class SettingsActivity extends AppCompatActivity {
             MorsalinToast.show(this, R.drawable.ic_cat_layout,
                     "Indentation Updated",
                     "Indentation set to " + next + " spaces.");
+        });
+
+        findViewById(R.id.card_menu_touch_particles).setOnClickListener(v -> showTouchParticleDialog());
+
+        findViewById(R.id.card_menu_concert_lights).setOnClickListener(v -> showConcertLightsDialog());
+
+        findViewById(R.id.card_touch_playground).setOnClickListener(v -> {
+            int style = GlobalTouchParticleManager.getSavedStyle(this);
+            String name = (style >= 0 && style < TouchParticleOverlayView.STYLE_NAMES.length)
+                    ? TouchParticleOverlayView.STYLE_NAMES[style] : "Active Style";
+            MorsalinToast.show(this, R.drawable.ic_settings_anim, "Touch Particle Burst!", name);
         });
 
         findViewById(R.id.card_menu_reset_defaults).setOnClickListener(v -> {
@@ -675,6 +692,70 @@ public class SettingsActivity extends AppCompatActivity {
         if (tvMenuXmlIndent != null) {
             tvMenuXmlIndent.setText(indent + " Spaces");
         }
+
+        // Touch particle status
+        int particleStyle = GlobalTouchParticleManager.getSavedStyle(this);
+        if (tvMenuTouchParticles != null) {
+            String pName = (particleStyle >= 0 && particleStyle < TouchParticleOverlayView.STYLE_NAMES.length)
+                    ? TouchParticleOverlayView.STYLE_NAMES[particleStyle].split(" ")[0]
+                    : "Active";
+            tvMenuTouchParticles.setText(pName + " ›");
+        }
+
+        // Concert lights status
+        boolean lightsOn = GlobalTouchParticleManager.isConcertLightsEnabled(this);
+        int lightStyle = GlobalTouchParticleManager.getConcertLightsStyle(this);
+        if (tvMenuConcertLights != null) {
+            String lName = lightsOn
+                    ? "ON (" + ConcertStageLightsView.STYLE_NAMES[lightStyle % ConcertStageLightsView.STYLE_NAMES.length].split(" ")[0] + ") ›"
+                    : "OFF ›";
+            tvMenuConcertLights.setText(lName);
+        }
+    }
+
+    private void showTouchParticleDialog() {
+        new AlertDialog.Builder(this)
+                .setTitle("Select Touch Particle Animation (10 Styles + None)")
+                .setItems(TouchParticleOverlayView.STYLE_NAMES, (dialog, which) -> {
+                    GlobalTouchParticleManager.setSavedStyle(this, which);
+                    refreshMenuSummaries();
+                    String chosen = TouchParticleOverlayView.STYLE_NAMES[which];
+                    MorsalinToast.show(this, R.drawable.ic_settings_anim,
+                            "Touch Particles Updated",
+                            chosen + " is now active on all touch taps.");
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
+    }
+
+    private void showConcertLightsDialog() {
+        String[] options = {
+                "Toggle: " + (GlobalTouchParticleManager.isConcertLightsEnabled(this) ? "TURN OFF" : "TURN ON"),
+                "🎸 Style 1: Rock Concert Spotlights",
+                "🌈 Style 2: Cyberpunk Lasers",
+                "🌌 Style 3: Stadium Mega Searchlights",
+                "🎆 Style 4: Aurora Stage Glow"
+        };
+
+        new AlertDialog.Builder(this)
+                .setTitle("Concert Stage Lighting Setup")
+                .setItems(options, (dialog, which) -> {
+                    if (which == 0) {
+                        boolean now = !GlobalTouchParticleManager.isConcertLightsEnabled(this);
+                        GlobalTouchParticleManager.setConcertLightsEnabled(this, now);
+                        MorsalinToast.show(this, R.drawable.ic_code_convert,
+                                "Concert Lights", now ? "Concert lighting enabled!" : "Concert lighting turned OFF.");
+                    } else {
+                        int st = which - 1;
+                        GlobalTouchParticleManager.setConcertLightsEnabled(this, true);
+                        GlobalTouchParticleManager.setConcertLightsStyle(this, st);
+                        MorsalinToast.show(this, R.drawable.ic_code_convert,
+                                "Lighting Style Set", ConcertStageLightsView.STYLE_NAMES[st]);
+                    }
+                    refreshMenuSummaries();
+                })
+                .setNegativeButton("Close", null)
+                .show();
     }
 
     private void hideAllSubScreens() {

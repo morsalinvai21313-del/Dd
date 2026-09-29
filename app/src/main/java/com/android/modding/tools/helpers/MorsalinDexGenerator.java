@@ -283,17 +283,41 @@ public class MorsalinDexGenerator {
     }
 
     private static byte[] readAssetBytes(Context context, String assetPath) {
-        if (context == null) return null;
-        try (InputStream is = context.getAssets().open(assetPath);
-             ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
-            byte[] buf = new byte[4096];
-            int n;
-            while ((n = is.read(buf)) != -1) {
-                baos.write(buf, 0, n);
-            }
-            return baos.toByteArray();
-        } catch (Exception e) {
-            return null;
+        if (context != null) {
+            try (InputStream is = context.getAssets().open(assetPath);
+                 ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
+                byte[] buf = new byte[4096];
+                int n;
+                while ((n = is.read(buf)) != -1) {
+                    baos.write(buf, 0, n);
+                }
+                byte[] res = baos.toByteArray();
+                if (res != null && res.length >= 112) {
+                    return res;
+                }
+            } catch (Exception ignored) {}
         }
+
+        // Direct file fallback for tests / standalone execution
+        String[] fallbackPaths = new String[]{
+                "/app/applet/app/src/main/assets/" + assetPath,
+                "app/src/main/assets/" + assetPath,
+                "/tmp/dex_gen/out/" + assetPath.replace("dex_templates/", "") + "/classes.dex"
+        };
+        for (String fp : fallbackPaths) {
+            java.io.File f = new java.io.File(fp);
+            if (f.exists() && f.isFile() && f.length() >= 112) {
+                try (java.io.FileInputStream fis = new java.io.FileInputStream(f);
+                     ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
+                    byte[] buf = new byte[4096];
+                    int n;
+                    while ((n = fis.read(buf)) != -1) {
+                        baos.write(buf, 0, n);
+                    }
+                    return baos.toByteArray();
+                } catch (Exception ignored) {}
+            }
+        }
+        return null;
     }
 }

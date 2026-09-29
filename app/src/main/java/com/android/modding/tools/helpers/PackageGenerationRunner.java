@@ -94,10 +94,7 @@ public class PackageGenerationRunner {
 
         HANDLER.postDelayed(() -> {
             if (animView != null) {
-                animView.stopAnimationLoop();
-            }
-            if (animPanel != null) {
-                animPanel.setVisibility(View.GONE);
+                animView.updateState(100, "✓ Complete: classes.dex + Resources Ready!");
             }
             if (onBuildPackageAndFinish != null) {
                 onBuildPackageAndFinish.run();
@@ -114,7 +111,10 @@ public class PackageGenerationRunner {
                         .setDuration(280)
                         .start();
                 if (parentScroll != null) {
-                    parentScroll.post(() -> parentScroll.smoothScrollTo(0, readyPanel.getTop()));
+                    parentScroll.post(() -> {
+                        int targetY = Math.max(0, (animPanel != null ? animPanel.getTop() : readyPanel.getTop()) - 20);
+                        parentScroll.smoothScrollTo(0, targetY);
+                    });
                 }
             }
         }, 2150);

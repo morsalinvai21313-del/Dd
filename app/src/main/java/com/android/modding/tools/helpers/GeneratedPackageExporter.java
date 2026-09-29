@@ -11,6 +11,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
 import android.provider.MediaStore;
+import android.view.View;
 import android.view.Window;
 import android.widget.Button;
 import android.widget.LinearLayout;
@@ -492,12 +493,11 @@ public class GeneratedPackageExporter {
         Button btnCurrent = dialog.findViewById(R.id.btn_export_current_file);
         Button btnCancel = dialog.findViewById(R.id.btn_export_cancel);
 
-        tvTitle.setText("Download: " + pkg.toolTitle);
+        tvTitle.setText(pkg.toolTitle);
         tvSub.setText(pkg.getTreePreview());
-        btnCurrent.setText("📄 DOWNLOAD FILE (" + currentTabFileName + ")");
 
         if (btnDexOnly != null) {
-            btnDexOnly.setText("⚡ DOWNLOAD CLASSES.DEX FILE");
+            btnDexOnly.setText("⚡ Download classes.dex");
             btnDexOnly.setOnClickListener(v -> {
                 dialog.dismiss();
                 byte[] dexBytes = pkg.getDexBinary();
@@ -511,24 +511,27 @@ public class GeneratedPackageExporter {
             });
         }
 
+        btnZip.setText("📦 Download Complete ZIP");
         btnZip.setOnClickListener(v -> {
             dialog.dismiss();
             FileExporter.ExportResult zipRes = exportPackageAsZip(context, pkg);
             exportAllPackageFiles(context, pkg);
             MorsalinToast.show(context, R.drawable.ic_download,
-                    zipRes.success ? "ZIP & Folder Downloaded!" : "Export Error",
+                    zipRes.success ? "ZIP Package Downloaded" : "Export Error",
                     zipRes.success
-                            ? "Saved " + pkg.projectFolderName + ".zip + unpacked classes.dex, XML & GUIDE.txt in Downloads/MorsalinXML/"
+                            ? "Saved " + pkg.projectFolderName + ".zip to Downloads/MorsalinXML/"
                             : zipRes.message);
         });
 
+        btnAllFiles.setText("📂 Save All Files to Folder");
         btnAllFiles.setOnClickListener(v -> {
             dialog.dismiss();
             FileExporter.ExportResult res = exportAllPackageFiles(context, pkg);
             MorsalinToast.show(context, R.drawable.ic_download,
-                    res.success ? "All Files Downloaded" : "Export Error", res.message);
+                    res.success ? "Files Saved" : "Export Error", res.message);
         });
 
+        btnGuideOnly.setText("📘 Download Integration Guide");
         btnGuideOnly.setOnClickListener(v -> {
             dialog.dismiss();
             String guideName = pkg.guideFileName != null ? pkg.guideFileName : (pkg.projectFolderName + "_GUIDE.txt");
@@ -538,6 +541,10 @@ public class GeneratedPackageExporter {
             MorsalinToast.show(context, R.drawable.ic_download,
                     res.success ? guideName + " Saved" : "Export Error", res.message);
         });
+
+        if (btnCurrent != null) {
+            btnCurrent.setVisibility(View.GONE);
+        }
 
         btnCurrent.setOnClickListener(v -> {
             dialog.dismiss();
@@ -594,11 +601,11 @@ public class GeneratedPackageExporter {
         Button btnCurrent = dialog.findViewById(R.id.btn_export_current_file);
         Button btnCancel = dialog.findViewById(R.id.btn_export_cancel);
 
-        tvTitle.setText("Share / Export: " + pkg.toolTitle);
+        tvTitle.setText("Share: " + pkg.toolTitle);
         tvSub.setText(pkg.getTreePreview());
-        btnZip.setText("📦 SHARE COMPLETE ZIP PACKAGE (.ZIP)");
+        btnZip.setText("📦 Share Complete ZIP");
         if (btnDexOnly != null) {
-            btnDexOnly.setText("⚡ SHARE COMPILED CLASSES.DEX");
+            btnDexOnly.setText("⚡ Share classes.dex");
             btnDexOnly.setOnClickListener(v -> {
                 dialog.dismiss();
                 byte[] dexBytes = pkg.getDexBinary();
@@ -607,9 +614,11 @@ public class GeneratedPackageExporter {
                 }
             });
         }
-        btnAllFiles.setText("📘 SHARE XML + GUIDE AS TEXT");
-        btnGuideOnly.setText("📘 SHARE " + pkg.guideFileName);
-        btnCurrent.setText("📄 SHARE CURRENT (" + currentTabFileName + ")");
+        btnAllFiles.setText("📄 Share Summary Text");
+        btnGuideOnly.setText("📘 Share Integration Guide");
+        if (btnCurrent != null) {
+            btnCurrent.setVisibility(View.GONE);
+        }
 
         btnZip.setOnClickListener(v -> {
             dialog.dismiss();

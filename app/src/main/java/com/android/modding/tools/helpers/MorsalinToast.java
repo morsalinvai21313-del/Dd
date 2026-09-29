@@ -25,6 +25,14 @@ public class MorsalinToast {
     private static View currentToastView = null;
     private static Runnable dismissRunnable = null;
 
+    public static void show(Activity activity, String message) {
+        show(activity, R.drawable.ic_settings_anim, "Notification", message);
+    }
+
+    public static void show(Activity activity, String title, String message) {
+        show(activity, R.drawable.ic_settings_anim, title, message);
+    }
+
     public static void show(Activity activity, int iconRes, String title, String message) {
         if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
 

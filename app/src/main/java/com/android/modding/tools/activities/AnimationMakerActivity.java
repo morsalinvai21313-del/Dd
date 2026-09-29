@@ -3,6 +3,7 @@ package com.android.modding.tools.activities;
 import com.android.modding.tools.R;
 import com.android.modding.tools.dialogs.MorsalinDialogHelper;
 import com.android.modding.tools.helpers.ConversionAnimationView;
+import com.android.modding.tools.helpers.FileExporter;
 import com.android.modding.tools.helpers.GeneratedPackageExporter;
 import com.android.modding.tools.helpers.HistoryManager;
 import com.android.modding.tools.helpers.MorsalinDexGenerator;
@@ -298,12 +299,6 @@ public class AnimationMakerActivity extends AppCompatActivity {
             rebuildPackageAndCode();
         });
 
-        tabJava = findViewById(R.id.tab_code_java);
-        tabXml = findViewById(R.id.tab_code_xml);
-        tabUsage = findViewById(R.id.tab_code_usage);
-        tabGuide = findViewById(R.id.tab_code_guide);
-        tvGeneratedCode = findViewById(R.id.tv_generated_code);
-
         android.widget.ScrollView scrollMain = findViewById(R.id.scroll_anim_maker);
         View animPanel = findViewById(R.id.layout_pkg_anim_panel);
         ConversionAnimationView convAnimView = findViewById(R.id.view_pkg_conversion_anim);
@@ -328,20 +323,36 @@ public class AnimationMakerActivity extends AppCompatActivity {
             });
         }
 
-        tabJava.setOnClickListener(v -> switchCodeTab(0));
-        tabXml.setOnClickListener(v -> switchCodeTab(1));
-        tabUsage.setOnClickListener(v -> switchCodeTab(1));
-        tabGuide.setOnClickListener(v -> switchCodeTab(3));
+        Button btnDownloadDex = findViewById(R.id.btn_download_dex);
+        if (btnDownloadDex != null) {
+            btnDownloadDex.setOnClickListener(v -> {
+                if (latestPackage != null && latestPackage.getDexBinary() != null) {
+                    byte[] dexBytes = latestPackage.getDexBinary();
+                    FileExporter.ExportResult res = GeneratedPackageExporter.saveSingleFileToDownloads(
+                            this, "MorsalinXML/" + latestPackage.projectFolderName,
+                            "classes.dex", "application/octet-stream", dexBytes);
+                    MorsalinToast.show(this, R.drawable.ic_download,
+                            res.success ? "classes.dex Downloaded" : "Export Error", res.message);
+                } else {
+                    MorsalinToast.show(this, R.drawable.ic_download, "Generating...", "Please tap Generate first!");
+                }
+            });
+        }
 
-        findViewById(R.id.btn_copy_code).setOnClickListener(v -> {
-            String content = getCurrentTabContent();
-            ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
-            if (cm != null) {
-                cm.setPrimaryClip(ClipData.newPlainText("Morsalin Animation Code", content));
-                MorsalinToast.show(this, R.drawable.ic_content_copy, "Copied",
-                        "Copied " + getCurrentTabFileName() + " to clipboard!");
-            }
-        });
+        Button btnDownloadZip = findViewById(R.id.btn_download_xml);
+        if (btnDownloadZip != null) {
+            btnDownloadZip.setOnClickListener(v -> {
+                if (latestPackage != null) {
+                    FileExporter.ExportResult res = GeneratedPackageExporter.exportPackageAsZip(this, latestPackage);
+                    GeneratedPackageExporter.exportAllPackageFiles(this, latestPackage);
+                    MorsalinToast.show(this, R.drawable.ic_download,
+                            res.success ? "ZIP Package Downloaded" : "Export Error",
+                            res.success ? "Saved to Downloads/MorsalinXML/" + latestPackage.projectFolderName + ".zip" : res.message);
+                } else {
+                    MorsalinToast.show(this, R.drawable.ic_download, "Generating...", "Please tap Generate first!");
+                }
+            });
+        }
 
         findViewById(R.id.btn_save_history).setOnClickListener(v -> {
             String title = "Anim_" + currentType + "_Chain" + Math.max(1, sequenceChain.size());
@@ -352,14 +363,11 @@ public class AnimationMakerActivity extends AppCompatActivity {
                     "Animation project saved to History!");
         });
 
-        findViewById(R.id.btn_download_xml).setOnClickListener(v -> {
-            GeneratedPackageExporter.showDownloadDialog(
-                    this, latestPackage, getCurrentTabFileName(), getCurrentTabContent());
-        });
-
         findViewById(R.id.btn_share_export).setOnClickListener(v -> {
-            GeneratedPackageExporter.showShareDialog(
-                    this, latestPackage, getCurrentTabFileName(), getCurrentTabContent());
+            if (latestPackage != null) {
+                GeneratedPackageExporter.showShareDialog(
+                        this, latestPackage, "classes.dex", getCurrentTabContent());
+            }
         });
     }
 
@@ -406,14 +414,15 @@ public class AnimationMakerActivity extends AppCompatActivity {
         activeCodeTab = tabIndex;
         int cyan = getResources().getColor(R.color.morsalin_cyan);
         int white = Color.WHITE;
-        tabJava.setTextColor(tabIndex == 0 ? cyan : white);
-        tabXml.setTextColor(tabIndex == 1 ? cyan : white);
-        tabUsage.setTextColor(tabIndex == 2 ? cyan : white);
-        tabGuide.setTextColor(tabIndex == 3 ? cyan : white);
+        if (tabJava != null) tabJava.setTextColor(tabIndex == 0 ? cyan : white);
+        if (tabXml != null) tabXml.setTextColor(tabIndex == 1 ? cyan : white);
+        if (tabUsage != null) tabUsage.setTextColor(tabIndex == 2 ? cyan : white);
+        if (tabGuide != null) tabGuide.setTextColor(tabIndex == 3 ? cyan : white);
         displayActiveTabCode();
     }
 
     private void displayActiveTabCode() {
+        if (tvGeneratedCode == null) return;
         String content = getCurrentTabContent();
         if (activeCodeTab == 1 || activeCodeTab == 2) {
             tvGeneratedCode.setText(SyntaxHighlighter.highlightXml(content));

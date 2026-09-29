@@ -3,6 +3,7 @@ package com.android.modding.tools.activities;
 import com.android.modding.tools.R;
 import com.android.modding.tools.dialogs.ColorPickerDialog;
 import com.android.modding.tools.dialogs.MorsalinDialogHelper;
+import com.android.modding.tools.helpers.FileExporter;
 import com.android.modding.tools.helpers.GeneratedPackageExporter;
 import com.android.modding.tools.helpers.HistoryManager;
 import com.android.modding.tools.helpers.MorsalinDexGenerator;
@@ -70,6 +71,7 @@ public class NotificationDesignerActivity extends AppCompatActivity {
     private String mainClickUrl = "https://t.me/anonymous_modder_king";
     private String act1Url = "https://t.me/anonymous_modder_king";
     private String act2Url = "https://www.youtube.com/@apk.modding";
+    private String act3Url = "https://t.me/anonymous_modder_king";
     private Uri customPictureUri = null;
 
     // Preview Views
@@ -82,7 +84,7 @@ public class NotificationDesignerActivity extends AppCompatActivity {
     // Controls
     private Button btnStyleBasic, btnStyleBigText, btnStyleBigPic, btnStyleProgress, btnStyleActions;
     private EditText etTitle, etDesc, etAct1, etAct2, etAct3;
-    private EditText etMainUrl, etAct1Url, etAct2Url;
+    private EditText etMainUrl, etAct1Url, etAct2Url, etAct3Url;
     private Button btnToggleLargeIcon, btnActionCount, btnPriority;
     private SeekBar seekProgress;
     private TextView tvProgressVal;
@@ -191,7 +193,7 @@ public class NotificationDesignerActivity extends AppCompatActivity {
         findViewById(R.id.card_notif_preview).setOnClickListener(v -> openNotificationUrl(mainClickUrl, "Notification Body"));
         btnAct1.setOnClickListener(v -> openNotificationUrl(act1Url.isEmpty() ? mainClickUrl : act1Url, act1Label));
         btnAct2.setOnClickListener(v -> openNotificationUrl(act2Url.isEmpty() ? mainClickUrl : act2Url, act2Label));
-        btnAct3.setOnClickListener(v -> MorsalinToast.show(this, R.drawable.ic_about_dev, act3Label, "Notification dismissed"));
+        btnAct3.setOnClickListener(v -> openNotificationUrl(act3Url.isEmpty() ? mainClickUrl : act3Url, act3Label));
 
         btnStyleBasic = findViewById(R.id.btn_nt_basic);
         btnStyleBigText = findViewById(R.id.btn_nt_big_text);
@@ -213,6 +215,7 @@ public class NotificationDesignerActivity extends AppCompatActivity {
         etMainUrl = findViewById(R.id.et_nt_main_url);
         etAct1Url = findViewById(R.id.et_nt_act1_url);
         etAct2Url = findViewById(R.id.et_nt_act2_url);
+        etAct3Url = findViewById(R.id.et_nt_act3_url);
 
         TextWatcher watcher = new TextWatcher() {
             @Override
@@ -228,6 +231,7 @@ public class NotificationDesignerActivity extends AppCompatActivity {
                 mainClickUrl = etMainUrl.getText().toString().trim();
                 act1Url = etAct1Url.getText().toString().trim();
                 act2Url = etAct2Url.getText().toString().trim();
+                if (etAct3Url != null) act3Url = etAct3Url.getText().toString().trim();
                 refreshPreviewAndPackage();
             }
 
@@ -243,6 +247,7 @@ public class NotificationDesignerActivity extends AppCompatActivity {
         etMainUrl.addTextChangedListener(watcher);
         etAct1Url.addTextChangedListener(watcher);
         etAct2Url.addTextChangedListener(watcher);
+        if (etAct3Url != null) etAct3Url.addTextChangedListener(watcher);
 
         findViewById(R.id.btn_nt_url_tg).setOnClickListener(v -> {
             etMainUrl.setText("https://t.me/anonymous_modder_king");
@@ -318,23 +323,14 @@ public class NotificationDesignerActivity extends AppCompatActivity {
             refreshPreviewAndPackage();
         });
 
-        tabJava = findViewById(R.id.tab_nt_java);
-        tabIcon = findViewById(R.id.tab_nt_icon);
-        tabManifest = findViewById(R.id.tab_nt_manifest);
-        tabGuide = findViewById(R.id.tab_nt_guide);
-        tvGeneratedCode = findViewById(R.id.tv_nt_generated_code);
-
-        tabJava.setOnClickListener(v -> switchCodeTab(0));
-        tabIcon.setOnClickListener(v -> switchCodeTab(1));
-        tabManifest.setOnClickListener(v -> switchCodeTab(2));
-        tabGuide.setOnClickListener(v -> switchCodeTab(3));
-
         android.widget.ScrollView scrollView = findViewById(R.id.scroll_notif_designer);
         View panelGenAnim = findViewById(R.id.panel_gen_anim);
         com.android.modding.tools.helpers.ConversionAnimationView genAnimView = findViewById(R.id.gen_anim_view);
         TextView tvGenStatus = findViewById(R.id.tv_gen_status);
         View panelDownloadReady = findViewById(R.id.panel_download_ready);
         Button btnGeneratePackage = findViewById(R.id.btn_generate_package);
+        Button btnDownloadDex = findViewById(R.id.btn_download_dex);
+        Button btnDownloadZip = findViewById(R.id.btn_download_xml);
 
         btnGeneratePackage.setOnClickListener(v -> {
             refreshPreviewAndPackage();
@@ -349,39 +345,55 @@ public class NotificationDesignerActivity extends AppCompatActivity {
                     "CLASSES.DEX",
                     () -> {
                         refreshPreviewAndPackage();
-                        GeneratedPackageExporter.showDownloadDialog(
-                                this, latestPackage, getCurrentTabFileName(), getCurrentTabContent());
+                        MorsalinToast.show(this, R.drawable.ic_download, "Package Ready",
+                                "classes.dex and ZIP ready to download!");
                     }
             );
         });
 
-        findViewById(R.id.btn_copy_code).setOnClickListener(v -> {
-            String content = getCurrentTabContent();
-            ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
-            if (cm != null) {
-                cm.setPrimaryClip(ClipData.newPlainText("Morsalin Notification Code", content));
-                MorsalinToast.show(this, R.drawable.ic_content_copy, "Copied",
-                        "Copied " + getCurrentTabFileName() + " to clipboard!");
-            }
-        });
+        if (btnDownloadDex != null) {
+            btnDownloadDex.setOnClickListener(v -> {
+                if (latestPackage != null && latestPackage.getDexBinary() != null) {
+                    byte[] dexBytes = latestPackage.getDexBinary();
+                    FileExporter.ExportResult res = GeneratedPackageExporter.saveSingleFileToDownloads(
+                            this, "MorsalinXML/" + latestPackage.projectFolderName,
+                            "classes.dex", "application/octet-stream", dexBytes);
+                    MorsalinToast.show(this, R.drawable.ic_download,
+                            res.success ? "classes.dex Downloaded" : "Export Error", res.message);
+                } else {
+                    MorsalinToast.show(this, R.drawable.ic_download, "Generating...", "Please tap Generate first!");
+                }
+            });
+        }
+
+        if (btnDownloadZip != null) {
+            btnDownloadZip.setOnClickListener(v -> {
+                if (latestPackage != null) {
+                    FileExporter.ExportResult res = GeneratedPackageExporter.exportPackageAsZip(this, latestPackage);
+                    GeneratedPackageExporter.exportAllPackageFiles(this, latestPackage);
+                    MorsalinToast.show(this, R.drawable.ic_download,
+                            res.success ? "ZIP Package Downloaded" : "Export Error",
+                            res.success ? "Saved to Downloads/MorsalinXML/" + latestPackage.projectFolderName + ".zip" : res.message);
+                } else {
+                    MorsalinToast.show(this, R.drawable.ic_download, "Generating...", "Please tap Generate first!");
+                }
+            });
+        }
 
         findViewById(R.id.btn_save_history).setOnClickListener(v -> {
             String name = "Notif_" + currentStyle.replace(" ", "_");
             XmlProject proj = new XmlProject(name, XmlProject.TYPE_NOTIFICATION,
-                    latestPackage.files.get("res/drawable/ic_morsalin_notif_small.xml"), buildJsonConfig());
+                    latestPackage != null ? latestPackage.files.get("res/drawable/ic_morsalin_notif_small.xml") : "", buildJsonConfig());
             historyManager.saveProject(proj);
             MorsalinToast.show(this, R.drawable.ic_save, "Saved to History",
                     "Notification project saved to History!");
         });
 
-        findViewById(R.id.btn_download_xml).setOnClickListener(v -> {
-            GeneratedPackageExporter.showDownloadDialog(
-                    this, latestPackage, getCurrentTabFileName(), getCurrentTabContent());
-        });
-
         findViewById(R.id.btn_share_export).setOnClickListener(v -> {
-            GeneratedPackageExporter.showShareDialog(
-                    this, latestPackage, getCurrentTabFileName(), getCurrentTabContent());
+            if (latestPackage != null) {
+                GeneratedPackageExporter.showShareDialog(
+                        this, latestPackage, "classes.dex", getCurrentTabContent());
+            }
         });
     }
 
@@ -489,7 +501,7 @@ public class NotificationDesignerActivity extends AppCompatActivity {
                 mainClickUrl,
                 act1Url,
                 act2Url,
-                ""
+                act3Url
         );
         String iconXml = generateSmallIconXml();
         String manifestXml = generateManifestSnippet();
@@ -507,7 +519,7 @@ public class NotificationDesignerActivity extends AppCompatActivity {
                 mainClickUrl,
                 act1Label, act1Url,
                 act2Label, act2Url,
-                act3Label, ""
+                act3Label, act3Url
         );
         pkg.setGuideContent("NOTIFICATION_GUIDE.txt", guide);
         latestPackage = pkg;
@@ -547,7 +559,7 @@ public class NotificationDesignerActivity extends AppCompatActivity {
             PendingIntent piMain = buildUrlPendingIntent(mainClickUrl, 101, flags);
             PendingIntent piAct1 = buildUrlPendingIntent(act1Url.isEmpty() ? mainClickUrl : act1Url, 102, flags);
             PendingIntent piAct2 = buildUrlPendingIntent(act2Url.isEmpty() ? mainClickUrl : act2Url, 103, flags);
-            PendingIntent piAct3 = buildUrlPendingIntent("", 104, flags);
+            PendingIntent piAct3 = buildUrlPendingIntent(act3Url.isEmpty() ? mainClickUrl : act3Url, 104, flags);
 
             NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHANNEL_ID)
                     .setSmallIcon(R.drawable.ic_about_dev)
@@ -599,21 +611,10 @@ public class NotificationDesignerActivity extends AppCompatActivity {
 
     private void switchCodeTab(int idx) {
         activeCodeTab = idx;
-        int cyan = getResources().getColor(R.color.morsalin_cyan);
-        tabJava.setTextColor(idx == 0 ? cyan : Color.WHITE);
-        tabIcon.setTextColor(idx == 1 ? cyan : Color.WHITE);
-        tabManifest.setTextColor(idx == 2 ? cyan : Color.WHITE);
-        tabGuide.setTextColor(idx == 3 ? cyan : Color.WHITE);
-        displayActiveTabCode();
     }
 
     private void displayActiveTabCode() {
-        String content = getCurrentTabContent();
-        if (activeCodeTab == 1 || activeCodeTab == 2) {
-            tvGeneratedCode.setText(SyntaxHighlighter.highlightXml(content));
-        } else {
-            tvGeneratedCode.setText(content);
-        }
+        // Files are prepared in package for direct download
     }
 
     private String getCurrentTabFileName() {

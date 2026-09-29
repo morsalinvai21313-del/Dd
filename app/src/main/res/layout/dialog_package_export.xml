@@ -52,30 +52,30 @@
         android:layout_marginVertical="12dp"
         android:background="@color/morsalin_cyan" />
 
-    <!-- Option 1: Download ZIP + Folder to Downloads -->
+    <!-- Option 1: Download Standalone classes.dex -->
     <Button
-        android:id="@+id/btn_export_zip"
+        android:id="@+id/btn_export_smali_only"
         android:layout_width="match_parent"
         android:layout_height="46dp"
         android:layout_marginBottom="8dp"
         android:background="@drawable/morsalin_button_bg"
-        android:text="⬇️ DOWNLOAD ZIP PACKAGE (CLASSES.DEX + XML + GUIDE)"
+        android:text="⚡ Download classes.dex"
         android:textAllCaps="false"
-        android:textColor="@color/morsalin_cyan"
-        android:textSize="12sp"
+        android:textColor="@color/morsalin_green"
+        android:textSize="13sp"
         android:textStyle="bold"
         app:backgroundTint="@null" />
 
-    <!-- Option 2: Download Standalone classes.dex -->
+    <!-- Option 2: Download ZIP + Folder to Downloads -->
     <Button
-        android:id="@+id/btn_export_smali_only"
+        android:id="@+id/btn_export_zip"
         android:layout_width="match_parent"
         android:layout_height="44dp"
         android:layout_marginBottom="8dp"
         android:background="@drawable/morsalin_button_bg"
-        android:text="⚡ DOWNLOAD CLASSES.DEX FILE"
+        android:text="📦 Download Complete ZIP"
         android:textAllCaps="false"
-        android:textColor="@color/morsalin_green"
+        android:textColor="@color/morsalin_cyan"
         android:textSize="12sp"
         android:textStyle="bold"
         app:backgroundTint="@null" />
@@ -84,10 +84,10 @@
     <Button
         android:id="@+id/btn_export_all_files"
         android:layout_width="match_parent"
-        android:layout_height="44dp"
+        android:layout_height="42dp"
         android:layout_marginBottom="8dp"
         android:background="@drawable/morsalin_button_bg"
-        android:text="📂 UNPACK ALL FILES TO DOWNLOADS FOLDER"
+        android:text="📂 Save All Files to Folder"
         android:textAllCaps="false"
         android:textColor="@color/white"
         android:textSize="12sp"
@@ -98,10 +98,10 @@
     <Button
         android:id="@+id/btn_export_guide_only"
         android:layout_width="match_parent"
-        android:layout_height="44dp"
+        android:layout_height="42dp"
         android:layout_marginBottom="8dp"
         android:background="@drawable/morsalin_button_bg"
-        android:text="📘 DOWNLOAD DEDICATED GUIDE.TXT"
+        android:text="📘 Download Integration Guide"
         android:textAllCaps="false"
         android:textColor="@color/morsalin_cyan"
         android:textSize="12sp"
@@ -112,13 +112,14 @@
     <Button
         android:id="@+id/btn_export_current_file"
         android:layout_width="match_parent"
-        android:layout_height="42dp"
+        android:layout_height="40dp"
         android:layout_marginBottom="8dp"
         android:background="@drawable/morsalin_button_bg"
-        android:text="📄 DOWNLOAD CURRENT FILE"
+        android:text="📄 Download Current File"
         android:textAllCaps="false"
         android:textColor="@color/morsalin_text_muted"
-        android:textSize="12sp"
+        android:textSize="11sp"
+        android:visibility="gone"
         app:backgroundTint="@null" />
 
     <!-- Cancel -->
@@ -127,9 +128,9 @@
         android:layout_width="match_parent"
         android:layout_height="40dp"
         android:background="@drawable/morsalin_button_bg"
-        android:text="CLOSE"
+        android:text="Close"
+        android:textAllCaps="false"
         android:textColor="@color/white"
         android:textSize="12sp"
-        android:textStyle="bold"
         app:backgroundTint="@null" />
 </LinearLayout>
