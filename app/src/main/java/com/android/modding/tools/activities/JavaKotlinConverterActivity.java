@@ -442,6 +442,7 @@ public class JavaKotlinConverterActivity extends AppCompatActivity {
         final String dstLang = (activeDirection == Direction.JAVA_TO_KOTLIN) ? "Kotlin" : "Java";
 
         showPanel(panelAnim);
+        viewConversionAnim.loadSelectedFromPrefs();
         viewConversionAnim.setLanguages(srcLang, dstLang);
         viewConversionAnim.setProgressAndStage(8f, "ANALYZING");
         viewConversionAnim.startParticleAnimation();
