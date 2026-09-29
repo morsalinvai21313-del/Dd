@@ -112,10 +112,19 @@ public class HistoryActivity extends AppCompatActivity {
                     intent = new Intent(HistoryActivity.this, ThreeDEditorActivity.class);
                 } else if (XmlProject.TYPE_LAYOUT.equals(p.getType())) {
                     intent = new Intent(HistoryActivity.this, LayoutXmlEditorActivity.class);
+                } else if (XmlProject.TYPE_ANIMATION.equals(p.getType())) {
+                    intent = new Intent(HistoryActivity.this, AnimationMakerActivity.class);
+                } else if (XmlProject.TYPE_TEXT_ANIM.equals(p.getType())) {
+                    intent = new Intent(HistoryActivity.this, TextAnimationMakerActivity.class);
+                } else if (XmlProject.TYPE_DIALOG.equals(p.getType())) {
+                    intent = new Intent(HistoryActivity.this, AdvancedDialogMakerActivity.class);
+                } else if (XmlProject.TYPE_NOTIFICATION.equals(p.getType())) {
+                    intent = new Intent(HistoryActivity.this, NotificationDesignerActivity.class);
                 } else {
                     intent = new Intent(HistoryActivity.this, NormalEditorActivity.class);
                 }
                 intent.putExtra("EXTRA_IMPORTED_XML", p.getXmlCode());
+                intent.putExtra("EXTRA_JSON_CONFIG", p.getJsonConfig());
                 try {
                     startActivity(intent);
                     TransitionAnimationManager.applyForward(HistoryActivity.this);

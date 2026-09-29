@@ -46,6 +46,11 @@ public class FileExporter {
 
         try {
             byte[] bytes = xmlContent != null ? xmlContent.getBytes(java.nio.charset.StandardCharsets.UTF_8) : new byte[0];
+            String guideName = fileName.replace(".xml", "") + "_XML_GUIDE.txt";
+            String guideText = GeneratedPackageExporter.buildXmlDrawableGuide(fileName, xmlContent);
+            GeneratedPackageExporter.saveSingleFileToDownloads(
+                    context, "MorsalinXML", guideName, "text/plain",
+                    guideText.getBytes(java.nio.charset.StandardCharsets.UTF_8));
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 ContentValues values = new ContentValues();
                 values.put(MediaStore.MediaColumns.DISPLAY_NAME, fileName);

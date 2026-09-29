@@ -80,6 +80,22 @@ public class MainActivity extends AppCompatActivity {
         findViewById(R.id.card_cat_java_kotlin).setOnClickListener(v -> {
             launchWithAnimation(v, new Intent(MainActivity.this, JavaKotlinConverterActivity.class));
         });
+
+        findViewById(R.id.card_cat_anim_maker).setOnClickListener(v -> {
+            launchWithAnimation(v, new Intent(MainActivity.this, AnimationMakerActivity.class));
+        });
+
+        findViewById(R.id.card_cat_text_anim_maker).setOnClickListener(v -> {
+            launchWithAnimation(v, new Intent(MainActivity.this, TextAnimationMakerActivity.class));
+        });
+
+        findViewById(R.id.card_cat_dialog_maker).setOnClickListener(v -> {
+            launchWithAnimation(v, new Intent(MainActivity.this, AdvancedDialogMakerActivity.class));
+        });
+
+        findViewById(R.id.card_cat_notification_designer).setOnClickListener(v -> {
+            launchWithAnimation(v, new Intent(MainActivity.this, NotificationDesignerActivity.class));
+        });
     }
 
     private void launchWithAnimation(View triggerView, Intent intent) {

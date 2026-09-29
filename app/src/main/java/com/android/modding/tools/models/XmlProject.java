@@ -17,6 +17,10 @@ public class XmlProject implements Serializable {
     public static final String TYPE_3D = "3D";
     public static final String TYPE_LAYOUT = "LAYOUT";
     public static final String TYPE_RIPPLE = "RIPPLE";
+    public static final String TYPE_ANIMATION = "ANIMATION";
+    public static final String TYPE_TEXT_ANIM = "TEXT_ANIM";
+    public static final String TYPE_DIALOG = "DIALOG";
+    public static final String TYPE_NOTIFICATION = "NOTIFICATION";
 
     private String id;
     private String name;

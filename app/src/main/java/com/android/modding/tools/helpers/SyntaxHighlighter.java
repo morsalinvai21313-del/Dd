@@ -23,12 +23,17 @@ public class SyntaxHighlighter {
     private static final Pattern PATTERN_KEYWORDS_PRIMARY = Pattern.compile(
             "\\b(package|import|class|interface|enum|object|companion|data|sealed|fun|val|var|lateinit|const|" +
             "public|private|protected|internal|open|final|abstract|static|synchronized|volatile|transient|" +
-            "extends|implements|override|constructor|init|by|where|typealias)\\b"
+            "extends|implements|override|constructor|init|by|where|typealias)\\b|" +
+            "\\.(class|super|source|implements|field|method|end|locals|registers|param|prologue|line|annotation)\\b"
     );
 
     private static final Pattern PATTERN_KEYWORDS_CONTROL = Pattern.compile(
             "\\b(if|else|when|switch|case|default|for|while|do|break|continue|return|try|catch|finally|throw|throws|" +
-            "new|this|super|null|true|false|is|in|as|instanceof)\\b"
+            "new|this|super|null|true|false|is|in|as|instanceof|" +
+            "invoke-static|invoke-virtual|invoke-direct|invoke-interface|invoke-super|" +
+            "const-string|const-wide|const/4|const/16|const/high16|new-instance|new-array|fill-array-data|" +
+            "move-result-object|move-result|return-void|return-object|if-nez|if-eqz|if-lt|if-ge|goto|" +
+            "iget-object|iget|iput-object|iput|sget-object|sget|check-cast|instance-of)\\b"
     );
 
     private static final Pattern PATTERN_TYPES = Pattern.compile(
@@ -36,13 +41,15 @@ public class SyntaxHighlighter {
             "Int|Long|Float|Double|Boolean|Char|Byte|Short|Unit|Any|Nothing|" +
             "String|CharSequence|Object|List|MutableList|ArrayList|Map|MutableMap|HashMap|Set|" +
             "Bundle|Intent|View|TextView|EditText|Button|ImageView|LinearLayout|FrameLayout|RelativeLayout|" +
-            "Context|Activity|AppCompatActivity|Fragment|Toast|Log|R)\\b"
+            "Context|Activity|AppCompatActivity|Fragment|Toast|Log|R|" +
+            "v0|v1|v2|v3|v4|v5|v6|v7|v8|v9|v10|v11|v12|p0|p1|p2|p3)\\b|" +
+            "L[a-zA-Z0-9_/$]+;"
     );
 
-    private static final Pattern PATTERN_ANNOTATIONS = Pattern.compile("@[A-Za-z_][A-Za-z0-9_]*");
-    private static final Pattern PATTERN_NUMBERS = Pattern.compile("\\b\\d+(\\.\\d+)?[fFdDlL]?\\b|0x[0-9a-fA-F]+\\b");
+    private static final Pattern PATTERN_ANNOTATIONS = Pattern.compile("@[A-Za-z_][A-Za-z0-9_]*|:[a-zA-Z0-9_]+");
+    private static final Pattern PATTERN_NUMBERS = Pattern.compile("\\b\\d+(\\.\\d+)?[fFdDlL]?\\b|-?0x[0-9a-fA-F]+L?\\b");
     private static final Pattern PATTERN_STRINGS = Pattern.compile("\"(?:\\\\.|[^\"\\\\])*\"|'(?:\\\\.|[^'\\\\])*'");
-    private static final Pattern PATTERN_COMMENTS = Pattern.compile("//[^\\n]*|/\\*[\\s\\S]*?\\*/");
+    private static final Pattern PATTERN_COMMENTS = Pattern.compile("//[^\\n]*|#[^\\n]*|/\\*[\\s\\S]*?\\*/|<!--[\\s\\S]*?-->");
 
     public static void applyHighlighting(Editable editable, String searchQuery) {
         if (editable == null) return;
@@ -95,5 +102,12 @@ public class SyntaxHighlighter {
                     Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
             );
         }
+    }
+
+    public static CharSequence highlightXml(String xml) {
+        if (xml == null || xml.isEmpty()) return "";
+        android.text.SpannableStringBuilder ssb = new android.text.SpannableStringBuilder(xml);
+        applyHighlighting(ssb, null);
+        return ssb;
     }
 }
