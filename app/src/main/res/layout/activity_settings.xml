@@ -25,11 +25,12 @@
             android:textSize="13sp" />
 
         <TextView
+            android:id="@+id/tv_settings_header_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:gravity="center"
-            android:text="Transition Settings"
+            android:text="Settings Menu"
             android:textColor="@color/morsalin_cyan"
             android:textSize="18sp"
             android:textStyle="bold" />
@@ -39,10 +40,270 @@
             android:layout_height="38dp" />
     </LinearLayout>
 
+    <!-- MAIN SETTINGS MENU CONTAINER -->
     <ScrollView
+        android:id="@+id/scroll_settings_menu"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="16dp"
+            android:paddingBottom="32dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="ANIMATION &amp; INTERFACE"
+                android:textColor="@color/morsalin_cyan"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <!-- Menu Item 1: Transition Animations (Opens the 20 Transition Animations picker) -->
+            <LinearLayout
+                android:id="@+id/card_menu_transitions"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/morsalin_preview_frame"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="16dp">
+
+                <ImageView
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:background="@drawable/morsalin_code_bg"
+                    android:padding="9dp"
+                    android:src="@drawable/ic_settings_anim" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="14dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="✨ Transition Animations"
+                        android:textColor="@color/morsalin_cyan"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tv_menu_current_transition"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:text="Active: 1. Slide Horizontal (Classic)"
+                        android:textColor="@color/white"
+                        android:textSize="13sp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="Tap to choose from 20 smooth transition effects"
+                        android:textColor="#99FFFFFF"
+                        android:textSize="11sp" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/morsalin_button_bg"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="6dp"
+                    android:text="Open ›"
+                    android:textColor="@color/morsalin_cyan"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- Menu Item 2: Code Converter Animation Speed -->
+            <LinearLayout
+                android:id="@+id/card_menu_converter_speed"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/morsalin_button_bg"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="16dp">
+
+                <ImageView
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:background="@drawable/morsalin_code_bg"
+                    android:padding="9dp"
+                    android:src="@drawable/ic_code_convert" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="14dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="⚡ Converter Animation Speed"
+                        android:textColor="@color/white"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tv_menu_converter_speed"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:text="Mode: Normal (Balanced Quantum Matrix)"
+                        android:textColor="@color/morsalin_cyan"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/morsalin_code_bg"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="5dp"
+                    android:text="Change"
+                    android:textColor="@color/white"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="EDITOR &amp; STORAGE"
+                android:textColor="@color/morsalin_cyan"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <!-- Menu Item 3: XML Auto-Format Style -->
+            <LinearLayout
+                android:id="@+id/card_menu_xml_indent"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/morsalin_button_bg"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="16dp">
+
+                <ImageView
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:background="@drawable/morsalin_code_bg"
+                    android:padding="9dp"
+                    android:src="@drawable/ic_cat_layout" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="14dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="📐 Code &amp; XML Indentation"
+                        android:textColor="@color/white"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tv_menu_xml_indent"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:text="4 Spaces (Standard Android Studio)"
+                        android:textColor="@color/morsalin_cyan"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/morsalin_code_bg"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="5dp"
+                    android:text="Toggle"
+                    android:textColor="@color/white"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <!-- Menu Item 4: Reset Default Settings -->
+            <LinearLayout
+                android:id="@+id/card_menu_reset_defaults"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/morsalin_button_bg"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="16dp">
+
+                <ImageView
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:background="@drawable/morsalin_code_bg"
+                    android:padding="9dp"
+                    android:src="@drawable/ic_refresh_reset" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="14dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="🔄 Reset Settings to Default"
+                        android:textColor="@color/white"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:text="Restore default transition &amp; editor preferences"
+                        android:textColor="#99FFFFFF"
+                        android:textSize="12sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- SUB-SCREEN: TRANSITION ANIMATION PICKER -->
+    <ScrollView
+        android:id="@+id/scroll_transition_picker"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true"
+        android:visibility="gone">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -73,7 +334,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
                     android:lineSpacingExtra="3dp"
-                    android:text="Select any animation emotion below. It will automatically apply across all screens, category options, dialogs, and navigation in Morsalin XML Creator."
+                    android:text="Choose from 20 custom animations below. Tap any animation to apply it across the app, or tap Test to preview the transition immediately."
                     android:textColor="@color/white"
                     android:textSize="13sp" />
             </LinearLayout>
@@ -82,12 +343,12 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
-                android:text="Available 10 Transition Styles"
+                android:text="Available 20 Transition Styles"
                 android:textColor="@color/morsalin_cyan"
                 android:textSize="14sp"
                 android:textStyle="bold" />
 
-            <!-- Dynamic List Container for 10 Animation Options -->
+            <!-- Dynamic List Container for 20 Animation Options -->
             <LinearLayout
                 android:id="@+id/layout_anim_options"
                 android:layout_width="match_parent"

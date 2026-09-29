@@ -17,19 +17,26 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:ellipsize="end"
+            android:singleLine="true"
             android:text="🕘 Conversion History"
             android:textColor="@color/morsalin_cyan"
-            android:textSize="17sp"
+            android:textSize="16sp"
             android:textStyle="bold" />
 
         <Button
             android:id="@+id/btn_history_clear_all"
             android:layout_width="wrap_content"
-            android:layout_height="36dp"
+            android:layout_height="34dp"
             android:layout_marginEnd="6dp"
             android:background="@drawable/morsalin_button_bg"
+            android:includeFontPadding="false"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
             android:paddingHorizontal="10dp"
-            android:text="🗑 Clear History"
+            android:singleLine="true"
+            android:text="🗑 Clear"
+            android:textAllCaps="false"
             android:textColor="@color/morsalin_magenta"
             android:textSize="11sp"
             android:textStyle="bold" />
@@ -37,10 +44,15 @@
         <Button
             android:id="@+id/btn_history_dialog_close"
             android:layout_width="wrap_content"
-            android:layout_height="36dp"
+            android:layout_height="34dp"
             android:background="@drawable/morsalin_button_bg"
+            android:includeFontPadding="false"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
             android:paddingHorizontal="10dp"
+            android:singleLine="true"
             android:text="✕ Close"
+            android:textAllCaps="false"
             android:textColor="@color/white"
             android:textSize="11sp" />
     </LinearLayout>
@@ -48,7 +60,7 @@
     <!-- Search History Bar -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="42dp"
+        android:layout_height="40dp"
         android:layout_marginTop="10dp"
         android:layout_marginBottom="8dp"
         android:background="@drawable/morsalin_code_bg"
@@ -100,7 +112,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="40dp"
                 android:gravity="center"
-                android:text="No conversion history found.\nConvert code and press 'Save History' to store items locally."
+                android:text="No conversion history found.\nConvert code and press 'Save to History' to store items locally."
                 android:textColor="@color/morsalin_text_muted"
                 android:textSize="13sp"
                 android:visibility="gone" />

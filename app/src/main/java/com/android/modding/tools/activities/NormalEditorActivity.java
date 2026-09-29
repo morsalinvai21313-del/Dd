@@ -361,19 +361,13 @@ public class NormalEditorActivity extends AppCompatActivity {
     }
 
     private void applyColorBadge(TextView tv, String hexColor, String defaultLabel) {
+        tv.setBackgroundResource(R.drawable.morsalin_code_bg);
         if (hexColor == null || hexColor.isEmpty() || hexColor.equals("#00000000")) {
             tv.setText(defaultLabel);
             tv.setTextColor(getColor(R.color.morsalin_text_muted));
-            tv.setBackgroundResource(R.drawable.morsalin_code_bg);
         } else {
             tv.setText(hexColor);
-            int color = LiveDrawableRenderer.parseColorSafe(hexColor, Color.CYAN);
-            GradientDrawable gd = new GradientDrawable();
-            gd.setCornerRadius(LiveDrawableRenderer.dpToPx(this, 4));
-            gd.setColor(color);
-            gd.setStroke((int) LiveDrawableRenderer.dpToPx(this, 1), getColor(R.color.morsalin_cyan));
-            tv.setBackground(gd);
-            tv.setTextColor(isLightColor(color) ? Color.BLACK : Color.WHITE);
+            tv.setTextColor(getColor(R.color.morsalin_cyan));
         }
     }
 

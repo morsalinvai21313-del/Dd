@@ -440,6 +440,9 @@ public class JavaKotlinConverterActivity extends AppCompatActivity {
                 "COMPLETE ✓"
         };
         final float[] stepProgress = {16f, 34f, 55f, 74f, 90f, 100f};
+        android.content.SharedPreferences sp = getSharedPreferences("morsalin_app_settings", MODE_PRIVATE);
+        int speedPref = sp.getInt(SettingsActivity.KEY_CONVERTER_SPEED, 1);
+        final long stepDelayMs = (speedPref == 0) ? 140L : (speedPref == 1 ? 240L : 360L);
 
         for (int s = 0; s < stepTitles.length; s++) {
             final int stepIndex = s;
@@ -447,7 +450,7 @@ public class JavaKotlinConverterActivity extends AppCompatActivity {
                 if (isFinishing() || isDestroyed()) return;
                 tvAnimStepBadge.setText("STEP " + (stepIndex + 1) + " OF 6");
                 tvAnimStepStatus.setText(stepTitles[stepIndex]);
-                viewConversionAnim.setProgressAndStage(stepProgress[stepIndex], stageBadges[stepIndex]);
+                viewConversionAnim.setProgressAndStage(stepProgress[stepIndex], stepTitles[stepIndex]);
 
                 // If conversion failed, stop at Step 2 (Parsing Code Structure) and show Error Panel
                 if (!result.success && stepIndex == 1) {
@@ -456,7 +459,7 @@ public class JavaKotlinConverterActivity extends AppCompatActivity {
                         displayErrorPanel(result);
                     }, 260);
                 }
-            }, s * 240L);
+            }, s * stepDelayMs);
 
             if (!result.success && s == 1) {
                 return;
@@ -468,7 +471,7 @@ public class JavaKotlinConverterActivity extends AppCompatActivity {
             if (isFinishing() || isDestroyed()) return;
             viewConversionAnim.stopParticleAnimation();
             displayOutputPanel(result, srcLang, dstLang);
-        }, stepTitles.length * 240L + 180L);
+        }, stepTitles.length * stepDelayMs + 180L);
     }
 
     private void displayErrorPanel(ConversionResult result) {
@@ -479,7 +482,8 @@ public class JavaKotlinConverterActivity extends AppCompatActivity {
     }
 
     private void displayOutputPanel(ConversionResult result, String srcLang, String dstLang) {
-        tvOutputSourceTargetBadge.setText("Source: " + srcLang + "  →  Converted: " + dstLang);
+        String statusBadge = result.needsReview ? "  •  ⚠ Needs Review" : "  •  ✓ Validated";
+        tvOutputSourceTargetBadge.setText("Source: " + srcLang + "  →  Converted: " + dstLang + statusBadge);
         String statsText = String.format(
                 Locale.US,
                 "%,d lines processed • %,d lines generated • %d warnings • %d ms",

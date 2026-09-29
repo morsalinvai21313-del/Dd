@@ -80,10 +80,6 @@ public class MainActivity extends AppCompatActivity {
         findViewById(R.id.card_cat_java_kotlin).setOnClickListener(v -> {
             launchWithAnimation(v, new Intent(MainActivity.this, JavaKotlinConverterActivity.class));
         });
-
-        findViewById(R.id.card_cat_settings).setOnClickListener(v -> {
-            launchWithAnimation(v, new Intent(MainActivity.this, SettingsActivity.class));
-        });
     }
 
     private void launchWithAnimation(View triggerView, Intent intent) {

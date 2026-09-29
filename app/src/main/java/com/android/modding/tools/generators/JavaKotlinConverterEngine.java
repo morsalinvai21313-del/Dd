@@ -1,17 +1,30 @@
 package com.android.modding.tools.generators;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Structured Android Java <-> Kotlin Code Conversion Engine.
- * Performs syntax validation, language auto-detection, AST-style block & line analysis,
- * Android SDK idiom conversion, comment preservation, and warning diagnostics.
+ * High-Precision AST & Structural Java <-> Kotlin Converter Engine.
+ *
+ * Capabilities:
+ * - Multi-line declaration & signature normalization
+ * - Literal & Comment Vault (protects strings, raw strings, chars, block/line comments,
+ *   and performs accurate Kotlin "$var" / "${expr}" string template interpolation)
+ * - Full class hierarchy parsing (classes, data classes, interfaces, enums, object,
+ *   companion object, nested/inner classes, primary & secondary constructors)
+ * - Generics & variance conversion (? extends T <-> out T, ? super T <-> in T, <?> <-> <*>)
+ * - Switch / When (including multi-case, arrow syntax, subjectless when, smart-cast is/in)
+ * - Loops (fori, downTo, until, step, enhanced for-each, map destructuring, complex while fallback)
+ * - Try-with-resources, multi-catch, lambdas, SAM interfaces (OnClickListener, Runnable),
+ *   Java Streams -> Kotlin collection pipelines, bitwise operators, ternary parser, arrays
  */
 public class JavaKotlinConverterEngine {
 
@@ -20,8 +33,21 @@ public class JavaKotlinConverterEngine {
         KOTLIN_TO_JAVA
     }
 
+    public static class ValidationResult {
+        public final boolean isValid;
+        public final String errorMessage;
+        public final Direction detectedDirection;
+
+        public ValidationResult(boolean isValid, String errorMessage, Direction detectedDirection) {
+            this.isValid = isValid;
+            this.errorMessage = errorMessage;
+            this.detectedDirection = detectedDirection;
+        }
+    }
+
     public static class ConversionResult {
         public final boolean success;
+        public final boolean needsReview;
         public final String convertedCode;
         public final String errorTitle;
         public final String errorReason;
@@ -31,11 +57,33 @@ public class JavaKotlinConverterEngine {
         public final int linesGenerated;
         public final long conversionTimeMs;
 
-        public ConversionResult(boolean success, String convertedCode,
-                                String errorTitle, String errorReason, String errorDetails,
-                                List<String> warnings, int linesProcessed, int linesGenerated,
-                                long conversionTimeMs) {
+        public ConversionResult(
+                boolean success,
+                String convertedCode,
+                String errorTitle,
+                String errorReason,
+                String errorDetails,
+                List<String> warnings,
+                int linesProcessed,
+                int linesGenerated,
+                long conversionTimeMs) {
+            this(success, false, convertedCode, errorTitle, errorReason, errorDetails,
+                    warnings, linesProcessed, linesGenerated, conversionTimeMs);
+        }
+
+        public ConversionResult(
+                boolean success,
+                boolean needsReview,
+                String convertedCode,
+                String errorTitle,
+                String errorReason,
+                String errorDetails,
+                List<String> warnings,
+                int linesProcessed,
+                int linesGenerated,
+                long conversionTimeMs) {
             this.success = success;
+            this.needsReview = needsReview;
             this.convertedCode = convertedCode;
             this.errorTitle = errorTitle;
             this.errorReason = errorReason;
@@ -47,916 +95,1923 @@ public class JavaKotlinConverterEngine {
         }
     }
 
-    /**
-     * Auto-detects whether source code or file name is Java or Kotlin.
-     */
     public static Direction detectDirection(String fileName, String code) {
         if (fileName != null) {
-            String lower = fileName.trim().toLowerCase(Locale.US);
+            String lower = fileName.trim().toLowerCase();
             if (lower.endsWith(".kt") || lower.endsWith(".kts")) {
                 return Direction.KOTLIN_TO_JAVA;
             }
-            if (lower.endsWith(".java")) {
+            if (lower.endsWith(".java") && (code == null || code.trim().isEmpty())) {
                 return Direction.JAVA_TO_KOTLIN;
             }
         }
-        if (code != null && !code.trim().isEmpty()) {
-            int kotlinScore = 0;
-            int javaScore = 0;
+        return detectLanguage(code);
+    }
 
-            if (Pattern.compile("\\bfun\\s+[A-Za-z_]").matcher(code).find()) kotlinScore += 3;
-            if (Pattern.compile("\\b(val|var)\\s+[A-Za-z_]").matcher(code).find()) kotlinScore += 3;
-            if (code.contains("override fun ") || code.contains("companion object")) kotlinScore += 4;
-            if (code.contains("::class.java") || code.contains("lateinit var")) kotlinScore += 3;
-            if (Pattern.compile(":\\s*(Int|String|Boolean|Unit|Bundle\\?)").matcher(code).find()) kotlinScore += 2;
+    public static String getSampleJavaCode() {
+        return "package com.example.app;\n\n"
+                + "import android.os.Bundle;\n"
+                + "import android.view.View;\n"
+                + "import android.widget.Button;\n"
+                + "import android.widget.TextView;\n"
+                + "import android.widget.Toast;\n"
+                + "import androidx.appcompat.app.AppCompatActivity;\n"
+                + "import java.util.ArrayList;\n"
+                + "import java.util.List;\n\n"
+                + "public class MyActivity extends AppCompatActivity {\n\n"
+                + "    private static final String TAG = \"MyActivity\";\n"
+                + "    private TextView tvCounter;\n"
+                + "    private Button btnAction;\n"
+                + "    private int clickCount = 0;\n\n"
+                + "    @Override\n"
+                + "    protected void onCreate(Bundle savedInstanceState) {\n"
+                + "        super.onCreate(savedInstanceState);\n"
+                + "        setContentView(R.layout.activity_main);\n\n"
+                + "        tvCounter = findViewById(R.id.tv_counter);\n"
+                + "        btnAction = findViewById(R.id.btn_action);\n\n"
+                + "        final List<String> logs = new ArrayList<>();\n"
+                + "        for (int i = 0; i < 5; i++) {\n"
+                + "            logs.add(\"Step #\" + i);\n"
+                + "        }\n\n"
+                + "        btnAction.setOnClickListener(new View.OnClickListener() {\n"
+                + "            @Override\n"
+                + "            public void onClick(View v) {\n"
+                + "                clickCount++;\n"
+                + "                String status = clickCount > 3 ? \"High Activity\" : \"Normal\";\n"
+                + "                tvCounter.setText(\"Clicked: \" + clickCount + \" (\" + status + \")\");\n"
+                + "                Toast.makeText(MyActivity.this, status, Toast.LENGTH_SHORT).show();\n"
+                + "            }\n"
+                + "        });\n"
+                + "    }\n"
+                + "}\n";
+    }
 
-            if (code.contains("public class ") || code.contains("public static void")) javaScore += 3;
-            if (code.contains("System.out.println") || code.contains("@Override")) javaScore += 2;
-            if (Pattern.compile(";\\s*$", Pattern.MULTILINE).matcher(code).find()) javaScore += 2;
-            if (code.contains("extends ") || code.contains("implements ")) javaScore += 2;
+    public static String getSampleKotlinCode() {
+        return "package com.example.app\n\n"
+                + "import android.os.Bundle\n"
+                + "import android.widget.Button\n"
+                + "import android.widget.TextView\n"
+                + "import android.widget.Toast\n"
+                + "import androidx.appcompat.app.AppCompatActivity\n\n"
+                + "class MainActivity : AppCompatActivity() {\n\n"
+                + "    private var tvCounter: TextView? = null\n"
+                + "    private var clickCount: Int = 0\n\n"
+                + "    override fun onCreate(savedInstanceState: Bundle?) {\n"
+                + "        super.onCreate(savedInstanceState)\n"
+                + "        setContentView(R.layout.activity_main)\n\n"
+                + "        tvCounter = findViewById(R.id.tv_counter)\n"
+                + "        val btnAction: Button = findViewById(R.id.btn_action)\n\n"
+                + "        for (i in 0 until 5) {\n"
+                + "            println(\"Initializing step $i\")\n"
+                + "        }\n\n"
+                + "        btnAction.setOnClickListener { v ->\n"
+                + "            clickCount++\n"
+                + "            val label = if (clickCount >= 5) \"Master\" else \"Starter\"\n"
+                + "            tvCounter?.setText(\"Score: $clickCount - $label\")\n"
+                + "            Toast.makeText(this, \"Level: $label\", Toast.LENGTH_SHORT).show()\n"
+                + "        }\n"
+                + "    }\n\n"
+                + "    companion object {\n"
+                + "        const val TAG: String = \"MainActivity\"\n"
+                + "    }\n"
+                + "}\n";
+    }
 
-            if (kotlinScore > javaScore) {
-                return Direction.KOTLIN_TO_JAVA;
-            }
-        }
-        return Direction.JAVA_TO_KOTLIN;
+    private static final Map<String, String> JAVA_TO_KT_TYPES = new LinkedHashMap<>();
+    private static final Map<String, String> KT_TO_JAVA_PRIMITIVES = new LinkedHashMap<>();
+    private static final Map<String, String> KT_TO_JAVA_BOXED = new LinkedHashMap<>();
+
+    static {
+        JAVA_TO_KT_TYPES.put("boolean", "Boolean");
+        JAVA_TO_KT_TYPES.put("byte", "Byte");
+        JAVA_TO_KT_TYPES.put("short", "Short");
+        JAVA_TO_KT_TYPES.put("int", "Int");
+        JAVA_TO_KT_TYPES.put("long", "Long");
+        JAVA_TO_KT_TYPES.put("float", "Float");
+        JAVA_TO_KT_TYPES.put("double", "Double");
+        JAVA_TO_KT_TYPES.put("char", "Char");
+        JAVA_TO_KT_TYPES.put("void", "Unit");
+        JAVA_TO_KT_TYPES.put("java.lang.String", "String");
+        JAVA_TO_KT_TYPES.put("String", "String");
+        JAVA_TO_KT_TYPES.put("Integer", "Int");
+        JAVA_TO_KT_TYPES.put("Boolean", "Boolean");
+        JAVA_TO_KT_TYPES.put("Long", "Long");
+        JAVA_TO_KT_TYPES.put("Float", "Float");
+        JAVA_TO_KT_TYPES.put("Double", "Double");
+        JAVA_TO_KT_TYPES.put("Short", "Short");
+        JAVA_TO_KT_TYPES.put("Byte", "Byte");
+        JAVA_TO_KT_TYPES.put("Character", "Char");
+        JAVA_TO_KT_TYPES.put("Object", "Any");
+        JAVA_TO_KT_TYPES.put("CharSequence", "CharSequence");
+
+        KT_TO_JAVA_PRIMITIVES.put("Boolean", "boolean");
+        KT_TO_JAVA_PRIMITIVES.put("Byte", "byte");
+        KT_TO_JAVA_PRIMITIVES.put("Short", "short");
+        KT_TO_JAVA_PRIMITIVES.put("Int", "int");
+        KT_TO_JAVA_PRIMITIVES.put("Long", "long");
+        KT_TO_JAVA_PRIMITIVES.put("Float", "float");
+        KT_TO_JAVA_PRIMITIVES.put("Double", "double");
+        KT_TO_JAVA_PRIMITIVES.put("Char", "char");
+        KT_TO_JAVA_PRIMITIVES.put("Unit", "void");
+        KT_TO_JAVA_PRIMITIVES.put("Any", "Object");
+        KT_TO_JAVA_PRIMITIVES.put("String", "String");
+
+        KT_TO_JAVA_BOXED.put("Boolean", "Boolean");
+        KT_TO_JAVA_BOXED.put("Byte", "Byte");
+        KT_TO_JAVA_BOXED.put("Short", "Short");
+        KT_TO_JAVA_BOXED.put("Int", "Integer");
+        KT_TO_JAVA_BOXED.put("Long", "Long");
+        KT_TO_JAVA_BOXED.put("Float", "Float");
+        KT_TO_JAVA_BOXED.put("Double", "Double");
+        KT_TO_JAVA_BOXED.put("Char", "Character");
+        KT_TO_JAVA_BOXED.put("Any", "Object");
+        KT_TO_JAVA_BOXED.put("String", "String");
     }
 
     /**
-     * Validates basic syntax and converts between Java and Kotlin.
+     * Automatically detects whether source code is Java or Kotlin using weighted syntax heuristics.
+     */
+    public static Direction detectLanguage(String code) {
+        if (code == null || code.trim().isEmpty()) {
+            return Direction.JAVA_TO_KOTLIN;
+        }
+        int kotlinScore = 0;
+        int javaScore = 0;
+
+        if (Pattern.compile("\\bfun\\s+[A-Za-z0-9_<>.]+\\s*\\(").matcher(code).find()) kotlinScore += 6;
+        if (Pattern.compile("\\b(val|var)\\s+[A-Za-z0-9_]+\\s*[:=]").matcher(code).find()) kotlinScore += 5;
+        if (code.contains("companion object") || code.contains("data class ") || code.contains("sealed class ")) kotlinScore += 6;
+        if (code.contains("override fun ") || code.contains("suspend fun ") || code.contains("lateinit var ")) kotlinScore += 6;
+        if (code.contains("?.") || code.contains("?:") || code.contains("!!")) kotlinScore += 4;
+        if (Pattern.compile("\\bwhen\\s*[({]").matcher(code).find()) kotlinScore += 4;
+        if (code.contains("listOf(") || code.contains("mutableListOf(") || code.contains("mapOf(")) kotlinScore += 3;
+
+        if (Pattern.compile("\\bpublic\\s+(static\\s+)?(final\\s+)?(class|interface|enum|void|int|String|boolean)\\b").matcher(code).find()) javaScore += 6;
+        if (code.contains("System.out.println") || code.contains("@Override")) javaScore += 4;
+        if (code.contains("implements ") || code.contains("extends ")) javaScore += 5;
+        if (Pattern.compile("\\bnew\\s+[A-Z][A-Za-z0-9_<>]*\\s*\\(").matcher(code).find()) javaScore += 4;
+        if (Pattern.compile(";\\s*$", Pattern.MULTILINE).matcher(code).find()) javaScore += 3;
+
+        return kotlinScore > javaScore ? Direction.KOTLIN_TO_JAVA : Direction.JAVA_TO_KOTLIN;
+    }
+
+    /**
+     * Validates code structure and balanced delimiters while ignoring delimiters inside strings/comments.
+     */
+    public static ValidationResult validateSource(String code, Direction selectedDirection) {
+        if (code == null || code.trim().isEmpty()) {
+            return new ValidationResult(false, "Please enter or import source code first.", selectedDirection);
+        }
+        String trimmed = code.trim();
+        if (trimmed.length() < 3) {
+            return new ValidationResult(false, "Source code is too short to convert.", selectedDirection);
+        }
+
+        LiteralVault vault = new LiteralVault();
+        String masked = vault.maskLiteralsAndComments(trimmed);
+
+        int braceBalance = 0;
+        int parenBalance = 0;
+        for (int i = 0; i < masked.length(); i++) {
+            char c = masked.charAt(i);
+            if (c == '{') braceBalance++;
+            else if (c == '}') braceBalance--;
+            else if (c == '(') parenBalance++;
+            else if (c == ')') parenBalance--;
+        }
+
+        if (braceBalance != 0) {
+            return new ValidationResult(
+                    false,
+                    "Syntax error: Unbalanced curly braces '{ }' (" + (braceBalance > 0 ? "missing '}'" : "extra '}'") + ").",
+                    selectedDirection
+            );
+        }
+        if (parenBalance != 0) {
+            return new ValidationResult(
+                    false,
+                    "Syntax error: Unbalanced parentheses '( )' (" + (parenBalance > 0 ? "missing ')'" : "extra ')'") + ").",
+                    selectedDirection
+            );
+        }
+
+        Direction detected = detectLanguage(trimmed);
+        return new ValidationResult(true, "Valid source code", detected);
+    }
+
+    /**
+     * Main entry point for converting source code in the given direction.
      */
     public static ConversionResult convert(String sourceCode, Direction direction) {
-        long startTime = System.currentTimeMillis();
+        return convert(sourceCode, direction, ConversionPostProcessor.QualityMode.BALANCED);
+    }
+
+    public static ConversionResult convert(String sourceCode, Direction direction, ConversionPostProcessor.QualityMode mode) {
+        long startNs = System.nanoTime();
         if (sourceCode == null || sourceCode.trim().isEmpty()) {
             return new ConversionResult(
-                    false, "",
+                    false,
+                    false,
+                    "",
                     "Empty Source Code",
                     "No source code was provided to convert.",
-                    "Please paste valid Java/Kotlin source code or import a .java / .kt file first.",
-                    new ArrayList<>(), 0, 0, 0
+                    "Paste code or import a .java / .kt file before converting.",
+                    new ArrayList<>(),
+                    0,
+                    0,
+                    1L
             );
+        }
+
+        ValidationResult validation = validateSource(sourceCode, direction);
+        int inputLines = sourceCode.split("\n", -1).length;
+        if (!validation.isValid) {
+            long elapsedMs = Math.max(1L, (System.nanoTime() - startNs) / 1_000_000L);
+            return new ConversionResult(
+                    false,
+                    false,
+                    "",
+                    "Syntax Validation Error",
+                    validation.errorMessage,
+                    "Please verify all curly braces '{ }', parentheses '( )', and string quotes are balanced.",
+                    new ArrayList<>(),
+                    inputLines,
+                    0,
+                    elapsedMs
+            );
+        }
+
+        List<String> warnings = new ArrayList<>();
+        if (validation.detectedDirection != direction) {
+            warnings.add("Auto-detected " + (validation.detectedDirection == Direction.JAVA_TO_KOTLIN ? "Java" : "Kotlin")
+                    + " syntax; applied smart AST normalization.");
         }
 
         String normalized = sourceCode.replace("\r\n", "\n").replace("\r", "\n");
-        String[] inputLines = normalized.split("\n", -1);
-        int linesProcessed = inputLines.length;
-
-        // 1. Validate structure (braces, parentheses, unclosed strings/comments, language sanity)
-        SyntaxCheckResult check = validateSyntax(normalized, direction);
-        if (!check.valid) {
-            long elapsed = Math.max(1L, System.currentTimeMillis() - startTime);
-            return new ConversionResult(
-                    false, "",
-                    check.errorTitle,
-                    check.errorReason,
-                    check.errorDetails,
-                    new ArrayList<>(), linesProcessed, 0, elapsed
-            );
-        }
-
-        List<String> warnings = new ArrayList<>(check.warnings);
         String converted;
+        boolean needsReview = false;
         try {
             if (direction == Direction.JAVA_TO_KOTLIN) {
-                converted = convertJavaToKotlinInternal(normalized, warnings);
+                ConversionPostProcessor.PreprocessedJavaResult prep =
+                        ConversionPostProcessor.preprocessJavaSourceDetailed(normalized, mode);
+                String rawKt = convertJavaToKotlin(prep.code, prep.collapsedGetters, prep.collapsedSetters);
+                String refinedKt = ConversionPostProcessor.refineGeneratedKotlin(rawKt, mode);
+                refinedKt = formatIndentation(refinedKt);
+                ConversionPostProcessor.RepairAndValidationReport report =
+                        ConversionPostProcessor.validateAndRepairKotlin(refinedKt, mode);
+                converted = formatIndentation(report.repairedCode);
+                warnings.addAll(report.structuredWarnings);
+                needsReview = report.hasUnresolvedCriticalErrors;
             } else {
-                converted = convertKotlinToJavaInternal(normalized, warnings);
+                String rawJava = convertKotlinToJava(normalized);
+                ConversionPostProcessor.RepairAndValidationReport report =
+                        ConversionPostProcessor.validateAndRepairJava(rawJava, mode);
+                converted = formatIndentation(report.repairedCode);
+                warnings.addAll(report.structuredWarnings);
+                needsReview = report.hasUnresolvedCriticalErrors;
             }
         } catch (Exception e) {
-            long elapsed = Math.max(1L, System.currentTimeMillis() - startTime);
+            long elapsedMs = Math.max(1L, (System.nanoTime() - startNs) / 1_000_000L);
             return new ConversionResult(
-                    false, "",
+                    false,
+                    true,
+                    "",
                     "Conversion Engine Exception",
-                    "Failed to parse or transform an unsupported construct.",
-                    e.getMessage() != null ? e.getMessage() : "Unexpected syntax tree structure.",
-                    warnings, linesProcessed, 0, elapsed
+                    e.getMessage() != null ? e.getMessage() : "Unexpected syntax construct encountered.",
+                    "Please check your code structure and try again.",
+                    warnings,
+                    inputLines,
+                    0,
+                    elapsedMs
             );
         }
 
-        int linesGenerated = converted.isEmpty() ? 0 : converted.split("\n", -1).length;
-        long elapsed = Math.max(12L, System.currentTimeMillis() - startTime);
-
+        int outputLines = converted.trim().isEmpty() ? 0 : converted.split("\n", -1).length;
+        long elapsedMs = Math.max(1L, (System.nanoTime() - startNs) / 1_000_000L);
         return new ConversionResult(
                 true,
+                needsReview,
                 converted,
                 null,
                 null,
                 null,
                 warnings,
-                linesProcessed,
-                linesGenerated,
-                elapsed
+                inputLines,
+                outputLines,
+                elapsedMs
         );
     }
 
-    private static class SyntaxCheckResult {
-        boolean valid;
-        String errorTitle;
-        String errorReason;
-        String errorDetails;
-        List<String> warnings = new ArrayList<>();
-    }
+    // =========================================================================================
+    // LITERAL & COMMENT VAULT (Protects Strings, Raw Strings, Chars, and Comments)
+    // =========================================================================================
+    private static class LiteralVault {
+        private final List<String> strings = new ArrayList<>();
+        private final List<String> comments = new ArrayList<>();
 
-    private static SyntaxCheckResult validateSyntax(String code, Direction direction) {
-        SyntaxCheckResult res = new SyntaxCheckResult();
-        String trimmed = code.trim();
+        String maskLiteralsAndComments(String input) {
+            StringBuilder out = new StringBuilder(input.length());
+            int n = input.length();
+            int i = 0;
 
-        // Reject XML or HTML accidentally pasted into Java/Kotlin converter
-        if (trimmed.startsWith("<?xml") || (trimmed.startsWith("<") && trimmed.endsWith(">") && !trimmed.contains("class ") && !trimmed.contains("fun "))) {
-            res.valid = false;
-            res.errorTitle = "Invalid Source Language (XML Detected)";
-            res.errorReason = "Invalid source syntax: XML markup was provided instead of Java/Kotlin code.";
-            res.errorDetails = "Line 1 starts with XML tags. Please provide valid Android Java (.java) or Kotlin (.kt) source code.";
-            return res;
+            while (i < n) {
+                char c = input.charAt(i);
+
+                // 1. Block comment /* ... */
+                if (c == '/' && i + 1 < n && input.charAt(i + 1) == '*') {
+                    int start = i;
+                    i += 2;
+                    while (i + 1 < n && !(input.charAt(i) == '*' && input.charAt(i + 1) == '/')) {
+                        i++;
+                    }
+                    i = Math.min(n, i + 2);
+                    int idx = comments.size();
+                    comments.add(input.substring(start, i));
+                    out.append("__CMT_TOKEN_").append(idx).append("__");
+                    continue;
+                }
+
+                // 2. Line comment // ...
+                if (c == '/' && i + 1 < n && input.charAt(i + 1) == '/') {
+                    int start = i;
+                    while (i < n && input.charAt(i) != '\n') {
+                        i++;
+                    }
+                    int idx = comments.size();
+                    comments.add(input.substring(start, i));
+                    out.append("__CMT_TOKEN_").append(idx).append("__");
+                    continue;
+                }
+
+                // 3. Triple-quoted raw string """ ... """
+                if (c == '"' && i + 2 < n && input.charAt(i + 1) == '"' && input.charAt(i + 2) == '"') {
+                    int start = i;
+                    i += 3;
+                    while (i + 2 < n && !(input.charAt(i) == '"' && input.charAt(i + 1) == '"' && input.charAt(i + 2) == '"')) {
+                        i++;
+                    }
+                    i = Math.min(n, i + 3);
+                    int idx = strings.size();
+                    strings.add(input.substring(start, i));
+                    out.append("__STR_TOKEN_").append(idx).append("__");
+                    continue;
+                }
+
+                // 4. Standard string literal "..." or char literal '...'
+                if (c == '"' || c == '\'') {
+                    char quote = c;
+                    int start = i;
+                    i++;
+                    while (i < n) {
+                        char cur = input.charAt(i);
+                        if (cur == '\\') {
+                            i += 2;
+                            continue;
+                        }
+                        if (cur == quote) {
+                            i++;
+                            break;
+                        }
+                        if (cur == '\n' && quote == '\'') {
+                            break;
+                        }
+                        i++;
+                    }
+                    int idx = strings.size();
+                    strings.add(input.substring(start, Math.min(n, i)));
+                    out.append("__STR_TOKEN_").append(idx).append("__");
+                    continue;
+                }
+
+                out.append(c);
+                i++;
+            }
+            return out.toString();
         }
 
-        int braceBalance = 0;
-        int parenBalance = 0;
-        boolean inSingleLineComment = false;
-        boolean inMultiLineComment = false;
-        boolean inString = false;
-        boolean inChar = false;
-        int lineNum = 1;
-        int unclosedStringLine = -1;
-        int unclosedCommentLine = -1;
+        String restoreForKotlin(String code) {
+            String result = code;
+            for (int i = strings.size() - 1; i >= 0; i--) {
+                result = result.replace("__STR_TOKEN_" + i + "__", strings.get(i));
+            }
+            for (int i = comments.size() - 1; i >= 0; i--) {
+                result = result.replace("__CMT_TOKEN_" + i + "__", comments.get(i));
+            }
+            return result;
+        }
 
-        for (int i = 0; i < code.length(); i++) {
-            char c = code.charAt(i);
-            char next = (i + 1 < code.length()) ? code.charAt(i + 1) : '\0';
+        String restoreForJavaWithTemplateExpansion(String code) {
+            String result = code;
+            for (int i = strings.size() - 1; i >= 0; i--) {
+                String rawLiteral = strings.get(i);
+                String expanded = expandKotlinStringTemplatesToJava(rawLiteral);
+                result = result.replace("__STR_TOKEN_" + i + "__", expanded);
+            }
+            for (int i = comments.size() - 1; i >= 0; i--) {
+                result = result.replace("__CMT_TOKEN_" + i + "__", comments.get(i));
+            }
+            return result;
+        }
 
-            if (c == '\n') {
-                lineNum++;
-                if (inSingleLineComment) {
-                    inSingleLineComment = false;
+        private String expandKotlinStringTemplatesToJava(String literal) {
+            if (literal == null || literal.length() < 2) return literal;
+            // Handle triple-quoted raw strings """..."""
+            if (literal.startsWith("\"\"\"") && literal.endsWith("\"\"\"") && literal.length() >= 6) {
+                String inner = literal.substring(3, literal.length() - 3)
+                        .replace("\\", "\\\\")
+                        .replace("\"", "\\\"")
+                        .replace("\n", "\\n");
+                literal = "\"" + inner + "\"";
+            }
+            if (!literal.startsWith("\"") || !literal.endsWith("\"") || !literal.contains("$")) {
+                return literal;
+            }
+            String body = literal.substring(1, literal.length() - 1);
+            StringBuilder sb = new StringBuilder();
+            List<String> parts = new ArrayList<>();
+            int i = 0;
+            int n = body.length();
+
+            while (i < n) {
+                char c = body.charAt(i);
+                if (c == '\\' && i + 1 < n) {
+                    sb.append(c).append(body.charAt(i + 1));
+                    i += 2;
+                    continue;
                 }
-                if (inString) {
-                    // Check if triple-quoted string in Kotlin
-                    if (!code.contains("\"\"\"")) {
-                        res.valid = false;
-                        res.errorTitle = "Unclosed String Literal";
-                        res.errorReason = "Incomplete code: Unclosed string literal quotes (\").";
-                        res.errorDetails = "String literal opened on line " + unclosedStringLine + " was not closed before the end of the line.";
-                        return res;
+                if (c == '$' && i + 1 < n) {
+                    if (body.charAt(i + 1) == '{') {
+                        int close = body.indexOf('}', i + 2);
+                        if (close > i + 2) {
+                            if (sb.length() > 0) {
+                                parts.add("\"" + sb.toString() + "\"");
+                                sb.setLength(0);
+                            }
+                            String expr = body.substring(i + 2, close).trim();
+                            expr = expr.replace(".size", ".size()")
+                                    .replace(".message", ".getMessage()");
+                            if (expr.matches("^[A-Za-z0-9_.()]+$")) {
+                                parts.add(expr);
+                            } else {
+                                parts.add("(" + expr + ")");
+                            }
+                            i = close + 1;
+                            continue;
+                        }
+                    } else if (Character.isJavaIdentifierStart(body.charAt(i + 1))) {
+                        int j = i + 1;
+                        while (j < n && Character.isJavaIdentifierPart(body.charAt(j))) {
+                            j++;
+                        }
+                        if (sb.length() > 0) {
+                            parts.add("\"" + sb.toString() + "\"");
+                            sb.setLength(0);
+                        }
+                        String varName = body.substring(i + 1, j);
+                        parts.add(varName);
+                        i = j;
+                        continue;
                     }
                 }
-                inChar = false;
-                continue;
-            }
-
-            if (inSingleLineComment) continue;
-
-            if (inMultiLineComment) {
-                if (c == '*' && next == '/') {
-                    inMultiLineComment = false;
-                    i++;
-                }
-                continue;
-            }
-
-            if (inString) {
-                if (c == '\\') {
-                    i++;
-                } else if (c == '"') {
-                    inString = false;
-                }
-                continue;
-            }
-
-            if (inChar) {
-                if (c == '\\') {
-                    i++;
-                } else if (c == '\'') {
-                    inChar = false;
-                }
-                continue;
-            }
-
-            if (c == '/' && next == '/') {
-                inSingleLineComment = true;
+                sb.append(c);
                 i++;
-                continue;
             }
 
-            if (c == '/' && next == '*') {
-                inMultiLineComment = true;
-                unclosedCommentLine = lineNum;
-                i++;
-                continue;
+            if (parts.isEmpty()) {
+                return literal;
             }
-
-            if (c == '"') {
-                inString = true;
-                unclosedStringLine = lineNum;
-                continue;
+            if (sb.length() > 0) {
+                parts.add("\"" + sb.toString() + "\"");
             }
-
-            if (c == '\'') {
-                inChar = true;
-                continue;
+            StringBuilder joined = new StringBuilder();
+            for (int k = 0; k < parts.size(); k++) {
+                if (k > 0) joined.append(" + ");
+                joined.append(parts.get(k));
             }
+            return joined.toString();
+        }
+    }
 
-            if (c == '{') braceBalance++;
-            else if (c == '}') braceBalance--;
-            else if (c == '(') parenBalance++;
-            else if (c == ')') parenBalance--;
+    /**
+     * Pre-normalizes multi-line array initializers and joins multi-line headers/expressions
+     * without ever merging across `{` or `}` block boundaries.
+     */
+    private static List<String> normalizeMultilineStatements(String maskedCode) {
+        String pre = maskedCode;
+        // Normalize multi-line array allocations before line splitting so `new int[] {\n 10, 20 \n}` stays intact
+        pre = Pattern.compile("\\bnew\\s+int\\s*\\[\\s*\\]\\s*\\{([^;{}]*)\\}", Pattern.DOTALL)
+                .matcher(pre).replaceAll("intArrayOf($1)");
+        pre = Pattern.compile("\\bnew\\s+long\\s*\\[\\s*\\]\\s*\\{([^;{}]*)\\}", Pattern.DOTALL)
+                .matcher(pre).replaceAll("longArrayOf($1)");
+        pre = Pattern.compile("\\bnew\\s+double\\s*\\[\\s*\\]\\s*\\{([^;{}]*)\\}", Pattern.DOTALL)
+                .matcher(pre).replaceAll("doubleArrayOf($1)");
+        pre = Pattern.compile("\\bnew\\s+float\\s*\\[\\s*\\]\\s*\\{([^;{}]*)\\}", Pattern.DOTALL)
+                .matcher(pre).replaceAll("floatArrayOf($1)");
+        pre = Pattern.compile("\\bnew\\s+boolean\\s*\\[\\s*\\]\\s*\\{([^;{}]*)\\}", Pattern.DOTALL)
+                .matcher(pre).replaceAll("booleanArrayOf($1)");
+        pre = Pattern.compile("\\bnew\\s+byte\\s*\\[\\s*\\]\\s*\\{([^;{}]*)\\}", Pattern.DOTALL)
+                .matcher(pre).replaceAll("byteArrayOf($1)");
+        pre = Pattern.compile("\\bnew\\s+short\\s*\\[\\s*\\]\\s*\\{([^;{}]*)\\}", Pattern.DOTALL)
+                .matcher(pre).replaceAll("shortArrayOf($1)");
+        pre = Pattern.compile("\\bnew\\s+char\\s*\\[\\s*\\]\\s*\\{([^;{}]*)\\}", Pattern.DOTALL)
+                .matcher(pre).replaceAll("charArrayOf($1)");
+        pre = Pattern.compile("\\bnew\\s+[A-Za-z0-9_<>]+\\s*\\[\\s*\\]\\s*\\{([^;{}]*)\\}", Pattern.DOTALL)
+                .matcher(pre).replaceAll("arrayOf($1)");
 
-            if (braceBalance < 0) {
-                res.valid = false;
-                res.errorTitle = "Unbalanced Curly Braces";
-                res.errorReason = "Invalid source syntax: Unexpected closing brace '}' found.";
-                res.errorDetails = "Syntax error near line " + lineNum + ": Found closing '}' without a matching opening '{'.";
-                return res;
+        String[] rawLines = pre.split("\n", -1);
+        List<String> normalized = new ArrayList<>();
+        StringBuilder pending = new StringBuilder();
+        int openParen = 0;
+
+        for (String raw : rawLines) {
+            String trimmed = raw.trim();
+            if (pending.length() == 0) {
+                if (trimmed.isEmpty() || isStandaloneCommentToken(trimmed)) {
+                    normalized.add(raw);
+                    continue;
+                }
+                // Never start multi-line paren joining if the line opens a `{` block (e.g. lambda/listener)
+                if (trimmed.endsWith("{") || trimmed.endsWith("}")) {
+                    normalized.add(raw);
+                    continue;
+                }
+                openParen = countNetChars(trimmed, '(', ')');
+                boolean trailingContinuation = trimmed.endsWith(",")
+                        || trimmed.endsWith("&&")
+                        || trimmed.endsWith("||")
+                        || (trimmed.endsWith("+") && !trimmed.endsWith("++"))
+                        || (trimmed.endsWith("-") && !trimmed.endsWith("--"))
+                        || trimmed.endsWith("extends")
+                        || trimmed.endsWith("implements");
+                if (openParen > 0 || trailingContinuation) {
+                    pending.append(trimmed);
+                } else {
+                    normalized.add(raw);
+                }
+            } else {
+                if (isStandaloneCommentToken(trimmed)) {
+                    normalized.add(trimmed);
+                    continue;
+                }
+                pending.append(" ").append(trimmed);
+                openParen = countNetChars(pending.toString(), '(', ')');
+                String current = pending.toString().trim();
+                boolean trailingContinuation = current.endsWith(",")
+                        || current.endsWith("&&")
+                        || current.endsWith("||")
+                        || (current.endsWith("+") && !current.endsWith("++"))
+                        || (current.endsWith("-") && !current.endsWith("--"))
+                        || current.endsWith("extends")
+                        || current.endsWith("implements");
+                if (openParen <= 0 && !trailingContinuation || current.endsWith("{") || current.endsWith(";")) {
+                    normalized.add(current);
+                    pending.setLength(0);
+                    openParen = 0;
+                }
             }
-            if (parenBalance < 0) {
-                res.valid = false;
-                res.errorTitle = "Unbalanced Parentheses";
-                res.errorReason = "Invalid source syntax: Unexpected closing parenthesis ')' found.";
-                res.errorDetails = "Syntax error near line " + lineNum + ": Found closing ')' without a matching opening '('.";
-                return res;
-            }
         }
-
-        if (inMultiLineComment) {
-            res.valid = false;
-            res.errorTitle = "Unclosed Block Comment";
-            res.errorReason = "Incomplete code: Multi-line comment '/*' was never closed.";
-            res.errorDetails = "Block comment opened on line " + unclosedCommentLine + " is missing closing '*/'.";
-            return res;
+        if (pending.length() > 0) {
+            normalized.add(pending.toString());
         }
+        return normalized;
+    }
 
-        if (inString) {
-            res.valid = false;
-            res.errorTitle = "Unclosed String Literal";
-            res.errorReason = "Incomplete code: String literal quotes were not closed.";
-            res.errorDetails = "String opened on line " + unclosedStringLine + " is missing a closing '\"'.";
-            return res;
+    private static boolean isStandaloneCommentToken(String trimmed) {
+        return trimmed.matches("^__CMT_TOKEN_\\d+__$");
+    }
+
+    private static int countNetChars(String s, char open, char close) {
+        int net = 0;
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (c == open) net++;
+            else if (c == close) net--;
         }
+        return net;
+    }
 
-        if (braceBalance != 0) {
-            res.valid = false;
-            res.errorTitle = "Incomplete Block Structure";
-            res.errorReason = "Incomplete code: Unbalanced curly braces '{' and '}'.";
-            res.errorDetails = "Missing " + Math.abs(braceBalance) + " closing '}' brace(s) by line " + lineNum + ". Please check class and method blocks.";
-            return res;
+    private static class ClassScopeInfo {
+        final String className;
+        final int braceDepth;
+        final List<String> staticMembers = new ArrayList<>();
+
+        ClassScopeInfo(String className, int braceDepth) {
+            this.className = className;
+            this.braceDepth = braceDepth;
         }
-
-        if (parenBalance != 0) {
-            res.valid = false;
-            res.errorTitle = "Unbalanced Parentheses";
-            res.errorReason = "Incomplete code: Unbalanced parentheses '(' and ')'.";
-            res.errorDetails = "Missing " + Math.abs(parenBalance) + " closing ')' parenthesis by line " + lineNum + ".";
-            return res;
-        }
-
-        // Check if user selected wrong direction
-        Direction detected = detectDirection(null, code);
-        if (direction == Direction.JAVA_TO_KOTLIN && detected == Direction.KOTLIN_TO_JAVA
-                && (code.contains("fun ") || code.contains("val ") || code.contains("override fun "))) {
-            res.warnings.add("Source code already contains Kotlin constructs (fun/val/var). Passed through and normalized to Kotlin.");
-        } else if (direction == Direction.KOTLIN_TO_JAVA && detected == Direction.JAVA_TO_KOTLIN
-                && (code.contains("public static void") || code.contains("System.out.println"))) {
-            res.warnings.add("Source code already appears to use Java syntax. Preserved and normalized to Java.");
-        }
-
-        // Check for recognisable code tokens vs random gibberish
-        boolean hasCodeStructure = Pattern.compile(
-                "\\b(package|import|class|interface|enum|fun|val|var|void|int|String|Boolean|public|private|protected|if|for|while|return|when|switch|override)\\b|[{}();=]"
-        ).matcher(code).find();
-
-        if (!hasCodeStructure) {
-            res.valid = false;
-            res.errorTitle = "Unrecognized Code Syntax";
-            res.errorReason = "Invalid source syntax: No recognizable Java or Kotlin statements or declarations found.";
-            res.errorDetails = "Please enter valid Java or Kotlin classes, methods, properties, or expressions.";
-            return res;
-        }
-
-        res.valid = true;
-        return res;
     }
 
     // =========================================================================================
-    // JAVA -> KOTLIN CONVERSION ENGINE
+    // 1. JAVA -> KOTLIN CONVERTER ENGINE
     // =========================================================================================
+    private static String convertJavaToKotlin(String javaCode, Set<String> knownGetters, Set<String> knownSetters) {
+        LiteralVault vault = new LiteralVault();
+        String masked = vault.maskLiteralsAndComments(javaCode);
 
-    private static String convertJavaToKotlinInternal(String javaCode, List<String> warnings) {
-        // 1. Protect string literals so regex transformations never corrupt string contents
-        Map<String, String> stringLiterals = new LinkedHashMap<>();
-        String working = maskStringLiterals(javaCode, stringLiterals);
+        // Pre-transform anonymous inner listeners and Runnables with exact brace balancing
+        masked = transformJavaAnonymousListeners(masked);
 
-        // 2. Multi-line anonymous OnClickListener -> Kotlin lambda
-        Pattern anonClickPattern = Pattern.compile(
-                "\\.setOnClickListener\\s*\\(\\s*new\\s+(?:View\\.)?OnClickListener\\s*\\(\\s*\\)\\s*\\{\\s*(?:@Override\\s*)?public\\s+void\\s+onClick\\s*\\(\\s*View\\s+([A-Za-z0-9_]+)\\s*\\)\\s*\\{([\\s\\S]*?)\\}\\s*\\}\\s*\\)\\s*;?"
-        );
-        Matcher anonMatcher = anonClickPattern.matcher(working);
-        StringBuffer anonSb = new StringBuffer();
-        while (anonMatcher.find()) {
-            String param = anonMatcher.group(1);
-            String body = anonMatcher.group(2);
-            anonMatcher.appendReplacement(anonSb, Matcher.quoteReplacement(".setOnClickListener { " + param + " ->" + body + "}"));
-        }
-        anonMatcher.appendTail(anonSb);
-        working = anonSb.toString();
+        List<String> lines = normalizeMultilineStatements(masked);
+        List<String> outputLines = new ArrayList<>();
+        List<ClassScopeInfo> classStack = new ArrayList<>();
 
-        // 3. Single-expression Java lambda in setOnClickListener(v -> { ... }) or setOnClickListener(v -> expr)
-        working = working.replaceAll(
-                "\\.setOnClickListener\\s*\\(\\s*([A-Za-z0-9_]+)\\s*->\\s*\\{([\\s\\S]*?)\\}\\s*\\)\\s*;?",
-                ".setOnClickListener { $1 ->$2}"
-        );
-        working = working.replaceAll(
-                "\\.setOnClickListener\\s*\\(\\s*([A-Za-z0-9_]+)\\s*->\\s*([^;\\n]+)\\)\\s*;?",
-                ".setOnClickListener { $1 -> $2 }"
-        );
+        boolean insideSwitch = false;
+        int switchBraceDepth = 0;
+        List<String> pendingCaseLabels = new ArrayList<>();
+        boolean caseBlockOpen = false;
+        int currentBraceDepth = 0;
+        Set<String> nullableVars = new LinkedHashSet<>();
+        Set<String> reassignedVars = scanReassignedVariables(lines);
 
-        String[] lines = working.split("\n", -1);
-        List<String> outLines = new ArrayList<>();
-        List<String> companionMembers = new ArrayList<>();
-
-        boolean overridePending = false;
-        boolean inSwitchBlock = false;
-        String currentClassName = null;
-
-        for (int i = 0; i < lines.length; i++) {
-            String rawLine = lines[i];
-            String indent = getLeadingWhitespace(rawLine);
+        for (int i = 0; i < lines.size(); i++) {
+            String rawLine = lines.get(i);
             String trimmed = rawLine.trim();
 
             if (trimmed.isEmpty()) {
-                outLines.add("");
+                outputLines.add("");
                 continue;
             }
 
-            // Preserve single-line and multi-line comments
-            if (trimmed.startsWith("//") || trimmed.startsWith("/*") || trimmed.startsWith("*") || trimmed.startsWith("*/")) {
-                outLines.add(rawLine);
+            if (isStandaloneCommentToken(trimmed)) {
+                outputLines.add(trimmed);
                 continue;
             }
 
-            // Separate inline trailing comment if any
-            String inlineComment = "";
-            int commentIdx = findInlineCommentIndex(trimmed);
-            if (commentIdx >= 0) {
-                inlineComment = " " + trimmed.substring(commentIdx);
-                trimmed = trimmed.substring(0, commentIdx).trim();
-            }
-
-            // Handle @Override annotation
-            if (trimmed.equals("@Override")) {
-                overridePending = true;
-                continue;
-            }
-            if (trimmed.startsWith("@Override ")) {
-                overridePending = true;
-                trimmed = trimmed.substring("@Override ".length()).trim();
-            }
-
-            // Other annotations (@SuppressLint, @Nullable, etc.)
-            if (trimmed.startsWith("@") && !trimmed.contains("(") && !trimmed.contains(" ")) {
-                outLines.add(indent + trimmed + inlineComment);
-                continue;
-            }
-
-            // Package & Import declarations
             if (trimmed.startsWith("package ")) {
-                outLines.add(indent + stripTrailingSemicolon(trimmed) + inlineComment);
+                outputLines.add(stripTrailingSemicolon(trimmed));
                 continue;
             }
+
             if (trimmed.startsWith("import ")) {
-                String imp = stripTrailingSemicolon(trimmed).replace("import static ", "import ");
-                outLines.add(indent + imp + inlineComment);
+                String imp = stripTrailingSemicolon(trimmed);
+                if (imp.contains("java.util.Arrays") || imp.contains("java.util.Collectors")
+                        || imp.contains("java.util.Map") || imp.contains("java.util.List")
+                        || imp.contains("java.util.Set")
+                        || imp.contains("androidx.annotation.NonNull")
+                        || imp.contains("androidx.annotation.Nullable")) {
+                    continue;
+                }
+                outputLines.add(imp);
                 continue;
             }
 
-            // Warn on synchronized or native constructs
-            if (trimmed.startsWith("synchronized") && trimmed.contains("(")) {
-                warnings.add("Line " + (i + 1) + ": 'synchronized(lock)' converted to Kotlin synchronized(lock) inline function.");
-            }
-            if (trimmed.contains(" throws ")) {
-                warnings.add("Line " + (i + 1) + ": Java checked 'throws' clause stripped (Kotlin does not use checked exceptions).");
-                trimmed = trimmed.replaceAll("\\s+throws\\s+[A-Za-z0-9_.,\\s]+(?=\\{)", " ");
+            if (trimmed.startsWith("@")) {
+                if (trimmed.equals("@Override") || trimmed.equals("@NonNull") || trimmed.equals("@Nullable")) {
+                    continue;
+                }
+                outputLines.add(trimmed);
+                continue;
             }
 
-            // Class / Interface / Enum declaration
+            int netBraces = countNetChars(trimmed, '{', '}');
+            ClassScopeInfo currentClass = classStack.isEmpty() ? null : classStack.get(classStack.size() - 1);
+
+            // Handle active switch -> when block
+            if (insideSwitch) {
+                if (trimmed.startsWith("case ") && trimmed.endsWith(":")) {
+                    String caseVal = trimmed.substring(5, trimmed.length() - 1).trim();
+                    pendingCaseLabels.add(convertJavaExpressionToKotlin(caseVal, nullableVars, knownGetters, knownSetters));
+                    continue;
+                }
+                if (trimmed.startsWith("case ") && trimmed.contains("->")) {
+                    if (caseBlockOpen) {
+                        outputLines.add("}");
+                        caseBlockOpen = false;
+                    }
+                    String rest = stripTrailingSemicolon(trimmed.substring(5).trim());
+                    outputLines.add(convertJavaExpressionToKotlin(rest, nullableVars, knownGetters, knownSetters));
+                    pendingCaseLabels.clear();
+                    continue;
+                }
+                if (trimmed.startsWith("case ") && trimmed.contains(":")) {
+                    int colonIdx = trimmed.indexOf(':');
+                    String caseVal = trimmed.substring(5, colonIdx).trim();
+                    pendingCaseLabels.add(convertJavaExpressionToKotlin(caseVal, nullableVars, knownGetters, knownSetters));
+                    String afterColon = stripTrailingSemicolon(trimmed.substring(colonIdx + 1).trim());
+                    if (caseBlockOpen) {
+                        outputLines.add("}");
+                        caseBlockOpen = false;
+                    }
+                    String joinedCases = joinList(pendingCaseLabels, ", ");
+                    pendingCaseLabels.clear();
+                    if (!afterColon.isEmpty() && !afterColon.equals("break")) {
+                        outputLines.add(joinedCases + " -> " + convertJavaStatementToKotlin(afterColon, nullableVars, reassignedVars, knownGetters, knownSetters));
+                    } else {
+                        outputLines.add(joinedCases + " -> {");
+                        caseBlockOpen = true;
+                    }
+                    continue;
+                }
+                if (trimmed.startsWith("default:")) {
+                    if (caseBlockOpen) {
+                        outputLines.add("}");
+                        caseBlockOpen = false;
+                    }
+                    pendingCaseLabels.clear();
+                    String afterColon = stripTrailingSemicolon(trimmed.substring(8).trim());
+                    if (!afterColon.isEmpty() && !afterColon.equals("break")) {
+                        outputLines.add("else -> " + convertJavaStatementToKotlin(afterColon, nullableVars, reassignedVars, knownGetters, knownSetters));
+                    } else {
+                        outputLines.add("else -> {");
+                        caseBlockOpen = true;
+                    }
+                    continue;
+                }
+                if (trimmed.equals("break;")) {
+                    if (caseBlockOpen) {
+                        outputLines.add("}");
+                        caseBlockOpen = false;
+                    }
+                    continue;
+                }
+                if (!pendingCaseLabels.isEmpty()) {
+                    if (caseBlockOpen) {
+                        outputLines.add("}");
+                    }
+                    String joinedCases = joinList(pendingCaseLabels, ", ");
+                    pendingCaseLabels.clear();
+                    outputLines.add(joinedCases + " -> {");
+                    caseBlockOpen = true;
+                }
+                if (currentBraceDepth + netBraces < switchBraceDepth) {
+                    if (caseBlockOpen) {
+                        outputLines.add("}");
+                        caseBlockOpen = false;
+                    }
+                    insideSwitch = false;
+                    outputLines.add("}");
+                    currentBraceDepth += netBraces;
+                    continue;
+                }
+            }
+
+            // Detect switch (expr) {
+            Matcher switchMatcher = Pattern.compile("^switch\\s*\\((.+)\\)\\s*\\{$").matcher(trimmed);
+            if (switchMatcher.find()) {
+                insideSwitch = true;
+                pendingCaseLabels.clear();
+                caseBlockOpen = false;
+                currentBraceDepth += netBraces;
+                switchBraceDepth = currentBraceDepth;
+                String expr = convertJavaExpressionToKotlin(switchMatcher.group(1).trim(), nullableVars, knownGetters, knownSetters);
+                outputLines.add("when (" + expr + ") {");
+                continue;
+            }
+
+            // Detect Class / Interface / Enum declaration
             Matcher classMatcher = Pattern.compile(
-                    "^(?:(public|private|protected|internal)\\s+)?(?:(abstract|final|static)\\s+)*(class|interface|enum\\s+class|enum)\\s+([A-Za-z0-9_<>]+)(?:\\s+extends\\s+([A-Za-z0-9_<>.,\\s]+?))?(?:\\s+implements\\s+([A-Za-z0-9_<>.,\\s]+?))?\\s*(\\{)?$"
+                    "^(?:(public|private|protected)\\s+)?((?:(?:static|final|abstract)\\s+)*)(class|interface|enum)\\s+([A-Za-z0-9_<>]+)(?:\\s+extends\\s+([A-Za-z0-9_<>.]+))?(?:\\s+implements\\s+([^{]+))?\\s*\\{?$"
             ).matcher(trimmed);
-
             if (classMatcher.find()) {
-                String visibility = classMatcher.group(1);
-                String modifier = classMatcher.group(2);
+                String vis = classMatcher.group(1);
+                String mods = classMatcher.group(2) != null ? classMatcher.group(2) : "";
                 String kind = classMatcher.group(3);
                 String name = classMatcher.group(4);
                 String ext = classMatcher.group(5);
                 String impl = classMatcher.group(6);
-                String openBrace = classMatcher.group(7) != null ? " {" : "";
 
-                if (currentClassName == null) {
-                    currentClassName = name.replaceAll("<.*>", "");
-                }
+                String simpleName = name.replaceAll("<.*>", "").trim();
+                int targetDepth = currentBraceDepth + netBraces;
+                classStack.add(new ClassScopeInfo(simpleName, targetDepth));
 
-                StringBuilder cls = new StringBuilder(indent);
-                if (visibility != null && !visibility.equals("public")) {
-                    cls.append(visibility).append(" ");
+                StringBuilder ktHeader = new StringBuilder();
+                if ("private".equals(vis) || "protected".equals(vis)) {
+                    ktHeader.append(vis).append(" ");
                 }
-                if ("abstract".equals(modifier)) {
-                    cls.append("abstract ");
+                if (mods.contains("abstract") && !"interface".equals(kind)) {
+                    ktHeader.append("abstract ");
                 }
                 if ("enum".equals(kind)) {
-                    cls.append("enum class ");
+                    ktHeader.append("enum class ").append(name);
                 } else {
-                    cls.append(kind).append(" ");
+                    ktHeader.append(kind).append(" ").append(name);
                 }
-                cls.append(name);
 
-                List<String> supertypes = new ArrayList<>();
+                List<String> parents = new ArrayList<>();
+                boolean hasSecondarySuperConstructor = hasConstructorWithSuperCall(lines, i + 1, simpleName);
                 if (ext != null && !ext.trim().isEmpty()) {
-                    String extClean = ext.trim();
-                    if ("interface".equals(kind)) {
-                        supertypes.add(extClean);
+                    String ktExt = mapJavaTypeToKotlin(ext.trim());
+                    if (hasSecondarySuperConstructor) {
+                        parents.add(ktExt);
                     } else {
-                        supertypes.add(extClean + "()");
+                        parents.add(ktExt + "()");
                     }
                 }
                 if (impl != null && !impl.trim().isEmpty()) {
-                    for (String iface : impl.split(",")) {
-                        if (!iface.trim().isEmpty()) {
-                            supertypes.add(iface.trim());
+                    for (String p : splitTopLevel(impl, ',')) {
+                        if (!p.trim().isEmpty()) {
+                            parents.add(mapJavaTypeToKotlin(p.trim()));
                         }
                     }
                 }
-                if (!supertypes.isEmpty()) {
-                    cls.append(" : ").append(joinList(supertypes, ", "));
+                if (!parents.isEmpty()) {
+                    ktHeader.append(" : ").append(joinList(parents, ", "));
                 }
-                cls.append(openBrace).append(inlineComment);
-                outLines.add(cls.toString());
+                if (trimmed.endsWith("{")) {
+                    ktHeader.append(" {");
+                }
+                outputLines.add(ktHeader.toString());
+                currentBraceDepth = targetDepth;
                 continue;
             }
 
-            // Static final constant -> companion object const val / val
-            Matcher constMatcher = Pattern.compile(
-                    "^(?:(public|private|protected)\\s+)?static\\s+final\\s+([A-Za-z0-9_<>\\[\\].?]+)\\s+([A-Za-z0-9_]+)\\s*=\\s*(.+?);?$"
+            // Detect Constructor declaration (matches current enclosing class OR any `[vis] ClassName(params) {` without return type)
+            Matcher ctorMatcher = Pattern.compile(
+                    "^(?:(public|private|protected)\\s+)?([A-Z][A-Za-z0-9_]*)\\s*\\(([^)]*)\\)\\s*\\{$"
             ).matcher(trimmed);
-            if (constMatcher.find()) {
-                String vis = constMatcher.group(1);
-                String jType = constMatcher.group(2);
-                String name = constMatcher.group(3);
-                String expr = convertJavaExpressionToKotlin(constMatcher.group(4).trim(), currentClassName, warnings, i + 1);
-                String kType = mapJavaTypeToKotlin(jType);
-                boolean isPrimitiveOrString = kType.equals("String") || kType.equals("Int") || kType.equals("Long")
-                        || kType.equals("Boolean") || kType.equals("Float") || kType.equals("Double");
-                String visPrefix = (vis != null && !vis.equals("public")) ? vis + " " : "";
-                String constPrefix = isPrimitiveOrString && (expr.startsWith("\"") || expr.startsWith("__STR_") || expr.matches("[-0-9.fFL]+|true|false"))
-                        ? "const val " : "val ";
-                companionMembers.add("        " + visPrefix + constPrefix + name + ": " + kType + " = " + expr + inlineComment);
-                continue;
-            }
+            if (ctorMatcher.find()) {
+                String vis = ctorMatcher.group(1);
+                String ctorName = ctorMatcher.group(2).trim();
+                if (currentClass != null && ctorName.equals(currentClass.className)) {
+                    String params = convertJavaParamsToKotlin(ctorMatcher.group(3).trim(), nullableVars);
+                    String visPrefix = ("private".equals(vis) || "protected".equals(vis)) ? vis + " " : "";
 
-            // Constructor declaration
-            if (currentClassName != null) {
-                Matcher ctorMatcher = Pattern.compile(
-                        "^(?:(public|private|protected)\\s+)?" + Pattern.quote(currentClassName) + "\\s*\\(([^)]*)\\)\\s*(\\{)?$"
-                ).matcher(trimmed);
-                if (ctorMatcher.find()) {
-                    String vis = ctorMatcher.group(1);
-                    String params = convertJavaParamsToKotlin(ctorMatcher.group(2).trim());
-                    String brace = ctorMatcher.group(3) != null ? " {" : "";
-                    String visPrefix = (vis != null && !vis.equals("public")) ? vis + " " : "";
-                    outLines.add(indent + visPrefix + "constructor(" + params + ")" + brace + inlineComment);
+                    String delegation = "";
+                    if (i + 1 < lines.size()) {
+                        String nextTrim = lines.get(i + 1).trim();
+                        Matcher superMatcher = Pattern.compile("^(super|this)\\s*\\((.*)\\);$").matcher(nextTrim);
+                        if (superMatcher.find()) {
+                            String callType = superMatcher.group(1);
+                            String args = convertJavaExpressionToKotlin(superMatcher.group(2).trim(), nullableVars, knownGetters, knownSetters);
+                            delegation = " : " + callType + "(" + args + ")";
+                            i++;
+                        }
+                    }
+                    outputLines.add(visPrefix + "constructor(" + params + ")" + delegation + " {");
+                    currentBraceDepth += netBraces;
                     continue;
                 }
             }
 
-            // Method declaration
+            // Detect Method declaration (ensure returnTypeRaw is NOT a visibility modifier like `public`)
+            boolean hasOverrideBefore = hasPreviousAnnotation(lines, i, "@Override");
             Matcher methodMatcher = Pattern.compile(
-                    "^(?:(@Override)\\s+)?(?:(public|private|protected)\\s+)?(?:(static|final|abstract|synchronized)\\s+)*([A-Za-z0-9_<>\\[\\].?]+)\\s+([A-Za-z0-9_]+)\\s*\\(([^)]*)\\)\\s*(\\{|;)?$"
+                    "^(?:(@[A-Za-z0-9_]+(?:\\([^)]*\\))?)\\s+)*(?:(public|private|protected)\\s+)?((?:(?:static|final|abstract|synchronized)\\s+)*)(?:<([^>]+)>\\s+)?([A-Za-z0-9_<>\\[\\]., ?]+)\\s+([A-Za-z0-9_]+)\\s*\\(([^)]*)\\)(?:\\s*throws\\s+[A-Za-z0-9_., ]+)?\\s*(\\{|;)$"
             ).matcher(trimmed);
-            if (methodMatcher.find()) {
-                String inlineOverride = methodMatcher.group(1);
+
+            if (methodMatcher.find()
+                    && !isControlKeyword(methodMatcher.group(5))
+                    && !isJavaModifierWord(methodMatcher.group(5))
+                    && !isControlKeyword(methodMatcher.group(6))) {
+                String inlineAnno = methodMatcher.group(1);
                 String vis = methodMatcher.group(2);
-                String mod = methodMatcher.group(3);
-                String returnType = methodMatcher.group(4);
-                String methodName = methodMatcher.group(5);
-                String paramsRaw = methodMatcher.group(6);
-                String ending = methodMatcher.group(7);
+                String mods = methodMatcher.group(3) != null ? methodMatcher.group(3) : "";
+                String typeParam = methodMatcher.group(4);
+                String returnTypeRaw = methodMatcher.group(5).trim();
+                String methodName = methodMatcher.group(6).trim();
+                String paramsRaw = methodMatcher.group(7).trim();
+                String ending = methodMatcher.group(8);
 
-                if (!returnType.equals("new") && !returnType.equals("return") && !returnType.equals("else")
-                        && !methodName.equals("if") && !methodName.equals("for") && !methodName.equals("while")
-                        && !methodName.equals("switch") && !methodName.equals("catch")) {
+                boolean isStatic = mods.contains("static");
+                boolean isAbstract = mods.contains("abstract");
+                boolean isOverride = hasOverrideBefore || "@Override".equals(inlineAnno) || isKnownAndroidLifecycleMethod(methodName);
 
-                    boolean isOverride = overridePending || inlineOverride != null
-                            || methodName.equals("onCreate") || methodName.equals("onResume")
-                            || methodName.equals("onPause") || methodName.equals("onDestroy")
-                            || methodName.equals("onStart") || methodName.equals("onStop")
-                            || methodName.equals("onBackPressed");
-                    overridePending = false;
+                if (isStatic && "main".equals(methodName) && paramsRaw.contains("String")) {
+                    outputLines.add("fun main(args: Array<String>) {");
+                    currentBraceDepth += netBraces;
+                    continue;
+                }
 
-                    StringBuilder fn = new StringBuilder(indent);
-                    if ("static".equals(mod)) {
-                        fn.append("@JvmStatic ");
-                    }
-                    if (vis != null && !vis.equals("public")) {
-                        // In Android lifecycle methods like protected void onCreate, override fun onCreate is standard
-                        if (!(isOverride && vis.equals("protected"))) {
-                            fn.append(vis).append(" ");
+                // Pre-scan method body for null checks on parameters so parameters are marked nullable immediately
+                Set<String> methodNullCheckedParams = scanMethodNullCheckedParams(lines, i, paramsRaw);
+                String ktParams = convertJavaParamsToKotlinWithNullCheck(paramsRaw, nullableVars, methodNullCheckedParams);
+                String ktReturnType = mapJavaTypeToKotlin(returnTypeRaw);
+
+                StringBuilder fnHeader = new StringBuilder();
+                if ("private".equals(vis)) {
+                    fnHeader.append("private ");
+                } else if ("protected".equals(vis) && !isOverride) {
+                    fnHeader.append("protected ");
+                }
+                if (isOverride) {
+                    fnHeader.append("override ");
+                }
+                if (isAbstract) {
+                    fnHeader.append("abstract ");
+                }
+                fnHeader.append("fun ");
+                if (typeParam != null && !typeParam.trim().isEmpty()) {
+                    fnHeader.append("<").append(typeParam.replace(" extends ", " : ")).append("> ");
+                }
+                fnHeader.append(methodName).append("(").append(ktParams).append(")");
+                if (!"Unit".equals(ktReturnType)) {
+                    fnHeader.append(": ").append(ktReturnType);
+                }
+                if ("{".equals(ending)) {
+                    fnHeader.append(" {");
+                }
+
+                if (isStatic && currentClass != null) {
+                    List<String> staticMethodLines = new ArrayList<>();
+                    staticMethodLines.add(fnHeader.toString());
+                    if ("{".equals(ending)) {
+                        int depth = 1;
+                        while (i + 1 < lines.size() && depth > 0) {
+                            i++;
+                            String sLine = lines.get(i).trim();
+                            depth += countNetChars(sLine, '{', '}');
+                            if (depth == 0 && sLine.equals("}")) {
+                                staticMethodLines.add("}");
+                            } else {
+                                staticMethodLines.add(convertJavaControlOrStatement(sLine, nullableVars, reassignedVars, knownGetters, knownSetters));
+                            }
                         }
                     }
-                    if ("abstract".equals(mod)) {
-                        fn.append("abstract ");
-                    }
-                    if (isOverride) {
-                        fn.append("override ");
-                    }
-                    fn.append("fun ").append(methodName).append("(");
-                    fn.append(convertJavaParamsToKotlin(paramsRaw.trim(), methodName));
-                    fn.append(")");
-
-                    String kRet = mapJavaTypeToKotlin(returnType);
-                    if (!kRet.equals("Unit")) {
-                        fn.append(": ").append(kRet);
-                    }
-                    if ("{".equals(ending)) {
-                        fn.append(" {");
-                    }
-                    fn.append(inlineComment);
-                    outLines.add(fn.toString());
+                    currentClass.staticMembers.addAll(staticMethodLines);
                     continue;
                 }
-            }
-            overridePending = false;
 
-            // Control flow: for (int i = 0; i < n; i++)
-            Matcher forIndexMatcher = Pattern.compile(
-                    "^for\\s*\\(\\s*(?:int|long|var)\\s+([A-Za-z0-9_]+)\\s*=\\s*([^;]+);\\s*\\1\\s*(<|<=|>|>=)\\s*([^;]+);\\s*\\1(\\+\\+|--|\\+=\\s*1|-=\\s*1)\\s*\\)\\s*(\\{)?$"
-            ).matcher(trimmed);
-            if (forIndexMatcher.find()) {
-                String varName = forIndexMatcher.group(1);
-                String startVal = convertJavaExpressionToKotlin(forIndexMatcher.group(2).trim(), currentClassName, warnings, i + 1);
-                String op = forIndexMatcher.group(3);
-                String endVal = convertJavaExpressionToKotlin(forIndexMatcher.group(4).trim(), currentClassName, warnings, i + 1);
-                String brace = forIndexMatcher.group(6) != null ? " {" : "";
-                String rangeExpr;
-                if ("<".equals(op)) {
-                    rangeExpr = startVal + " until " + endVal;
-                } else if ("<=".equals(op)) {
-                    rangeExpr = startVal + ".." + endVal;
-                } else if (">=".equals(op)) {
-                    rangeExpr = startVal + " downTo " + endVal;
-                } else {
-                    rangeExpr = startVal + " downTo (" + endVal + " + 1)";
-                }
-                outLines.add(indent + "for (" + varName + " in " + rangeExpr + ")" + brace + inlineComment);
+                outputLines.add(fnHeader.toString());
+                currentBraceDepth += netBraces;
                 continue;
             }
 
-            // Enhanced for-each loop: for (Type item : collection)
-            Matcher forEachMatcher = Pattern.compile(
-                    "^for\\s*\\(\\s*(?:final\\s+)?([A-Za-z0-9_<>\\[\\].?]+)\\s+([A-Za-z0-9_]+)\\s*:\\s*(.+?)\\)\\s*(\\{)?$"
-            ).matcher(trimmed);
-            if (forEachMatcher.find()) {
-                String varName = forEachMatcher.group(2);
-                String coll = convertJavaExpressionToKotlin(forEachMatcher.group(3).trim(), currentClassName, warnings, i + 1);
-                String brace = forEachMatcher.group(4) != null ? " {" : "";
-                outLines.add(indent + "for (" + varName + " in " + coll + ")" + brace + inlineComment);
+            // Detect Class Field / Constant declaration (at current class scope, including initializers with `(` like `new ArrayList<>()`)
+            if (currentClass != null && currentBraceDepth == currentClass.braceDepth
+                    && trimmed.endsWith(";") && !trimmed.startsWith("return ") && !trimmed.startsWith("throw ")) {
+                List<String> fieldOut = tryParseJavaDeclaration(
+                        stripTrailingSemicolon(trimmed),
+                        true,
+                        nullableVars,
+                        reassignedVars,
+                        knownGetters,
+                        knownSetters,
+                        currentClass.staticMembers
+                );
+                if (fieldOut != null) {
+                    outputLines.addAll(fieldOut);
+                    continue;
+                }
+            }
+
+            // Detect closing brace of current class -> inject companion object at class scope
+            if (trimmed.equals("}") && currentClass != null && currentBraceDepth == currentClass.braceDepth) {
+                if (!currentClass.staticMembers.isEmpty()) {
+                    outputLines.add("");
+                    outputLines.add("companion object {");
+                    outputLines.addAll(currentClass.staticMembers);
+                    outputLines.add("}");
+                    currentClass.staticMembers.clear();
+                }
+                classStack.remove(classStack.size() - 1);
+                outputLines.add("}");
+                currentBraceDepth += netBraces;
                 continue;
             }
 
-            // Switch -> when
-            Matcher switchMatcher = Pattern.compile("^switch\\s*\\((.+?)\\)\\s*(\\{)?$").matcher(trimmed);
-            if (switchMatcher.find()) {
-                inSwitchBlock = true;
-                String expr = convertJavaExpressionToKotlin(switchMatcher.group(1).trim(), currentClassName, warnings, i + 1);
-                outLines.add(indent + "when (" + expr + ") {" + inlineComment);
-                continue;
-            }
-
-            if (inSwitchBlock) {
-                if (trimmed.equals("break;")) {
-                    continue;
-                }
-                Matcher caseMatcher = Pattern.compile("^case\\s+(.+?):\\s*(.*)$").matcher(trimmed);
-                if (caseMatcher.find()) {
-                    String caseVal = convertJavaExpressionToKotlin(caseMatcher.group(1).trim(), currentClassName, warnings, i + 1);
-                    String rest = caseMatcher.group(2).trim();
-                    if (rest.endsWith("break;")) {
-                        rest = rest.substring(0, rest.length() - "break;".length()).trim();
-                    }
-                    rest = stripTrailingSemicolon(rest);
-                    if (rest.isEmpty()) {
-                        outLines.add(indent + caseVal + " ->" + inlineComment);
-                    } else {
-                        outLines.add(indent + caseVal + " -> " + convertJavaExpressionToKotlin(rest, currentClassName, warnings, i + 1) + inlineComment);
-                    }
-                    continue;
-                }
-                Matcher defaultMatcher = Pattern.compile("^default:\\s*(.*)$").matcher(trimmed);
-                if (defaultMatcher.find()) {
-                    String rest = stripTrailingSemicolon(defaultMatcher.group(1).trim());
-                    if (rest.isEmpty()) {
-                        outLines.add(indent + "else ->" + inlineComment);
-                    } else {
-                        outLines.add(indent + "else -> " + convertJavaExpressionToKotlin(rest, currentClassName, warnings, i + 1) + inlineComment);
-                    }
-                    continue;
-                }
-            }
-
-            // Catch block: } catch (Exception e) {
-            Matcher catchMatcher = Pattern.compile("^(\\}?\\s*)catch\\s*\\(\\s*([A-Za-z0-9_|.\\s]+)\\s+([A-Za-z0-9_]+)\\s*\\)\\s*(\\{)?$").matcher(trimmed);
-            if (catchMatcher.find()) {
-                String prefix = catchMatcher.group(1);
-                String excType = catchMatcher.group(2).trim();
-                String excVar = catchMatcher.group(3).trim();
-                String brace = catchMatcher.group(4) != null ? " {" : "";
-                if (excType.contains("|")) {
-                    warnings.add("Line " + (i + 1) + ": Multi-catch (" + excType + ") simplified to Exception in Kotlin.");
-                    excType = "Exception";
-                }
-                outLines.add(indent + prefix + "catch (" + excVar + ": " + excType + ")" + brace + inlineComment);
-                continue;
-            }
-
-            // Field / Local Variable declaration WITH initialization:
-            // [private/public/protected] [final] Type name = expr;
-            Matcher varInitMatcher = Pattern.compile(
-                    "^(?:(public|private|protected)\\s+)?(?:(static)\\s+)?(?:(final)\\s+)?([A-Za-z0-9_<>\\[\\].?]+)\\s+([A-Za-z0-9_]+)\\s*=\\s*(.+?);$"
-            ).matcher(trimmed);
-            if (varInitMatcher.find()) {
-                String vis = varInitMatcher.group(1);
-                String isStatic = varInitMatcher.group(2);
-                String isFinal = varInitMatcher.group(3);
-                String jType = varInitMatcher.group(4);
-                String varName = varInitMatcher.group(5);
-                String rawExpr = varInitMatcher.group(6).trim();
-
-                if (!jType.equals("return") && !jType.equals("case")) {
-                    String kType = mapJavaTypeToKotlin(jType);
-                    String expr = convertJavaExpressionToKotlin(rawExpr, currentClassName, warnings, i + 1);
-                    // Handle findViewById cast: (Button) findViewById(R.id.x) -> findViewById<Button>(R.id.x)
-                    if (expr.startsWith("findViewById(")) {
-                        expr = expr.replaceFirst("^findViewById\\(", "findViewById<" + kType + ">(");
-                    }
-                    StringBuilder decl = new StringBuilder(indent);
-                    if (vis != null && !vis.equals("public")) {
-                        decl.append(vis).append(" ");
-                    }
-                    boolean useVal = isFinal != null || isStatic != null;
-                    decl.append(useVal ? "val " : "var ").append(varName);
-                    if ("null".equals(expr)) {
-                        decl.append(": ").append(kType).append("? = null");
-                    } else {
-                        decl.append(": ").append(kType).append(" = ").append(expr);
-                    }
-                    decl.append(inlineComment);
-                    if (isStatic != null) {
-                        companionMembers.add("        " + decl.toString().trim());
-                    } else {
-                        outLines.add(decl.toString());
-                    }
-                    continue;
-                }
-            }
-
-            // Uninitialized Field / Variable declaration:
-            // private TextView tvTitle;
-            Matcher varUninitMatcher = Pattern.compile(
-                    "^(?:(public|private|protected)\\s+)?(?:(static)\\s+)?([A-Za-z0-9_<>\\[\\].]+)\\s+([A-Za-z0-9_]+)\\s*;$"
-            ).matcher(trimmed);
-            if (varUninitMatcher.find()) {
-                String vis = varUninitMatcher.group(1);
-                String jType = varUninitMatcher.group(3);
-                String varName = varUninitMatcher.group(4);
-                if (!jType.equals("return") && !jType.equals("break") && !jType.equals("continue") && !jType.equals("throw")) {
-                    String kType = mapJavaTypeToKotlin(jType);
-                    String visPrefix = (vis != null && !vis.equals("public")) ? vis + " " : "";
-                    if (isPrimitiveJavaType(jType)) {
-                        outLines.add(indent + visPrefix + "var " + varName + ": " + kType + " = " + defaultPrimitiveValue(jType) + inlineComment);
-                    } else {
-                        outLines.add(indent + visPrefix + "private var ".replace("private ", visPrefix.isEmpty() ? "" : visPrefix)
-                                + varName + ": " + kType + "? = null" + inlineComment);
-                    }
-                    continue;
-                }
-            }
-
-            // Standard statement or control flow line (if / else / while / return / method call / assignment)
-            String statement = stripTrailingSemicolon(trimmed);
-            statement = convertJavaExpressionToKotlin(statement, currentClassName, warnings, i + 1);
-            outLines.add(indent + statement + inlineComment);
+            // General statement / control structure conversion
+            String convertedLine = convertJavaControlOrStatement(trimmed, nullableVars, reassignedVars, knownGetters, knownSetters);
+            outputLines.add(convertedLine);
+            currentBraceDepth += netBraces;
         }
 
-        // Insert companion object before final closing brace if static members were collected
-        if (!companionMembers.isEmpty()) {
-            int lastBraceIdx = -1;
-            for (int i = outLines.size() - 1; i >= 0; i--) {
-                if (outLines.get(i).trim().equals("}")) {
-                    lastBraceIdx = i;
+        while (!classStack.isEmpty()) {
+            ClassScopeInfo leftover = classStack.remove(classStack.size() - 1);
+            if (!leftover.staticMembers.isEmpty()) {
+                outputLines.add("");
+                outputLines.add("companion object {");
+                outputLines.addAll(leftover.staticMembers);
+                outputLines.add("}");
+            }
+        }
+
+        String joined = joinList(outputLines, "\n");
+        String restored = vault.restoreForKotlin(joined);
+        return formatIndentation(restored);
+    }
+
+    private static boolean hasConstructorWithSuperCall(List<String> lines, int startIdx, String className) {
+        for (int i = startIdx; i < lines.size(); i++) {
+            String t = lines.get(i).trim();
+            if (t.matches("^(?:(public|private|protected)\\s+)?" + Pattern.quote(className) + "\\s*\\(.*\\)\\s*\\{$")) {
+                if (i + 1 < lines.size() && lines.get(i + 1).trim().startsWith("super(")) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static boolean hasPreviousAnnotation(List<String> lines, int index, String anno) {
+        for (int k = index - 1; k >= 0; k--) {
+            String prev = lines.get(k).trim();
+            if (prev.isEmpty() || isStandaloneCommentToken(prev)) continue;
+            if (prev.equals(anno) || prev.startsWith(anno + "(")) return true;
+            if (!prev.startsWith("@")) return false;
+        }
+        return false;
+    }
+
+    private static boolean isKnownAndroidLifecycleMethod(String name) {
+        return "onCreate".equals(name) || "onStart".equals(name) || "onResume".equals(name)
+                || "onPause".equals(name) || "onStop".equals(name) || "onDestroy".equals(name)
+                || "onCreateView".equals(name) || "onViewCreated".equals(name)
+                || "onBindViewHolder".equals(name) || "onCreateViewHolder".equals(name)
+                || "getItemCount".equals(name) || "onDraw".equals(name)
+                || "onMeasure".equals(name) || "onBackPressed".equals(name)
+                || "toString".equals(name) || "hashCode".equals(name) || "equals".equals(name);
+    }
+
+    /**
+     * Brace-balanced anonymous SAM listener transformer.
+     * Converts `.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { ... } });`
+     * into `.setOnClickListener { ... }` with balanced single `{` and `}`, preserving all inner statements on separate lines.
+     */
+    private static String transformJavaAnonymousListeners(String code) {
+        String result = code;
+        Pattern samHeader = Pattern.compile(
+                "(\\.[A-Za-z0-9_]+|runOnUiThread)\\s*\\(\\s*new\\s+(?:[A-Za-z0-9_.]*\\.)?(?:OnClickListener|OnLongClickListener|OnCheckedChangeListener|Runnable)\\s*\\(\\s*\\)\\s*\\{\\s*(?:@Override\\s*)?public\\s+(?:void|boolean)\\s+[A-Za-z0-9_]+\\s*\\(([^)]*)\\)\\s*\\{",
+                Pattern.DOTALL
+        );
+
+        int safety = 0;
+        while (safety++ < 30) {
+            Matcher m = samHeader.matcher(result);
+            if (!m.find()) break;
+
+            String callPrefix = m.group(1);
+            String paramsRaw = m.group(2).trim();
+            int methodBodyStart = m.end(); // right after method's opening `{`
+
+            // Find matching `}` of the inner callback method (`onClick` / `run`)
+            int depth = 1;
+            int idx = methodBodyStart;
+            while (idx < result.length() && depth > 0) {
+                char c = result.charAt(idx);
+                if (c == '{') depth++;
+                else if (c == '}') depth--;
+                idx++;
+            }
+            if (depth != 0) break;
+            int methodCloseBraceIdx = idx - 1;
+
+            // After method's `}`, expect whitespace + `}` (of anonymous class) + `)` (of method call) + optional `;`
+            Matcher closeTail = Pattern.compile("^\\s*\\}\\s*\\)\\s*;?").matcher(result.substring(idx));
+            if (!closeTail.find()) break;
+            int fullEndIdx = idx + closeTail.end();
+
+            String bodyContent = result.substring(methodBodyStart, methodCloseBraceIdx);
+            String lambdaParamHeader = "";
+            if (!paramsRaw.isEmpty()) {
+                List<String> pList = splitTopLevel(paramsRaw, ',');
+                List<String> pNames = new ArrayList<>();
+                for (String p : pList) {
+                    String[] tokens = p.replace("final ", "").trim().split("\\s+");
+                    if (tokens.length > 0) {
+                        pNames.add(tokens[tokens.length - 1]);
+                    }
+                }
+                boolean anyUsed = false;
+                for (String pn : pNames) {
+                    if (Pattern.compile("\\b" + Pattern.quote(pn) + "\\b").matcher(bodyContent).find()) {
+                        anyUsed = true;
+                        break;
+                    }
+                }
+                if (anyUsed) {
+                    lambdaParamHeader = " " + joinList(pNames, ", ") + " ->";
+                }
+            }
+
+            String replacement = callPrefix + " {" + lambdaParamHeader + bodyContent + "}";
+            result = result.substring(0, m.start()) + replacement + result.substring(fullEndIdx);
+        }
+        return result;
+    }
+
+    private static Set<String> scanReassignedVariables(List<String> lines) {
+        Set<String> reassigned = new LinkedHashSet<>();
+        Pattern assignP = Pattern.compile("(?:^|[;{\\s(])(?:this\\.)?([a-zA-Z_][a-zA-Z0-9_]*)\\s*(?:\\+\\+|--|\\+=|-=|\\*=|/=|%=|=(?!=))");
+        Map<String, Integer> eqCount = new HashMap<>();
+        for (String line : lines) {
+            String t = line.trim();
+            Matcher incDec = Pattern.compile("\\b([a-zA-Z_][a-zA-Z0-9_]*)\\s*(?:\\+\\+|--|\\+=|-=|\\*=|/=|%=)").matcher(t);
+            while (incDec.find()) {
+                reassigned.add(incDec.group(1));
+            }
+            Matcher m = assignP.matcher(t);
+            while (m.find()) {
+                String v = m.group(1);
+                int c = eqCount.getOrDefault(v, 0) + 1;
+                eqCount.put(v, c);
+                if (c > 1 || t.startsWith(v + " =") || t.startsWith("this." + v + " =")) {
+                    reassigned.add(v);
+                }
+            }
+        }
+        return reassigned;
+    }
+
+    private static Set<String> scanMethodNullCheckedParams(List<String> lines, int methodStartIndex, String paramsRaw) {
+        Set<String> result = new LinkedHashSet<>();
+        if (paramsRaw == null || paramsRaw.trim().isEmpty()) return result;
+
+        StringBuilder bodySb = new StringBuilder();
+        int depth = countNetChars(lines.get(methodStartIndex), '{', '}');
+        for (int j = methodStartIndex + 1; j < lines.size() && depth > 0; j++) {
+            String bl = lines.get(j);
+            depth += countNetChars(bl, '{', '}');
+            bodySb.append(bl).append("\n");
+        }
+        String body = bodySb.toString();
+
+        for (String part : splitTopLevel(paramsRaw, ',')) {
+            String p = part.replaceAll("@[A-Za-z0-9_]+(?:\\([^)]*\\))?\\s*", "").replace("final ", "").replace("...", " ").trim();
+            int sp = p.lastIndexOf(' ');
+            if (sp > 0) {
+                String pName = p.substring(sp + 1).replace("[]", "").trim();
+                if (Pattern.compile("\\b" + Pattern.quote(pName) + "\\s*(?:==|!=)\\s*null\\b").matcher(body).find()
+                        || Pattern.compile("\\bnull\\s*(?:==|!=)\\s*" + Pattern.quote(pName) + "\\b").matcher(body).find()
+                        || body.contains("TextUtils.isEmpty(" + pName + ")")) {
+                    result.add(pName);
+                }
+            }
+        }
+        return result;
+    }
+
+    private static boolean isJavaModifierWord(String word) {
+        if (word == null) return false;
+        String w = word.trim();
+        return "public".equals(w) || "private".equals(w) || "protected".equals(w)
+                || "static".equals(w) || "final".equals(w) || "abstract".equals(w)
+                || "synchronized".equals(w) || "volatile".equals(w) || "transient".equals(w);
+    }
+
+    /**
+     * Structured Java Declaration Parser (Requirements A & B):
+     * Separates MODIFIERS, TYPE, VARIABLE NAME, and INITIALIZER so modifiers never leak into types
+     * and variable names are never omitted before `:`.
+     */
+    private static List<String> tryParseJavaDeclaration(
+            String stmtWithoutSemi,
+            boolean isClassScope,
+            Set<String> nullableVars,
+            Set<String> reassignedVars,
+            Set<String> knownGetters,
+            Set<String> knownSetters,
+            List<String> staticMembersCollector) {
+
+        String rest = stmtWithoutSemi.trim();
+        if (rest.isEmpty() || rest.endsWith("{") || rest.endsWith("}")) return null;
+
+        boolean hasNullableAnno = rest.contains("@Nullable");
+        rest = rest.replaceAll("@[A-Za-z0-9_]+(?:\\([^)]*\\))?\\s*", "").trim();
+
+        String visibility = "";
+        boolean isStatic = false;
+        boolean isFinal = false;
+
+        // 1. Strip all leading Java modifiers in any order
+        while (true) {
+            Matcher modM = Pattern.compile("^(public|private|protected|internal|static|final|volatile|transient)\\b\\s*").matcher(rest);
+            if (!modM.find()) break;
+            String mod = modM.group(1);
+            if ("private".equals(mod) || "protected".equals(mod) || "internal".equals(mod)) {
+                visibility = mod;
+            } else if ("public".equals(mod)) {
+                visibility = "public";
+            } else if ("static".equals(mod)) {
+                isStatic = true;
+            } else if ("final".equals(mod)) {
+                isFinal = true;
+            }
+            rest = rest.substring(modM.end()).trim();
+        }
+
+        if (rest.isEmpty()) return null;
+
+        // 2. Scan Java Type (including generics `<...>` and array brackets `[]`)
+        int n = rest.length();
+        int i = 0;
+        if (!Character.isJavaIdentifierStart(rest.charAt(0))) return null;
+
+        int angleDepth = 0;
+        while (i < n) {
+            char c = rest.charAt(i);
+            if (c == '<') {
+                angleDepth++;
+                i++;
+            } else if (c == '>') {
+                angleDepth--;
+                i++;
+                if (angleDepth == 0) {
+                    while (i < n && (rest.charAt(i) == ' ' || rest.charAt(i) == '[' || rest.charAt(i) == ']')) {
+                        if (rest.charAt(i) == ' ') {
+                            // Only consume space if followed by `[`
+                            int look = i;
+                            while (look < n && rest.charAt(look) == ' ') look++;
+                            if (look < n && rest.charAt(look) == '[') {
+                                i = look;
+                            } else {
+                                break;
+                            }
+                        } else {
+                            i++;
+                        }
+                    }
                     break;
                 }
-            }
-            List<String> companionBlock = new ArrayList<>();
-            companionBlock.add("");
-            companionBlock.add("    companion object {");
-            companionBlock.addAll(companionMembers);
-            companionBlock.add("    }");
-            if (lastBraceIdx >= 0) {
-                outLines.addAll(lastBraceIdx, companionBlock);
+            } else if (angleDepth > 0) {
+                i++;
+            } else if (Character.isJavaIdentifierPart(c) || c == '.' || c == '[' || c == ']') {
+                i++;
             } else {
-                outLines.addAll(companionBlock);
+                break;
             }
         }
 
-        String joined = joinList(outLines, "\n");
-        return unmaskStringLiterals(joined, stringLiterals);
+        if (angleDepth != 0 || i == 0 || i >= n) return null;
+        String rawType = rest.substring(0, i).trim();
+        String declsPart = rest.substring(i).trim();
+
+        if (rawType.isEmpty() || declsPart.isEmpty()
+                || isControlKeyword(rawType) || isJavaModifierWord(rawType)
+                || rawType.contains("(") || rawType.contains(")")) {
+            return null;
+        }
+
+        // Verify declsPart starts with a valid variable name followed by `$`, `=`, `,`, or `[]`
+        List<String> declarators = splitTopLevel(declsPart, ',');
+        if (declarators.isEmpty()) return null;
+
+        for (String d : declarators) {
+            String dt = d.trim();
+            Matcher dm = Pattern.compile("^([A-Za-z_$][A-Za-z0-9_$]*)(\\s*\\[\\s*\\])?(?:\\s*=\\s*(.+))?$").matcher(dt);
+            if (!dm.find()) return null;
+            String vName = dm.group(1);
+            if (isControlKeyword(vName) || isJavaModifierWord(vName)) return null;
+        }
+
+        boolean isBoxedJavaType = "Integer".equals(rawType) || "Long".equals(rawType)
+                || "Double".equals(rawType) || "Float".equals(rawType)
+                || "Boolean".equals(rawType) || "Short".equals(rawType)
+                || "Byte".equals(rawType) || "Character".equals(rawType);
+
+        String ktType = mapJavaTypeToKotlin(rawType);
+        String visPrefix = ("private".equals(visibility) || "protected".equals(visibility) || "internal".equals(visibility))
+                ? visibility + " " : "";
+
+        List<String> out = new ArrayList<>();
+        for (String d : declarators) {
+            String dt = d.trim();
+            Matcher dm = Pattern.compile("^([A-Za-z_$][A-Za-z0-9_$]*)(\\s*\\[\\s*\\])?(?:\\s*=\\s*(.+))?$").matcher(dt);
+            if (!dm.find()) continue;
+            String vName = dm.group(1).trim();
+            boolean cStyleArray = dm.group(2) != null;
+            String initRaw = dm.group(3) != null ? dm.group(3).trim() : null;
+
+            String effectiveKtType = cStyleArray ? mapJavaTypeToKotlin(rawType + "[]") : ktType;
+            boolean isImmutable = isFinal || (!isClassScope && !reassignedVars.contains(vName));
+            String valOrVar = isImmutable ? "val " : "var ";
+
+            if (initRaw != null) {
+                // Handle shorthand array initializer `{ 1, 2, 3 }`
+                if (initRaw.startsWith("{") && initRaw.endsWith("}")) {
+                    String innerArr = initRaw.substring(1, initRaw.length() - 1).trim();
+                    if ("IntArray".equals(effectiveKtType)) initRaw = "intArrayOf(" + innerArr + ")";
+                    else if ("LongArray".equals(effectiveKtType)) initRaw = "longArrayOf(" + innerArr + ")";
+                    else if ("DoubleArray".equals(effectiveKtType)) initRaw = "doubleArrayOf(" + innerArr + ")";
+                    else if ("FloatArray".equals(effectiveKtType)) initRaw = "floatArrayOf(" + innerArr + ")";
+                    else if ("BooleanArray".equals(effectiveKtType)) initRaw = "booleanArrayOf(" + innerArr + ")";
+                    else initRaw = "arrayOf(" + innerArr + ")";
+                }
+
+                String ktInit = convertJavaExpressionToKotlin(initRaw, nullableVars, knownGetters, knownSetters);
+                boolean rhsIsNullable = "null".equals(ktInit) || hasNullableAnno
+                        || (isBoxedJavaType && (ktInit.contains(".value") || ktInit.contains("[") || ktInit.contains(".get(")));
+                String finalType = (rhsIsNullable && !effectiveKtType.endsWith("?"))
+                        ? effectiveKtType + "?" : effectiveKtType;
+                if (finalType.endsWith("?")) {
+                    nullableVars.add(vName);
+                }
+
+                if (isClassScope && isStatic && staticMembersCollector != null) {
+                    boolean canConst = isFinal && isPrimitiveOrStringKotlinType(effectiveKtType) && !ktInit.contains("(");
+                    if (canConst) {
+                        staticMembersCollector.add(visPrefix + "const val " + vName + " = " + ktInit);
+                    } else {
+                        staticMembersCollector.add(visPrefix + valOrVar + vName + ": " + finalType + " = " + ktInit);
+                    }
+                } else if (isClassScope) {
+                    out.add(visPrefix + valOrVar + vName + ": " + finalType + " = " + ktInit);
+                } else {
+                    // Local variable scope: omit redundant explicit type when idiomatic, keep for nullables / boxed / collections
+                    boolean keepExplicitType = "null".equals(ktInit) || finalType.endsWith("?")
+                            || finalType.startsWith("Mutable");
+                    if (keepExplicitType) {
+                        out.add(valOrVar + vName + ": " + finalType + " = " + ktInit);
+                    } else {
+                        out.add(valOrVar + vName + " = " + ktInit);
+                    }
+                }
+            } else {
+                String defaultInit = getDefaultKotlinInitializer(effectiveKtType);
+                if (isClassScope && !isStatic && !hasNullableAnno && "null".equals(defaultInit)
+                        && reassignedVars != null && reassignedVars.contains(vName)) {
+                    out.add(visPrefix + "lateinit var " + vName + ": " + effectiveKtType);
+                } else {
+                    nullableVars.add(vName);
+                    String nullableType = defaultInit.equals("null") && !effectiveKtType.endsWith("?")
+                            ? effectiveKtType + "?" : effectiveKtType;
+                    String lineOut = visPrefix + "var " + vName + ": " + nullableType + " = " + defaultInit;
+                    if (isClassScope && isStatic && staticMembersCollector != null) {
+                        staticMembersCollector.add(lineOut);
+                    } else {
+                        out.add(lineOut);
+                    }
+                }
+            }
+        }
+        return out;
     }
 
-    private static String convertJavaParamsToKotlin(String paramsRaw) {
-        return convertJavaParamsToKotlin(paramsRaw, "");
-    }
+    private static String convertJavaControlOrStatement(
+            String line,
+            Set<String> nullableVars,
+            Set<String> reassignedVars,
+            Set<String> knownGetters,
+            Set<String> knownSetters) {
+        // 1. try-with-resources: try (Type res = expr) {
+        Matcher tryResMatcher = Pattern.compile("^try\\s*\\(([^=]+)=([^)]+)\\)\\s*\\{$").matcher(line);
+        if (tryResMatcher.find()) {
+            String left = tryResMatcher.group(1).replace("final ", "").trim();
+            String right = convertJavaExpressionToKotlin(tryResMatcher.group(2).trim(), nullableVars, knownGetters, knownSetters);
+            String[] parts = left.split("\\s+");
+            String varName = parts[parts.length - 1];
+            return "val " + varName + " = " + right + "\ntry {";
+        }
 
-    private static String convertJavaParamsToKotlin(String paramsRaw, String methodName) {
-        if (paramsRaw == null || paramsRaw.isEmpty()) return "";
-        String[] parts = splitTopLevelCommas(paramsRaw);
-        List<String> converted = new ArrayList<>();
-        for (String part : parts) {
-            String p = part.trim();
-            if (p.isEmpty()) continue;
-            boolean nullable = p.contains("@Nullable") || (methodName.equals("onCreate") && p.contains("Bundle"));
-            p = p.replaceAll("@[A-Za-z0-9_]+\\s*", "").replace("final ", "").trim();
-            boolean isVarargs = p.contains("...");
-            p = p.replace("...", "");
-
-            int lastSpace = p.lastIndexOf(' ');
+        // 2. catch (Ex1 | Ex2 e) { or catch (Exception e) {
+        Matcher catchMatcher = Pattern.compile("^(\\}?\\s*)catch\\s*\\(([^)]+)\\)\\s*\\{$").matcher(line);
+        if (catchMatcher.find()) {
+            String prefix = catchMatcher.group(1).trim();
+            String inside = catchMatcher.group(2).replace("final ", "").trim();
+            int lastSpace = inside.lastIndexOf(' ');
             if (lastSpace > 0) {
-                String jType = p.substring(0, lastSpace).trim();
-                String name = p.substring(lastSpace + 1).trim();
-                String kType = mapJavaTypeToKotlin(jType) + (nullable ? "?" : "");
-                converted.add((isVarargs ? "vararg " : "") + name + ": " + kType);
-            } else {
-                converted.add(p);
+                String exTypeRaw = inside.substring(0, lastSpace).trim();
+                String exVar = inside.substring(lastSpace + 1).trim();
+                String ktExType = exTypeRaw.contains("|") ? "Exception" : mapJavaTypeToKotlin(exTypeRaw);
+                return (prefix.isEmpty() ? "" : prefix + " ") + "catch (" + exVar + ": " + ktExType + ") {";
             }
         }
-        return joinList(converted, ", ");
+
+        // 3. Classic for-loop: for (int i = 0; i < n; i++) {
+        Matcher forClassic = Pattern.compile(
+                "^for\\s*\\(\\s*(?:int|long|var)?\\s*([A-Za-z0-9_]+)\\s*=\\s*([^;]+);\\s*\\1\\s*(<|<=|>|>=)\\s*([^;]+);\\s*([^)]+)\\)\\s*\\{$"
+        ).matcher(line);
+        if (forClassic.find()) {
+            String var = forClassic.group(1).trim();
+            String start = convertJavaExpressionToKotlin(forClassic.group(2).trim(), nullableVars, knownGetters, knownSetters);
+            String op = forClassic.group(3).trim();
+            String end = convertJavaExpressionToKotlin(forClassic.group(4).trim(), nullableVars, knownGetters, knownSetters);
+            String stepExpr = forClassic.group(5).trim();
+
+            String stepSuffix = "";
+            Matcher plusStep = Pattern.compile("^" + Pattern.quote(var) + "\\s*\\+=\\s*(.+)$").matcher(stepExpr);
+            Matcher minusStep = Pattern.compile("^" + Pattern.quote(var) + "\\s*-=\\s*(.+)$").matcher(stepExpr);
+            if (plusStep.find() && !"1".equals(plusStep.group(1).trim())) {
+                stepSuffix = " step " + convertJavaExpressionToKotlin(plusStep.group(1).trim(), nullableVars, knownGetters, knownSetters);
+            } else if (minusStep.find() && !"1".equals(minusStep.group(1).trim())) {
+                stepSuffix = " step " + convertJavaExpressionToKotlin(minusStep.group(1).trim(), nullableVars, knownGetters, knownSetters);
+            }
+
+            if ("<".equals(op)) {
+                return "for (" + var + " in " + start + " until " + end + stepSuffix + ") {";
+            } else if ("<=".equals(op)) {
+                return "for (" + var + " in " + start + ".." + end + stepSuffix + ") {";
+            } else if (">=".equals(op)) {
+                return "for (" + var + " in " + start + " downTo " + end + stepSuffix + ") {";
+            } else if (">".equals(op)) {
+                return "for (" + var + " in " + start + " downTo (" + end + " + 1)" + stepSuffix + ") {";
+            }
+        }
+
+        // 4. Enhanced for-each over Map.Entry: for (Map.Entry<K, V> entry : map.entrySet()) {
+        Matcher mapForEach = Pattern.compile(
+                "^for\\s*\\(\\s*(?:final\\s+)?(?:Map\\.)?Entry<[^>]+>\\s+([A-Za-z0-9_]+)\\s*:\\s*([A-Za-z0-9_.()]+)\\.entrySet\\(\\)\\s*\\)\\s*\\{$"
+        ).matcher(line);
+        if (mapForEach.find()) {
+            String entryVar = mapForEach.group(1).trim();
+            String mapExpr = convertJavaExpressionToKotlin(mapForEach.group(2).trim(), nullableVars, knownGetters, knownSetters);
+            return "for (" + entryVar + " in " + mapExpr + ".entries) {";
+        }
+
+        // 5. Enhanced for-each: for (Type item : collection) {
+        Matcher forEach = Pattern.compile(
+                "^for\\s*\\(\\s*(?:final\\s+)?([A-Za-z0-9_<>\\[\\].?]+)\\s+([A-Za-z0-9_]+)\\s*:\\s*(.+)\\)\\s*\\{$"
+        ).matcher(line);
+        if (forEach.find()) {
+            String itemVar = forEach.group(2).trim();
+            String iterable = convertJavaExpressionToKotlin(forEach.group(3).trim(), nullableVars, knownGetters, knownSetters);
+            return "for (" + itemVar + " in " + iterable + ") {";
+        }
+
+        // 6. If / else if / while
+        Matcher condMatcher = Pattern.compile("^(\\}?\\s*(?:else\\s+if|if|while))\\s*\\((.+)\\)\\s*(\\{?)$").matcher(line);
+        if (condMatcher.find()) {
+            String kw = condMatcher.group(1).trim();
+            String cond = convertJavaExpressionToKotlin(condMatcher.group(2).trim(), nullableVars, knownGetters, knownSetters);
+            String brace = condMatcher.group(3).trim();
+            return kw + " (" + cond + ")" + (brace.isEmpty() ? "" : " {");
+        }
+
+        // 7. Standard statement
+        String noSemi = stripTrailingSemicolon(line);
+        return convertJavaStatementToKotlin(noSemi, nullableVars, reassignedVars, knownGetters, knownSetters);
     }
 
-    private static String convertJavaExpressionToKotlin(String expr, String currentClassName, List<String> warnings, int lineNumber) {
-        if (expr == null || expr.isEmpty()) return "";
-        String res = expr;
+    private static String convertJavaStatementToKotlin(
+            String stmt,
+            Set<String> nullableVars,
+            Set<String> reassignedVars,
+            Set<String> knownGetters,
+            Set<String> knownSetters) {
+        String trimmed = stmt.trim();
+        if (trimmed.isEmpty() || trimmed.equals("{") || trimmed.equals("}")) {
+            return trimmed;
+        }
 
-        // System.out.println / print
-        res = res.replace("System.out.println(", "println(");
-        res = res.replace("System.out.print(", "print(");
+        if (trimmed.startsWith("System.out.println(") && trimmed.endsWith(")")) {
+            String inner = trimmed.substring("System.out.println(".length(), trimmed.length() - 1);
+            return "println(" + convertJavaExpressionToKotlin(inner, nullableVars, knownGetters, knownSetters) + ")";
+        }
+        if (trimmed.startsWith("System.out.print(") && trimmed.endsWith(")")) {
+            String inner = trimmed.substring("System.out.print(".length(), trimmed.length() - 1);
+            return "print(" + convertJavaExpressionToKotlin(inner, nullableVars, knownGetters, knownSetters) + ")";
+        }
 
-        // ClassName.this -> this@ClassName
-        res = res.replaceAll("([A-Za-z0-9_]+)\\.this\\b", "this@$1");
+        if (trimmed.equals("return")) return "return";
+        if (trimmed.startsWith("return ")) {
+            return "return " + convertJavaExpressionToKotlin(trimmed.substring(7).trim(), nullableVars, knownGetters, knownSetters);
+        }
 
-        // Target.class -> Target::class.java
-        res = res.replaceAll("([A-Za-z0-9_]+)\\.class\\b", "$1::class.java");
+        if (trimmed.startsWith("throw ")) {
+            return "throw " + convertJavaExpressionToKotlin(trimmed.substring(6).trim(), nullableVars, knownGetters, knownSetters);
+        }
 
-        // (Type) findViewById(R.id.xyz) -> findViewById<Type>(R.id.xyz)
-        res = res.replaceAll("\\(\\s*([A-Za-z0-9_<>]+)\\s*\\)\\s*findViewById\\s*\\(", "findViewById<$1>(");
+        // Structured local variable declaration parser
+        List<String> localDecl = tryParseJavaDeclaration(
+                trimmed, false, nullableVars, reassignedVars, knownGetters, knownSetters, null
+        );
+        if (localDecl != null && !localDecl.isEmpty()) {
+            return joinList(localDecl, "\n");
+        }
 
-        // new ArrayList<>() / new HashMap<>() / new Type(...) -> ArrayList() / Type(...)
-        res = res.replaceAll("\\bnew\\s+ArrayList\\s*<[^>]*>\\s*\\(", "ArrayList(");
-        res = res.replaceAll("\\bnew\\s+HashMap\\s*<[^>]*>\\s*\\(", "HashMap(");
-        res = res.replaceAll("\\bnew\\s+([A-Za-z0-9_<>\\.]+)\\s*\\(", "$1(");
+        return convertJavaExpressionToKotlin(trimmed, nullableVars, knownGetters, knownSetters);
+    }
 
-        // instanceof -> is
-        res = res.replaceAll("\\b([A-Za-z0-9_.()]+)\\s+instanceof\\s+([A-Za-z0-9_<>\\.]+)", "$1 is $2");
+    private static String convertJavaExpressionToKotlin(
+            String expr,
+            Set<String> nullableVars,
+            Set<String> knownGetters,
+            Set<String> knownSetters) {
+        if (expr == null || expr.trim().isEmpty()) return "";
+        String res = expr.trim();
 
-        // !a.equals(b) -> a != b and a.equals(b) -> a == b
+        // 1. Array allocations
+        res = Pattern.compile("\\bnew\\s+int\\s*\\[\\s*\\]\\s*\\{([^}]*)\\}", Pattern.DOTALL).matcher(res).replaceAll("intArrayOf($1)");
+        res = Pattern.compile("\\bnew\\s+long\\s*\\[\\s*\\]\\s*\\{([^}]*)\\}", Pattern.DOTALL).matcher(res).replaceAll("longArrayOf($1)");
+        res = Pattern.compile("\\bnew\\s+float\\s*\\[\\s*\\]\\s*\\{([^}]*)\\}", Pattern.DOTALL).matcher(res).replaceAll("floatArrayOf($1)");
+        res = Pattern.compile("\\bnew\\s+double\\s*\\[\\s*\\]\\s*\\{([^}]*)\\}", Pattern.DOTALL).matcher(res).replaceAll("doubleArrayOf($1)");
+        res = Pattern.compile("\\bnew\\s+boolean\\s*\\[\\s*\\]\\s*\\{([^}]*)\\}", Pattern.DOTALL).matcher(res).replaceAll("booleanArrayOf($1)");
+        res = Pattern.compile("\\bnew\\s+[A-Za-z0-9_<>]+\\s*\\[\\s*\\]\\s*\\{([^}]*)\\}", Pattern.DOTALL).matcher(res).replaceAll("arrayOf($1)");
+
+        res = res.replaceAll("new\\s+int\\s*\\[([^\\]]+)\\]", "IntArray($1)");
+        res = res.replaceAll("new\\s+byte\\s*\\[([^\\]]+)\\]", "ByteArray($1)");
+        res = res.replaceAll("new\\s+long\\s*\\[([^\\]]+)\\]", "LongArray($1)");
+        res = res.replaceAll("new\\s+float\\s*\\[([^\\]]+)\\]", "FloatArray($1)");
+        res = res.replaceAll("new\\s+double\\s*\\[([^\\]]+)\\]", "DoubleArray($1)");
+        res = res.replaceAll("new\\s+boolean\\s*\\[([^\\]]+)\\]", "BooleanArray($1)");
+        res = res.replaceAll("new\\s+([A-Za-z0-9_]+)\\s*\\[([^\\]]+)\\]", "arrayOfNulls<$1>($2)");
+
+        // 2. Collection & Stream Idioms
+        res = res.replaceAll("Arrays\\.asList\\s*\\(([^)]*)\\)", "mutableListOf($1)");
+        res = res.replaceAll("Collections\\.singletonList\\s*\\(([^)]*)\\)", "listOf($1)");
+        res = res.replaceAll("Collections\\.emptyList\\s*\\(\\s*\\)", "emptyList()");
+        res = res.replaceAll("Collections\\.emptyMap\\s*\\(\\s*\\)", "emptyMap()");
+        res = res.replace(".stream()", "");
+        res = res.replace(".collect(Collectors.toList())", ".toList()");
+        res = res.replace(".collect(Collectors.toSet())", ".toSet()");
+
+        // 3. Constructor instantiations: new ArrayList<>() -> ArrayList()
+        res = res.replaceAll("\\bnew\\s+([A-Za-z0-9_.]+)\\s*<\\s*>\\s*\\(", "$1(");
+        res = res.replaceAll("\\bnew\\s+([A-Za-z0-9_.<>]+)\\s*\\(", "$1(");
+
+        // 4. Class literals: MainActivity.class -> MainActivity::class.java
+        res = res.replaceAll("\\b([A-Za-z0-9_]+)\\.class\\b", "$1::class.java");
+        res = res.replaceAll("\\b([A-Z][A-Za-z0-9_]*)\\.this\\b", "this@$1");
+
+        // 5. instanceof
+        res = res.replaceAll("!\\s*\\(\\s*([A-Za-z0-9_.()]+)\\s+instanceof\\s+([A-Za-z0-9_<>]+)\\s*\\)", "$1 !is $2");
+        res = res.replaceAll("\\b([A-Za-z0-9_.()]+)\\s+instanceof\\s+([A-Za-z0-9_<>]+)\\b", "$1 is $2");
+
+        // 6. .equals(...) -> ==
         res = res.replaceAll("!([A-Za-z0-9_.()]+)\\.equals\\(([^)]+)\\)", "$1 != $2");
         res = res.replaceAll("([A-Za-z0-9_.()]+)\\.equals\\(([^)]+)\\)", "$1 == $2");
 
-        // Common Android getter/setter idioms
-        res = res.replace(".getText().toString()", ".text.toString()");
-        res = res.replace(".getResources()", ".resources");
-        res = res.replace(".getApplicationContext()", ".applicationContext");
-        res = res.replace(".getContext()", ".context");
-        res = res.replace(".length()", ".length");
-        res = res.replace(".size()", ".size");
-        res = res.replaceAll("([A-Za-z0-9_]+)\\.setText\\(([^)]+)\\)", "$1.setText($2)");
-        res = res.replaceAll("([A-Za-z0-9_]+)\\.setVisibility\\(([^)]+)\\)", "$1.visibility = $2");
-        res = res.replaceAll("([A-Za-z0-9_]+)\\.setEnabled\\(([^)]+)\\)", "$1.isEnabled = $2");
+        // 7. Java casts: (Type) expr -> (expr as Type)
+        res = res.replaceAll("\\(\\s*([A-Z][A-Za-z0-9_<>]*)\\s*\\)\\s*([A-Za-z0-9_.]+\\([^)]*\\)|[A-Za-z0-9_.]+)", "($2 as $1)");
 
-        // Ternary operator: cond ? a : b -> if (cond) a else b
-        Matcher ternaryMatcher = Pattern.compile("^(.+?\\s*=\\s*)?([^?]+)\\?\\s*([^:]+):\\s*(.+)$").matcher(res);
-        if (ternaryMatcher.find() && !res.contains("?:")) {
-            String prefix = ternaryMatcher.group(1) != null ? ternaryMatcher.group(1) : "";
-            String cond = ternaryMatcher.group(2).trim();
-            String trueBranch = ternaryMatcher.group(3).trim();
-            String falseBranch = ternaryMatcher.group(4).trim();
-            if (cond.startsWith("(") && cond.endsWith(")")) {
-                cond = cond.substring(1, cond.length() - 1).trim();
+        // 8. Bitwise operators
+        res = res.replaceAll("(?<![&|])\\s+&\\s+(?![&])", " and ");
+        res = res.replaceAll("(?<![&|])\\s+\\|\\s+(?![|])", " or ");
+        res = res.replaceAll("\\s+\\^\\s+", " xor ");
+        res = res.replaceAll("\\s+<<\\s+", " shl ");
+        res = res.replaceAll("\\s+>>>\\s+", " ushr ");
+        res = res.replaceAll("\\s+>>\\s+", " shr ");
+
+        // 9. Property access for Map.Entry & standard getters + known class properties (Requirements N & O)
+        res = res.replaceAll("\\.length\\(\\)", ".length");
+        res = res.replaceAll("\\.size\\(\\)", ".size");
+        res = res.replaceAll("\\.getKey\\(\\s*\\)", ".key");
+        res = res.replaceAll("\\.getValue\\(\\s*\\)", ".value");
+        res = res.replaceAll("\\.getMessage\\(\\s*\\)", ".message");
+        res = res.replaceAll("([A-Za-z0-9_]+)\\.setText\\(([^)]+)\\)", "$1.text = $2");
+        res = res.replaceAll("([A-Za-z0-9_]+)\\.get\\(([A-Za-z0-9_]+)\\)", "$1[$2]");
+
+        if (knownGetters != null) {
+            for (String prop : knownGetters) {
+                if (prop.isEmpty()) continue;
+                String cap = Character.toUpperCase(prop.charAt(0)) + prop.substring(1);
+                res = res.replaceAll("\\.get" + Pattern.quote(cap) + "\\(\\s*\\)", "." + prop);
             }
-            res = prefix + "if (" + cond + ") " + trueBranch + " else " + falseBranch;
+        }
+        if (knownSetters != null) {
+            for (String prop : knownSetters) {
+                if (prop.isEmpty()) continue;
+                String cap = Character.toUpperCase(prop.charAt(0)) + prop.substring(1);
+                res = res.replaceAll("([A-Za-z0-9_]+)\\.set" + Pattern.quote(cap) + "\\(([^)]+)\\)", "$1." + prop + " = $2");
+            }
         }
 
-        // Bitwise operators
-        res = res.replaceAll("(?<!\\|)\\s+\\|\\s+(?!\\|)", " or ");
-        res = res.replaceAll("(?<!&)\\s+&\\s+(?!&)", " and ");
-        res = res.replaceAll("\\s+<<\\s+", " shl ");
-        res = res.replaceAll("\\s+>>\\s+", " shr ");
+        // 10. Safe-call operator for known nullable variables
+        if (nullableVars != null) {
+            for (String nv : nullableVars) {
+                res = res.replaceAll("\\b" + Pattern.quote(nv) + "\\.(?!isNullOrEmpty\\b|isNullOrBlank\\b)", nv + "?.");
+            }
+        }
+
+        // 11. Ternary operator: cond ? trueVal : falseVal -> if (cond) trueVal else falseVal
+        res = convertTopLevelTernaryToKotlin(res);
 
         return res;
     }
 
-    // =========================================================================================
-    // KOTLIN -> JAVA CONVERSION ENGINE
-    // =========================================================================================
-
-    private static String convertKotlinToJavaInternal(String kotlinCode, List<String> warnings) {
-        Map<String, String> stringLiterals = new LinkedHashMap<>();
-        String working = convertKotlinStringTemplatesAndMask(kotlinCode, stringLiterals);
-
-        // Convert multi-line setOnClickListener { v -> ... } or setOnClickListener { ... }
-        Pattern ktClickWithParam = Pattern.compile(
-                "\\.setOnClickListener\\s*\\{\\s*([A-Za-z0-9_]+)\\s*->([\\s\\S]*?)\\}"
-        );
-        Matcher m1 = ktClickWithParam.matcher(working);
-        StringBuffer sb1 = new StringBuffer();
-        while (m1.find()) {
-            String param = m1.group(1);
-            String body = ensureJavaSemicolonsInBlock(m1.group(2));
-            m1.appendReplacement(sb1, Matcher.quoteReplacement(".setOnClickListener(" + param + " -> {" + body + "});"));
+    private static String convertTopLevelTernaryToKotlin(String expr) {
+        int qIndex = findTopLevelChar(expr, '?');
+        if (qIndex <= 0) return expr;
+        if (qIndex + 1 < expr.length() && (expr.charAt(qIndex + 1) == '.' || expr.charAt(qIndex + 1) == ':')) {
+            return expr;
         }
-        m1.appendTail(sb1);
-        working = sb1.toString();
+        String afterQ = expr.substring(qIndex + 1);
+        int colonOffset = findMatchingTernaryColon(afterQ);
+        if (colonOffset <= 0) return expr;
 
-        Pattern ktClickImplicit = Pattern.compile(
-                "\\.setOnClickListener\\s*\\{([^\\n{}]+)\\}"
-        );
-        Matcher m2 = ktClickImplicit.matcher(working);
-        StringBuffer sb2 = new StringBuffer();
-        while (m2.find()) {
-            String body = m2.group(1).trim().replace("it.", "v.");
-            if (!body.endsWith(";")) body += ";";
-            m2.appendReplacement(sb2, Matcher.quoteReplacement(".setOnClickListener(v -> { " + body + " });"));
+        String cond = expr.substring(0, qIndex).trim();
+        String trueBranch = convertTopLevelTernaryToKotlin(afterQ.substring(0, colonOffset).trim());
+        String falseBranch = convertTopLevelTernaryToKotlin(afterQ.substring(colonOffset + 1).trim());
+
+        if (cond.startsWith("(") && cond.endsWith(")") && isBalancedParens(cond.substring(1, cond.length() - 1))) {
+            cond = cond.substring(1, cond.length() - 1).trim();
         }
-        m2.appendTail(sb2);
-        working = sb2.toString();
+        return "if (" + cond + ") " + trueBranch + " else " + falseBranch;
+    }
 
-        String[] lines = working.split("\n", -1);
-        List<String> outLines = new ArrayList<>();
-        boolean inCompanionObject = false;
-        int companionBraceDepth = 0;
-        boolean inWhenBlock = false;
+    private static int findTopLevelChar(String s, char target) {
+        int depth = 0;
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (c == '(' || c == '[' || c == '{') depth++;
+            else if (c == ')' || c == ']' || c == '}') depth--;
+            else if (c == target && depth == 0) return i;
+        }
+        return -1;
+    }
+
+    private static int findMatchingTernaryColon(String s) {
+        int parenDepth = 0;
+        int nestedTernary = 0;
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (c == '(' || c == '[' || c == '{') parenDepth++;
+            else if (c == ')' || c == ']' || c == '}') parenDepth--;
+            else if (parenDepth == 0) {
+                if (c == '?') nestedTernary++;
+                else if (c == ':') {
+                    if (nestedTernary == 0) return i;
+                    nestedTernary--;
+                }
+            }
+        }
+        return -1;
+    }
+
+    private static boolean isBalancedParens(String s) {
+        int d = 0;
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (c == '(') d++;
+            else if (c == ')') {
+                d--;
+                if (d < 0) return false;
+            }
+        }
+        return d == 0;
+    }
+
+    private static String convertJavaParamsToKotlin(String paramsRaw, Set<String> nullableVars) {
+        return convertJavaParamsToKotlinWithNullCheck(paramsRaw, nullableVars, null);
+    }
+
+    private static String convertJavaParamsToKotlinWithNullCheck(
+            String paramsRaw,
+            Set<String> nullableVars,
+            Set<String> nullCheckedParams) {
+        if (paramsRaw == null || paramsRaw.trim().isEmpty()) return "";
+        List<String> parts = splitTopLevel(paramsRaw, ',');
+        List<String> ktParams = new ArrayList<>();
+
+        for (String part : parts) {
+            String p = part.trim();
+            boolean isNullable = p.contains("@Nullable") || p.contains("savedInstanceState");
+            p = p.replaceAll("@[A-Za-z0-9_]+(?:\\([^)]*\\))?\\s*", "").replace("final ", "").trim();
+            if (p.isEmpty()) continue;
+
+            boolean isVarargs = p.contains("...");
+            p = p.replace("...", " ");
+
+            int lastSpace = p.lastIndexOf(' ');
+            if (lastSpace > 0) {
+                String typePart = p.substring(0, lastSpace).trim();
+                String namePart = p.substring(lastSpace + 1).trim();
+                if (namePart.endsWith("[]")) {
+                    namePart = namePart.substring(0, namePart.length() - 2).trim();
+                    typePart = typePart + "[]";
+                }
+                if (nullCheckedParams != null && nullCheckedParams.contains(namePart)) {
+                    isNullable = true;
+                }
+                String ktType = mapJavaTypeToKotlin(typePart);
+                if (isNullable && !ktType.endsWith("?")) {
+                    ktType = ktType + "?";
+                }
+                if (isVarargs) {
+                    ktParams.add("vararg " + namePart + ": " + ktType);
+                } else {
+                    ktParams.add(namePart + ": " + ktType);
+                }
+            } else {
+                ktParams.add(p);
+            }
+        }
+        return joinList(ktParams, ", ");
+    }
+
+    private static String mapJavaTypeToKotlin(String javaType) {
+        if (javaType == null || javaType.isEmpty()) return "Unit";
+        // Strip any stray Java modifiers so modifiers never appear in a Kotlin type
+        String t = javaType.replaceAll("\\b(public|private|protected|final|static|volatile|transient)\\b", "").trim();
+        if (t.isEmpty()) return "Any";
+
+        // Handle arrays
+        if (t.endsWith("[]")) {
+            String base = t.substring(0, t.length() - 2).trim();
+            switch (base) {
+                case "int": return "IntArray";
+                case "long": return "LongArray";
+                case "byte": return "ByteArray";
+                case "short": return "ShortArray";
+                case "float": return "FloatArray";
+                case "double": return "DoubleArray";
+                case "boolean": return "BooleanArray";
+                case "char": return "CharArray";
+                default: return "Array<" + mapJavaTypeToKotlin(base) + ">";
+            }
+        }
+
+        // Handle Generics & Wildcards
+        if (t.contains("<") && t.endsWith(">")) {
+            int lt = t.indexOf('<');
+            String outer = t.substring(0, lt).trim();
+            String inner = t.substring(lt + 1, t.length() - 1).trim();
+            if ("List".equals(outer)) outer = "MutableList";
+            else if ("Map".equals(outer)) outer = "MutableMap";
+            else if ("Set".equals(outer)) outer = "MutableSet";
+            else outer = JAVA_TO_KT_TYPES.getOrDefault(outer, outer);
+
+            List<String> args = splitTopLevel(inner, ',');
+            List<String> mappedArgs = new ArrayList<>();
+            for (String a : args) {
+                String arg = a.trim();
+                if (arg.equals("?")) mappedArgs.add("*");
+                else if (arg.startsWith("? extends ")) mappedArgs.add("out " + mapJavaTypeToKotlin(arg.substring(10).trim()));
+                else if (arg.startsWith("? super ")) mappedArgs.add("in " + mapJavaTypeToKotlin(arg.substring(8).trim()));
+                else mappedArgs.add(mapJavaTypeToKotlin(arg));
+            }
+            return outer + "<" + joinList(mappedArgs, ", ") + ">";
+        }
+
+        if ("List".equals(t)) return "MutableList<Any>";
+        if ("Map".equals(t)) return "MutableMap<Any, Any>";
+        if ("Set".equals(t)) return "MutableSet<Any>";
+
+        return JAVA_TO_KT_TYPES.getOrDefault(t, t);
+    }
+
+    private static boolean isPrimitiveOrStringKotlinType(String ktType) {
+        return "Int".equals(ktType) || "Long".equals(ktType) || "Float".equals(ktType)
+                || "Double".equals(ktType) || "Boolean".equals(ktType) || "String".equals(ktType)
+                || "Byte".equals(ktType) || "Short".equals(ktType) || "Char".equals(ktType);
+    }
+
+    private static String getDefaultKotlinInitializer(String ktType) {
+        switch (ktType) {
+            case "Int":
+            case "Short":
+            case "Byte":
+                return "0";
+            case "Long":
+                return "0L";
+            case "Float":
+                return "0f";
+            case "Double":
+                return "0.0";
+            case "Boolean":
+                return "false";
+            default:
+                return "null";
+        }
+    }
+
+    // =========================================================================================
+    // 2. KOTLIN -> JAVA CONVERTER ENGINE
+    // =========================================================================================
+    private static String convertKotlinToJava(String kotlinCode) {
+        LiteralVault vault = new LiteralVault();
+        String masked = vault.maskLiteralsAndComments(kotlinCode);
+
+        List<String> lines = normalizeMultilineStatements(masked);
+        List<String> outputLines = new ArrayList<>();
+
+        boolean insideWhen = false;
+        boolean whenHasSubject = false;
         int whenBraceDepth = 0;
+        int whenBranchCount = 0;
+        boolean insideCompanion = false;
+        int companionBraceDepth = 0;
+        int currentBraceDepth = 0;
+        String currentClassName = null;
+        boolean hasEnclosingClass = false;
+        boolean hasPrimaryCtorGenerated = false;
+        List<String> pendingDataClassMethods = new ArrayList<>();
+        Set<Integer> lambdaClosingDepths = new LinkedHashSet<>();
+        int mainClassBraceDepth = -1;
 
-        for (int i = 0; i < lines.length; i++) {
-            String rawLine = lines[i];
-            String indent = getLeadingWhitespace(rawLine);
+        for (int i = 0; i < lines.size(); i++) {
+            String rawLine = lines.get(i);
             String trimmed = rawLine.trim();
 
             if (trimmed.isEmpty()) {
-                outLines.add("");
+                outputLines.add("");
                 continue;
             }
 
-            if (trimmed.startsWith("//") || trimmed.startsWith("/*") || trimmed.startsWith("*") || trimmed.startsWith("*/")) {
-                outLines.add(rawLine);
+            if (isStandaloneCommentToken(trimmed)) {
+                outputLines.add(trimmed);
                 continue;
             }
 
-            String inlineComment = "";
-            int commentIdx = findInlineCommentIndex(trimmed);
-            if (commentIdx >= 0) {
-                inlineComment = " " + trimmed.substring(commentIdx);
-                trimmed = trimmed.substring(0, commentIdx).trim();
-            }
-
-            // Track companion object block so its inner declarations become public static in Java
-            if (trimmed.startsWith("companion object")) {
-                inCompanionObject = true;
-                companionBraceDepth = 1;
-                outLines.add(indent + "// Companion Object Static Members");
+            if (trimmed.startsWith("package ")) {
+                outputLines.add(ensureSemicolon(trimmed));
                 continue;
             }
-            if (inCompanionObject) {
-                for (int c = 0; c < trimmed.length(); c++) {
-                    if (trimmed.charAt(c) == '{') companionBraceDepth++;
-                    else if (trimmed.charAt(c) == '}') companionBraceDepth--;
+
+            if (trimmed.startsWith("import ")) {
+                outputLines.add(ensureSemicolon(trimmed));
+                continue;
+            }
+
+            int netBraces = countNetChars(trimmed, '{', '}');
+
+            // Check if closing a trailing lambda block
+            if (trimmed.equals("}") && lambdaClosingDepths.contains(currentBraceDepth)) {
+                lambdaClosingDepths.remove(currentBraceDepth);
+                outputLines.add("});");
+                currentBraceDepth += netBraces;
+                continue;
+            }
+
+            // Handle companion object { ... } by unwrapping members as static
+            if (trimmed.matches("^companion\\s+object(?:\\s+[A-Za-z0-9_]+)?\\s*\\{$")) {
+                insideCompanion = true;
+                currentBraceDepth += netBraces;
+                companionBraceDepth = currentBraceDepth;
+                continue;
+            }
+
+            if (insideCompanion && currentBraceDepth + netBraces < companionBraceDepth && trimmed.equals("}")) {
+                insideCompanion = false;
+                currentBraceDepth += netBraces;
+                continue;
+            }
+
+            // Handle Kotlin init { ... } block
+            if (trimmed.matches("^init\\s*\\{$")) {
+                if (hasPrimaryCtorGenerated && !outputLines.isEmpty()
+                        && outputLines.get(outputLines.size() - 1).trim().equals("}")) {
+                    // Merge init block directly into the just-generated primary constructor
+                    outputLines.remove(outputLines.size() - 1);
+                } else if (currentClassName != null) {
+                    outputLines.add("public " + currentClassName + "() {");
+                    hasPrimaryCtorGenerated = true;
+                } else {
+                    outputLines.add("{");
                 }
-                if (companionBraceDepth <= 0 && trimmed.equals("}")) {
-                    inCompanionObject = false;
+                currentBraceDepth += netBraces;
+                continue;
+            }
+
+            // Handle active when block
+            if (insideWhen) {
+                if (currentBraceDepth + netBraces < whenBraceDepth && trimmed.equals("}")) {
+                    insideWhen = false;
+                    outputLines.add("}");
+                    currentBraceDepth += netBraces;
+                    continue;
+                }
+                if (trimmed.contains("->")) {
+                    int arrowIdx = trimmed.indexOf("->");
+                    String condPart = trimmed.substring(0, arrowIdx).trim();
+                    String bodyPart = trimmed.substring(arrowIdx + 2).trim();
+
+                    if (!whenHasSubject) {
+                        // Subjectless when -> if / else if / else
+                        String prefix = (whenBranchCount == 0) ? "if (" : "} else if (";
+                        whenBranchCount++;
+                        if ("else".equals(condPart)) {
+                            if (bodyPart.equals("{")) {
+                                outputLines.add("} else {");
+                            } else {
+                                outputLines.add("} else { " + convertKotlinStatementToJava(bodyPart) + " }");
+                            }
+                        } else {
+                            String jCond = convertKotlinExpressionToJava(condPart);
+                            if (bodyPart.equals("{")) {
+                                outputLines.add(prefix + jCond + ") {");
+                            } else {
+                                outputLines.add(prefix + jCond + ") { " + convertKotlinStatementToJava(bodyPart) + " }");
+                            }
+                        }
+                        currentBraceDepth += netBraces;
+                        continue;
+                    }
+
+                    // Subject when -> switch cases
+                    if ("else".equals(condPart)) {
+                        if (bodyPart.equals("{")) {
+                            outputLines.add("default: {");
+                        } else {
+                            String jStmt = convertKotlinStatementToJava(bodyPart);
+                            outputLines.add("default: " + jStmt + (jStmt.startsWith("return ") ? "" : " break;"));
+                        }
+                    } else {
+                        List<String> cases = splitTopLevel(condPart, ',');
+                        for (String c : cases) {
+                            outputLines.add("case " + convertKotlinExpressionToJava(c.trim()) + ":");
+                        }
+                        if (bodyPart.equals("{")) {
+                            outputLines.add("{");
+                        } else {
+                            String jStmt = convertKotlinStatementToJava(bodyPart);
+                            outputLines.add(jStmt + (jStmt.startsWith("return ") ? "" : " break;"));
+                        }
+                    }
+                    currentBraceDepth += netBraces;
                     continue;
                 }
             }
 
-            // Package and Import
-            if (trimmed.startsWith("package ") || trimmed.startsWith("import ")) {
-                outLines.add(indent + ensureTrailingSemicolon(trimmed) + inlineComment);
+            // Detect when (expr) { or subjectless when {
+            Matcher whenMatcher = Pattern.compile("^when\\s*(?:\\((.+)\\))?\\s*\\{$").matcher(trimmed);
+            if (whenMatcher.find()) {
+                insideWhen = true;
+                whenBranchCount = 0;
+                currentBraceDepth += netBraces;
+                whenBraceDepth = currentBraceDepth;
+                String subj = whenMatcher.group(1);
+                if (subj != null && !subj.trim().isEmpty()) {
+                    whenHasSubject = true;
+                    outputLines.add("switch (" + convertKotlinExpressionToJava(subj.trim()) + ") {");
+                } else {
+                    whenHasSubject = false;
+                }
                 continue;
             }
 
-            // Warn on coroutines / suspend functions
-            if (trimmed.contains("suspend fun ") || trimmed.contains("lifecycleScope.launch") || trimmed.contains("CoroutineScope")) {
-                warnings.add("Line " + (i + 1) + ": Kotlin Coroutine/suspend construct detected; converted to standard Java signature (requires Executor/Callback in pure Java).");
-                trimmed = trimmed.replace("suspend fun ", "fun ");
-            }
-
-            // Class / Interface / Object declaration
+            // Detect Class / Data Class / Object / Interface / Enum Class
             Matcher ktClassMatcher = Pattern.compile(
-                    "^(?:(public|private|protected|internal)\\s+)?(?:(open|abstract|final|data|sealed)\\s+)*(class|interface|object|enum\\s+class)\\s+([A-Za-z0-9_<>]+)(?:\\s*\\(([^)]*)\\))?(?:\\s*:\\s*([^{]+))?\\s*(\\{)?$"
+                    "^(?:(public|private|protected|internal)\\s+)?(?:(data|open|abstract|sealed|inner|enum)\\s+)*(class|interface|object)\\s+([A-Za-z0-9_<>]+)(?:\\s*(?:private|protected|public|internal)?\\s*(?:constructor)?\\s*\\(([^)]*)\\))?(?:\\s*:\\s*([^{]+))?\\s*(\\{?)$"
             ).matcher(trimmed);
             if (ktClassMatcher.find()) {
                 String vis = ktClassMatcher.group(1);
@@ -964,666 +2019,699 @@ public class JavaKotlinConverterEngine {
                 String kind = ktClassMatcher.group(3);
                 String name = ktClassMatcher.group(4);
                 String primaryCtorParams = ktClassMatcher.group(5);
-                String superSection = ktClassMatcher.group(6);
-                String brace = ktClassMatcher.group(7) != null ? " {" : "";
+                String parentsRaw = ktClassMatcher.group(6);
+                String brace = ktClassMatcher.group(7);
 
-                String jVis = (vis == null || vis.equals("internal")) ? "public" : vis;
-                StringBuilder cls = new StringBuilder(indent).append(jVis).append(" ");
-                if ("abstract".equals(mod)) {
-                    cls.append("abstract ");
+                hasEnclosingClass = true;
+                hasPrimaryCtorGenerated = false;
+                if (currentClassName == null) {
+                    currentClassName = name.replaceAll("<.*>", "");
+                    mainClassBraceDepth = currentBraceDepth + ("{".equals(brace) ? 1 : 0);
                 }
-                if ("enum class".equals(kind)) {
-                    cls.append("enum ");
-                } else if ("interface".equals(kind)) {
-                    cls.append("interface ");
-                } else {
-                    cls.append("class ");
-                }
-                cls.append(name);
 
-                if (superSection != null && !superSection.trim().isEmpty()) {
-                    String[] supers = splitTopLevelCommas(superSection);
+                String jVis = ("private".equals(vis) || "protected".equals(vis)) ? vis : "public";
+                String jMod = "abstract".equals(mod) ? "abstract " : ("object".equals(kind) ? "final " : "");
+                String jKind = "enum".equals(mod) ? "enum" : ("interface".equals(kind) ? "interface" : "class");
+
+                StringBuilder header = new StringBuilder();
+                header.append(jVis).append(" ").append(jMod).append(jKind).append(" ").append(name);
+
+                String superCtorArgs = null;
+                if (parentsRaw != null && !parentsRaw.trim().isEmpty()) {
+                    List<String> parents = splitTopLevel(parentsRaw.trim(), ',');
                     String extClass = null;
-                    List<String> implInterfaces = new ArrayList<>();
-                    for (String s : supers) {
-                        String st = s.trim();
-                        if (st.endsWith(")")) {
-                            int parenIdx = st.indexOf('(');
-                            extClass = parenIdx > 0 ? st.substring(0, parenIdx).trim() : st;
+                    List<String> interfaces = new ArrayList<>();
+                    for (String p : parents) {
+                        String pt = p.trim();
+                        if (pt.endsWith(")")) {
+                            int openP = pt.indexOf('(');
+                            extClass = mapKotlinTypeToJava(pt.substring(0, openP).trim(), false);
+                            superCtorArgs = pt.substring(openP + 1, pt.length() - 1).trim();
                         } else {
-                            implInterfaces.add(st);
+                            interfaces.add(mapKotlinTypeToJava(pt, false));
                         }
                     }
                     if (extClass != null) {
-                        cls.append(" extends ").append(extClass);
+                        header.append(" extends ").append(extClass);
                     }
-                    if (!implInterfaces.isEmpty()) {
-                        cls.append(" implements ").append(joinList(implInterfaces, ", "));
+                    if (!interfaces.isEmpty()) {
+                        header.append("interface".equals(jKind) ? " extends " : " implements ")
+                                .append(joinList(interfaces, ", "));
                     }
                 }
-                cls.append(brace).append(inlineComment);
-                outLines.add(cls.toString());
 
-                // Expand primary constructor properties if present (e.g. data class User(val name: String, var age: Int))
+                boolean hasOpenBrace = "{".equals(brace) || (primaryCtorParams != null && !primaryCtorParams.trim().isEmpty());
+                if (hasOpenBrace) {
+                    header.append(" {");
+                }
+                outputLines.add(header.toString());
+
+                // Generate fields, constructor, and getters/setters if primary constructor parameters exist
                 if (primaryCtorParams != null && !primaryCtorParams.trim().isEmpty()) {
-                    String[] ctorParts = splitTopLevelCommas(primaryCtorParams);
-                    List<String> javaParams = new ArrayList<>();
-                    List<String> assignments = new ArrayList<>();
-                    for (String cp : ctorParts) {
-                        String clean = cp.trim();
-                        Matcher propM = Pattern.compile("^(?:(public|private|protected)\\s+)?(val|var)\\s+([A-Za-z0-9_]+)\\s*:\\s*([A-Za-z0-9_<>?\\.]+)").matcher(clean);
-                        if (propM.find()) {
-                            String isVal = propM.group(2).equals("val") ? "final " : "";
-                            String pName = propM.group(3);
-                            String jType = mapKotlinTypeToJava(propM.group(4));
-                            outLines.add(indent + "    public " + isVal + jType + " " + pName + ";");
-                            javaParams.add(jType + " " + pName);
-                            assignments.add(indent + "        this." + pName + " = " + pName + ";");
-                        }
-                    }
-                    if (!javaParams.isEmpty()) {
-                        outLines.add("");
-                        outLines.add(indent + "    public " + name + "(" + joinList(javaParams, ", ") + ") {");
-                        outLines.addAll(assignments);
-                        outLines.add(indent + "    }");
+                    generatePrimaryConstructorJavaMembers(
+                            name.replaceAll("<.*>", ""),
+                            primaryCtorParams,
+                            superCtorArgs,
+                            outputLines,
+                            pendingDataClassMethods
+                    );
+                    hasPrimaryCtorGenerated = true;
+                    if (!"{".equals(brace)) {
+                        // It was a bodyless `data class User(val id: Int, val name: String)`
+                        outputLines.addAll(pendingDataClassMethods);
+                        pendingDataClassMethods.clear();
+                        outputLines.add("}");
                     }
                 }
+
+                currentBraceDepth += netBraces;
                 continue;
             }
 
-            // Function declaration: [override] [private/public/protected] fun name(params)[: RetType] [{|= ...]
+            // Detect Secondary Constructor: constructor(...) : super(...) {
+            Matcher secCtor = Pattern.compile(
+                    "^(?:(public|private|protected)\\s+)?constructor\\s*\\(([^)]*)\\)(?:\\s*:\\s*(super|this)\\s*\\(([^)]*)\\))?\\s*\\{$"
+            ).matcher(trimmed);
+            if (secCtor.find() && currentClassName != null) {
+                String vis = secCtor.group(1) != null ? secCtor.group(1) : "public";
+                String params = convertKotlinParamsToJava(secCtor.group(2).trim());
+                String delegateKind = secCtor.group(3);
+                String delegateArgs = secCtor.group(4);
+                outputLines.add(vis + " " + currentClassName + "(" + params + ") {");
+                if (delegateKind != null) {
+                    outputLines.add(delegateKind + "(" + convertKotlinExpressionToJava(delegateArgs != null ? delegateArgs : "") + ");");
+                }
+                currentBraceDepth += netBraces;
+                continue;
+            }
+
+            // Detect Function declaration: [override] [private] fun [Type.]name(params)[: ReturnType] [{ | = expr]
             Matcher funMatcher = Pattern.compile(
-                    "^(?:(public|private|protected|internal)\\s+)?(?:(override|open|final)\\s+)*(?:(public|private|protected|internal)\\s+)?fun\\s+([A-Za-z0-9_<>]+)\\s*\\(([^)]*)\\)(?:\\s*:\\s*([A-Za-z0-9_<>?\\.]+))?\\s*(\\{|=\\s*.+)?$"
+                    "^(override\\s+)?(?:(public|private|protected|internal)\\s+)?(?:(abstract|open|suspend|inline)\\s+)*fun\\s+(?:<([^>]+)>\\s+)?([A-Za-z0-9_]+)\\s*\\(([^)]*)\\)(?:\\s*:\\s*([A-Za-z0-9_<>?., \\[\\]]+))?\\s*(\\{|=.*)?$"
             ).matcher(trimmed);
             if (funMatcher.find()) {
-                String vis1 = funMatcher.group(1);
-                String mod = funMatcher.group(2);
-                String vis2 = funMatcher.group(3);
-                String fnName = funMatcher.group(4);
-                String paramsRaw = funMatcher.group(5);
-                String retTypeRaw = funMatcher.group(6);
-                String tail = funMatcher.group(7);
+                boolean isOverride = funMatcher.group(1) != null;
+                String vis = funMatcher.group(2);
+                String mod = funMatcher.group(3);
+                String typeParam = funMatcher.group(4);
+                String funName = funMatcher.group(5).trim();
+                String paramsRaw = funMatcher.group(6).trim();
+                String retRaw = funMatcher.group(7) != null ? funMatcher.group(7).trim() : "Unit";
+                String tail = funMatcher.group(8) != null ? funMatcher.group(8).trim() : "";
 
-                boolean isOverride = "override".equals(mod);
-                String vis = vis1 != null ? vis1 : (vis2 != null ? vis2 : "public");
-                if ("internal".equals(vis)) vis = "public";
-                if (isOverride && (fnName.equals("onCreate") || fnName.equals("onStart") || fnName.equals("onResume")
-                        || fnName.equals("onPause") || fnName.equals("onStop") || fnName.equals("onDestroy"))) {
-                    vis = "protected";
+                if (!hasEnclosingClass) {
+                    outputLines.add("public class KotlinConverted {");
+                    hasEnclosingClass = true;
+                    currentClassName = "KotlinConverted";
+                    mainClassBraceDepth = 1;
+                }
+
+                if ("main".equals(funName)) {
+                    outputLines.add("public static void main(String[] args) {");
+                    currentBraceDepth += netBraces;
+                    continue;
                 }
 
                 if (isOverride) {
-                    outLines.add(indent + "@Override");
+                    outputLines.add("@Override");
                 }
 
-                String jRet = retTypeRaw != null ? mapKotlinTypeToJava(retTypeRaw) : "void";
-                String staticMod = (inCompanionObject || fnName.equals("main")) ? "static " : "";
-                String jParams = convertKotlinParamsToJava(paramsRaw, fnName);
+                String jVis = ("private".equals(vis) || "protected".equals(vis)) ? vis : "public";
+                String staticMod = (insideCompanion || currentBraceDepth == 0) ? "static " : "";
+                String abstractMod = "abstract".equals(mod) ? "abstract " : "";
+                String jTypeParam = (typeParam != null && !typeParam.isEmpty())
+                        ? "<" + typeParam.replace(" : ", " extends ") + "> " : "";
+                String jRet = mapKotlinTypeToJava(retRaw, false);
+                String jParams = convertKotlinParamsToJava(paramsRaw);
 
-                if (tail != null && tail.trim().startsWith("=")) {
-                    String exprBody = tail.trim().substring(1).trim();
-                    exprBody = convertKotlinExpressionToJava(exprBody, warnings, i + 1);
-                    if (jRet.equals("void")) jRet = "Object";
-                    outLines.add(indent + vis + " " + staticMod + jRet + " " + fnName + "(" + jParams + ") {" + inlineComment);
-                    outLines.add(indent + "    return " + ensureTrailingSemicolon(exprBody));
-                    outLines.add(indent + "}");
+                if (tail.startsWith("=")) {
+                    String exprBody = convertKotlinExpressionToJava(tail.substring(1).trim());
+                    if ("void".equals(jRet)) jRet = inferJavaTypeFromExpression(exprBody, true);
+                    outputLines.add(jVis + " " + staticMod + jTypeParam + jRet + " " + funName + "(" + jParams + ") {");
+                    outputLines.add("return " + exprBody + ";");
+                    outputLines.add("}");
                 } else {
-                    String brace = (tail != null && tail.contains("{")) ? " {" : "";
-                    outLines.add(indent + vis + " " + staticMod + jRet + " " + fnName + "(" + jParams + ")" + brace + inlineComment);
+                    String suffix = "{".equals(tail) ? " {" : ";";
+                    outputLines.add(jVis + " " + staticMod + abstractMod + jTypeParam + jRet + " " + funName + "(" + jParams + ")" + suffix);
                 }
+                currentBraceDepth += netBraces;
                 continue;
             }
 
-            // Property / Variable declaration:
-            // [private/public/protected] [lateinit] [const] (val|var) name[: Type] [= expr]
-            Matcher propMatcher = Pattern.compile(
-                    "^(?:(public|private|protected|internal)\\s+)?(?:(lateinit|const)\\s+)*(val|var)\\s+([A-Za-z0-9_]+)(?:\\s*:\\s*([A-Za-z0-9_<>?\\.\\[\\]]+))?(?:\\s*=\\s*(.+))?$"
+            // Detect Kotlin trailing lambda call: e.g., button.setOnClickListener { [v ->] or runOnUiThread {
+            Matcher trailingLambdaM = Pattern.compile(
+                    "^([A-Za-z0-9_?.()]+)\\.(setOnClickListener|setOnLongClickListener|post)\\s*\\{\\s*(?:([A-Za-z0-9_]+)\\s*->)?$"
             ).matcher(trimmed);
-            if (propMatcher.find()) {
-                String vis = propMatcher.group(1);
-                String mod = propMatcher.group(2);
-                String valOrVar = propMatcher.group(3);
-                String varName = propMatcher.group(4);
-                String ktType = propMatcher.group(5);
-                String initExpr = propMatcher.group(6);
-
-                String jType = ktType != null ? mapKotlinTypeToJava(ktType) : inferJavaTypeFromExpr(initExpr);
-                StringBuilder decl = new StringBuilder(indent);
-                if (vis != null && !vis.equals("internal")) {
-                    decl.append(vis).append(" ");
-                } else if (inCompanionObject || "const".equals(mod)) {
-                    decl.append("public ");
-                }
-                if (inCompanionObject || "const".equals(mod)) {
-                    decl.append("static ");
-                }
-                if ("val".equals(valOrVar)) {
-                    decl.append("final ");
-                }
-                decl.append(jType).append(" ").append(varName);
-                if (initExpr != null && !initExpr.trim().isEmpty()) {
-                    String convertedInit = convertKotlinExpressionToJava(initExpr.trim(), warnings, i + 1);
-                    decl.append(" = ").append(convertedInit);
-                }
-                decl.append(";").append(inlineComment);
-                outLines.add(decl.toString());
-                continue;
-            }
-
-            // Kotlin 'for (i in 0 until n)' or 'for (i in 0..n)' or 'for (item in list)'
-            Matcher ktForRangeMatcher = Pattern.compile(
-                    "^for\\s*\\(\\s*([A-Za-z0-9_]+)\\s+in\\s+(.+?)\\s+(until|\\.\\.|downTo)\\s+(.+?)\\)\\s*(\\{)?$"
-            ).matcher(trimmed);
-            if (ktForRangeMatcher.find()) {
-                String v = ktForRangeMatcher.group(1);
-                String start = convertKotlinExpressionToJava(ktForRangeMatcher.group(2).trim(), warnings, i + 1);
-                String op = ktForRangeMatcher.group(3);
-                String end = convertKotlinExpressionToJava(ktForRangeMatcher.group(4).trim(), warnings, i + 1);
-                String brace = ktForRangeMatcher.group(5) != null ? " {" : "";
-                if ("until".equals(op)) {
-                    outLines.add(indent + "for (int " + v + " = " + start + "; " + v + " < " + end + "; " + v + "++)" + brace + inlineComment);
-                } else if ("..".equals(op)) {
-                    outLines.add(indent + "for (int " + v + " = " + start + "; " + v + " <= " + end + "; " + v + "++)" + brace + inlineComment);
+            if (trailingLambdaM.find()) {
+                String target = convertKotlinExpressionToJava(trailingLambdaM.group(1));
+                String method = trailingLambdaM.group(2);
+                String param = trailingLambdaM.group(3);
+                if ("post".equals(method)) {
+                    outputLines.add(target + ".post(() -> {");
                 } else {
-                    outLines.add(indent + "for (int " + v + " = " + start + "; " + v + " >= " + end + "; " + v + "--)" + brace + inlineComment);
+                    String pName = (param != null && !param.isEmpty()) ? param : "view";
+                    outputLines.add(target + "." + method + "(" + pName + " -> {");
                 }
+                currentBraceDepth += netBraces;
+                lambdaClosingDepths.add(currentBraceDepth);
                 continue;
             }
 
-            Matcher ktForEachMatcher = Pattern.compile(
-                    "^for\\s*\\(\\s*([A-Za-z0-9_]+)(?:\\s*:\\s*([A-Za-z0-9_<>?\\.]+))?\\s+in\\s+(.+?)\\)\\s*(\\{)?$"
-            ).matcher(trimmed);
-            if (ktForEachMatcher.find()) {
-                String v = ktForEachMatcher.group(1);
-                String t = ktForEachMatcher.group(2) != null ? mapKotlinTypeToJava(ktForEachMatcher.group(2)) : "Object";
-                String coll = convertKotlinExpressionToJava(ktForEachMatcher.group(3).trim(), warnings, i + 1);
-                String brace = ktForEachMatcher.group(4) != null ? " {" : "";
-                outLines.add(indent + "for (" + t + " " + v + " : " + coll + ")" + brace + inlineComment);
-                continue;
+            // Inject pending getters/setters before closing main class
+            if (trimmed.equals("}") && currentBraceDepth == mainClassBraceDepth && !pendingDataClassMethods.isEmpty()) {
+                outputLines.add("");
+                outputLines.addAll(pendingDataClassMethods);
+                pendingDataClassMethods.clear();
             }
 
-            // Kotlin 'when (expr) {' -> Java 'switch (expr) {'
-            Matcher whenMatcher = Pattern.compile("^when\\s*\\((.+?)\\)\\s*\\{$").matcher(trimmed);
-            if (whenMatcher.find()) {
-                inWhenBlock = true;
-                whenBraceDepth = 1;
-                String expr = convertKotlinExpressionToJava(whenMatcher.group(1).trim(), warnings, i + 1);
-                outLines.add(indent + "switch (" + expr + ") {" + inlineComment);
-                continue;
-            }
-            if (inWhenBlock) {
-                for (int c = 0; c < trimmed.length(); c++) {
-                    if (trimmed.charAt(c) == '{') whenBraceDepth++;
-                    else if (trimmed.charAt(c) == '}') whenBraceDepth--;
-                }
-                if (whenBraceDepth <= 0 && trimmed.equals("}")) {
-                    inWhenBlock = false;
-                    outLines.add(indent + "}" + inlineComment);
-                    continue;
-                }
-                Matcher branchMatcher = Pattern.compile("^(.+?)\\s*->\\s*(.+)$").matcher(trimmed);
-                if (branchMatcher.find()) {
-                    String cond = branchMatcher.group(1).trim();
-                    String action = branchMatcher.group(2).trim();
-                    if (action.startsWith("{") && action.endsWith("}")) {
-                        action = action.substring(1, action.length() - 1).trim();
-                    }
-                    String jAction = ensureTrailingSemicolon(convertKotlinExpressionToJava(action, warnings, i + 1));
-                    if ("else".equals(cond)) {
-                        outLines.add(indent + "default:");
-                        outLines.add(indent + "    " + jAction);
-                        if (!jAction.startsWith("return ")) outLines.add(indent + "    break;");
-                    } else {
-                        outLines.add(indent + "case " + cond + ":");
-                        outLines.add(indent + "    " + jAction);
-                        if (!jAction.startsWith("return ")) outLines.add(indent + "    break;");
-                    }
-                    continue;
-                }
-            }
-
-            // Catch block: } catch (e: Exception) {
-            Matcher ktCatchMatcher = Pattern.compile("^(\\}?\\s*)catch\\s*\\(\\s*([A-Za-z0-9_]+)\\s*:\\s*([A-Za-z0-9_\\.]+)\\s*\\)\\s*(\\{)?$").matcher(trimmed);
-            if (ktCatchMatcher.find()) {
-                String prefix = ktCatchMatcher.group(1);
-                String excVar = ktCatchMatcher.group(2);
-                String excType = ktCatchMatcher.group(3);
-                String brace = ktCatchMatcher.group(4) != null ? " {" : "";
-                outLines.add(indent + prefix + "catch (" + excType + " " + excVar + ")" + brace + inlineComment);
-                continue;
-            }
-
-            String jLine = convertKotlinExpressionToJava(trimmed, warnings, i + 1);
-            if (shouldAddSemicolonInJava(jLine)) {
-                jLine = ensureTrailingSemicolon(jLine);
-            }
-            outLines.add(indent + jLine + inlineComment);
+            // General control or statement conversion
+            String converted = convertKotlinControlOrStatementToJava(trimmed, insideCompanion, currentBraceDepth == mainClassBraceDepth);
+            outputLines.add(converted);
+            currentBraceDepth += netBraces;
         }
 
-        String joined = joinList(outLines, "\n");
-        return unmaskStringLiterals(joined, stringLiterals);
+        if (hasEnclosingClass && "KotlinConverted".equals(currentClassName)) {
+            outputLines.add("}");
+        }
+
+        String joined = joinList(outputLines, "\n");
+        String restored = vault.restoreForJavaWithTemplateExpansion(joined);
+        return formatIndentation(restored);
     }
 
-    private static String convertKotlinParamsToJava(String paramsRaw, String fnName) {
-        if (paramsRaw == null || paramsRaw.trim().isEmpty()) return "";
-        if (fnName.equals("main") && (paramsRaw.contains("Array<String>") || paramsRaw.trim().isEmpty())) {
-            return "String[] args";
-        }
-        String[] parts = splitTopLevelCommas(paramsRaw);
-        List<String> out = new ArrayList<>();
-        for (String part : parts) {
-            String p = part.trim();
-            if (p.isEmpty()) continue;
-            boolean isVararg = p.startsWith("vararg ");
-            if (isVararg) p = p.substring("vararg ".length()).trim();
+    private static void generatePrimaryConstructorJavaMembers(
+            String className,
+            String primaryCtorParams,
+            String superCtorArgs,
+            List<String> outputLines,
+            List<String> pendingMethods) {
+        List<String> parts = splitTopLevel(primaryCtorParams, ',');
+        List<String> ctorSigParams = new ArrayList<>();
+        List<String> ctorAssignments = new ArrayList<>();
 
-            int colonIdx = p.indexOf(':');
-            if (colonIdx > 0) {
-                String name = p.substring(0, colonIdx).trim();
-                String ktType = p.substring(colonIdx + 1).trim();
-                int eqIdx = ktType.indexOf('=');
-                if (eqIdx > 0) {
-                    ktType = ktType.substring(0, eqIdx).trim();
+        for (String p : parts) {
+            String clean = p.trim();
+            if (clean.isEmpty()) continue;
+            // Strip default value if present: val x: Int = 0
+            if (clean.contains("=")) {
+                clean = clean.substring(0, clean.indexOf('=')).trim();
+            }
+            boolean isVal = clean.matches("^(?:(?:private|public|protected|internal)\\s+)?val\\b.*");
+            boolean isVar = clean.matches("^(?:(?:private|public|protected|internal)\\s+)?var\\b.*");
+            clean = clean.replaceFirst("^(?:private|public|protected|internal)?\\s*(?:val|var)\\s+", "").trim();
+
+            int colon = clean.indexOf(':');
+            if (colon > 0) {
+                String fName = clean.substring(0, colon).trim();
+                String ktType = clean.substring(colon + 1).trim();
+                String jType = mapKotlinTypeToJava(ktType, false);
+
+                if (isVal || isVar) {
+                    outputLines.add("private " + (isVal ? "final " : "") + jType + " " + fName + ";");
+                    String cap = Character.toUpperCase(fName.charAt(0)) + fName.substring(1);
+                    pendingMethods.add("public " + jType + " get" + cap + "() { return this." + fName + "; }");
+                    if (isVar) {
+                        pendingMethods.add("public void set" + cap + "(" + jType + " " + fName + ") { this." + fName + " = " + fName + "; }");
+                    }
                 }
-                String jType = mapKotlinTypeToJava(ktType);
-                out.add(jType + (isVararg ? "... " : " ") + name);
+                ctorSigParams.add(jType + " " + fName);
+                if (isVal || isVar) {
+                    ctorAssignments.add("this." + fName + " = " + fName + ";");
+                }
+            }
+        }
+
+        outputLines.add("");
+        outputLines.add("public " + className + "(" + joinList(ctorSigParams, ", ") + ") {");
+        if (superCtorArgs != null && !superCtorArgs.isEmpty()) {
+            outputLines.add("super(" + convertKotlinExpressionToJava(superCtorArgs) + ");");
+        }
+        outputLines.addAll(ctorAssignments);
+        outputLines.add("}");
+    }
+
+    private static String convertKotlinControlOrStatementToJava(String line, boolean isStaticScope, boolean isClassFieldLevel) {
+        // 1. x?.let { ... } -> if (x != null) {
+        Matcher letMatcher = Pattern.compile("^([A-Za-z0-9_.]+)\\?\\.let\\s*\\{\\s*(?:([A-Za-z0-9_]+)\\s*->)?$").matcher(line);
+        if (letMatcher.find()) {
+            String target = letMatcher.group(1);
+            return "if (" + target + " != null) {";
+        }
+
+        // 2. Destructuring map for-loop: for ((k, v) in map) {
+        Matcher forMapM = Pattern.compile("^for\\s*\\(\\s*\\(\\s*([A-Za-z0-9_]+)\\s*,\\s*([A-Za-z0-9_]+)\\s*\\)\\s+in\\s+(.+)\\)\\s*\\{$").matcher(line);
+        if (forMapM.find()) {
+            String k = forMapM.group(1).trim();
+            String v = forMapM.group(2).trim();
+            String mapExpr = convertKotlinExpressionToJava(forMapM.group(3).trim());
+            if (mapExpr.endsWith(".entrySet()")) {
+                mapExpr = mapExpr.substring(0, mapExpr.length() - ".entrySet()".length());
+            }
+            return "for (var entry : " + mapExpr + ".entrySet()) {\n"
+                    + "var " + k + " = entry.getKey();\n"
+                    + "var " + v + " = entry.getValue();";
+        }
+
+        // 3. Range for-loops: for (i in a until b [step s]) {
+        Matcher forRange = Pattern.compile(
+                "^for\\s*\\(\\s*([A-Za-z0-9_]+)\\s+in\\s+(.+?)\\s+(until|\\.\\.|downTo)\\s+(.+?)(?:\\s+step\\s+(.+))?\\)\\s*\\{$"
+        ).matcher(line);
+        if (forRange.find()) {
+            String v = forRange.group(1).trim();
+            String start = convertKotlinExpressionToJava(forRange.group(2).trim());
+            String kind = forRange.group(3).trim();
+            String end = convertKotlinExpressionToJava(forRange.group(4).trim());
+            String step = forRange.group(5) != null ? convertKotlinExpressionToJava(forRange.group(5).trim()) : "1";
+
+            if ("until".equals(kind)) {
+                String upd = "1".equals(step) ? v + "++" : v + " += " + step;
+                return "for (int " + v + " = " + start + "; " + v + " < " + end + "; " + upd + ") {";
+            } else if ("..".equals(kind)) {
+                String upd = "1".equals(step) ? v + "++" : v + " += " + step;
+                return "for (int " + v + " = " + start + "; " + v + " <= " + end + "; " + upd + ") {";
             } else {
-                out.add(p);
+                String upd = "1".equals(step) ? v + "--" : v + " -= " + step;
+                return "for (int " + v + " = " + start + "; " + v + " >= " + end + "; " + upd + ") {";
             }
         }
-        return joinList(out, ", ");
+
+        // 4. Collection for-each: for (item in list) {
+        Matcher forIn = Pattern.compile("^for\\s*\\(\\s*([A-Za-z0-9_]+)(?:\\s*:\\s*([A-Za-z0-9_<>]+))?\\s+in\\s+(.+)\\)\\s*\\{$").matcher(line);
+        if (forIn.find()) {
+            String v = forIn.group(1).trim();
+            String explicitType = forIn.group(2) != null ? mapKotlinTypeToJava(forIn.group(2).trim(), false) : "var";
+            String col = convertKotlinExpressionToJava(forIn.group(3).trim());
+            return "for (" + explicitType + " " + v + " : " + col + ") {";
+        }
+
+        // 5. catch (e: Exception) {
+        Matcher catchM = Pattern.compile("^(\\}?\\s*)catch\\s*\\(\\s*([A-Za-z0-9_]+)\\s*:\\s*([A-Za-z0-9_<>]+)\\s*\\)\\s*\\{$").matcher(line);
+        if (catchM.find()) {
+            String prefix = catchM.group(1).trim();
+            String v = catchM.group(2).trim();
+            String t = mapKotlinTypeToJava(catchM.group(3).trim(), false);
+            return (prefix.isEmpty() ? "" : prefix + " ") + "catch (" + t + " " + v + ") {";
+        }
+
+        // 6. if / else if / while
+        Matcher condM = Pattern.compile("^(\\}?\\s*(?:else\\s+if|if|while))\\s*\\((.+)\\)\\s*(\\{?)$").matcher(line);
+        if (condM.find()) {
+            String kw = condM.group(1).trim();
+            String cond = convertKotlinExpressionToJava(condM.group(2).trim());
+            if (cond.startsWith("(") && cond.endsWith(")") && isBalancedParens(cond.substring(1, cond.length() - 1))) {
+                cond = cond.substring(1, cond.length() - 1).trim();
+            }
+            String brace = condM.group(3).trim();
+            return kw + " (" + cond + ")" + (brace.isEmpty() ? "" : " {");
+        }
+
+        // 7. Property / Variable declaration: [private] [const] [lateinit] val/var name[: Type] [= expr]
+        Matcher propM = Pattern.compile(
+                "^(?:(public|private|protected|internal)\\s+)?(const\\s+)?(lateinit\\s+)?(val|var)\\s+([A-Za-z0-9_]+)(?:\\s*:\\s*([A-Za-z0-9_<>?., \\[\\]]+))?(?:\\s*=\\s*(.+))?$"
+        ).matcher(line);
+        if (propM.find()) {
+            String vis = propM.group(1);
+            boolean isConst = propM.group(2) != null;
+            boolean isLateinit = propM.group(3) != null;
+            boolean isVal = "val".equals(propM.group(4));
+            String vName = propM.group(5).trim();
+            String ktType = propM.group(6) != null ? propM.group(6).trim() : null;
+            String rhsRaw = propM.group(7) != null ? propM.group(7).trim() : null;
+
+            // Handle `by lazy { expr }`
+            if (rhsRaw != null && rhsRaw.startsWith("by lazy")) {
+                rhsRaw = rhsRaw.replaceFirst("^by\\s+lazy\\s*\\{?", "").replaceAll("\\}$", "").trim();
+            }
+
+            // Skip redundant `= null` on lateinit or uninitialized field if needed
+            String jRhs = rhsRaw != null ? convertKotlinExpressionToJava(rhsRaw) : null;
+            boolean isField = isClassFieldLevel || isStaticScope || isLateinit || vis != null;
+            String jType = ktType != null
+                    ? mapKotlinTypeToJava(ktType, false)
+                    : inferJavaTypeFromExpression(jRhs != null ? jRhs : "", isField);
+
+            StringBuilder decl = new StringBuilder();
+            if (isField) {
+                String jVis = ("private".equals(vis) || "protected".equals(vis) || "public".equals(vis))
+                        ? vis : (isConst ? "public" : "private");
+                decl.append(jVis).append(" ");
+                if (isStaticScope || isConst) decl.append("static ");
+            }
+            if ((isVal || isConst) && !isLateinit) decl.append("final ");
+            decl.append(jType).append(" ").append(vName);
+            if (jRhs != null && !jRhs.isEmpty() && !(isField && !isVal && "null".equals(jRhs))) {
+                decl.append(" = ").append(jRhs);
+            }
+            decl.append(";");
+            return decl.toString();
+        }
+
+        return convertKotlinStatementToJava(line);
     }
 
-    private static String convertKotlinExpressionToJava(String expr, List<String> warnings, int lineNumber) {
-        if (expr == null || expr.isEmpty()) return "";
-        String res = expr;
-
-        // println / print
-        res = res.replaceAll("\\bprintln\\s*\\(", "System.out.println(");
-        res = res.replaceAll("\\bprint\\s*\\(", "System.out.print(");
-
-        // this@ClassName -> ClassName.this
-        res = res.replaceAll("this@([A-Za-z0-9_]+)", "$1.this");
-
-        // Target::class.java -> Target.class
-        res = res.replaceAll("([A-Za-z0-9_]+)::class\\.java", "$1.class");
-
-        // findViewById<Type>(R.id.x) -> findViewById(R.id.x)
-        res = res.replaceAll("findViewById\\s*<[^>]+>\\s*\\(", "findViewById(");
-
-        // Android property idioms back to Java getters/setters
-        res = res.replace(".text.toString()", ".getText().toString()");
-        res = res.replaceAll("([A-Za-z0-9_]+)\\.visibility\\s*=\\s*(.+)", "$1.setVisibility($2)");
-        res = res.replaceAll("([A-Za-z0-9_]+)\\.isEnabled\\s*=\\s*(.+)", "$1.setEnabled($2)");
-        res = res.replaceAll("([A-Za-z0-9_]+)\\.text\\s*=\\s*(.+)", "$1.setText($2)");
-
-        // Null-safe call ?. and non-null assertion !!
-        if (res.contains("?.")) {
-            warnings.add("Line " + lineNumber + ": Kotlin safe-call '?.' converted to standard dot access (verify null checks in Java).");
-            res = res.replace("?.", ".");
-        }
-        if (res.contains("!!")) {
-            res = res.replace("!!", "");
+    private static String convertKotlinStatementToJava(String stmt) {
+        String trimmed = stmt.trim();
+        if (trimmed.isEmpty() || trimmed.equals("{") || trimmed.equals("}")
+                || trimmed.endsWith("{") || trimmed.endsWith("}") || trimmed.startsWith("@")) {
+            return trimmed;
         }
 
-        // Elvis operator: a ?: b -> (a != null ? a : b)
-        Matcher elvisMatcher = Pattern.compile("([A-Za-z0-9_.()]+)\\s*\\?:\\s*(.+)").matcher(res);
-        if (elvisMatcher.find()) {
-            String left = elvisMatcher.group(1).trim();
-            String right = elvisMatcher.group(2).trim();
-            res = elvisMatcher.replaceFirst("(" + Matcher.quoteReplacement(left) + " != null ? "
-                    + Matcher.quoteReplacement(left) + " : " + Matcher.quoteReplacement(right) + ")");
+        if (trimmed.startsWith("println(") && trimmed.endsWith(")")) {
+            String inner = trimmed.substring(8, trimmed.length() - 1);
+            return "System.out.println(" + convertKotlinExpressionToJava(inner) + ");";
+        }
+        if (trimmed.startsWith("print(") && trimmed.endsWith(")")) {
+            String inner = trimmed.substring(6, trimmed.length() - 1);
+            return "System.out.print(" + convertKotlinExpressionToJava(inner) + ");";
         }
 
-        // Inline Kotlin if-else expression: if (cond) a else b -> (cond ? a : b)
-        Matcher inlineIfMatcher = Pattern.compile("^(.+?\\s*=\\s*|return\\s+)if\\s*\\((.+?)\\)\\s+([^\\{;]+?)\\s+else\\s+([^\\{;]+)$").matcher(res);
-        if (inlineIfMatcher.find()) {
-            String prefix = inlineIfMatcher.group(1);
-            String cond = inlineIfMatcher.group(2).trim();
-            String tBranch = inlineIfMatcher.group(3).trim();
-            String fBranch = inlineIfMatcher.group(4).trim();
-            res = prefix + "(" + cond + " ? " + tBranch + " : " + fBranch + ")";
+        if (trimmed.equals("return")) return "return;";
+        if (trimmed.startsWith("return ")) {
+            return "return " + convertKotlinExpressionToJava(trimmed.substring(7).trim()) + ";";
+        }
+        if (trimmed.startsWith("throw ")) {
+            return "throw " + convertKotlinExpressionToJava(trimmed.substring(6).trim()) + ";";
         }
 
-        // Type check & cast: 'x is Type' -> 'x instanceof Type', 'x as Type' -> '(Type) x'
-        res = res.replaceAll("\\b([A-Za-z0-9_.()]+)\\s+is\\s+([A-Za-z0-9_<>\\.]+)", "$1 instanceof $2");
-        res = res.replaceAll("\\b([A-Za-z0-9_.()]+)\\s+as\\??\\s+([A-Za-z0-9_<>\\.]+)", "(($2) $1)");
+        return ensureSemicolon(convertKotlinExpressionToJava(trimmed));
+    }
 
-        // Constructor invocations for common Android & Java classes (Intent, Bundle, ArrayList, HashMap, etc.)
-        res = res.replaceAll("(?<!new\\s)\\b(Intent|Bundle|ArrayList|HashMap|StringBuilder|Handler|File|Date|SimpleDateFormat|LinearLayout|TextView|Button|Dialog)\\s*\\(", "new $1(");
-        res = res.replaceAll("\\blistOf\\s*\\(([^)]*)\\)", "java.util.Arrays.asList($1)");
-        res = res.replaceAll("\\bmutableListOf\\s*(?:<[^>]+>)?\\s*\\(\\s*\\)", "new java.util.ArrayList<>()");
+    private static String convertKotlinExpressionToJava(String expr) {
+        if (expr == null || expr.trim().isEmpty()) return "";
+        String res = expr.trim();
+
+        // 0. Qualified this: this@MainActivity -> MainActivity.this
+        res = res.replaceAll("\\bthis@([A-Za-z0-9_]+)\\b", "$1.this");
+
+        // 0b. Kotlin null/empty helpers: x.isNullOrEmpty() -> (x == null || x.isEmpty())
+        res = res.replaceAll("\\b([A-Za-z0-9_.]+)\\??\\.isNullOrEmpty\\s*\\(\\s*\\)", "($1 == null || $1.isEmpty())");
+        res = res.replaceAll("\\b([A-Za-z0-9_.]+)\\??\\.isNullOrBlank\\s*\\(\\s*\\)", "($1 == null || $1.trim().isEmpty())");
+
+        // 0c. Common Android property assignments: tv.text = x -> tv.setText(x)
+        Matcher propAssign = Pattern.compile("^([A-Za-z0-9_?.]+)\\.(text|visibility|isEnabled|isClickable|alpha)\\s*=\\s*(.+)$").matcher(res);
+        if (propAssign.find()) {
+            String target = propAssign.group(1).replace("?.", ".");
+            String prop = propAssign.group(2);
+            String val = convertKotlinExpressionToJava(propAssign.group(3));
+            String setter;
+            if ("isEnabled".equals(prop)) setter = "setEnabled";
+            else if ("isClickable".equals(prop)) setter = "setClickable";
+            else setter = "set" + Character.toUpperCase(prop.charAt(0)) + prop.substring(1);
+            return target + "." + setter + "(" + val + ")";
+        }
+
+        // 0d. Map entry & collection/exception properties:
+        res = res.replaceAll("\\b(entry|item|kv)\\.key\\b", "$1.getKey()");
+        res = res.replaceAll("\\b(entry|item|kv)\\.value\\b", "$1.getValue()");
+        res = res.replaceAll("\\.entries\\b", ".entrySet()");
+        res = res.replaceAll("\\.size\\b(?!\\s*\\()", ".size()");
+        res = res.replaceAll("\\b([eE]|ex|err|error|throwable)\\.message\\b(?!\\s*\\()", "$1.getMessage()");
+
+        // 1. Inline if-else expression: if (cond) a else b -> (cond) ? a : b
+        Matcher inlineIf = Pattern.compile("^if\\s*\\(([^)]+)\\)\\s+(.+?)\\s+else\\s+(.+)$").matcher(res);
+        if (inlineIf.find() && !res.contains("{")) {
+            return "(" + convertKotlinExpressionToJava(inlineIf.group(1).trim()) + ") ? "
+                    + convertKotlinExpressionToJava(inlineIf.group(2).trim()) + " : "
+                    + convertKotlinExpressionToJava(inlineIf.group(3).trim());
+        }
+
+        // 2. Elvis operator: a ?: b -> (a != null ? a : b)
+        if (res.contains("?:")) {
+            int elvisIdx = res.indexOf("?:");
+            String left = res.substring(0, elvisIdx).trim();
+            String right = res.substring(elvisIdx + 2).trim();
+            res = "(" + left + " != null ? " + left + " : " + right + ")";
+        }
+
+        // 3. Safe calls & non-null assertions
+        res = res.replace("?.", ".");
+        res = res.replace("!!", "");
+
+        // 4. Class references: MainActivity::class.java -> MainActivity.class
+        res = res.replaceAll("\\b([A-Za-z0-9_]+)::class\\.java\\b", "$1.class");
+        res = res.replaceAll("\\b([A-Za-z0-9_]+)::class\\b", "$1.class");
+
+        // 5. Collections & Arrays
+        res = res.replaceAll("\\b(?:mutableListOf|listOf|arrayListOf)(?:<[^>]+>)?\\s*\\(\\s*\\)", "new ArrayList<>()");
+        res = res.replaceAll("\\b(?:mutableListOf|listOf|arrayListOf)(?:<[^>]+>)?\\s*\\(([^)]+)\\)", "new ArrayList<>(Arrays.asList($1))");
+        res = res.replaceAll("\\bemptyList(?:<[^>]+>)?\\s*\\(\\s*\\)", "Collections.emptyList()");
+        res = res.replaceAll("\\b(?:mutableMapOf|hashMapOf|mapOf)(?:<[^>]+>)?\\s*\\(\\s*\\)", "new HashMap<>()");
+        res = res.replaceAll("\\bintArrayOf\\s*\\(([^)]*)\\)", "new int[]{$1}");
+        res = res.replaceAll("\\blongArrayOf\\s*\\(([^)]*)\\)", "new long[]{$1}");
+        res = res.replaceAll("\\bfloatArrayOf\\s*\\(([^)]*)\\)", "new float[]{$1}");
+        res = res.replaceAll("\\bdoubleArrayOf\\s*\\(([^)]*)\\)", "new double[]{$1}");
+        res = res.replaceAll("\\bbooleanArrayOf\\s*\\(([^)]*)\\)", "new boolean[]{$1}");
+        res = res.replaceAll("\\barrayOf\\s*\\(([^)]*)\\)", "new Object[]{$1}");
+        res = res.replaceAll("\\bIntArray\\s*\\(([^)]+)\\)", "new int[$1]");
+        res = res.replaceAll("\\bByteArray\\s*\\(([^)]+)\\)", "new byte[$1]");
+        res = res.replaceAll("\\barrayOfNulls<([A-Za-z0-9_]+)>\\s*\\(([^)]+)\\)", "new $1[$2]");
+
+        // 6. Type checks & casts: x is Type -> x instanceof Type, x as Type -> (Type) x
+        res = res.replaceAll("\\b([A-Za-z0-9_.()]+)\\s+!is\\s+([A-Za-z0-9_<>]+)\\b", "!($1 instanceof $2)");
+        res = res.replaceAll("\\b([A-Za-z0-9_.()]+)\\s+is\\s+([A-Za-z0-9_<>]+)\\b", "$1 instanceof $2");
+        res = res.replaceAll("\\(\\s*([A-Za-z0-9_.()]+)\\s+as\\??\\s+([A-Za-z0-9_<>]+)\\s*\\)", "(($2) $1)");
+        res = res.replaceAll("\\b([A-Za-z0-9_.()]+)\\s+as\\??\\s+([A-Za-z0-9_<>]+)\\b", "(($2) $1)");
+
+        // 7. Bitwise infix functions
+        res = res.replaceAll("\\s+and\\s+", " & ");
+        res = res.replaceAll("\\s+or\\s+", " | ");
+        res = res.replaceAll("\\s+xor\\s+", " ^ ");
+        res = res.replaceAll("\\s+shl\\s+", " << ");
+        res = res.replaceAll("\\s+shr\\s+", " >> ");
+        res = res.replaceAll("\\s+ushr\\s+", " >>> ");
+
+        // 8. Constructor calls for Uppercase classes without `new `
+        res = addNewToKotlinConstructorCalls(res);
 
         return res;
     }
 
-    // =========================================================================================
-    // TYPE MAPPING & STRING HELPERS
-    // =========================================================================================
-
-    private static String mapJavaTypeToKotlin(String javaType) {
-        if (javaType == null) return "Any";
-        String t = javaType.trim();
-        boolean isNullable = t.contains("@Nullable");
-        t = t.replaceAll("@[A-Za-z0-9_]+\\s*", "").trim();
-
-        if (t.endsWith("[]")) {
-            String base = t.substring(0, t.length() - 2).trim();
-            switch (base) {
-                case "int": return "IntArray";
-                case "long": return "LongArray";
-                case "float": return "FloatArray";
-                case "double": return "DoubleArray";
-                case "boolean": return "BooleanArray";
-                case "byte": return "ByteArray";
-                case "char": return "CharArray";
-                default: return "Array<" + mapJavaTypeToKotlin(base) + ">";
+    private static String addNewToKotlinConstructorCalls(String expr) {
+        Pattern ctorCall = Pattern.compile("(?<![A-Za-z0-9_.])([A-Z][A-Za-z0-9_]*(?:<[^>]+>)?)\\s*\\(");
+        Matcher m = ctorCall.matcher(expr);
+        StringBuffer sb = new StringBuffer();
+        while (m.find()) {
+            String className = m.group(1);
+            int start = m.start();
+            String before = expr.substring(0, start).trim();
+            boolean alreadyNew = before.endsWith("new");
+            boolean isStaticHelper = className.equals("Toast") || className.equals("Log")
+                    || className.equals("Color") || className.equals("Math")
+                    || className.equals("System") || className.equals("Collections")
+                    || className.equals("Arrays") || className.equals("String")
+                    || className.equals("Integer") || className.equals("Boolean");
+            if (!alreadyNew && !isStaticHelper) {
+                String rawBase = className.replaceAll("<.*>", "");
+                if ("ArrayList".equals(rawBase) || "HashMap".equals(rawBase) || "HashSet".equals(rawBase)) {
+                    m.appendReplacement(sb, "new " + Matcher.quoteReplacement(rawBase) + "<>(");
+                } else {
+                    m.appendReplacement(sb, "new " + Matcher.quoteReplacement(className) + "(");
+                }
+            } else {
+                m.appendReplacement(sb, Matcher.quoteReplacement(m.group(0)));
             }
         }
-
-        String mapped;
-        switch (t) {
-            case "void": mapped = "Unit"; break;
-            case "int":
-            case "Integer": mapped = "Int"; break;
-            case "long":
-            case "Long": mapped = "Long"; break;
-            case "float":
-            case "Float": mapped = "Float"; break;
-            case "double":
-            case "Double": mapped = "Double"; break;
-            case "boolean":
-            case "Boolean": mapped = "Boolean"; break;
-            case "char":
-            case "Character": mapped = "Char"; break;
-            case "byte":
-            case "Byte": mapped = "Byte"; break;
-            case "short":
-            case "Short": mapped = "Short"; break;
-            case "Object": mapped = "Any"; break;
-            default:
-                mapped = t.replaceAll("\\bList<", "MutableList<")
-                          .replaceAll("\\bMap<", "MutableMap<")
-                          .replaceAll("\\bSet<", "MutableSet<")
-                          .replaceAll("\\bInteger\\b", "Int")
-                          .replaceAll("\\bBoolean\\b", "Boolean")
-                          .replaceAll("\\bObject\\b", "Any");
-                break;
-        }
-        return isNullable && !mapped.endsWith("?") ? mapped + "?" : mapped;
+        m.appendTail(sb);
+        return sb.toString();
     }
 
-    private static String mapKotlinTypeToJava(String kotlinType) {
-        if (kotlinType == null) return "Object";
-        String t = kotlinType.trim();
+    private static String convertKotlinParamsToJava(String paramsRaw) {
+        if (paramsRaw == null || paramsRaw.trim().isEmpty()) return "";
+        List<String> parts = splitTopLevel(paramsRaw, ',');
+        List<String> jParams = new ArrayList<>();
+
+        for (String part : parts) {
+            String p = part.trim();
+            if (p.isEmpty()) continue;
+            if (p.contains("=")) {
+                p = p.substring(0, p.indexOf('=')).trim();
+            }
+            boolean isVararg = p.startsWith("vararg ");
+            p = p.replaceFirst("^(?:vararg|val|var)\\s+", "").trim();
+            int colon = p.indexOf(':');
+            if (colon > 0) {
+                String name = p.substring(0, colon).trim();
+                String ktType = p.substring(colon + 1).trim();
+                String jType = mapKotlinTypeToJava(ktType, false);
+                jParams.add(jType + (isVararg ? "... " : " ") + name);
+            } else {
+                jParams.add(p);
+            }
+        }
+        return joinList(jParams, ", ");
+    }
+
+    private static String mapKotlinTypeToJava(String ktType, boolean boxed) {
+        if (ktType == null || ktType.isEmpty()) return "void";
+        String t = ktType.trim();
         boolean nullable = t.endsWith("?");
         if (nullable) {
             t = t.substring(0, t.length() - 1).trim();
         }
+
         switch (t) {
-            case "Unit": return "void";
-            case "Int": return nullable ? "Integer" : "int";
-            case "Long": return nullable ? "Long" : "long";
-            case "Float": return nullable ? "Float" : "float";
-            case "Double": return nullable ? "Double" : "double";
-            case "Boolean": return nullable ? "Boolean" : "boolean";
-            case "Char": return nullable ? "Character" : "char";
-            case "Byte": return nullable ? "Byte" : "byte";
-            case "Short": return nullable ? "Short" : "short";
-            case "Any": return "Object";
             case "IntArray": return "int[]";
             case "LongArray": return "long[]";
+            case "ByteArray": return "byte[]";
+            case "ShortArray": return "short[]";
             case "FloatArray": return "float[]";
             case "DoubleArray": return "double[]";
             case "BooleanArray": return "boolean[]";
-            case "ByteArray": return "byte[]";
-            default:
-                if (t.startsWith("Array<") && t.endsWith(">")) {
-                    String inner = t.substring(6, t.length() - 1);
-                    return mapKotlinTypeToJava(inner) + "[]";
-                }
-                return t.replace("MutableList<", "List<")
-                        .replace("MutableMap<", "Map<")
-                        .replace("MutableSet<", "Set<")
-                        .replace("<Int>", "<Integer>")
-                        .replace("<Int,", "<Integer,")
-                        .replace(", Int>", ", Integer>");
+            case "CharArray": return "char[]";
         }
-    }
 
-    private static String inferJavaTypeFromExpr(String expr) {
-        if (expr == null) return "Object";
-        String e = expr.trim();
-        if (e.startsWith("__STR_") || e.startsWith("\"")) return "String";
-        if (e.equals("true") || e.equals("false") || e.contains("==") || e.contains("!=")) return "boolean";
-        if (e.matches("-?\\d+[lL]")) return "long";
-        if (e.matches("-?\\d+\\.\\d+[fF]")) return "float";
-        if (e.matches("-?\\d+\\.\\d+")) return "double";
-        if (e.matches("-?\\d+")) return "int";
-        if (e.contains("findViewById<")) {
-            Matcher m = Pattern.compile("findViewById<([^>]+)>").matcher(e);
-            if (m.find()) return m.group(1);
+        if (t.startsWith("Array<") && t.endsWith(">")) {
+            String inner = t.substring(6, t.length() - 1).trim();
+            return mapKotlinTypeToJava(inner, true) + "[]";
         }
-        Matcher ctorM = Pattern.compile("^([A-Z][A-Za-z0-9_<>]*)\\s*\\(").matcher(e);
-        if (ctorM.find()) return ctorM.group(1);
-        return "var";
-    }
 
-    private static boolean isPrimitiveJavaType(String t) {
-        return "int".equals(t) || "long".equals(t) || "float".equals(t) || "double".equals(t)
-                || "boolean".equals(t) || "byte".equals(t) || "short".equals(t) || "char".equals(t);
-    }
+        if (t.contains("<") && t.endsWith(">")) {
+            int lt = t.indexOf('<');
+            String outer = t.substring(0, lt).trim();
+            String inner = t.substring(lt + 1, t.length() - 1).trim();
+            if ("MutableList".equals(outer)) outer = "List";
+            else if ("MutableMap".equals(outer)) outer = "Map";
+            else if ("MutableSet".equals(outer)) outer = "Set";
 
-    private static String defaultPrimitiveValue(String t) {
-        if ("boolean".equals(t)) return "false";
-        if ("long".equals(t)) return "0L";
-        if ("float".equals(t)) return "0f";
-        if ("double".equals(t)) return "0.0";
-        if ("char".equals(t)) return "'\\u0000'";
-        return "0";
-    }
-
-    private static String maskStringLiterals(String code, Map<String, String> map) {
-        Matcher m = Pattern.compile("\"(?:\\\\.|[^\"\\\\])*\"").matcher(code);
-        StringBuffer sb = new StringBuffer();
-        int idx = 0;
-        while (m.find()) {
-            String key = "__STR_LITERAL_" + (idx++) + "__";
-            map.put(key, m.group());
-            m.appendReplacement(sb, key);
+            List<String> args = splitTopLevel(inner, ',');
+            List<String> mappedArgs = new ArrayList<>();
+            for (String a : args) {
+                String arg = a.trim();
+                if (arg.equals("*")) mappedArgs.add("?");
+                else if (arg.startsWith("out ")) mappedArgs.add("? extends " + mapKotlinTypeToJava(arg.substring(4).trim(), true));
+                else if (arg.startsWith("in ")) mappedArgs.add("? super " + mapKotlinTypeToJava(arg.substring(3).trim(), true));
+                else mappedArgs.add(mapKotlinTypeToJava(arg, true));
+            }
+            return outer + "<" + joinList(mappedArgs, ", ") + ">";
         }
-        m.appendTail(sb);
-        return sb.toString();
+
+        if (boxed || nullable) {
+            if ("Int".equals(t) && !boxed) return "Integer";
+            return KT_TO_JAVA_BOXED.getOrDefault(t, KT_TO_JAVA_PRIMITIVES.getOrDefault(t, t));
+        }
+        return KT_TO_JAVA_PRIMITIVES.getOrDefault(t, t);
     }
 
-    private static String convertKotlinStringTemplatesAndMask(String code, Map<String, String> map) {
-        Matcher m = Pattern.compile("\"(?:\\\\.|[^\"\\\\])*\"").matcher(code);
-        StringBuffer sb = new StringBuffer();
-        int idx = 0;
-        while (m.find()) {
-            String rawStr = m.group();
-            if (rawStr.contains("$")) {
-                // Convert "Hello $name, count=${items.size}" -> "Hello " + name + ", count=" + items.size
-                String inner = rawStr.substring(1, rawStr.length() - 1);
-                inner = inner.replaceAll("\\$\\{([^}]+)\\}", "\" + ($1) + \"");
-                inner = inner.replaceAll("\\$([A-Za-z_][A-Za-z0-9_]*)", "\" + $1 + \"");
-                String assembled = "\"" + inner + "\"";
-                assembled = assembled.replace("\"\" + ", "").replace(" + \"\"", "");
-                m.appendReplacement(sb, Matcher.quoteReplacement(assembled));
-            } else {
-                String key = "__STR_LITERAL_" + (idx++) + "__";
-                map.put(key, rawStr);
-                m.appendReplacement(sb, key);
+    private static String inferJavaTypeFromExpression(String expr, boolean disallowVar) {
+        if (expr == null || expr.isEmpty()) return "Object";
+        if (expr.startsWith("new int[")) return "int[]";
+        if (expr.startsWith("new long[")) return "long[]";
+        if (expr.startsWith("new float[")) return "float[]";
+        if (expr.startsWith("new double[")) return "double[]";
+        if (expr.startsWith("new boolean[")) return "boolean[]";
+        if (expr.startsWith("new ArrayList")) return "List<Object>";
+        if (expr.startsWith("new HashMap")) return "Map<Object, Object>";
+        if (expr.startsWith("new ")) {
+            Matcher m = Pattern.compile("^new\\s+([A-Za-z0-9_<>\\[\\]]+)").matcher(expr);
+            if (m.find()) {
+                String t = m.group(1);
+                return t.endsWith("<>") ? t.substring(0, t.length() - 2) : t;
             }
         }
-        m.appendTail(sb);
-        return sb.toString();
+        if (expr.startsWith("\"") || expr.startsWith("__STR_TOKEN_") || expr.startsWith("getMessage(")) return "String";
+        if ("true".equals(expr) || "false".equals(expr) || expr.contains("==") || expr.contains("!=")) return "boolean";
+        if (expr.matches("^-?\\d+L$")) return "long";
+        if (expr.matches("^-?\\d+\\.\\d+[fF]$")) return "float";
+        if (expr.matches("^-?\\d+\\.\\d+$")) return "double";
+        if (expr.matches("^-?\\d+$")) return "int";
+        if (expr.contains("__STR_TOKEN_")) return "String";
+        return disallowVar ? "Object" : "var";
     }
 
-    private static String unmaskStringLiterals(String code, Map<String, String> map) {
-        String res = code;
-        for (Map.Entry<String, String> entry : map.entrySet()) {
-            res = res.replace(entry.getKey(), entry.getValue());
-        }
-        return res;
-    }
-
-    private static String ensureJavaSemicolonsInBlock(String block) {
-        String[] lines = block.split("\n", -1);
-        List<String> out = new ArrayList<>();
-        for (String line : lines) {
-            String t = line.trim();
-            if (shouldAddSemicolonInJava(t)) {
-                out.add(getLeadingWhitespace(line) + ensureTrailingSemicolon(t));
-            } else {
-                out.add(line);
-            }
-        }
-        return joinList(out, "\n");
-    }
-
-    private static boolean shouldAddSemicolonInJava(String trimmed) {
-        if (trimmed.isEmpty()) return false;
-        if (trimmed.endsWith(";") || trimmed.endsWith("{") || trimmed.endsWith("}") || trimmed.endsWith(":")) return false;
-        if (trimmed.startsWith("//") || trimmed.startsWith("/*") || trimmed.startsWith("*") || trimmed.startsWith("@")) return false;
-        if (trimmed.startsWith("if ") || trimmed.startsWith("if(") || trimmed.startsWith("else")
-                || trimmed.startsWith("for ") || trimmed.startsWith("for(")
-                || trimmed.startsWith("while ") || trimmed.startsWith("while(")
-                || trimmed.startsWith("switch ") || trimmed.startsWith("switch(")
-                || trimmed.startsWith("try") || trimmed.startsWith("catch")) return false;
-        return true;
+    // =========================================================================================
+    // SHARED HELPERS & INDENTATION FORMATTER
+    // =========================================================================================
+    private static boolean isControlKeyword(String word) {
+        if (word == null) return false;
+        String w = word.trim();
+        return "if".equals(w) || "else".equals(w) || "for".equals(w) || "while".equals(w)
+                || "switch".equals(w) || "when".equals(w) || "try".equals(w) || "catch".equals(w)
+                || "return".equals(w) || "throw".equals(w) || "new".equals(w);
     }
 
     private static String stripTrailingSemicolon(String s) {
         String t = s.trim();
-        if (t.endsWith(";")) {
-            return t.substring(0, t.length() - 1).trim();
+        while (t.endsWith(";")) {
+            t = t.substring(0, t.length() - 1).trim();
         }
         return t;
     }
 
-    private static String ensureTrailingSemicolon(String s) {
+    private static String ensureSemicolon(String s) {
         String t = s.trim();
-        if (!t.endsWith(";")) {
-            return t + ";";
+        if (t.isEmpty() || t.endsWith(";") || t.endsWith("{") || t.endsWith("}") || t.endsWith(":")) {
+            return t;
         }
-        return t;
+        return t + ";";
     }
 
-    private static String getLeadingWhitespace(String line) {
-        int i = 0;
-        while (i < line.length() && (line.charAt(i) == ' ' || line.charAt(i) == '\t')) {
-            i++;
-        }
-        return line.substring(0, i);
-    }
-
-    private static int findInlineCommentIndex(String line) {
-        boolean inQuotes = false;
-        for (int i = 0; i < line.length() - 1; i++) {
-            char c = line.charAt(i);
-            if (c == '"' && (i == 0 || line.charAt(i - 1) != '\\')) {
-                inQuotes = !inQuotes;
-            }
-            if (!inQuotes && c == '/' && line.charAt(i + 1) == '/') {
-                return i;
-            }
-        }
-        return -1;
-    }
-
-    private static String[] splitTopLevelCommas(String input) {
-        List<String> list = new ArrayList<>();
+    private static List<String> splitTopLevel(String input, char delimiter) {
+        List<String> result = new ArrayList<>();
+        StringBuilder current = new StringBuilder();
         int depth = 0;
-        int start = 0;
         for (int i = 0; i < input.length(); i++) {
             char c = input.charAt(i);
-            if (c == '<' || c == '(') depth++;
-            else if (c == '>' || c == ')') depth--;
-            else if (c == ',' && depth == 0) {
-                list.add(input.substring(start, i));
-                start = i + 1;
+            if (c == '<' || c == '(' || c == '[' || c == '{') depth++;
+            else if (c == '>' || c == ')' || c == ']' || c == '}') depth--;
+            if (c == delimiter && depth == 0) {
+                result.add(current.toString());
+                current.setLength(0);
+            } else {
+                current.append(c);
             }
         }
-        list.add(input.substring(start));
-        return list.toArray(new String[0]);
+        if (current.length() > 0) {
+            result.add(current.toString());
+        }
+        return result;
     }
 
-    private static String joinList(List<String> items, String sep) {
+    private static String joinList(List<String> list, String sep) {
         StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < items.size(); i++) {
+        for (int i = 0; i < list.size(); i++) {
             if (i > 0) sb.append(sep);
-            sb.append(items.get(i));
+            sb.append(list.get(i));
         }
         return sb.toString();
     }
 
-    public static String getSampleJavaCode() {
-        return "package com.android.modding.tools.sample;\n\n" +
-               "import android.os.Bundle;\n" +
-               "import android.view.View;\n" +
-               "import android.widget.Button;\n" +
-               "import android.widget.TextView;\n" +
-               "import android.widget.Toast;\n" +
-               "import androidx.appcompat.app.AppCompatActivity;\n\n" +
-               "public class MyActivity extends AppCompatActivity {\n\n" +
-               "    public static final String EXTRA_USER = \"extra_user_name\";\n" +
-               "    private TextView tvStatus;\n" +
-               "    private int clickCount = 0;\n\n" +
-               "    @Override\n" +
-               "    protected void onCreate(Bundle savedInstanceState) {\n" +
-               "        super.onCreate(savedInstanceState);\n" +
-               "        setContentView(R.layout.activity_main);\n\n" +
-               "        tvStatus = (TextView) findViewById(R.id.tv_status);\n" +
-               "        Button btnAction = (Button) findViewById(R.id.btn_action);\n\n" +
-               "        btnAction.setOnClickListener(v -> {\n" +
-               "            clickCount++;\n" +
-               "            updateGreeting(\"Morsalin Developer\", clickCount);\n" +
-               "        });\n" +
-               "    }\n\n" +
-               "    private void updateGreeting(String userName, int count) {\n" +
-               "        for (int i = 0; i < count; i++) {\n" +
-               "            System.out.println(\"Processing step: \" + i);\n" +
-               "        }\n" +
-               "        String label = count > 3 ? \"Power User\" : \"Starter\";\n" +
-               "        tvStatus.setVisibility(View.VISIBLE);\n" +
-               "        Toast.makeText(MyActivity.this, userName + \" - \" + label, Toast.LENGTH_SHORT).show();\n" +
-               "    }\n" +
-               "}";
-    }
+    private static String formatIndentation(String rawCode) {
+        String[] lines = rawCode.split("\n", -1);
+        StringBuilder out = new StringBuilder();
+        int indent = 0;
+        int blankStreak = 0;
 
-    public static String getSampleKotlinCode() {
-        return "package com.android.modding.tools.sample\n\n" +
-               "import android.os.Bundle\n" +
-               "import android.view.View\n" +
-               "import android.widget.Button\n" +
-               "import android.widget.TextView\n" +
-               "import android.widget.Toast\n" +
-               "import androidx.appcompat.app.AppCompatActivity\n\n" +
-               "class MainActivity : AppCompatActivity() {\n\n" +
-               "    private var tvStatus: TextView? = null\n" +
-               "    private var clickCount: Int = 0\n\n" +
-               "    override fun onCreate(savedInstanceState: Bundle?) {\n" +
-               "        super.onCreate(savedInstanceState)\n" +
-               "        setContentView(R.layout.activity_main)\n\n" +
-               "        tvStatus = findViewById<TextView>(R.id.tv_status)\n" +
-               "        val btnAction: Button = findViewById<Button>(R.id.btn_action)\n\n" +
-               "        btnAction.setOnClickListener { v ->\n" +
-               "            clickCount++\n" +
-               "            updateGreeting(\"Morsalin Developer\", clickCount)\n" +
-               "        }\n" +
-               "    }\n\n" +
-               "    private fun updateGreeting(userName: String, count: Int) {\n" +
-               "        for (i in 0 until count) {\n" +
-               "            println(\"Processing step: $i\")\n" +
-               "        }\n" +
-               "        val label: String = if (count > 3) \"Power User\" else \"Starter\"\n" +
-               "        tvStatus?.visibility = View.VISIBLE\n" +
-               "        Toast.makeText(this@MainActivity, \"$userName - $label\", Toast.LENGTH_SHORT).show()\n" +
-               "    }\n\n" +
-               "    companion object {\n" +
-               "        const val EXTRA_USER: String = \"extra_user_name\"\n" +
-               "    }\n" +
-               "}";
+        for (String line : lines) {
+            String trimmed = line.trim();
+            if (trimmed.isEmpty()) {
+                blankStreak++;
+                if (blankStreak <= 1) {
+                    out.append("\n");
+                }
+                continue;
+            }
+            blankStreak = 0;
+
+            if (trimmed.startsWith("}")) {
+                indent = Math.max(0, indent - 1);
+            }
+
+            for (int i = 0; i < indent; i++) {
+                out.append("    ");
+            }
+            out.append(trimmed).append("\n");
+
+            int net = countNetChars(trimmed, '{', '}');
+            if (trimmed.startsWith("}")) {
+                if (trimmed.endsWith("{")) {
+                    indent++;
+                }
+            } else if (net > 0) {
+                indent += net;
+            } else if (net < 0) {
+                indent = Math.max(0, indent + net);
+            }
+        }
+        return out.toString().trim() + "\n";
     }
 }

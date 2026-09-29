@@ -56,6 +56,7 @@ public class LayoutXmlEditorActivity extends AppCompatActivity {
     private Button btnToggleWidth, btnToggleHeight;
     private SeekBar seekPadding, seekTextSize;
     private TextView tvPaddingLabel, tvTextSizeLabel;
+    private TextView tvLayoutTextColorHex, tvLayoutBgColorHex;
     private EditText etGeneratedXml;
 
     private HistoryManager historyManager;
@@ -105,6 +106,8 @@ public class LayoutXmlEditorActivity extends AppCompatActivity {
 
         tvPaddingLabel = findViewById(R.id.tv_padding_label);
         tvTextSizeLabel = findViewById(R.id.tv_text_size_label);
+        tvLayoutTextColorHex = findViewById(R.id.tv_layout_text_color_hex);
+        tvLayoutBgColorHex = findViewById(R.id.tv_layout_bg_color_hex);
         etGeneratedXml = findViewById(R.id.et_generated_xml);
 
         // Enable smooth scrolling inside the code box
@@ -229,6 +232,16 @@ public class LayoutXmlEditorActivity extends AppCompatActivity {
     }
 
     private void updatePreviewAndXml() {
+        if (tvLayoutTextColorHex != null) {
+            tvLayoutTextColorHex.setBackgroundResource(R.drawable.morsalin_code_bg);
+            tvLayoutTextColorHex.setText(textColor != null ? textColor : "#FFFFFF");
+            tvLayoutTextColorHex.setTextColor(getColor(R.color.morsalin_cyan));
+        }
+        if (tvLayoutBgColorHex != null) {
+            tvLayoutBgColorHex.setBackgroundResource(R.drawable.morsalin_code_bg);
+            tvLayoutBgColorHex.setText(backgroundColor != null ? backgroundColor : "#142A22");
+            tvLayoutBgColorHex.setTextColor(getColor(R.color.morsalin_cyan));
+        }
         containerPreview.removeAllViews();
         int padPx = (int) LiveDrawableRenderer.dpToPx(this, paddingDp);
         int parsedTextColor = LiveDrawableRenderer.parseColorSafe(textColor, Color.WHITE);

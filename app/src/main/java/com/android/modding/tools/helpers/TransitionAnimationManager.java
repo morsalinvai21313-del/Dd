@@ -123,6 +123,86 @@ public class TransitionAnimationManager {
                 R.anim.anim_cinema_enter, R.anim.anim_cinema_exit,
                 R.anim.anim_cinema_back_enter, R.anim.anim_cinema_back_exit
         ));
+
+        ANIM_LIST.add(new AnimItem(
+                "anim_vortex_spin",
+                "11. Cyber Vortex Spin",
+                "Dynamic spiral rotation with neon scale zoom",
+                R.anim.anim_vortex_enter, R.anim.anim_vortex_exit,
+                R.anim.anim_vortex_back_enter, R.anim.anim_vortex_back_exit
+        ));
+
+        ANIM_LIST.add(new AnimItem(
+                "anim_warp_drive",
+                "12. Quantum Hyper Warp",
+                "High-speed hyperspace zoom-through portal effect",
+                R.anim.anim_warp_enter, R.anim.anim_warp_exit,
+                R.anim.anim_warp_back_enter, R.anim.anim_warp_back_exit
+        ));
+
+        ANIM_LIST.add(new AnimItem(
+                "anim_vflip_card",
+                "13. 3D Vertical Flip",
+                "Vertical tumbling card rotation around horizontal axis",
+                R.anim.anim_vflip_enter, R.anim.anim_vflip_exit,
+                R.anim.anim_vflip_back_enter, R.anim.anim_vflip_back_exit
+        ));
+
+        ANIM_LIST.add(new AnimItem(
+                "anim_pendulum_swing",
+                "14. Pendulum Arc Swing",
+                "Top-pivoted gravity swing with smooth overshoot",
+                R.anim.anim_pendulum_enter, R.anim.anim_pendulum_exit,
+                R.anim.anim_pendulum_back_enter, R.anim.anim_pendulum_back_exit
+        ));
+
+        ANIM_LIST.add(new AnimItem(
+                "anim_origami_unfold",
+                "15. Origami Unfold",
+                "Crisp edge-hinged paper unfold with alpha reveal",
+                R.anim.anim_origami_enter, R.anim.anim_origami_exit,
+                R.anim.anim_origami_back_enter, R.anim.anim_origami_back_exit
+        ));
+
+        ANIM_LIST.add(new AnimItem(
+                "anim_gravity_drop",
+                "16. Gravity Bounce Drop",
+                "Sky-drop entrance with playful physics bounce",
+                R.anim.anim_gravity_enter, R.anim.anim_gravity_exit,
+                R.anim.anim_gravity_back_enter, R.anim.anim_gravity_back_exit
+        ));
+
+        ANIM_LIST.add(new AnimItem(
+                "anim_hologram_beam",
+                "17. Hologram Laser Beam",
+                "Sci-fi horizontal beam projection & vertical expand",
+                R.anim.anim_hologram_enter, R.anim.anim_hologram_exit,
+                R.anim.anim_hologram_back_enter, R.anim.anim_hologram_back_exit
+        ));
+
+        ANIM_LIST.add(new AnimItem(
+                "anim_boomerang_swoop",
+                "18. Boomerang Arc Swoop",
+                "Curved diagonal swoop with tilted momentum",
+                R.anim.anim_boomerang_enter, R.anim.anim_boomerang_exit,
+                R.anim.anim_boomerang_back_enter, R.anim.anim_boomerang_back_exit
+        ));
+
+        ANIM_LIST.add(new AnimItem(
+                "anim_velvet_dissolve",
+                "19. Velvet Silk Dissolve",
+                "Ultra-smooth luxury micro-scale cross dissolve",
+                R.anim.anim_velvet_enter, R.anim.anim_velvet_exit,
+                R.anim.anim_velvet_back_enter, R.anim.anim_velvet_back_exit
+        ));
+
+        ANIM_LIST.add(new AnimItem(
+                "anim_rocket_boost",
+                "20. Rocket Boost Launch",
+                "High-velocity vertical propulsion with stretch curve",
+                R.anim.anim_rocket_enter, R.anim.anim_rocket_exit,
+                R.anim.anim_rocket_back_enter, R.anim.anim_rocket_back_exit
+        ));
     }
 
     public static List<AnimItem> getAnimations() {
