@@ -1622,6 +1622,7 @@ public class JavaKotlinConverterEngine {
         res = res.replaceAll("\\s+>>\\s+", " shr ");
 
         // 9. Property access for Map.Entry & standard getters + known class properties (Requirements N & O)
+        res = res.replaceAll("\\.length\\b(?!\\s*\\()", ".size");
         res = res.replaceAll("\\.length\\(\\)", ".length");
         res = res.replaceAll("\\.size\\(\\)", ".size");
         res = res.replaceAll("\\.getKey\\(\\s*\\)", ".key");
@@ -2030,11 +2031,12 @@ public class JavaKotlinConverterEngine {
                 }
 
                 String jVis = ("private".equals(vis) || "protected".equals(vis)) ? vis : "public";
+                String staticNested = (currentBraceDepth >= 1 && !"inner".equals(mod) && "class".equals(kind)) ? "static " : "";
                 String jMod = "abstract".equals(mod) ? "abstract " : ("object".equals(kind) ? "final " : "");
                 String jKind = "enum".equals(mod) ? "enum" : ("interface".equals(kind) ? "interface" : "class");
 
                 StringBuilder header = new StringBuilder();
-                header.append(jVis).append(" ").append(jMod).append(jKind).append(" ").append(name);
+                header.append(jVis).append(" ").append(staticNested).append(jMod).append(jKind).append(" ").append(name);
 
                 String superCtorArgs = null;
                 if (parentsRaw != null && !parentsRaw.trim().isEmpty()) {
@@ -2615,6 +2617,9 @@ public class JavaKotlinConverterEngine {
         if (expr.matches("^-?\\d+\\.\\d+$")) return "double";
         if (expr.matches("^-?\\d+$")) return "int";
         if (expr.contains("__STR_TOKEN_")) return "String";
+        if (expr.matches("^[A-Za-z0-9_.()\\s+\\-*/%]+$") && (expr.contains("/") || expr.contains("*") || expr.contains("-") || expr.contains("%") || expr.contains("+"))) {
+            return "int";
+        }
         return disallowVar ? "Object" : "var";
     }
 

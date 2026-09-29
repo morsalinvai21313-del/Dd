@@ -172,6 +172,7 @@ public class JavaKotlinConverterEngineTest {
         // Rule F: Array parser
         assertFalse("Never output new int[]", kt.contains("new int["));
         assertTrue("Uses intArrayOf", kt.contains("intArrayOf("));
+        assertTrue("Array length becomes .size in Kotlin", kt.contains("numbers.size"));
 
         // Rule G: Nullability analyzer
         assertTrue("getMessage parameter is nullable String?", kt.contains("private fun getMessage(name: String?): String"));
@@ -212,5 +213,10 @@ public class JavaKotlinConverterEngineTest {
         assertTrue("Java output should use e.getMessage()", javaOut.contains("e.getMessage()"));
         assertTrue("Java output should use user.getName()", javaOut.contains("user.getName()"));
         assertTrue("Java output should use user.getAge()", javaOut.contains("user.getAge()"));
+        assertTrue("Java output should infer String for languages.get(i)", javaOut.contains("String item = languages.get(i)"));
+        assertTrue("Java output should infer Map.Entry<String, Integer>", javaOut.contains("Map.Entry<String, Integer> entry : scores.entrySet()"));
+        assertTrue("Java output should infer int for numbers array loop", javaOut.contains("for (int number : numbers)"));
+        assertTrue("Java output should restore numbers.length", javaOut.contains("numbers.length"));
+        assertTrue("Java output should generate public static class User", javaOut.contains("public static class User"));
     }
 }

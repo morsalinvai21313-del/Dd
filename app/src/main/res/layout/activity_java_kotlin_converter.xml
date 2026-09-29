@@ -3,34 +3,39 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/morsalin_bg"
+    android:fitsSystemWindows="true"
     android:orientation="vertical"
-    android:padding="10dp">
+    android:paddingHorizontal="10dp"
+    android:paddingTop="8dp"
+    android:paddingBottom="10dp">
 
-    <!-- 1. TOP HEADER BAR (Clean 3-column layout so title never wraps/breaks) -->
+    <!-- 1. TOP HEADER BAR (Protected from status bar overlap via fitsSystemWindows) -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="40dp"
+        android:layout_marginBottom="6dp"
         android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingBottom="6dp">
+        android:orientation="horizontal">
 
         <Button
             android:id="@+id/btn_converter_back"
-            android:layout_width="wrap_content"
+            android:layout_width="82dp"
             android:layout_height="36dp"
             android:background="@drawable/morsalin_button_bg"
             android:drawableStart="@drawable/ic_arrow_back"
             android:drawablePadding="4dp"
             android:ellipsize="end"
+            android:gravity="center"
             android:includeFontPadding="false"
             android:minWidth="0dp"
             android:minHeight="0dp"
             android:paddingHorizontal="10dp"
+            android:paddingVertical="0dp"
             android:singleLine="true"
             android:text="Back"
             android:textAllCaps="false"
             android:textColor="@color/white"
-            android:textSize="12sp"
+            android:textSize="11.5sp"
             android:textStyle="bold" />
 
         <LinearLayout
@@ -58,21 +63,23 @@
                 android:ellipsize="end"
                 android:gravity="center"
                 android:singleLine="true"
-                android:text="Structure-Aware AST Code Conversion"
+                android:text="AST Parser • Type &amp; Nullability Verifier"
                 android:textColor="@color/morsalin_text_muted"
-                android:textSize="10sp" />
+                android:textSize="9.5sp" />
         </LinearLayout>
 
         <Button
             android:id="@+id/btn_converter_history_top"
-            android:layout_width="wrap_content"
+            android:layout_width="82dp"
             android:layout_height="36dp"
             android:background="@drawable/morsalin_button_bg"
             android:ellipsize="end"
+            android:gravity="center"
             android:includeFontPadding="false"
             android:minWidth="0dp"
             android:minHeight="0dp"
-            android:paddingHorizontal="10dp"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="0dp"
             android:singleLine="true"
             android:text="🕘 History"
             android:textAllCaps="false"
@@ -81,153 +88,165 @@
             android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- 2. INPUT MODE SELECTOR + CENTRAL SWAP BUTTON -->
+    <!-- 2. UNIFIED DIRECTION + ENGINE MODE CARD (Symmetrical Grid) -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="40dp"
+        android:layout_height="wrap_content"
         android:layout_marginBottom="6dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
+        android:background="@drawable/morsalin_code_bg"
+        android:orientation="vertical"
+        android:padding="6dp">
 
-        <Button
-            android:id="@+id/btn_mode_java_to_kotlin"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:background="@drawable/morsalin_button_bg"
-            android:ellipsize="end"
-            android:includeFontPadding="false"
-            android:minWidth="0dp"
-            android:minHeight="0dp"
-            android:singleLine="true"
-            android:text="✓ Java → Kotlin"
-            android:textAllCaps="false"
-            android:textColor="@color/morsalin_cyan"
-            android:textSize="12sp"
-            android:textStyle="bold" />
+        <!-- Row 1: Language Direction + Center Swap Button -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="36dp"
+            android:layout_marginBottom="5dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-        <Button
-            android:id="@+id/btn_swap_direction"
-            android:layout_width="44dp"
-            android:layout_height="match_parent"
-            android:layout_marginHorizontal="6dp"
-            android:background="@drawable/morsalin_button_bg"
-            android:includeFontPadding="false"
-            android:minWidth="0dp"
-            android:minHeight="0dp"
-            android:singleLine="true"
-            android:text="⇄"
-            android:textAllCaps="false"
-            android:textColor="@color/morsalin_magenta"
-            android:textSize="16sp"
-            android:textStyle="bold" />
+            <Button
+                android:id="@+id/btn_mode_java_to_kotlin"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@drawable/morsalin_button_bg"
+                android:ellipsize="end"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:paddingHorizontal="6dp"
+                android:paddingVertical="0dp"
+                android:singleLine="true"
+                android:text="✓ Java → Kotlin"
+                android:textAllCaps="false"
+                android:textColor="@color/morsalin_green"
+                android:textSize="11.5sp"
+                android:textStyle="bold" />
 
-        <Button
-            android:id="@+id/btn_mode_kotlin_to_java"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:background="@drawable/morsalin_button_bg"
-            android:ellipsize="end"
-            android:includeFontPadding="false"
-            android:minWidth="0dp"
-            android:minHeight="0dp"
-            android:singleLine="true"
-            android:text="Kotlin → Java"
-            android:textAllCaps="false"
-            android:textColor="@color/white"
-            android:textSize="12sp"
-            android:textStyle="bold" />
-    </LinearLayout>
+            <Button
+                android:id="@+id/btn_swap_direction"
+                android:layout_width="68dp"
+                android:layout_height="match_parent"
+                android:layout_marginHorizontal="5dp"
+                android:background="@drawable/morsalin_button_bg"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:padding="0dp"
+                android:singleLine="true"
+                android:text="⇄ Swap"
+                android:textAllCaps="false"
+                android:textColor="@color/morsalin_cyan"
+                android:textSize="11sp"
+                android:textStyle="bold" />
 
-    <!-- 3. QUALITY MODE BAR (FAST / BALANCED / STRICT) + SAMPLE CODE BUTTON -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="34dp"
-        android:layout_marginBottom="6dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
+            <Button
+                android:id="@+id/btn_mode_kotlin_to_java"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@drawable/morsalin_button_bg"
+                android:ellipsize="end"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:paddingHorizontal="6dp"
+                android:paddingVertical="0dp"
+                android:singleLine="true"
+                android:text="Kotlin → Java"
+                android:textAllCaps="false"
+                android:textColor="@color/white"
+                android:textSize="11.5sp"
+                android:textStyle="bold" />
+        </LinearLayout>
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="6dp"
-            android:singleLine="true"
-            android:text="Engine:"
-            android:textColor="@color/morsalin_text_muted"
-            android:textSize="11sp"
-            android:textStyle="bold" />
+        <!-- Row 2: 4 Equal-Width Columns (FAST | BALANCED | STRICT | Sample) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="32dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-        <Button
-            android:id="@+id/btn_quality_fast"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_marginEnd="3dp"
-            android:layout_weight="1"
-            android:background="@drawable/morsalin_button_bg"
-            android:includeFontPadding="false"
-            android:minWidth="0dp"
-            android:minHeight="0dp"
-            android:padding="0dp"
-            android:singleLine="true"
-            android:text="FAST"
-            android:textAllCaps="false"
-            android:textColor="@color/white"
-            android:textSize="10sp"
-            android:textStyle="bold" />
+            <Button
+                android:id="@+id/btn_quality_fast"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginEnd="3dp"
+                android:layout_weight="1"
+                android:background="@drawable/morsalin_button_bg"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:padding="0dp"
+                android:singleLine="true"
+                android:text="FAST"
+                android:textAllCaps="false"
+                android:textColor="@color/white"
+                android:textSize="10sp"
+                android:textStyle="bold" />
 
-        <Button
-            android:id="@+id/btn_quality_balanced"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_marginHorizontal="3dp"
-            android:layout_weight="1.2"
-            android:background="@drawable/morsalin_preview_frame"
-            android:includeFontPadding="false"
-            android:minWidth="0dp"
-            android:minHeight="0dp"
-            android:padding="0dp"
-            android:singleLine="true"
-            android:text="✓ BALANCED"
-            android:textAllCaps="false"
-            android:textColor="@color/morsalin_cyan"
-            android:textSize="10sp"
-            android:textStyle="bold" />
+            <Button
+                android:id="@+id/btn_quality_balanced"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginHorizontal="3dp"
+                android:layout_weight="1"
+                android:background="@drawable/morsalin_button_bg"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:padding="0dp"
+                android:singleLine="true"
+                android:text="✓ BALANCED"
+                android:textAllCaps="false"
+                android:textColor="@color/morsalin_cyan"
+                android:textSize="10sp"
+                android:textStyle="bold" />
 
-        <Button
-            android:id="@+id/btn_quality_strict"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_marginHorizontal="3dp"
-            android:layout_weight="1"
-            android:background="@drawable/morsalin_button_bg"
-            android:includeFontPadding="false"
-            android:minWidth="0dp"
-            android:minHeight="0dp"
-            android:padding="0dp"
-            android:singleLine="true"
-            android:text="STRICT"
-            android:textAllCaps="false"
-            android:textColor="@color/white"
-            android:textSize="10sp"
-            android:textStyle="bold" />
+            <Button
+                android:id="@+id/btn_quality_strict"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginHorizontal="3dp"
+                android:layout_weight="1"
+                android:background="@drawable/morsalin_button_bg"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:padding="0dp"
+                android:singleLine="true"
+                android:text="STRICT"
+                android:textAllCaps="false"
+                android:textColor="@color/white"
+                android:textSize="10sp"
+                android:textStyle="bold" />
 
-        <Button
-            android:id="@+id/btn_converter_sample"
-            android:layout_width="wrap_content"
-            android:layout_height="match_parent"
-            android:layout_marginStart="4dp"
-            android:background="@drawable/morsalin_button_bg"
-            android:includeFontPadding="false"
-            android:minWidth="0dp"
-            android:minHeight="0dp"
-            android:paddingHorizontal="10dp"
-            android:singleLine="true"
-            android:text="⚡ Sample"
-            android:textAllCaps="false"
-            android:textColor="@color/morsalin_green"
-            android:textSize="11sp"
-            android:textStyle="bold" />
+            <Button
+                android:id="@+id/btn_converter_sample"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="3dp"
+                android:layout_weight="1"
+                android:background="@drawable/morsalin_button_bg"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:padding="0dp"
+                android:singleLine="true"
+                android:text="⚡ Sample"
+                android:textAllCaps="false"
+                android:textColor="@color/morsalin_green"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+        </LinearLayout>
     </LinearLayout>
 
     <!-- MAIN CONTENT FRAME -->
@@ -237,7 +256,7 @@
         android:layout_weight="1">
 
         <!-- ========================================================= -->
-        <!-- PANEL A: INPUT SCREEN                                     -->
+        <!-- PANEL A: INPUT SCREEN (Compact, Organized Control Card)   -->
         <!-- ========================================================= -->
         <LinearLayout
             android:id="@+id/layout_converter_input_panel"
@@ -246,260 +265,277 @@
             android:orientation="vertical"
             android:visibility="visible">
 
-            <!-- Import File & Paste Code Row -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="38dp"
-                android:layout_marginBottom="6dp"
-                android:orientation="horizontal">
-
-                <Button
-                    android:id="@+id/btn_import_source_file"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_marginEnd="4dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/morsalin_button_bg"
-                    android:ellipsize="end"
-                    android:includeFontPadding="false"
-                    android:minWidth="0dp"
-                    android:minHeight="0dp"
-                    android:paddingHorizontal="8dp"
-                    android:singleLine="true"
-                    android:text="📁 Import File (.java / .kt)"
-                    android:textAllCaps="false"
-                    android:textColor="@color/morsalin_green"
-                    android:textSize="11sp"
-                    android:textStyle="bold" />
-
-                <Button
-                    android:id="@+id/btn_paste_source_code"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_marginStart="4dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/morsalin_button_bg"
-                    android:ellipsize="end"
-                    android:includeFontPadding="false"
-                    android:minWidth="0dp"
-                    android:minHeight="0dp"
-                    android:paddingHorizontal="8dp"
-                    android:singleLine="true"
-                    android:text="📋 Paste Code"
-                    android:textAllCaps="false"
-                    android:textColor="@color/morsalin_cyan"
-                    android:textSize="11sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
-
-            <!-- File Info, Character Count & Line Count Bar -->
+            <!-- Unified Source Actions + Editor Toolbar Card -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="6dp"
                 android:background="@drawable/morsalin_code_bg"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingHorizontal="10dp"
-                android:paddingVertical="5dp">
+                android:orientation="vertical"
+                android:padding="6dp">
 
-                <TextView
-                    android:id="@+id/tv_input_file_name"
-                    android:layout_width="0dp"
+                <!-- Row 1: Primary Source Actions (4 Equal-Width Columns: Import / Paste / Copy / Clear) -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="34dp"
+                    android:layout_marginBottom="5dp"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/btn_import_source_file"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginEnd="3dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/morsalin_button_bg"
+                        android:ellipsize="end"
+                        android:gravity="center"
+                        android:includeFontPadding="false"
+                        android:minWidth="0dp"
+                        android:minHeight="0dp"
+                        android:paddingHorizontal="4dp"
+                        android:paddingVertical="0dp"
+                        android:singleLine="true"
+                        android:text="📁 Import"
+                        android:textAllCaps="false"
+                        android:textColor="@color/morsalin_green"
+                        android:textSize="10.5sp"
+                        android:textStyle="bold" />
+
+                    <Button
+                        android:id="@+id/btn_paste_source_code"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginHorizontal="3dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/morsalin_button_bg"
+                        android:ellipsize="end"
+                        android:gravity="center"
+                        android:includeFontPadding="false"
+                        android:minWidth="0dp"
+                        android:minHeight="0dp"
+                        android:paddingHorizontal="4dp"
+                        android:paddingVertical="0dp"
+                        android:singleLine="true"
+                        android:text="📋 Paste"
+                        android:textAllCaps="false"
+                        android:textColor="@color/morsalin_cyan"
+                        android:textSize="10.5sp"
+                        android:textStyle="bold" />
+
+                    <Button
+                        android:id="@+id/btn_input_copy_all"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginHorizontal="3dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/morsalin_button_bg"
+                        android:ellipsize="end"
+                        android:gravity="center"
+                        android:includeFontPadding="false"
+                        android:minWidth="0dp"
+                        android:minHeight="0dp"
+                        android:paddingHorizontal="4dp"
+                        android:paddingVertical="0dp"
+                        android:singleLine="true"
+                        android:text="📋 Copy"
+                        android:textAllCaps="false"
+                        android:textColor="@color/white"
+                        android:textSize="10.5sp"
+                        android:textStyle="bold" />
+
+                    <Button
+                        android:id="@+id/btn_input_clear"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginStart="3dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/morsalin_button_bg"
+                        android:ellipsize="end"
+                        android:gravity="center"
+                        android:includeFontPadding="false"
+                        android:minWidth="0dp"
+                        android:minHeight="0dp"
+                        android:paddingHorizontal="4dp"
+                        android:paddingVertical="0dp"
+                        android:singleLine="true"
+                        android:text="✕ Clear"
+                        android:textAllCaps="false"
+                        android:textColor="@color/morsalin_magenta"
+                        android:textSize="10.5sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <!-- Row 2: Editor Utilities (6 Equal-Width Columns: Undo / Redo / Find / Line# / Line / All) -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="30dp"
+                    android:layout_marginBottom="4dp"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/btn_input_undo"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginEnd="2dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/morsalin_button_bg"
+                        android:ellipsize="end"
+                        android:gravity="center"
+                        android:includeFontPadding="false"
+                        android:minWidth="0dp"
+                        android:minHeight="0dp"
+                        android:padding="0dp"
+                        android:singleLine="true"
+                        android:text="↶ Undo"
+                        android:textAllCaps="false"
+                        android:textColor="@color/white"
+                        android:textSize="9.5sp" />
+
+                    <Button
+                        android:id="@+id/btn_input_redo"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginHorizontal="2dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/morsalin_button_bg"
+                        android:ellipsize="end"
+                        android:gravity="center"
+                        android:includeFontPadding="false"
+                        android:minWidth="0dp"
+                        android:minHeight="0dp"
+                        android:padding="0dp"
+                        android:singleLine="true"
+                        android:text="↷ Redo"
+                        android:textAllCaps="false"
+                        android:textColor="@color/white"
+                        android:textSize="9.5sp" />
+
+                    <Button
+                        android:id="@+id/btn_input_search_toggle"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginHorizontal="2dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/morsalin_button_bg"
+                        android:ellipsize="end"
+                        android:gravity="center"
+                        android:includeFontPadding="false"
+                        android:minWidth="0dp"
+                        android:minHeight="0dp"
+                        android:padding="0dp"
+                        android:singleLine="true"
+                        android:text="🔍 Find"
+                        android:textAllCaps="false"
+                        android:textColor="@color/morsalin_cyan"
+                        android:textSize="9.5sp" />
+
+                    <Button
+                        android:id="@+id/btn_input_jump_line"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginHorizontal="2dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/morsalin_button_bg"
+                        android:ellipsize="end"
+                        android:gravity="center"
+                        android:includeFontPadding="false"
+                        android:minWidth="0dp"
+                        android:minHeight="0dp"
+                        android:padding="0dp"
+                        android:singleLine="true"
+                        android:text="↳ Line#"
+                        android:textAllCaps="false"
+                        android:textColor="@color/morsalin_cyan"
+                        android:textSize="9.5sp" />
+
+                    <Button
+                        android:id="@+id/btn_input_copy_line"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginHorizontal="2dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/morsalin_button_bg"
+                        android:ellipsize="end"
+                        android:gravity="center"
+                        android:includeFontPadding="false"
+                        android:minWidth="0dp"
+                        android:minHeight="0dp"
+                        android:padding="0dp"
+                        android:singleLine="true"
+                        android:text="📑 Line"
+                        android:textAllCaps="false"
+                        android:textColor="@color/morsalin_green"
+                        android:textSize="9.5sp" />
+
+                    <Button
+                        android:id="@+id/btn_input_select_all"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginStart="2dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/morsalin_button_bg"
+                        android:ellipsize="end"
+                        android:gravity="center"
+                        android:includeFontPadding="false"
+                        android:minWidth="0dp"
+                        android:minHeight="0dp"
+                        android:padding="0dp"
+                        android:singleLine="true"
+                        android:text="☑ All"
+                        android:textAllCaps="false"
+                        android:textColor="@color/white"
+                        android:textSize="9.5sp" />
+                </LinearLayout>
+
+                <!-- Row 3: File Info, Character Count & Line Count Status Strip -->
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:ellipsize="end"
-                    android:singleLine="true"
-                    android:text="File: MyActivity.java"
-                    android:textColor="@color/morsalin_cyan"
-                    android:textSize="11sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/tv_input_char_count"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="10dp"
-                    android:singleLine="true"
-                    android:text="Chars: 0"
-                    android:textColor="@color/white"
-                    android:textSize="11sp" />
-
-                <TextView
-                    android:id="@+id/tv_input_line_count"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:singleLine="true"
-                    android:text="Lines: 1"
-                    android:textColor="@color/morsalin_green"
-                    android:textSize="11sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
-
-            <!-- Editor Utility Buttons (2 neat rows of 4 buttons, singleLine, no clipping) -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="34dp"
-                android:layout_marginBottom="4dp"
-                android:orientation="horizontal">
-
-                <Button
-                    android:id="@+id/btn_input_undo"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_marginEnd="3dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/morsalin_button_bg"
-                    android:ellipsize="end"
-                    android:includeFontPadding="false"
-                    android:minWidth="0dp"
-                    android:minHeight="0dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
                     android:paddingHorizontal="4dp"
-                    android:singleLine="true"
-                    android:text="↶ Undo"
-                    android:textAllCaps="false"
-                    android:textColor="@color/white"
-                    android:textSize="10sp" />
+                    android:paddingTop="2dp">
 
-                <Button
-                    android:id="@+id/btn_input_redo"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_marginHorizontal="3dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/morsalin_button_bg"
-                    android:ellipsize="end"
-                    android:includeFontPadding="false"
-                    android:minWidth="0dp"
-                    android:minHeight="0dp"
-                    android:paddingHorizontal="4dp"
-                    android:singleLine="true"
-                    android:text="↷ Redo"
-                    android:textAllCaps="false"
-                    android:textColor="@color/white"
-                    android:textSize="10sp" />
+                    <TextView
+                        android:id="@+id/tv_input_file_name"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:ellipsize="end"
+                        android:singleLine="true"
+                        android:text="File: MyActivity.java"
+                        android:textColor="@color/morsalin_cyan"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
 
-                <Button
-                    android:id="@+id/btn_input_search_toggle"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_marginHorizontal="3dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/morsalin_button_bg"
-                    android:ellipsize="end"
-                    android:includeFontPadding="false"
-                    android:minWidth="0dp"
-                    android:minHeight="0dp"
-                    android:paddingHorizontal="4dp"
-                    android:singleLine="true"
-                    android:text="🔍 Search"
-                    android:textAllCaps="false"
-                    android:textColor="@color/morsalin_cyan"
-                    android:textSize="10sp" />
+                    <TextView
+                        android:id="@+id/tv_input_char_count"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="10dp"
+                        android:singleLine="true"
+                        android:text="Chars: 0"
+                        android:textColor="@color/white"
+                        android:textSize="11sp" />
 
-                <Button
-                    android:id="@+id/btn_input_jump_line"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_marginStart="3dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/morsalin_button_bg"
-                    android:ellipsize="end"
-                    android:includeFontPadding="false"
-                    android:minWidth="0dp"
-                    android:minHeight="0dp"
-                    android:paddingHorizontal="4dp"
-                    android:singleLine="true"
-                    android:text="↳ Line #"
-                    android:textAllCaps="false"
-                    android:textColor="@color/morsalin_cyan"
-                    android:textSize="10sp" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="34dp"
-                android:layout_marginBottom="6dp"
-                android:orientation="horizontal">
-
-                <Button
-                    android:id="@+id/btn_input_copy_line"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_marginEnd="3dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/morsalin_button_bg"
-                    android:ellipsize="end"
-                    android:includeFontPadding="false"
-                    android:minWidth="0dp"
-                    android:minHeight="0dp"
-                    android:paddingHorizontal="4dp"
-                    android:singleLine="true"
-                    android:text="📑 Line Copy"
-                    android:textAllCaps="false"
-                    android:textColor="@color/morsalin_green"
-                    android:textSize="10sp" />
-
-                <Button
-                    android:id="@+id/btn_input_select_all"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_marginHorizontal="3dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/morsalin_button_bg"
-                    android:ellipsize="end"
-                    android:includeFontPadding="false"
-                    android:minWidth="0dp"
-                    android:minHeight="0dp"
-                    android:paddingHorizontal="4dp"
-                    android:singleLine="true"
-                    android:text="☑ Select All"
-                    android:textAllCaps="false"
-                    android:textColor="@color/white"
-                    android:textSize="10sp" />
-
-                <Button
-                    android:id="@+id/btn_input_copy_all"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_marginHorizontal="3dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/morsalin_button_bg"
-                    android:ellipsize="end"
-                    android:includeFontPadding="false"
-                    android:minWidth="0dp"
-                    android:minHeight="0dp"
-                    android:paddingHorizontal="4dp"
-                    android:singleLine="true"
-                    android:text="📋 Copy"
-                    android:textAllCaps="false"
-                    android:textColor="@color/white"
-                    android:textSize="10sp" />
-
-                <Button
-                    android:id="@+id/btn_input_clear"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_marginStart="3dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/morsalin_button_bg"
-                    android:ellipsize="end"
-                    android:includeFontPadding="false"
-                    android:minWidth="0dp"
-                    android:minHeight="0dp"
-                    android:paddingHorizontal="4dp"
-                    android:singleLine="true"
-                    android:text="✕ Clear"
-                    android:textAllCaps="false"
-                    android:textColor="@color/morsalin_magenta"
-                    android:textSize="10sp" />
+                    <TextView
+                        android:id="@+id/tv_input_line_count"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:singleLine="true"
+                        android:text="Lines: 1"
+                        android:textColor="@color/morsalin_green"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
             </LinearLayout>
 
             <!-- Collapsible Search / Jump Line Bar for Input Editor -->
             <LinearLayout
                 android:id="@+id/layout_input_search_bar"
                 android:layout_width="match_parent"
-                android:layout_height="40dp"
+                android:layout_height="38dp"
                 android:layout_marginBottom="6dp"
                 android:background="@drawable/morsalin_code_bg"
                 android:gravity="center_vertical"
@@ -525,13 +561,15 @@
                 <Button
                     android:id="@+id/btn_input_search_go"
                     android:layout_width="wrap_content"
-                    android:layout_height="30dp"
+                    android:layout_height="28dp"
                     android:layout_marginEnd="4dp"
                     android:background="@drawable/morsalin_button_bg"
+                    android:gravity="center"
                     android:includeFontPadding="false"
-                    android:minWidth="0dp"
+                    android:minWidth="52dp"
                     android:minHeight="0dp"
-                    android:paddingHorizontal="10dp"
+                    android:paddingHorizontal="8dp"
+                    android:paddingVertical="0dp"
                     android:singleLine="true"
                     android:text="Find"
                     android:textAllCaps="false"
@@ -540,9 +578,10 @@
 
                 <Button
                     android:id="@+id/btn_input_search_close"
-                    android:layout_width="34dp"
-                    android:layout_height="30dp"
+                    android:layout_width="32dp"
+                    android:layout_height="28dp"
                     android:background="@drawable/morsalin_button_bg"
+                    android:gravity="center"
                     android:includeFontPadding="false"
                     android:minWidth="0dp"
                     android:minHeight="0dp"
@@ -580,7 +619,7 @@
                         android:paddingEnd="8dp"
                         android:text="1"
                         android:textColor="@color/morsalin_text_muted"
-                        android:textSize="12sp" />
+                        android:textSize="11.5sp" />
 
                     <View
                         android:layout_width="1dp"
@@ -598,13 +637,13 @@
                         android:hint="Paste or import your Android Java / Kotlin code here..."
                         android:inputType="textMultiLine|textNoSuggestions"
                         android:lineSpacingExtra="3dp"
-                        android:minLines="12"
+                        android:minLines="14"
                         android:paddingStart="8dp"
-                        android:scrollHorizontally="false"
+                        android:scrollHorizontally="true"
                         android:textColor="@color/white"
                         android:textColorHint="@color/morsalin_text_muted"
                         android:textIsSelectable="true"
-                        android:textSize="12sp" />
+                        android:textSize="11.5sp" />
                 </LinearLayout>
             </ScrollView>
 
@@ -612,10 +651,12 @@
             <Button
                 android:id="@+id/btn_convert_code_main"
                 android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:layout_marginTop="8dp"
+                android:layout_height="46dp"
+                android:layout_marginTop="6dp"
                 android:background="@drawable/morsalin_button_bg"
+                android:gravity="center"
                 android:includeFontPadding="false"
+                android:paddingVertical="0dp"
                 android:singleLine="true"
                 android:text="⚡ CONVERT CODE"
                 android:textAllCaps="false"
@@ -641,7 +682,7 @@
                 android:id="@+id/tv_anim_step_badge"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:background="@drawable/morsalin_button_bg"
+                android:background="@drawable/morsalin_preview_frame"
                 android:paddingHorizontal="14dp"
                 android:paddingVertical="5dp"
                 android:singleLine="true"
@@ -660,7 +701,7 @@
                 android:singleLine="true"
                 android:text="Analyzing Source Code..."
                 android:textColor="@color/morsalin_cyan"
-                android:textSize="16sp"
+                android:textSize="15sp"
                 android:textStyle="bold" />
 
             <com.android.modding.tools.helpers.ConversionAnimationView
@@ -678,7 +719,7 @@
                 android:fontFamily="monospace"
                 android:gravity="center"
                 android:singleLine="true"
-                android:text="Lexical Scanner • AST Parser • Auto-Repair Verifier"
+                android:text="AST Parser • Nullable Type Checker • Auto-Fix Verifier"
                 android:textColor="@color/morsalin_text_muted"
                 android:textSize="10sp" />
         </LinearLayout>
@@ -754,7 +795,7 @@
 
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="44dp"
+                android:layout_height="42dp"
                 android:layout_marginTop="16dp"
                 android:orientation="horizontal">
 
@@ -765,7 +806,9 @@
                     android:layout_marginEnd="6dp"
                     android:layout_weight="1"
                     android:background="@drawable/morsalin_button_bg"
+                    android:gravity="center"
                     android:includeFontPadding="false"
+                    android:paddingVertical="0dp"
                     android:singleLine="true"
                     android:text="← Back to Editor"
                     android:textAllCaps="false"
@@ -780,7 +823,9 @@
                     android:layout_marginStart="6dp"
                     android:layout_weight="1"
                     android:background="@drawable/morsalin_button_bg"
+                    android:gravity="center"
                     android:includeFontPadding="false"
+                    android:paddingVertical="0dp"
                     android:singleLine="true"
                     android:text="🔄 Try Again"
                     android:textAllCaps="false"
@@ -800,11 +845,11 @@
             android:orientation="vertical"
             android:visibility="gone">
 
-            <!-- Output Header Row (No wrapping: Status Title on left, View Warnings + Back on right) -->
+            <!-- Output Header Row -->
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="36dp"
-                android:layout_marginBottom="6dp"
+                android:layout_height="34dp"
+                android:layout_marginBottom="5dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
@@ -817,36 +862,40 @@
                     android:singleLine="true"
                     android:text="✓ Conversion Complete"
                     android:textColor="@color/morsalin_green"
-                    android:textSize="14sp"
+                    android:textSize="13.5sp"
                     android:textStyle="bold" />
 
                 <Button
                     android:id="@+id/btn_output_view_warnings"
                     android:layout_width="wrap_content"
-                    android:layout_height="32dp"
+                    android:layout_height="30dp"
                     android:layout_marginEnd="6dp"
                     android:background="@drawable/morsalin_button_bg"
+                    android:gravity="center"
                     android:includeFontPadding="false"
                     android:minWidth="0dp"
                     android:minHeight="0dp"
                     android:paddingHorizontal="10dp"
+                    android:paddingVertical="0dp"
                     android:singleLine="true"
-                    android:text="⚠ View Warnings"
+                    android:text="⚠ Warnings"
                     android:textAllCaps="false"
                     android:textColor="#FFD54F"
-                    android:textSize="11sp"
+                    android:textSize="10.5sp"
                     android:textStyle="bold"
                     android:visibility="gone" />
 
                 <Button
                     android:id="@+id/btn_output_back_to_input"
                     android:layout_width="wrap_content"
-                    android:layout_height="32dp"
+                    android:layout_height="30dp"
                     android:background="@drawable/morsalin_button_bg"
+                    android:gravity="center"
                     android:includeFontPadding="false"
-                    android:minWidth="0dp"
+                    android:minWidth="74dp"
                     android:minHeight="0dp"
                     android:paddingHorizontal="10dp"
+                    android:paddingVertical="0dp"
                     android:singleLine="true"
                     android:text="← Source"
                     android:textAllCaps="false"
@@ -859,11 +908,11 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="6dp"
+                android:layout_marginBottom="5dp"
                 android:background="@drawable/morsalin_code_bg"
                 android:orientation="vertical"
                 android:paddingHorizontal="10dp"
-                android:paddingVertical="6dp">
+                android:paddingVertical="5dp">
 
                 <TextView
                     android:id="@+id/tv_output_source_target_badge"
@@ -871,7 +920,7 @@
                     android:layout_height="wrap_content"
                     android:ellipsize="end"
                     android:singleLine="true"
-                    android:text="Source: Java  •  Target: Kotlin  •  Mode: BALANCED"
+                    android:text="Source: Java  →  Converted: Kotlin  •  ✓ Validated"
                     android:textColor="@color/white"
                     android:textSize="11sp"
                     android:textStyle="bold" />
@@ -885,7 +934,7 @@
                     android:singleLine="true"
                     android:text="38 lines processed • 34 lines generated • 0 warnings • 18 ms"
                     android:textColor="@color/morsalin_cyan"
-                    android:textSize="11sp" />
+                    android:textSize="10.5sp" />
 
                 <TextView
                     android:id="@+id/tv_output_warnings"
@@ -899,127 +948,126 @@
                     android:visibility="gone" />
             </LinearLayout>
 
-            <!-- Output Editor Helper Buttons (2 neat rows of 3 so labels never wrap/break) -->
+            <!-- Output Editor Helper Buttons (6 Equal-Width Columns) -->
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="32dp"
-                android:layout_marginBottom="4dp"
+                android:layout_height="30dp"
+                android:layout_marginBottom="5dp"
                 android:orientation="horizontal">
 
                 <Button
                     android:id="@+id/btn_output_select_all"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
-                    android:layout_marginEnd="3dp"
+                    android:layout_marginEnd="2dp"
                     android:layout_weight="1"
                     android:background="@drawable/morsalin_button_bg"
                     android:ellipsize="end"
+                    android:gravity="center"
                     android:includeFontPadding="false"
                     android:minWidth="0dp"
                     android:minHeight="0dp"
-                    android:paddingHorizontal="4dp"
+                    android:padding="0dp"
                     android:singleLine="true"
-                    android:text="☑ Select All"
+                    android:text="☑ All"
                     android:textAllCaps="false"
                     android:textColor="@color/white"
-                    android:textSize="10sp" />
+                    android:textSize="9.5sp" />
 
                 <Button
                     android:id="@+id/btn_output_search_toggle"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
-                    android:layout_marginHorizontal="3dp"
+                    android:layout_marginHorizontal="2dp"
                     android:layout_weight="1"
                     android:background="@drawable/morsalin_button_bg"
                     android:ellipsize="end"
+                    android:gravity="center"
                     android:includeFontPadding="false"
                     android:minWidth="0dp"
                     android:minHeight="0dp"
-                    android:paddingHorizontal="4dp"
+                    android:padding="0dp"
                     android:singleLine="true"
-                    android:text="🔍 Search"
+                    android:text="🔍 Find"
                     android:textAllCaps="false"
                     android:textColor="@color/morsalin_cyan"
-                    android:textSize="10sp" />
+                    android:textSize="9.5sp" />
 
                 <Button
                     android:id="@+id/btn_output_jump_line"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
-                    android:layout_marginStart="3dp"
+                    android:layout_marginHorizontal="2dp"
                     android:layout_weight="1"
                     android:background="@drawable/morsalin_button_bg"
                     android:ellipsize="end"
+                    android:gravity="center"
                     android:includeFontPadding="false"
                     android:minWidth="0dp"
                     android:minHeight="0dp"
-                    android:paddingHorizontal="4dp"
+                    android:padding="0dp"
                     android:singleLine="true"
-                    android:text="↳ Jump Line"
+                    android:text="↳ Line#"
                     android:textAllCaps="false"
                     android:textColor="@color/morsalin_cyan"
-                    android:textSize="10sp" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="32dp"
-                android:layout_marginBottom="4dp"
-                android:orientation="horizontal">
+                    android:textSize="9.5sp" />
 
                 <Button
                     android:id="@+id/btn_output_copy_line"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
-                    android:layout_marginEnd="3dp"
+                    android:layout_marginHorizontal="2dp"
                     android:layout_weight="1"
                     android:background="@drawable/morsalin_button_bg"
                     android:ellipsize="end"
+                    android:gravity="center"
                     android:includeFontPadding="false"
                     android:minWidth="0dp"
                     android:minHeight="0dp"
-                    android:paddingHorizontal="4dp"
+                    android:padding="0dp"
                     android:singleLine="true"
-                    android:text="📑 Copy Line"
+                    android:text="📑 Line"
                     android:textAllCaps="false"
                     android:textColor="@color/morsalin_green"
-                    android:textSize="10sp" />
+                    android:textSize="9.5sp" />
 
                 <Button
                     android:id="@+id/btn_output_undo"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
-                    android:layout_marginHorizontal="3dp"
+                    android:layout_marginHorizontal="2dp"
                     android:layout_weight="1"
                     android:background="@drawable/morsalin_button_bg"
                     android:ellipsize="end"
+                    android:gravity="center"
                     android:includeFontPadding="false"
                     android:minWidth="0dp"
                     android:minHeight="0dp"
-                    android:paddingHorizontal="4dp"
+                    android:padding="0dp"
                     android:singleLine="true"
                     android:text="↶ Undo"
                     android:textAllCaps="false"
                     android:textColor="@color/white"
-                    android:textSize="10sp" />
+                    android:textSize="9.5sp" />
 
                 <Button
                     android:id="@+id/btn_output_redo"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
-                    android:layout_marginStart="3dp"
+                    android:layout_marginStart="2dp"
                     android:layout_weight="1"
                     android:background="@drawable/morsalin_button_bg"
                     android:ellipsize="end"
+                    android:gravity="center"
                     android:includeFontPadding="false"
                     android:minWidth="0dp"
                     android:minHeight="0dp"
-                    android:paddingHorizontal="4dp"
+                    android:padding="0dp"
                     android:singleLine="true"
                     android:text="↷ Redo"
                     android:textAllCaps="false"
                     android:textColor="@color/white"
-                    android:textSize="10sp" />
+                    android:textSize="9.5sp" />
             </LinearLayout>
 
             <!-- Collapsible Search / Jump Line Bar for Output Editor -->
@@ -1027,7 +1075,7 @@
                 android:id="@+id/layout_output_search_bar"
                 android:layout_width="match_parent"
                 android:layout_height="38dp"
-                android:layout_marginBottom="4dp"
+                android:layout_marginBottom="5dp"
                 android:background="@drawable/morsalin_code_bg"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
@@ -1054,10 +1102,12 @@
                     android:layout_height="28dp"
                     android:layout_marginEnd="4dp"
                     android:background="@drawable/morsalin_button_bg"
+                    android:gravity="center"
                     android:includeFontPadding="false"
-                    android:minWidth="0dp"
+                    android:minWidth="52dp"
                     android:minHeight="0dp"
-                    android:paddingHorizontal="10dp"
+                    android:paddingHorizontal="8dp"
+                    android:paddingVertical="0dp"
                     android:singleLine="true"
                     android:text="Find"
                     android:textAllCaps="false"
@@ -1066,9 +1116,10 @@
 
                 <Button
                     android:id="@+id/btn_output_search_close"
-                    android:layout_width="34dp"
+                    android:layout_width="32dp"
                     android:layout_height="28dp"
                     android:background="@drawable/morsalin_button_bg"
+                    android:gravity="center"
                     android:includeFontPadding="false"
                     android:minWidth="0dp"
                     android:minHeight="0dp"
@@ -1106,7 +1157,7 @@
                         android:paddingEnd="8dp"
                         android:text="1"
                         android:textColor="@color/morsalin_text_muted"
-                        android:textSize="12sp" />
+                        android:textSize="11.5sp" />
 
                     <View
                         android:layout_width="1dp"
@@ -1126,16 +1177,17 @@
                         android:inputType="textMultiLine|textNoSuggestions"
                         android:lineSpacingExtra="3dp"
                         android:paddingStart="8dp"
+                        android:scrollHorizontally="true"
                         android:textColor="@color/white"
                         android:textIsSelectable="true"
-                        android:textSize="12sp" />
+                        android:textSize="11.5sp" />
                 </LinearLayout>
             </ScrollView>
 
-            <!-- Primary Output Actions (2 neat rows of 3 buttons, singleLine, no broken labels) -->
+            <!-- Primary Output Actions (2 neat rows of 3 buttons) -->
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="40dp"
+                android:layout_height="36dp"
                 android:layout_marginTop="6dp"
                 android:orientation="horizontal">
 
@@ -1147,10 +1199,12 @@
                     android:layout_weight="1"
                     android:background="@drawable/morsalin_button_bg"
                     android:ellipsize="end"
+                    android:gravity="center"
                     android:includeFontPadding="false"
                     android:minWidth="0dp"
                     android:minHeight="0dp"
                     android:paddingHorizontal="4dp"
+                    android:paddingVertical="0dp"
                     android:singleLine="true"
                     android:text="📋 Copy"
                     android:textAllCaps="false"
@@ -1166,10 +1220,12 @@
                     android:layout_weight="1"
                     android:background="@drawable/morsalin_button_bg"
                     android:ellipsize="end"
+                    android:gravity="center"
                     android:includeFontPadding="false"
                     android:minWidth="0dp"
                     android:minHeight="0dp"
                     android:paddingHorizontal="4dp"
+                    android:paddingVertical="0dp"
                     android:singleLine="true"
                     android:text="✎ Edit"
                     android:textAllCaps="false"
@@ -1185,10 +1241,12 @@
                     android:layout_weight="1"
                     android:background="@drawable/morsalin_button_bg"
                     android:ellipsize="end"
+                    android:gravity="center"
                     android:includeFontPadding="false"
                     android:minWidth="0dp"
                     android:minHeight="0dp"
                     android:paddingHorizontal="4dp"
+                    android:paddingVertical="0dp"
                     android:singleLine="true"
                     android:text="💾 Save"
                     android:textAllCaps="false"
@@ -1199,8 +1257,8 @@
 
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="40dp"
-                android:layout_marginTop="6dp"
+                android:layout_height="36dp"
+                android:layout_marginTop="5dp"
                 android:orientation="horizontal">
 
                 <Button
@@ -1211,10 +1269,12 @@
                     android:layout_weight="1"
                     android:background="@drawable/morsalin_button_bg"
                     android:ellipsize="end"
+                    android:gravity="center"
                     android:includeFontPadding="false"
                     android:minWidth="0dp"
                     android:minHeight="0dp"
                     android:paddingHorizontal="4dp"
+                    android:paddingVertical="0dp"
                     android:singleLine="true"
                     android:text="📦 Export"
                     android:textAllCaps="false"
@@ -1230,10 +1290,12 @@
                     android:layout_weight="1"
                     android:background="@drawable/morsalin_button_bg"
                     android:ellipsize="end"
+                    android:gravity="center"
                     android:includeFontPadding="false"
                     android:minWidth="0dp"
                     android:minHeight="0dp"
                     android:paddingHorizontal="4dp"
+                    android:paddingVertical="0dp"
                     android:singleLine="true"
                     android:text="↗ Share"
                     android:textAllCaps="false"
@@ -1246,18 +1308,20 @@
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
                     android:layout_marginStart="4dp"
-                    android:layout_weight="1.15"
+                    android:layout_weight="1"
                     android:background="@drawable/morsalin_button_bg"
                     android:ellipsize="end"
+                    android:gravity="center"
                     android:includeFontPadding="false"
                     android:minWidth="0dp"
                     android:minHeight="0dp"
                     android:paddingHorizontal="4dp"
+                    android:paddingVertical="0dp"
                     android:singleLine="true"
-                    android:text="🕘 Save to History"
+                    android:text="🕘 History"
                     android:textAllCaps="false"
                     android:textColor="@color/morsalin_magenta"
-                    android:textSize="10.5sp"
+                    android:textSize="11sp"
                     android:textStyle="bold" />
             </LinearLayout>
         </LinearLayout>

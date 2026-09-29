@@ -531,6 +531,7 @@ public class ConversionPostProcessor {
 
         String[] lines = code.split("\n", -1);
         for (int i = 0; i < lines.length; i++) {
+            // Case A: Explicit parameter `{ v ->` — remove if unused inside lambda body
             Matcher m = Pattern.compile("^(\\s*.+\\.(?:setOnClickListener|setOnLongClickListener)\\s*\\{)\\s*([A-Za-z0-9_]+)\\s*->\\s*$").matcher(lines[i]);
             if (m.find()) {
                 String prefix = m.group(1);
@@ -549,13 +550,37 @@ public class ConversionPostProcessor {
                         lines[i] = prefix;
                     }
                 }
+                continue;
+            }
+
+            // Case B: Parameterless `{` — Step 7 (Detect unresolved references): if `view` or `v` is referenced inside body without declaration, restore `{ view ->` or `{ v ->`
+            Matcher noParamM = Pattern.compile("^(\\s*.+\\.(?:setOnClickListener|setOnLongClickListener)\\s*\\{)\\s*$").matcher(lines[i]);
+            if (noParamM.find()) {
+                String prefix = noParamM.group(1);
+                int closeLine = findMatchingCloseBraceLine(lines, i);
+                if (closeLine > i) {
+                    boolean usesView = false;
+                    boolean usesV = false;
+                    Pattern viewP = Pattern.compile("(?<!\\.)\\bview\\b");
+                    Pattern vP = Pattern.compile("(?<!\\.)\\bv\\b");
+                    for (int k = i + 1; k < closeLine; k++) {
+                        String bodyLine = lines[k].replaceAll("\"([^\"\\\\]*(?:\\\\.[^\"\\\\]*)*)\"", "\"\"");
+                        if (viewP.matcher(bodyLine).find()) usesView = true;
+                        if (vP.matcher(bodyLine).find()) usesV = true;
+                    }
+                    if (usesView) {
+                        lines[i] = prefix + " view ->";
+                    } else if (usesV) {
+                        lines[i] = prefix + " v ->";
+                    }
+                }
             }
         }
         return String.join("\n", lines);
     }
 
     // =========================================================================================
-    // FORBIDDEN SYNTAX SCANNER & MULTI-PASS AUTO-REPAIR (Requirements P & Q)
+    // 11-STEP SEMANTIC ANALYZER, TYPE-MISMATCH DETECTOR & MULTI-PASS AUTO-REPAIR ENGINE
     // =========================================================================================
     public static class RepairAndValidationReport {
         public final String repairedCode;
@@ -575,26 +600,149 @@ public class ConversionPostProcessor {
         }
     }
 
+    /**
+     * Step 1: Structured symbol table of generated Kotlin declarations for semantic analysis.
+     */
+    private static class KotlinSemanticModel {
+        final Map<String, String> varBaseTypes = new LinkedHashMap<>();
+        final Set<String> nullableVars = new LinkedHashSet<>();
+        final Set<String> nonNullVars = new LinkedHashSet<>();
+        final Set<String> varsAssignedNull = new LinkedHashSet<>();
+        final Set<String> varsCheckedForNull = new LinkedHashSet<>();
+        final Set<String> varsInitializedByFindViewById = new LinkedHashSet<>();
+        final Set<String> declaredIdentifiers = new LinkedHashSet<>();
+        final Set<String> classNames = new LinkedHashSet<>();
+
+        static KotlinSemanticModel parse(String kotlinCode) {
+            KotlinSemanticModel model = new KotlinSemanticModel();
+            String[] lines = kotlinCode.split("\n", -1);
+
+            Matcher classScanner = Pattern.compile("(?m)^\\s*(?:private\\s+|protected\\s+|internal\\s+|open\\s+|abstract\\s+|data\\s+|enum\\s+|inner\\s+)*class\\s+([A-Za-z0-9_]+)").matcher(kotlinCode);
+            while (classScanner.find()) {
+                model.classNames.add(classScanner.group(1));
+                model.declaredIdentifiers.add(classScanner.group(1));
+            }
+
+            // Scan null assignments and null checks first
+            Pattern assignNullP = Pattern.compile("\\b([A-Za-z_][A-Za-z0-9_]*)\\s*=\\s*null\\b");
+            Pattern checkNullP = Pattern.compile("\\b([A-Za-z_][A-Za-z0-9_]*)\\s*(?:==|!=)\\s*null\\b|\\b([A-Za-z_][A-Za-z0-9_]*)\\??\\.isNullOr(?:Empty|Blank)\\b");
+            Pattern findViewP = Pattern.compile("\\b([A-Za-z_][A-Za-z0-9_]*)\\s*=\\s*findViewById\\b");
+
+            for (String raw : lines) {
+                String trimmed = raw.trim();
+                if (trimmed.startsWith("//") || trimmed.startsWith("/*") || trimmed.startsWith("*")) continue;
+                String codeOnly = trimmed.replaceAll("\"([^\"\\\\]*(?:\\\\.[^\"\\\\]*)*)\"", "\"\"");
+
+                // Skip declaration `= null` when checking for subsequent null assignments
+                if (!codeOnly.matches("^(?:private\\s+|protected\\s+|public\\s+|internal\\s+)?(?:val|var)\\s+.*=\\s*null$")) {
+                    Matcher anm = assignNullP.matcher(codeOnly);
+                    while (anm.find()) {
+                        model.varsAssignedNull.add(anm.group(1));
+                    }
+                }
+                Matcher cnm = checkNullP.matcher(codeOnly);
+                while (cnm.find()) {
+                    String v = cnm.group(1) != null ? cnm.group(1) : cnm.group(2);
+                    if (v != null) model.varsCheckedForNull.add(v);
+                }
+                Matcher fvm = findViewP.matcher(codeOnly);
+                while (fvm.find()) {
+                    model.varsInitializedByFindViewById.add(fvm.group(1));
+                }
+            }
+
+            // Scan property and local declarations + function parameters
+            Pattern declP = Pattern.compile(
+                    "^(?:(?:private|protected|public|internal|const|lateinit|override)\\s+)*(val|var)\\s+([A-Za-z_][A-Za-z0-9_]*)(?:\\s*:\\s*([A-Za-z0-9_<>?, ]+?))?(?:\\s*=\\s*(.+))?$"
+            );
+            Pattern funP = Pattern.compile(
+                    "^(?:(?:override|private|protected|public|internal|open|abstract|suspend)\\s+)*fun\\s+(?:<[^>]+>\\s+)?([A-Za-z0-9_]+)\\s*\\(([^)]*)\\)(?:\\s*:\\s*([A-Za-z0-9_<>?]+))?"
+            );
+
+            for (String raw : lines) {
+                String trimmed = raw.trim();
+                Matcher dm = declP.matcher(trimmed);
+                if (dm.find()) {
+                    String vName = dm.group(2).trim();
+                    String typeRaw = dm.group(3) != null ? dm.group(3).trim() : null;
+                    String initRaw = dm.group(4) != null ? dm.group(4).trim() : null;
+                    model.declaredIdentifiers.add(vName);
+                    if (typeRaw != null) {
+                        boolean isNull = typeRaw.endsWith("?");
+                        String base = isNull ? typeRaw.substring(0, typeRaw.length() - 1).trim() : typeRaw;
+                        model.varBaseTypes.put(vName, base);
+                        if (isNull) model.nullableVars.add(vName);
+                        else model.nonNullVars.add(vName);
+                    } else if (initRaw != null) {
+                        if (initRaw.matches("^-?\\d+$")) {
+                            model.varBaseTypes.put(vName, "Int");
+                            model.nonNullVars.add(vName);
+                        } else if (initRaw.startsWith("\"")) {
+                            model.varBaseTypes.put(vName, "String");
+                            model.nonNullVars.add(vName);
+                        }
+                    }
+                    continue;
+                }
+
+                Matcher fm = funP.matcher(trimmed);
+                if (fm.find()) {
+                    model.declaredIdentifiers.add(fm.group(1).trim());
+                    String params = fm.group(2).trim();
+                    if (!params.isEmpty()) {
+                        for (String p : splitTopLevelCommas(params)) {
+                            String pt = p.trim().replaceFirst("^(?:vararg|val|var)\\s+", "");
+                            int colon = pt.indexOf(':');
+                            if (colon > 0) {
+                                String pName = pt.substring(0, colon).trim();
+                                String pType = pt.substring(colon + 1).trim();
+                                if (pType.contains("=")) pType = pType.substring(0, pType.indexOf('=')).trim();
+                                model.declaredIdentifiers.add(pName);
+                                boolean isNull = pType.endsWith("?");
+                                String base = isNull ? pType.substring(0, pType.length() - 1).trim() : pType;
+                                model.varBaseTypes.put(pName, base);
+                                if (isNull) model.nullableVars.add(pName);
+                                else model.nonNullVars.add(pName);
+                            }
+                        }
+                    }
+                }
+            }
+
+            return model;
+        }
+    }
+
+    /**
+     * Executes Steps 1–10:
+     * 1. Parse generated Kotlin
+     * 2. Detect nullable/non-nullable type mismatch
+     * 3. Detect invalid comparisons such as Int? >= Int
+     * 4. Detect unnecessary nullable declarations
+     * 5. Detect Java API artifacts
+     * 6. Detect invalid Kotlin syntax
+     * 7. Detect unresolved references
+     * 8. Detect invalid Android API conversions
+     * 9. Auto-fix safe problems
+     * 10. Re-validate
+     */
     public static RepairAndValidationReport validateAndRepairKotlin(String generatedKotlin, QualityMode mode) {
         String current = generatedKotlin != null ? generatedKotlin : "";
         List<String> warnings = new ArrayList<>();
 
-        // Run up to 3 structured repair passes
+        // Step 9: Run multi-pass semantic & syntax auto-repair (Steps 1 through 8)
         for (int pass = 1; pass <= 3; pass++) {
             String before = current;
             current = runSingleKotlinRepairPass(current);
+            current = runSemanticNullabilityAndComparisonPass(current);
+            current = optimizeLambdaParametersAndFormatting(current);
             if (current.equals(before)) {
                 break;
             }
         }
 
-        // Collect declared class names to detect forbidden `fun ClassName(...)`
-        Set<String> classNames = new LinkedHashSet<>();
-        Matcher classScanner = Pattern.compile("(?m)^\\s*(?:private\\s+|protected\\s+|internal\\s+|open\\s+|abstract\\s+|data\\s+|enum\\s+|inner\\s+)*class\\s+([A-Za-z0-9_]+)").matcher(current);
-        while (classScanner.find()) {
-            classNames.add(classScanner.group(1));
-        }
-
+        // Step 10: Re-validate the repaired Kotlin AST & semantic model
+        KotlinSemanticModel finalModel = KotlinSemanticModel.parse(current);
         String[] lines = current.split("\n", -1);
         boolean criticalError = false;
         StringBuilder criticalDetails = new StringBuilder();
@@ -626,7 +774,7 @@ public class ConversionPostProcessor {
                 }
             }
 
-            // 1. Forbidden: `private var :`, `private val :`, `var :`, `val :`
+            // Check 1: Forbidden declaration syntax (`var : int`, `val : String`)
             if (codeOnly.matches(".*\\b(private|public|protected)?\\s*(var|val)\\s*:\\s*.*")) {
                 criticalError = true;
                 String msg = "Line " + lineNo + ": Invalid declaration syntax ('var/val :'). Expected 'val/var name: Type'.";
@@ -634,7 +782,7 @@ public class ConversionPostProcessor {
                 criticalDetails.append(msg).append("\n");
             }
 
-            // 2. Forbidden: Java modifier inside Kotlin type (`: private`, `: final`, `: static`, `: public`)
+            // Check 2: Java modifier inside Kotlin type (`: private`, `: final`, `: static`, `: public`)
             if (codeOnly.matches(".*:\\s*(private|public|protected|final|static)\\b.*")) {
                 criticalError = true;
                 String msg = "Line " + lineNo + ": Invalid Java modifier inside Kotlin type annotation.";
@@ -642,15 +790,15 @@ public class ConversionPostProcessor {
                 criticalDetails.append(msg).append("\n");
             }
 
-            // 3. Forbidden: Java primitive type names in Kotlin type positions (`: int`, `: boolean`, `: long`, `: double`, etc.)
-            if (codeOnly.matches(".*:\\s*(int|boolean|long|double|float|short|byte|char)\\b.*")) {
+            // Check 3: Java primitive type names in Kotlin type positions (`: int`, `: boolean`, `: long`, etc.)
+            if (codeOnly.matches(".*:\\s*(int|boolean|long|double|float|short|byte|char|void)\\b.*")) {
                 criticalError = true;
                 String msg = "Line " + lineNo + ": Java primitive type used in Kotlin type annotation.";
                 warnings.add(msg);
                 criticalDetails.append(msg).append("\n");
             }
 
-            // 4. Forbidden: `new int`, `new String`, `new ArrayList`, `new ClassName(...)`
+            // Check 4: Java `new` keyword (`new int`, `new String`, `new ArrayList`, `new ClassName(...)`)
             if (codeOnly.matches(".*\\bnew\\s+([A-Za-z0-9_<>]+)\\s*[(\\[].*")) {
                 criticalError = true;
                 String msg = "Line " + lineNo + ": Java 'new' keyword detected in Kotlin output.";
@@ -658,7 +806,7 @@ public class ConversionPostProcessor {
                 criticalDetails.append(msg).append("\n");
             }
 
-            // 5. Forbidden: `MainActivity.this` or `ClassName.this`
+            // Check 5: `MainActivity.this` or `ClassName.this`
             if (codeOnly.matches(".*\\b[A-Z][A-Za-z0-9_]*\\.this\\b.*")) {
                 criticalError = true;
                 String msg = "Line " + lineNo + ": Java 'ClassName.this' detected; must be 'this@ClassName'.";
@@ -666,7 +814,7 @@ public class ConversionPostProcessor {
                 criticalDetails.append(msg).append("\n");
             }
 
-            // 6. Forbidden: `public void`, `private void`, `public static`, `private final`
+            // Check 6: `public void`, `private void`, `public static`, `private final`
             if (codeOnly.matches(".*\\b(public|private|protected)\\s+(void|static|final)\\b.*")) {
                 criticalError = true;
                 String msg = "Line " + lineNo + ": Unconverted Java modifier/void declaration detected.";
@@ -674,7 +822,7 @@ public class ConversionPostProcessor {
                 criticalDetails.append(msg).append("\n");
             }
 
-            // 7. Forbidden: Unconverted Java local variable `String variable =` or `Integer variable =` or `int variable =`
+            // Check 7: Unconverted Java local variable `String variable =` or `Integer variable =` or `int variable =`
             if (codeOnly.matches("^(?:final\\s+)?(?:String|Integer|Boolean|Long|Double|Float|Short|Byte|Character|int|boolean|long|double|float|short|byte|char)\\s+[A-Za-z0-9_]+\\s*=.*")) {
                 criticalError = true;
                 String msg = "Line " + lineNo + ": Unconverted Java local variable declaration ('" + trimmed + "').";
@@ -682,11 +830,11 @@ public class ConversionPostProcessor {
                 criticalDetails.append(msg).append("\n");
             }
 
-            // 8. Forbidden: `fun ClassName(...)` constructor converted as function
+            // Check 8: `fun ClassName(...)` constructor converted as function
             Matcher funNameM = Pattern.compile("\\bfun\\s+([A-Z][A-Za-z0-9_]*)\\s*\\(").matcher(codeOnly);
             if (funNameM.find()) {
                 String fn = funNameM.group(1);
-                if (classNames.contains(fn) || codeOnly.matches(".*\\)\\s*:\\s*(public|private|protected)\\b.*")) {
+                if (finalModel.classNames.contains(fn) || codeOnly.matches(".*\\)\\s*:\\s*(public|private|protected)\\b.*")) {
                     criticalError = true;
                     String msg = "Line " + lineNo + ": Constructor '" + fn + "' was erroneously converted into a function.";
                     warnings.add(msg);
@@ -694,12 +842,23 @@ public class ConversionPostProcessor {
                 }
             }
 
-            // 9. Forbidden: `companion object` inside method scope
+            // Check 9: `companion object` inside method scope
             if (insideMethod && codeOnly.startsWith("companion object")) {
                 criticalError = true;
                 String msg = "Line " + lineNo + ": 'companion object' is illegally placed inside a method scope.";
                 warnings.add(msg);
                 criticalDetails.append(msg).append("\n");
+            }
+
+            // Check 10: Unguarded relational comparison on nullable numeric (`Int? >= Int`)
+            for (String nv : finalModel.nullableVars) {
+                String baseT = finalModel.varBaseTypes.getOrDefault(nv, "");
+                if (isNumericKotlinType(baseT)) {
+                    Pattern relP = Pattern.compile("\\b" + Pattern.quote(nv) + "\\s*(>=|<=|>|<)\\s*");
+                    if (relP.matcher(codeOnly).find() && !codeOnly.contains(nv + " != null")) {
+                        warnings.add("Line " + lineNo + ": Nullable '" + nv + ": " + baseT + "?' compared with relational operator without null check.");
+                    }
+                }
             }
         }
 
@@ -709,6 +868,154 @@ public class ConversionPostProcessor {
                 criticalError,
                 criticalDetails.toString().trim()
         );
+    }
+
+    /**
+     * Steps 1, 2, 3, 4, 7:
+     * - Step 1: Parse generated Kotlin into KotlinSemanticModel
+     * - Step 4: Eliminate unnecessary nullable declarations (`var counter: Int? = 0` -> `var counter: Int = 0`,
+     *   and `private var tv: TextView? = null` initialized with `findViewById` -> `private lateinit var tv: TextView`)
+     * - Step 2: Fix nullable/non-nullable type mismatches (strip `?.` on non-null / lateinit vars; fix getter return types)
+     * - Step 3: Fix invalid relational comparisons such as `Int? >= Int` by adding `v != null &&` or `(v ?: 0)`
+     */
+    private static String runSemanticNullabilityAndComparisonPass(String code) {
+        KotlinSemanticModel model = KotlinSemanticModel.parse(code);
+        String[] lines = code.split("\n", -1);
+        Set<String> promotedToNonNull = new LinkedHashSet<>();
+
+        // Step 4: Detect and fix unnecessary nullable declarations
+        Pattern nullableInitNonNullP = Pattern.compile(
+                "^(\\s*(?:(?:private|protected|public|internal)\\s+)?(?:val|var)\\s+([A-Za-z_][A-Za-z0-9_]*)\\s*:\\s*([A-Za-z0-9_<>]+))\\?(\\s*=\\s*(?!null\\b)(.+))$"
+        );
+        Pattern nullableViewFieldP = Pattern.compile(
+                "^(\\s*)(private|protected|internal)?\\s*var\\s+([A-Za-z_][A-Za-z0-9_]*)\\s*:\\s*(TextView|Button|EditText|ImageView|ImageButton|RecyclerView|LinearLayout|RelativeLayout|FrameLayout|ConstraintLayout|ScrollView|View|Switch|CheckBox|ProgressBar|SeekBar|Toolbar|Spinner|CardView)\\?\\s*=\\s*null\\s*$"
+        );
+
+        for (int i = 0; i < lines.length; i++) {
+            // 4a. `private var counter: Int? = 0` where `counter` is never assigned `null` -> `private var counter: Int = 0`
+            Matcher nin = nullableInitNonNullP.matcher(lines[i]);
+            if (nin.find()) {
+                String prefix = nin.group(1);
+                String vName = nin.group(2);
+                String baseType = nin.group(3);
+                String rhsPart = nin.group(4);
+                String rhsExpr = nin.group(5).trim();
+                boolean rhsDefinitelyNonNull = rhsExpr.matches("^-?\\d+(\\.\\d+)?[LfdFD]?$")
+                        || "true".equals(rhsExpr) || "false".equals(rhsExpr)
+                        || rhsExpr.startsWith("\"")
+                        || rhsExpr.startsWith("ArrayList(") || rhsExpr.startsWith("HashMap(")
+                        || rhsExpr.startsWith("HashSet(") || rhsExpr.startsWith("intArrayOf(")
+                        || rhsExpr.startsWith("mutableListOf(") || rhsExpr.startsWith("mutableMapOf(");
+                if (rhsDefinitelyNonNull && !model.varsAssignedNull.contains(vName) && !model.varsCheckedForNull.contains(vName)) {
+                    lines[i] = prefix + rhsPart;
+                    promotedToNonNull.add(vName);
+                    model.nullableVars.remove(vName);
+                    model.nonNullVars.add(vName);
+                    model.varBaseTypes.put(vName, baseType);
+                }
+                continue;
+            }
+
+            // 4b. `private var titleText: TextView? = null` initialized via `findViewById` and never checked/assigned null -> `private lateinit var titleText: TextView`
+            Matcher vfm = nullableViewFieldP.matcher(lines[i]);
+            if (vfm.find()) {
+                String indent = vfm.group(1);
+                String vis = vfm.group(2) != null ? vfm.group(2) + " " : "private ";
+                String vName = vfm.group(3);
+                String viewType = vfm.group(4);
+                if (model.varsInitializedByFindViewById.contains(vName)
+                        && !model.varsAssignedNull.contains(vName)
+                        && !model.varsCheckedForNull.contains(vName)) {
+                    lines[i] = indent + vis + "lateinit var " + vName + ": " + viewType;
+                    promotedToNonNull.add(vName);
+                    model.nullableVars.remove(vName);
+                    model.nonNullVars.add(vName);
+                }
+            }
+        }
+
+        String updated = String.join("\n", lines);
+
+        // Step 2: Remove unnecessary safe calls `v?.` on all known non-null / promoted variables
+        Set<String> allNonNull = new LinkedHashSet<>(model.nonNullVars);
+        allNonNull.addAll(promotedToNonNull);
+        for (String nn : allNonNull) {
+            updated = updated.replaceAll("\\b" + Pattern.quote(nn) + "\\?\\.", nn + ".");
+            updated = updated.replaceAll("\\b" + Pattern.quote(nn) + "!!", nn);
+        }
+
+        // Step 2b: Fix getter return type mismatch (`private var name: String? = null` with `fun getName(): String { return name }`)
+        lines = updated.split("\n", -1);
+        for (int i = 0; i < lines.length; i++) {
+            Matcher funHeaderM = Pattern.compile(
+                    "^(\\s*(?:(?:public|private|protected|internal|override|open)\\s+)*fun\\s+[A-Za-z0-9_]+\\s*\\([^)]*\\)\\s*:\\s*)([A-Za-z0-9_<>]+)(\\s*\\{)$"
+            ).matcher(lines[i]);
+            if (funHeaderM.find()) {
+                String prefix = funHeaderM.group(1);
+                String retType = funHeaderM.group(2).trim();
+                String suffix = funHeaderM.group(3);
+                if (!retType.endsWith("?") && !"Unit".equals(retType)) {
+                    int closeBrace = findMatchingCloseBraceLine(lines, i);
+                    if (closeBrace > i) {
+                        boolean returnsNullable = false;
+                        for (int k = i + 1; k < closeBrace; k++) {
+                            Matcher retM = Pattern.compile("^return\\s+([A-Za-z_][A-Za-z0-9_]*)$").matcher(lines[k].trim());
+                            if (retM.find()) {
+                                String retVar = retM.group(1);
+                                if ("null".equals(retVar) || model.nullableVars.contains(retVar)) {
+                                    returnsNullable = true;
+                                    break;
+                                }
+                            }
+                        }
+                        if (returnsNullable) {
+                            lines[i] = prefix + retType + "?" + suffix;
+                        }
+                    }
+                }
+            }
+        }
+
+        // Step 3: Detect and auto-fix invalid comparisons such as `Int? >= Int` (or `Int? > Int`, `Int? < Int`, `Int? <= Int`)
+        for (int i = 0; i < lines.length; i++) {
+            String line = lines[i];
+            String trimmed = line.trim();
+            if (trimmed.isEmpty() || trimmed.startsWith("//")) continue;
+
+            for (String nv : model.nullableVars) {
+                String baseType = model.varBaseTypes.getOrDefault(nv, "");
+                if (!isNumericKotlinType(baseType)) continue;
+
+                // Check if line has `if (... nv >= expr ...)` without `nv != null`
+                Matcher ifRelM = Pattern.compile(
+                        "^(\\s*(?:\\}\\s*else\\s+if|if|while)\\s*\\()([^)]*?)\\b(" + Pattern.quote(nv) + "\\s*(?:>=|<=|>|<)\\s*[^)&|]+)(.*\\)\\s*\\{?)$"
+                ).matcher(line);
+                if (ifRelM.find()) {
+                    String beforeVar = ifRelM.group(2);
+                    if (!beforeVar.contains(nv + " != null")) {
+                        lines[i] = ifRelM.group(1) + beforeVar + nv + " != null && " + ifRelM.group(3) + ifRelM.group(4);
+                        line = lines[i];
+                    }
+                }
+
+                // Check general inline comparison or arithmetic on `Int?` outside `if (nv != null && ...)`
+                if (!line.contains(nv + " != null")) {
+                    line = line.replaceAll(
+                            "(?<!\\?:\\s*0\\)\\s*)\\b" + Pattern.quote(nv) + "\\s*(>=|<=|>|<)\\s*([A-Za-z0-9_.]+)",
+                            "(" + nv + " ?: 0) $1 $2"
+                    );
+                    lines[i] = line;
+                }
+            }
+        }
+
+        return String.join("\n", lines);
+    }
+
+    private static boolean isNumericKotlinType(String baseType) {
+        return "Int".equals(baseType) || "Long".equals(baseType)
+                || "Double".equals(baseType) || "Float".equals(baseType)
+                || "Short".equals(baseType) || "Byte".equals(baseType);
     }
 
     private static String runSingleKotlinRepairPass(String code) {
@@ -748,6 +1055,7 @@ public class ConversionPostProcessor {
         fixed = fixed.replaceAll(":\\s*byte\\b", ": Byte");
         fixed = fixed.replaceAll(":\\s*short\\b", ": Short");
         fixed = fixed.replaceAll(":\\s*char\\b", ": Char");
+        fixed = fixed.replaceAll(":\\s*void\\b", ": Unit");
         fixed = fixed.replaceAll(":\\s*Integer\\b", ": Int");
         fixed = fixed.replaceAll(":\\s*Object\\b", ": Any");
 
@@ -781,11 +1089,24 @@ public class ConversionPostProcessor {
         fixed = Pattern.compile("\\bnew\\s+[A-Za-z0-9_<>]+\\s*\\[\\s*\\]\\s*\\{([^}]*)\\}", Pattern.DOTALL)
                 .matcher(fixed).replaceAll("arrayOf($1)");
 
-        // 8. Repair leftover `@Override` annotation line in Kotlin
+        // 8. Repair leftover `@Override` annotation line & modifier order (`override protected fun` -> `override fun`)
         fixed = fixed.replaceAll("(?m)^\\s*@Override\\s*\\n", "");
+        fixed = fixed.replaceAll("\\boverride\\s+protected\\s+fun\\b", "override fun");
+        fixed = fixed.replaceAll("\\boverride\\s+public\\s+fun\\b", "override fun");
 
-        // 9. Repair leftover `ClassName.this` -> `this@ClassName`
+        // 9. Repair leftover Java API & Android API artifacts (Steps 5 & 8)
         fixed = fixed.replaceAll("\\b([A-Z][A-Za-z0-9_]*)\\.this\\b", "this@$1");
+        fixed = fixed.replaceAll("\\b([A-Z][A-Za-z0-9_]*)\\.class\\b", "$1::class.java");
+        fixed = fixed.replaceAll("\\.entrySet\\(\\s*\\)", ".entries");
+        fixed = fixed.replaceAll("\\.keySet\\(\\s*\\)", ".keys");
+        fixed = fixed.replaceAll("\\.getKey\\(\\s*\\)", ".key");
+        fixed = fixed.replaceAll("\\.getValue\\(\\s*\\)", ".value");
+        fixed = fixed.replaceAll("\\.getMessage\\(\\s*\\)", ".message");
+        fixed = fixed.replaceAll("\\.size\\(\\s*\\)", ".size");
+        fixed = fixed.replaceAll("\\.length\\(\\s*\\)", ".length");
+        fixed = fixed.replaceAll("([A-Za-z0-9_]+)\\.setText\\(([^)]+)\\)", "$1.text = $2");
+        fixed = fixed.replaceAll("([A-Za-z0-9_]+)\\.setVisibility\\(([^)]+)\\)", "$1.visibility = $2");
+        fixed = fixed.replaceAll("([A-Za-z0-9_]+)\\.setEnabled\\(([^)]+)\\)", "$1.isEnabled = $2");
 
         // 10. Repair leftover `new SomeClass(...)`
         fixed = fixed.replaceAll("\\bnew\\s+([A-Z][A-Za-z0-9_.]+)\\s*<\\s*>\\s*\\(", "$1(");
@@ -812,14 +1133,46 @@ public class ConversionPostProcessor {
         current = current.replaceAll("\\bval\\s+([A-Za-z0-9_]+)\\s*=", "final var $1 =");
         current = current.replaceAll("(?m)^(\\s*)fun\\s+([A-Za-z0-9_]+)\\s*\\(", "$1public void $2(");
 
-        // Convert `listVar[idx]` -> `listVar.get(idx)` for declared List variables
-        Set<String> listVars = new LinkedHashSet<>();
-        Matcher listDeclM = Pattern.compile("\\b(?:List|ArrayList)<[^>]+>\\s+([A-Za-z0-9_]+)\\b").matcher(current);
+        // Convert `listVar[idx]` -> `listVar.get(idx)` and infer element types for declared List variables
+        Map<String, String> listElemTypes = new LinkedHashMap<>();
+        Matcher listDeclM = Pattern.compile("\\b(?:List|ArrayList)<([^>]+)>\\s+([A-Za-z0-9_]+)\\b").matcher(current);
         while (listDeclM.find()) {
-            listVars.add(listDeclM.group(1));
+            listElemTypes.put(listDeclM.group(2).trim(), listDeclM.group(1).trim());
         }
-        for (String lv : listVars) {
+        for (Map.Entry<String, String> le : listElemTypes.entrySet()) {
+            String lv = le.getKey();
+            String elemType = le.getValue();
             current = current.replaceAll("\\b" + Pattern.quote(lv) + "\\[([^\\]]+)\\]", lv + ".get($1)");
+            current = current.replaceAll("((?:final\\s+)?)\\bvar\\s+([A-Za-z0-9_]+)\\s*=\\s*" + Pattern.quote(lv) + "\\.get\\(", "$1" + Matcher.quoteReplacement(elemType) + " $2 = " + lv + ".get(");
+            current = current.replaceAll("for\\s*\\(\\s*var\\s+([A-Za-z0-9_]+)\\s*:\\s*" + Pattern.quote(lv) + "\\s*\\)", "for (" + Matcher.quoteReplacement(elemType) + " $1 : " + lv + ")");
+        }
+
+        // Infer key/value types for declared Map variables
+        Matcher mapDeclM = Pattern.compile("\\b(?:Map|HashMap)<\\s*([^,>]+)\\s*,\\s*([^>]+)\\s*>\\s+([A-Za-z0-9_]+)\\b").matcher(current);
+        while (mapDeclM.find()) {
+            String kType = mapDeclM.group(1).trim();
+            String vType = mapDeclM.group(2).trim();
+            String mv = mapDeclM.group(3).trim();
+            current = current.replaceAll(
+                    "for\\s*\\(\\s*var\\s+([A-Za-z0-9_]+)\\s*:\\s*" + Pattern.quote(mv) + "\\.entrySet\\(\\s*\\)\\s*\\)",
+                    "for (Map.Entry<" + Matcher.quoteReplacement(kType) + ", " + Matcher.quoteReplacement(vType) + "> $1 : " + mv + ".entrySet())"
+            );
+            current = current.replaceAll("((?:final\\s+)?)\\bvar\\s+([A-Za-z0-9_]+)\\s*=\\s*entry\\.getKey\\(\\s*\\)", "$1" + Matcher.quoteReplacement(kType) + " $2 = entry.getKey()");
+            current = current.replaceAll("((?:final\\s+)?)\\bvar\\s+([A-Za-z0-9_]+)\\s*=\\s*entry\\.getValue\\(\\s*\\)", "$1" + Matcher.quoteReplacement(vType) + " $2 = entry.getValue()");
+        }
+
+        // Convert `arrVar.size()` -> `arrVar.length` and infer element types for declared Java arrays
+        Matcher arrDeclM = Pattern.compile("\\b(int|long|double|float|boolean|byte|short|char|String|[A-Z][A-Za-z0-9_]*)\\[\\]\\s+([A-Za-z0-9_]+)\\b").matcher(current);
+        Map<String, String> arrElemTypes = new LinkedHashMap<>();
+        while (arrDeclM.find()) {
+            arrElemTypes.put(arrDeclM.group(2).trim(), arrDeclM.group(1).trim());
+        }
+        for (Map.Entry<String, String> ae : arrElemTypes.entrySet()) {
+            String av = ae.getKey();
+            String elemType = ae.getValue();
+            current = current.replaceAll("\\b" + Pattern.quote(av) + "\\.size\\(\\s*\\)", av + ".length");
+            current = current.replaceAll("for\\s*\\(\\s*var\\s+([A-Za-z0-9_]+)\\s*:\\s*" + Pattern.quote(av) + "\\s*\\)", "for (" + Matcher.quoteReplacement(elemType) + " $1 : " + av + ")");
+            current = current.replaceAll("((?:final\\s+)?)\\bvar\\s+([A-Za-z0-9_]+)\\s*=\\s*" + Pattern.quote(av) + "\\[", "$1" + Matcher.quoteReplacement(elemType) + " $2 = " + av + "[");
         }
 
         // Convert `obj.prop` -> `obj.getProp()` for properties with generated getters in the same file

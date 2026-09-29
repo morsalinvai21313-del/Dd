@@ -3,6 +3,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/morsalin_bg"
+    android:fitsSystemWindows="true"
     android:orientation="vertical">
 
     <!-- Top App Header & Quick Dashboard -->
@@ -29,7 +30,7 @@
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- Elegant 2x2 Quick Action Dashboard -->
+        <!-- Clean 2x2 Quick Action Dashboard -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

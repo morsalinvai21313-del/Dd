@@ -48,6 +48,8 @@ import java.util.Locale;
 public class JavaKotlinConverterActivity extends AppCompatActivity {
 
     private Direction currentDirection = Direction.JAVA_TO_KOTLIN;
+    private com.android.modding.tools.generators.ConversionPostProcessor.QualityMode currentQualityMode =
+            com.android.modding.tools.generators.ConversionPostProcessor.QualityMode.BALANCED;
     private String currentInputFileName = "MyActivity.java";
     private String currentOutputFileName = "MyActivity.kt";
     private String pendingSafExportContent = "";
@@ -57,6 +59,9 @@ public class JavaKotlinConverterActivity extends AppCompatActivity {
     private Button btnModeJavaToKt;
     private Button btnModeKtToJava;
     private Button btnSwapDirection;
+    private Button btnQualityFast;
+    private Button btnQualityBalanced;
+    private Button btnQualityStrict;
 
     // Panels
     private LinearLayout panelInput;
@@ -152,6 +157,9 @@ public class JavaKotlinConverterActivity extends AppCompatActivity {
         btnModeJavaToKt = findViewById(R.id.btn_mode_java_to_kotlin);
         btnModeKtToJava = findViewById(R.id.btn_mode_kotlin_to_java);
         btnSwapDirection = findViewById(R.id.btn_swap_direction);
+        btnQualityFast = findViewById(R.id.btn_quality_fast);
+        btnQualityBalanced = findViewById(R.id.btn_quality_balanced);
+        btnQualityStrict = findViewById(R.id.btn_quality_strict);
 
         panelInput = findViewById(R.id.layout_converter_input_panel);
         panelAnim = findViewById(R.id.layout_converter_anim_panel);
@@ -243,6 +251,25 @@ public class JavaKotlinConverterActivity extends AppCompatActivity {
         });
 
         findViewById(R.id.btn_converter_history_top).setOnClickListener(v -> openHistoryModal());
+
+        if (btnQualityFast != null) {
+            btnQualityFast.setOnClickListener(v -> {
+                currentQualityMode = com.android.modding.tools.generators.ConversionPostProcessor.QualityMode.FAST;
+                updateQualityUI();
+            });
+        }
+        if (btnQualityBalanced != null) {
+            btnQualityBalanced.setOnClickListener(v -> {
+                currentQualityMode = com.android.modding.tools.generators.ConversionPostProcessor.QualityMode.BALANCED;
+                updateQualityUI();
+            });
+        }
+        if (btnQualityStrict != null) {
+            btnQualityStrict.setOnClickListener(v -> {
+                currentQualityMode = com.android.modding.tools.generators.ConversionPostProcessor.QualityMode.STRICT;
+                updateQualityUI();
+            });
+        }
 
         // Mode & Swap buttons
         btnModeJavaToKt.setOnClickListener(v -> {
@@ -420,7 +447,7 @@ public class JavaKotlinConverterActivity extends AppCompatActivity {
         viewConversionAnim.startParticleAnimation();
 
         // Run actual conversion engine
-        final ConversionResult result = JavaKotlinConverterEngine.convert(sourceCode, activeDirection);
+        final ConversionResult result = JavaKotlinConverterEngine.convert(sourceCode, activeDirection, currentQualityMode);
         lastConversionResult = result;
 
         final String[] stepTitles = {
@@ -737,6 +764,20 @@ public class JavaKotlinConverterActivity extends AppCompatActivity {
         if (tvInputFileName != null) {
             tvInputFileName.setText("File: " + currentInputFileName);
         }
+        updateQualityUI();
+    }
+
+    private void updateQualityUI() {
+        if (btnQualityFast == null || btnQualityBalanced == null || btnQualityStrict == null) return;
+        boolean isFast = currentQualityMode == com.android.modding.tools.generators.ConversionPostProcessor.QualityMode.FAST;
+        boolean isBal = currentQualityMode == com.android.modding.tools.generators.ConversionPostProcessor.QualityMode.BALANCED;
+        boolean isStrict = currentQualityMode == com.android.modding.tools.generators.ConversionPostProcessor.QualityMode.STRICT;
+        btnQualityFast.setText(isFast ? "✓ FAST" : "FAST");
+        btnQualityBalanced.setText(isBal ? "✓ BALANCED" : "BALANCED");
+        btnQualityStrict.setText(isStrict ? "✓ STRICT" : "STRICT");
+        btnQualityFast.setTextColor(isFast ? Color.parseColor("#00E5FF") : Color.WHITE);
+        btnQualityBalanced.setTextColor(isBal ? Color.parseColor("#00E5FF") : Color.WHITE);
+        btnQualityStrict.setTextColor(isStrict ? Color.parseColor("#00E5FF") : Color.WHITE);
     }
 
     private void updateInputCountersAndLines(String text) {
