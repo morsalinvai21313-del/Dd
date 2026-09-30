@@ -131,6 +131,11 @@
             android:exported="false"
             android:label="QR Scanner" />
 
+        <activity
+            android:name=".activities.AppUtilitiesCategoryActivity"
+            android:exported="false"
+            android:label="App Utilities" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

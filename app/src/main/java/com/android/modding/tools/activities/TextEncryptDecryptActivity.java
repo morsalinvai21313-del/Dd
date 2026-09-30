@@ -100,12 +100,14 @@ public class TextEncryptDecryptActivity extends AppCompatActivity {
     }
 
     private void styleAlgoBtn(Button btn, boolean selected) {
+        if (btn == null) return;
+        btn.setBackgroundResource(R.drawable.morsalin_button_bg);
         if (selected) {
-            btn.setBackgroundResource(R.drawable.dialog_step_button_bg);
             btn.setTextColor(Color.parseColor("#00E5FF"));
+            btn.setAlpha(1.0f);
         } else {
-            btn.setBackgroundResource(R.drawable.dialog_slider_pill_bg);
             btn.setTextColor(Color.WHITE);
+            btn.setAlpha(0.65f);
         }
     }
 

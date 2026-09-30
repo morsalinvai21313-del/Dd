@@ -32,6 +32,9 @@ import java.util.Locale;
 
 public class MainActivity extends AppCompatActivity {
 
+    private static final String URL_TELEGRAM = "https://t.me/anonymous_modder_king";
+    private static final String URL_FACEBOOK = "https://www.facebook.com/share/19bhVG8oJF/";
+
     private TextView tvMainAppTitle;
 
     @Override
@@ -63,27 +66,25 @@ public class MainActivity extends AppCompatActivity {
 
     private void playHeaderTypingAnimation() {
         if (tvMainAppTitle != null) {
-            MorsalinTypingTextHelper.animateText(tvMainAppTitle, getString(R.string.app_name));
+            MorsalinTypingTextHelper.animateText(tvMainAppTitle, "Tools King");
         }
     }
 
     private void initClickListeners() {
-        // Quick Actions
-        findViewById(R.id.btn_home_presets).setOnClickListener(v -> {
-            launchWithAnimation(v, new Intent(MainActivity.this, PresetsActivity.class));
-        });
+        // Social Links with smooth icon animation
+        View.OnClickListener openTg = v -> animateAndOpenUrl(v, URL_TELEGRAM);
+        View.OnClickListener openFb = v -> animateAndOpenUrl(v, URL_FACEBOOK);
 
-        findViewById(R.id.btn_home_history).setOnClickListener(v -> {
-            launchWithAnimation(v, new Intent(MainActivity.this, HistoryActivity.class));
-        });
+        View tgL = findViewById(R.id.btn_social_telegram_left);
+        View tgR = findViewById(R.id.btn_social_telegram_right);
+        View fbL = findViewById(R.id.btn_social_facebook_left);
+        View fbR = findViewById(R.id.btn_social_facebook_right);
+        if (tgL != null) tgL.setOnClickListener(openTg);
+        if (tgR != null) tgR.setOnClickListener(openTg);
+        if (fbL != null) fbL.setOnClickListener(openFb);
+        if (fbR != null) fbR.setOnClickListener(openFb);
 
-        findViewById(R.id.btn_home_import).setOnClickListener(v -> showImportDialog());
-
-        findViewById(R.id.btn_home_settings).setOnClickListener(v -> {
-            launchWithAnimation(v, new Intent(MainActivity.this, SettingsActivity.class));
-        });
-
-        // 5 Main Categories
+        // 8 Main Category Cards
         View cardXml = findViewById(R.id.card_cat_xml_creator);
         if (cardXml != null) {
             cardXml.setOnClickListener(v -> launchWithAnimation(v, new Intent(MainActivity.this, XmlCreatorCategoryActivity.class)));
@@ -94,9 +95,9 @@ public class MainActivity extends AppCompatActivity {
             cardTools.setOnClickListener(v -> launchWithAnimation(v, new Intent(MainActivity.this, ToolsMakerCategoryActivity.class)));
         }
 
-        View cardConverter = findViewById(R.id.card_cat_converter);
-        if (cardConverter != null) {
-            cardConverter.setOnClickListener(v -> launchWithAnimation(v, new Intent(MainActivity.this, ConverterCategoryActivity.class)));
+        View cardDialogMaker = findViewById(R.id.card_home_dialog_maker);
+        if (cardDialogMaker != null) {
+            cardDialogMaker.setOnClickListener(v -> launchWithAnimation(v, new Intent(MainActivity.this, AdvancedDialogMakerActivity.class)));
         }
 
         View cardEncrypt = findViewById(R.id.card_cat_encrypt_decrypt);
@@ -104,19 +105,52 @@ public class MainActivity extends AppCompatActivity {
             cardEncrypt.setOnClickListener(v -> launchWithAnimation(v, new Intent(MainActivity.this, EncryptDecryptCategoryActivity.class)));
         }
 
+        View cardConverter = findViewById(R.id.card_cat_converter);
+        if (cardConverter != null) {
+            cardConverter.setOnClickListener(v -> launchWithAnimation(v, new Intent(MainActivity.this, ConverterCategoryActivity.class)));
+        }
+
         View cardQr = findViewById(R.id.card_cat_qr_scanner);
         if (cardQr != null) {
             cardQr.setOnClickListener(v -> launchWithAnimation(v, new Intent(MainActivity.this, QrScannerActivity.class)));
         }
 
-        // Bottom About Developer
-        View btnBottomAbout = findViewById(R.id.btn_home_bottom_about);
-        if (btnBottomAbout != null) {
-            btnBottomAbout.setOnClickListener(v -> {
-                Intent intent = new Intent(MainActivity.this, SettingsActivity.class);
-                intent.putExtra(SettingsActivity.EXTRA_OPEN_ABOUT, true);
-                launchWithAnimation(v, intent);
-            });
+        View cardJavaToSmali = findViewById(R.id.card_home_java_to_smali);
+        if (cardJavaToSmali != null) {
+            cardJavaToSmali.setOnClickListener(v -> launchWithAnimation(v, new Intent(MainActivity.this, ClassToSmaliActivity.class)));
+        }
+
+        View cardUtilities = findViewById(R.id.card_cat_app_utilities);
+        if (cardUtilities != null) {
+            cardUtilities.setOnClickListener(v -> launchWithAnimation(v, new Intent(MainActivity.this, AppUtilitiesCategoryActivity.class)));
+        }
+    }
+
+    private void animateAndOpenUrl(View v, String url) {
+        if (v != null) {
+            v.animate()
+                    .rotationBy(25f)
+                    .scaleX(0.88f)
+                    .scaleY(0.88f)
+                    .setDuration(120)
+                    .withEndAction(() -> {
+                        v.animate()
+                                .rotation(0f)
+                                .scaleX(1.0f)
+                                .scaleY(1.0f)
+                                .setDuration(160)
+                                .start();
+                        try {
+                            Intent intent = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url));
+                            startActivity(intent);
+                        } catch (Exception ignored) {}
+                    })
+                    .start();
+        } else {
+            try {
+                Intent intent = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url));
+                startActivity(intent);
+            } catch (Exception ignored) {}
         }
     }
 

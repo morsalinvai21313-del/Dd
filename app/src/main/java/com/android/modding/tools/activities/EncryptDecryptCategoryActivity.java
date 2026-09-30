@@ -41,14 +41,8 @@ public class EncryptDecryptCategoryActivity extends AppCompatActivity {
         findViewById(R.id.btn_category_about).setOnClickListener(openAbout);
         findViewById(R.id.btn_category_bottom_about).setOnClickListener(openAbout);
 
-        // Social Links
-        View.OnClickListener openTg = v -> openUrl(URL_TELEGRAM);
-        View.OnClickListener openFb = v -> openUrl(URL_FACEBOOK);
-
-        findViewById(R.id.btn_social_telegram_left).setOnClickListener(openTg);
-        findViewById(R.id.btn_social_telegram_right).setOnClickListener(openTg);
-        findViewById(R.id.btn_social_facebook_left).setOnClickListener(openFb);
-        findViewById(R.id.btn_social_facebook_right).setOnClickListener(openFb);
+        // Social Links with smooth micro-animation
+        com.android.modding.tools.helpers.SocialButtonAnimationHelper.bindSocialButtons(findViewById(android.R.id.content), this);
 
         // Tools Navigation
         findViewById(R.id.btn_tool_text_encrypt).setOnClickListener(v -> launchTool(TextEncryptDecryptActivity.class));

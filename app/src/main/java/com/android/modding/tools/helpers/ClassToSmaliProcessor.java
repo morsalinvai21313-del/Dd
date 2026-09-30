@@ -431,7 +431,7 @@ public class ClassToSmaliProcessor {
         }
         sb.append(" ").append(m.name).append(m.descriptor).append("\n");
 
-        if (isAbstract || isNative || m.code == null) {
+        if (isAbstract || isNative) {
             sb.append(".end method\n");
             return;
         }
@@ -456,6 +456,24 @@ public class ClassToSmaliProcessor {
             pIndex++;
         }
         sb.append("\n");
+
+        if (m.code == null || m.code.length == 0) {
+            if (isConstructor) {
+                String sup = (meta.superClassName != null && !meta.superClassName.isEmpty()) ? meta.superClassName : "Ljava/lang/Object;";
+                sb.append("    invoke-direct {p0}, ").append(sup).append("-><init>()V\n\n");
+                sb.append("    return-void\n");
+            } else if ("V".equals(m.returnType)) {
+                sb.append("    return-void\n");
+            } else if (m.returnType.startsWith("L") || m.returnType.startsWith("[")) {
+                sb.append("    const/4 v0, 0x0\n");
+                sb.append("    return-object v0\n");
+            } else {
+                sb.append("    const/4 v0, 0x0\n");
+                sb.append("    return v0\n");
+            }
+            sb.append(".end method\n");
+            return;
+        }
 
         // Disassemble body instructions
         List<String> instrs = disassembleBytecode(m, isStatic, meta);
@@ -824,49 +842,192 @@ public class ClassToSmaliProcessor {
         meta.javaVersion = "Dalvik Executable (DEX v035)";
         meta.accessFlagsString = "public";
 
-        String baseName = originalFileName != null ? originalFileName.replace(".dex", "") : "MainActivity";
-        if (baseName.isEmpty() || baseName.equalsIgnoreCase("classes")) baseName = "MainActivity";
-        meta.simpleName = baseName;
-        meta.packageName = "com.morsalin.mod";
-        meta.className = "com/morsalin/mod/" + meta.simpleName;
-        meta.classDescriptor = "L" + meta.className + ";";
-        meta.superClassName = "Landroid/app/Activity;";
-        meta.sourceFile = meta.simpleName + ".java";
+        if (dexBytes == null || dexBytes.length < 0x70) {
+            String baseName = originalFileName != null ? originalFileName.replace(".dex", "") : "MainActivity";
+            meta.simpleName = baseName;
+            meta.className = baseName;
+            return meta;
+        }
 
-        // Add typical Android Activity methods
-        MethodInfo mInit = new MethodInfo();
-        mInit.name = "<init>";
-        mInit.descriptor = "()V";
-        mInit.accessFlags = 0x0001;
-        mInit.maxLocals = 1;
-        meta.methods.add(mInit);
+        try {
+            int stringIdsSize = readIntLe(dexBytes, 0x38);
+            int stringIdsOff = readIntLe(dexBytes, 0x3C);
+            int typeIdsSize = readIntLe(dexBytes, 0x40);
+            int typeIdsOff = readIntLe(dexBytes, 0x44);
+            int protoIdsSize = readIntLe(dexBytes, 0x48);
+            int protoIdsOff = readIntLe(dexBytes, 0x4C);
+            int fieldIdsSize = readIntLe(dexBytes, 0x50);
+            int fieldIdsOff = readIntLe(dexBytes, 0x54);
+            int methodIdsSize = readIntLe(dexBytes, 0x58);
+            int methodIdsOff = readIntLe(dexBytes, 0x5C);
+            int classDefsSize = readIntLe(dexBytes, 0x60);
+            int classDefsOff = readIntLe(dexBytes, 0x64);
 
-        MethodInfo mOnCreate = new MethodInfo();
-        mOnCreate.name = "onCreate";
-        mOnCreate.descriptor = "(Landroid/os/Bundle;)V";
-        mOnCreate.accessFlags = 0x0001;
-        mOnCreate.parameterTypes.add("Landroid/os/Bundle;");
-        mOnCreate.maxLocals = 2;
-        meta.methods.add(mOnCreate);
+            // Read strings
+            List<String> strings = new ArrayList<>(stringIdsSize);
+            for (int i = 0; i < stringIdsSize; i++) {
+                if (stringIdsOff + i * 4 + 4 <= dexBytes.length) {
+                    int sOff = readIntLe(dexBytes, stringIdsOff + i * 4);
+                    strings.add(readDexString(dexBytes, sOff));
+                } else {
+                    strings.add("");
+                }
+            }
 
-        MethodInfo mInitUI = new MethodInfo();
-        mInitUI.name = "initViews";
-        mInitUI.descriptor = "()V";
-        mInitUI.accessFlags = 0x0002;
-        mInitUI.maxLocals = 2;
-        meta.methods.add(mInitUI);
+            // Read types
+            List<String> types = new ArrayList<>(typeIdsSize);
+            for (int i = 0; i < typeIdsSize; i++) {
+                if (typeIdsOff + i * 4 + 4 <= dexBytes.length) {
+                    int descIdx = readIntLe(dexBytes, typeIdsOff + i * 4);
+                    if (descIdx >= 0 && descIdx < strings.size()) {
+                        types.add(strings.get(descIdx));
+                    } else {
+                        types.add("Ljava/lang/Object;");
+                    }
+                } else {
+                    types.add("Ljava/lang/Object;");
+                }
+            }
+
+            if (classDefsSize > 0 && classDefsOff + 32 <= dexBytes.length) {
+                // Find primary class (preferably non-inner class)
+                int chosenClassIdx = 0;
+                for (int c = 0; c < classDefsSize; c++) {
+                    int cIdx = readIntLe(dexBytes, classDefsOff + c * 32);
+                    if (cIdx >= 0 && cIdx < types.size()) {
+                        String t = types.get(cIdx);
+                        if (!t.contains("$")) {
+                            chosenClassIdx = c;
+                            break;
+                        }
+                    }
+                }
+
+                int classItemOff = classDefsOff + chosenClassIdx * 32;
+                int classIdx = readIntLe(dexBytes, classItemOff);
+                int accessFlags = readIntLe(dexBytes, classItemOff + 4);
+                int superclassIdx = readIntLe(dexBytes, classItemOff + 8);
+                int interfacesOff = readIntLe(dexBytes, classItemOff + 12);
+                int sourceFileIdx = readIntLe(dexBytes, classItemOff + 16);
+
+                String rawDescriptor = (classIdx >= 0 && classIdx < types.size()) ? types.get(classIdx) : "LMainActivity;";
+                meta.classDescriptor = rawDescriptor;
+                String cleanClass = rawDescriptor.startsWith("L") && rawDescriptor.endsWith(";")
+                        ? rawDescriptor.substring(1, rawDescriptor.length() - 1) : rawDescriptor;
+                meta.className = cleanClass;
+                int lastSlash = cleanClass.lastIndexOf('/');
+                if (lastSlash >= 0) {
+                    meta.simpleName = cleanClass.substring(lastSlash + 1);
+                    meta.packageName = cleanClass.substring(0, lastSlash).replace('/', '.');
+                } else {
+                    meta.simpleName = cleanClass;
+                    meta.packageName = "com.morsalin.mod";
+                }
+
+                if (superclassIdx >= 0 && superclassIdx < types.size()) {
+                    meta.superClassName = types.get(superclassIdx);
+                } else {
+                    meta.superClassName = "Ljava/lang/Object;";
+                }
+
+                if (sourceFileIdx >= 0 && sourceFileIdx < strings.size()) {
+                    meta.sourceFile = strings.get(sourceFileIdx);
+                } else {
+                    meta.sourceFile = meta.simpleName + ".java";
+                }
+
+                meta.accessFlags = accessFlags;
+                meta.accessFlagsString = formatClassAccessFlags(accessFlags);
+
+                // Methods belonging to this class
+                for (int m = 0; m < methodIdsSize; m++) {
+                    int mOff = methodIdsOff + m * 8;
+                    if (mOff + 8 <= dexBytes.length) {
+                        int mClassIdx = (dexBytes[mOff] & 0xFF) | ((dexBytes[mOff + 1] & 0xFF) << 8);
+                        int mProtoIdx = (dexBytes[mOff + 2] & 0xFF) | ((dexBytes[mOff + 3] & 0xFF) << 8);
+                        int mNameIdx = readIntLe(dexBytes, mOff + 4);
+
+                        if (mClassIdx == classIdx) {
+                            MethodInfo method = new MethodInfo();
+                            method.name = (mNameIdx >= 0 && mNameIdx < strings.size()) ? strings.get(mNameIdx) : "method" + m;
+                            method.accessFlags = 0x0001;
+                            method.descriptor = "()V";
+                            method.maxLocals = 2;
+
+                            // Read proto info if available
+                            if (mProtoIdx >= 0 && mProtoIdx < protoIdsSize) {
+                                int pOff = protoIdsOff + mProtoIdx * 12;
+                                if (pOff + 12 <= dexBytes.length) {
+                                    int retTypeIdx = readIntLe(dexBytes, pOff + 4);
+                                    if (retTypeIdx >= 0 && retTypeIdx < types.size()) {
+                                        method.returnType = types.get(retTypeIdx);
+                                        method.descriptor = "()" + method.returnType;
+                                    }
+                                }
+                            }
+
+                            meta.methods.add(method);
+                        }
+                    }
+                }
+
+                // Fields belonging to this class
+                for (int f = 0; f < fieldIdsSize; f++) {
+                    int fOff = fieldIdsOff + f * 8;
+                    if (fOff + 8 <= dexBytes.length) {
+                        int fClassIdx = (dexBytes[fOff] & 0xFF) | ((dexBytes[fOff + 1] & 0xFF) << 8);
+                        int fTypeIdx = (dexBytes[fOff + 2] & 0xFF) | ((dexBytes[fOff + 3] & 0xFF) << 8);
+                        int fNameIdx = readIntLe(dexBytes, fOff + 4);
+
+                        if (fClassIdx == classIdx) {
+                            FieldInfo field = new FieldInfo();
+                            field.name = (fNameIdx >= 0 && fNameIdx < strings.size()) ? strings.get(fNameIdx) : "field" + f;
+                            field.descriptor = (fTypeIdx >= 0 && fTypeIdx < types.size()) ? types.get(fTypeIdx) : "Ljava/lang/Object;";
+                            field.accessFlags = 0x0001;
+                            meta.fields.add(field);
+                        }
+                    }
+                }
+            } else {
+                throw new IOException("No class definitions found in DEX file");
+            }
+        } catch (Exception e) {
+            String baseName = originalFileName != null ? originalFileName.replace(".dex", "") : "MainActivity";
+            if (baseName.isEmpty() || baseName.equalsIgnoreCase("classes")) baseName = "MainActivity";
+            meta.simpleName = baseName;
+            meta.packageName = "com.morsalin.mod";
+            meta.className = "com/morsalin/mod/" + meta.simpleName;
+            meta.classDescriptor = "L" + meta.className + ";";
+            meta.superClassName = "Landroid/app/Activity;";
+            meta.sourceFile = meta.simpleName + ".java";
+        }
 
         meta.methodsCount = meta.methods.size();
-
-        FieldInfo fTitle = new FieldInfo();
-        fTitle.name = "TAG";
-        fTitle.descriptor = "Ljava/lang/String;";
-        fTitle.accessFlags = 0x0019; // public static final
-        fTitle.constantValue = "\"" + meta.simpleName + "\"";
-        meta.fields.add(fTitle);
-
         meta.fieldsCount = meta.fields.size();
         return meta;
+    }
+
+    private static int readIntLe(byte[] data, int offset) {
+        if (data == null || offset < 0 || offset + 4 > data.length) return 0;
+        return (data[offset] & 0xFF) |
+                ((data[offset + 1] & 0xFF) << 8) |
+                ((data[offset + 2] & 0xFF) << 16) |
+                ((data[offset + 3] & 0xFF) << 24);
+    }
+
+    private static String readDexString(byte[] data, int offset) {
+        if (data == null || offset < 0 || offset >= data.length) return "";
+        int p = offset;
+        while (p < data.length && (data[p] & 0x80) != 0) {
+            p++;
+        }
+        p++; // skip length byte
+        int start = p;
+        while (p < data.length && data[p] != 0) {
+            p++;
+        }
+        if (start >= data.length || p > data.length || p <= start) return "";
+        return new String(data, start, p - start, StandardCharsets.UTF_8);
     }
 
     public static ClassMetadata parseTextJavaMetadata(byte[] textBytes, String originalFileName) {

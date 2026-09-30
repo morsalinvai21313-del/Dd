@@ -265,19 +265,59 @@ public class ClassToSmaliActivity extends AppCompatActivity {
     }
 
     private void loadSampleClassFile() {
-        byte[] bytes = ClassToSmaliProcessor.createSampleClassBytes();
-        selectedClassBytes = bytes;
-        selectedFileName = "MainActivity.class";
-        try {
-            selectedMetadata = ClassToSmaliProcessor.parseMetadata(bytes, selectedFileName);
+        String[] templates = new String[]{
+                "anim_helper.dex (MorsalinAnimationHelper)",
+                "custom_dialog.dex (MorsalinCustomDialog)",
+                "notif_helper.dex (MorsalinNotificationHelper)",
+                "text_anim_view.dex (MorsalinAnimatedTextView)",
+                "MainActivity.class (Sample Java Bytecode)"
+        };
+
+        new AlertDialog.Builder(this)
+                .setTitle("Select Sample / DEX Template")
+                .setItems(templates, (dialog, which) -> {
+                    if (which == 4) {
+                        byte[] bytes = ClassToSmaliProcessor.createSampleClassBytes();
+                        selectedClassBytes = bytes;
+                        selectedFileName = "MainActivity.class";
+                        try {
+                            selectedMetadata = ClassToSmaliProcessor.parseMetadata(bytes, selectedFileName);
+                        } catch (Exception e) {
+                            selectedMetadata = new ClassToSmaliProcessor.ClassMetadata();
+                            selectedMetadata.simpleName = "MainActivity";
+                            selectedMetadata.fileSizeBytes = bytes.length;
+                        }
+                        displaySelectedFileInfo();
+                        MorsalinToast.show(this, R.drawable.ic_code_convert, "Sample Class Loaded",
+                                "MainActivity.class (Sample) is loaded and ready to convert!");
+                    } else {
+                        String[] assetNames = {"anim_helper.dex", "custom_dialog.dex", "notif_helper.dex", "text_anim_view.dex"};
+                        String assetName = assetNames[which];
+                        loadDexFromAssets(assetName);
+                    }
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
+    }
+
+    private void loadDexFromAssets(String assetName) {
+        try (InputStream is = getAssets().open("dex_templates/" + assetName);
+             ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
+            byte[] buf = new byte[4096];
+            int r;
+            while ((r = is.read(buf)) != -1) {
+                baos.write(buf, 0, r);
+            }
+            byte[] bytes = baos.toByteArray();
+            selectedClassBytes = bytes;
+            selectedFileName = assetName;
+            selectedMetadata = ClassToSmaliProcessor.parseMetadata(bytes, assetName);
+            displaySelectedFileInfo();
+            MorsalinToast.show(this, R.drawable.ic_code_convert, "DEX Loaded",
+                    selectedMetadata.simpleName + " (" + selectedMetadata.getFormattedSize() + ") detected from " + assetName + "!");
         } catch (Exception e) {
-            selectedMetadata = new ClassToSmaliProcessor.ClassMetadata();
-            selectedMetadata.simpleName = "MainActivity";
-            selectedMetadata.fileSizeBytes = bytes.length;
+            MorsalinToast.show(this, R.drawable.ic_download, "Error", "Could not load template DEX: " + e.getMessage());
         }
-        displaySelectedFileInfo();
-        MorsalinToast.show(this, R.drawable.ic_code_convert, "Sample Class Loaded",
-                "MainActivity.class (Sample) is loaded and ready to convert!");
     }
 
     private void handlePickedClassUri(Uri uri) {
