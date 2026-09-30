@@ -1,0 +1,322 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/morsalin_bg"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical">
+
+    <!-- Top Action Bar -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="10dp">
+
+        <Button
+            android:id="@+id/btn_smali_preview_back"
+            android:layout_width="wrap_content"
+            android:layout_height="38dp"
+            android:background="@drawable/morsalin_button_bg"
+            app:backgroundTint="@null"
+            android:drawableStart="@drawable/ic_arrow_back"
+            android:drawablePadding="4dp"
+            android:paddingHorizontal="10dp"
+            android:text="Back"
+            android:textColor="@color/white"
+            android:textSize="12.5sp" />
+
+        <TextView
+            android:id="@+id/tv_smali_preview_title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:singleLine="true"
+            android:ellipsize="middle"
+            android:text="MainActivity.smali"
+            android:textColor="@color/morsalin_cyan"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btn_smali_preview_copy"
+            android:layout_width="wrap_content"
+            android:layout_height="38dp"
+            android:background="@drawable/morsalin_button_bg"
+            app:backgroundTint="@null"
+            android:drawableStart="@drawable/ic_content_copy"
+            android:drawablePadding="4dp"
+            android:paddingHorizontal="10dp"
+            android:text="Copy"
+            android:textColor="@color/white"
+            android:textSize="12.5sp" />
+
+        <Button
+            android:id="@+id/btn_smali_preview_share"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:layout_marginStart="6dp"
+            android:background="@drawable/morsalin_button_bg"
+            app:backgroundTint="@null"
+            android:drawableStart="@drawable/ic_share"
+            android:padding="8dp" />
+    </LinearLayout>
+
+    <!-- Search Bar & Controls -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="#071720"
+        android:elevation="4dp"
+        android:orientation="vertical"
+        android:paddingHorizontal="12dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="10dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="40dp"
+            android:gravity="center_vertical"
+            android:background="@drawable/morsalin_code_bg"
+            android:paddingHorizontal="8dp"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:src="@drawable/ic_code_convert"
+                android:tint="@color/morsalin_cyan" />
+
+            <EditText
+                android:id="@+id/et_smali_search"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:background="@null"
+                android:hint="Search smali (.method, invoke, const...)"
+                android:imeOptions="actionSearch"
+                android:inputType="text"
+                android:singleLine="true"
+                android:textColor="@color/white"
+                android:textColorHint="#607D8B"
+                android:textSize="12.5sp" />
+
+            <TextView
+                android:id="@+id/tv_smali_match_count"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:text="0 matches"
+                android:textColor="@color/morsalin_cyan"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btn_smali_prev"
+                android:layout_width="32dp"
+                android:layout_height="30dp"
+                android:background="@drawable/dialog_step_button_bg"
+                android:text="▲"
+                android:textColor="@color/white"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btn_smali_next"
+                android:layout_width="32dp"
+                android:layout_height="30dp"
+                android:layout_marginStart="4dp"
+                android:background="@drawable/dialog_step_button_bg"
+                android:text="▼"
+                android:textColor="@color/white"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Quick Filter Tags & Select All -->
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btn_smali_select_all"
+                    android:layout_width="wrap_content"
+                    android:layout_height="28dp"
+                    android:background="@drawable/dialog_step_button_bg"
+                    android:minWidth="0dp"
+                    android:minHeight="0dp"
+                    android:paddingHorizontal="10dp"
+                    android:text="Select All"
+                    android:textAllCaps="false"
+                    android:textColor="@color/white"
+                    android:textSize="11sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:text="QUICK:"
+                    android:textColor="#90A4AE"
+                    android:textSize="10.5sp"
+                    android:textStyle="bold" />
+
+                <Button
+                    android:id="@+id/chip_search_method"
+                    android:layout_width="wrap_content"
+                    android:layout_height="28dp"
+                    android:layout_marginStart="6dp"
+                    android:background="@drawable/dialog_slider_pill_bg"
+                    android:minWidth="0dp"
+                    android:minHeight="0dp"
+                    android:paddingHorizontal="8dp"
+                    android:text=".method"
+                    android:textAllCaps="false"
+                    android:textColor="@color/morsalin_cyan"
+                    android:textSize="11sp" />
+
+                <Button
+                    android:id="@+id/chip_search_class"
+                    android:layout_width="wrap_content"
+                    android:layout_height="28dp"
+                    android:layout_marginStart="6dp"
+                    android:background="@drawable/dialog_slider_pill_bg"
+                    android:minWidth="0dp"
+                    android:minHeight="0dp"
+                    android:paddingHorizontal="8dp"
+                    android:text=".class"
+                    android:textAllCaps="false"
+                    android:textColor="@color/morsalin_cyan"
+                    android:textSize="11sp" />
+
+                <Button
+                    android:id="@+id/chip_search_invoke"
+                    android:layout_width="wrap_content"
+                    android:layout_height="28dp"
+                    android:layout_marginStart="6dp"
+                    android:background="@drawable/dialog_slider_pill_bg"
+                    android:minWidth="0dp"
+                    android:minHeight="0dp"
+                    android:paddingHorizontal="8dp"
+                    android:text="invoke"
+                    android:textAllCaps="false"
+                    android:textColor="@color/morsalin_cyan"
+                    android:textSize="11sp" />
+
+                <Button
+                    android:id="@+id/chip_search_const"
+                    android:layout_width="wrap_content"
+                    android:layout_height="28dp"
+                    android:layout_marginStart="6dp"
+                    android:background="@drawable/dialog_slider_pill_bg"
+                    android:minWidth="0dp"
+                    android:minHeight="0dp"
+                    android:paddingHorizontal="8dp"
+                    android:text="const"
+                    android:textAllCaps="false"
+                    android:textColor="@color/morsalin_cyan"
+                    android:textSize="11sp" />
+
+                <Button
+                    android:id="@+id/chip_search_return"
+                    android:layout_width="wrap_content"
+                    android:layout_height="28dp"
+                    android:layout_marginStart="6dp"
+                    android:background="@drawable/dialog_slider_pill_bg"
+                    android:minWidth="0dp"
+                    android:minHeight="0dp"
+                    android:paddingHorizontal="8dp"
+                    android:text="return"
+                    android:textAllCaps="false"
+                    android:textColor="@color/morsalin_cyan"
+                    android:textSize="11sp" />
+
+                <Button
+                    android:id="@+id/chip_search_new_instance"
+                    android:layout_width="wrap_content"
+                    android:layout_height="28dp"
+                    android:layout_marginStart="6dp"
+                    android:background="@drawable/dialog_slider_pill_bg"
+                    android:minWidth="0dp"
+                    android:minHeight="0dp"
+                    android:paddingHorizontal="8dp"
+                    android:text="new-instance"
+                    android:textAllCaps="false"
+                    android:textColor="@color/morsalin_cyan"
+                    android:textSize="11sp" />
+            </LinearLayout>
+        </HorizontalScrollView>
+    </LinearLayout>
+
+    <!-- Code Display Area (Synchronized Vertical & Horizontal Scrolling with Line Numbers) -->
+    <ScrollView
+        android:id="@+id/scroll_smali_vertical"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="#050C10"
+        android:fillViewport="true">
+
+        <HorizontalScrollView
+            android:id="@+id/scroll_smali_horizontal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:paddingVertical="12dp">
+
+                <!-- Line Numbers Column -->
+                <TextView
+                    android:id="@+id/tv_smali_line_numbers"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="#0A1822"
+                    android:gravity="end"
+                    android:lineSpacingExtra="3dp"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="10dp"
+                    android:text="1\n2\n3"
+                    android:textColor="#546E7A"
+                    android:fontFamily="monospace"
+                    android:textSize="12.5sp" />
+
+                <!-- Divider -->
+                <View
+                    android:layout_width="1dp"
+                    android:layout_height="match_parent"
+                    android:background="#1B3340" />
+
+                <!-- Smali Code Text Body -->
+                <EditText
+                    android:id="@+id/et_smali_code_body"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@null"
+                    android:clickable="true"
+                    android:cursorVisible="true"
+                    android:focusable="true"
+                    android:fontFamily="monospace"
+                    android:lineSpacingExtra="3dp"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="24dp"
+                    android:text=".class public LMainActivity;\n.super Landroid/app/Activity;"
+                    android:textColor="@color/white"
+                    android:textIsSelectable="true"
+                    android:textSize="12.5sp" />
+            </LinearLayout>
+        </HorizontalScrollView>
+    </ScrollView>
+</LinearLayout>

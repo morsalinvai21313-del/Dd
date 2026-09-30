@@ -24,7 +24,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="10dp"
             android:layout_weight="1"
-            android:text="Typing &amp; Text Animations"
+            android:text="Typing &amp; Text Visual Studio"
             android:textColor="@color/white"
             android:textSize="16.5sp"
             android:textStyle="bold" />
@@ -36,17 +36,40 @@
         android:layout_marginVertical="10dp"
         android:background="#33FFFFFF" />
 
-    <!-- Master Toggle -->
-    <Button
-        android:id="@+id/btn_typing_master_toggle"
+    <!-- Master & Loop Toggles Row -->
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="40dp"
-        android:background="@drawable/morsalin_button_bg"
-        android:text="Typing Animation: ENABLED"
-        android:textAllCaps="false"
-        android:textColor="@color/white"
-        android:textSize="12.5sp"
-        android:textStyle="bold" />
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <!-- Master Toggle -->
+        <Button
+            android:id="@+id/btn_typing_master_toggle"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_marginEnd="4dp"
+            android:layout_weight="1"
+            android:background="@drawable/morsalin_button_bg"
+            android:text="⚡ Animation: ON"
+            android:textAllCaps="false"
+            android:textColor="@color/white"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <!-- Continuous Loop Toggle -->
+        <Button
+            android:id="@+id/btn_typing_loop_toggle"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="4dp"
+            android:layout_weight="1"
+            android:background="@drawable/morsalin_button_bg"
+            android:text="🔁 Loop: Continuous"
+            android:textAllCaps="false"
+            android:textColor="@color/white"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+    </LinearLayout>
 
     <!-- Live Preview Interactive Card -->
     <LinearLayout
@@ -67,7 +90,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="LIVE PREVIEW"
+                android:text="LIVE PREVIEW (CONTINUOUS)"
                 android:textColor="@color/white"
                 android:textSize="10.5sp"
                 android:textStyle="bold" />
@@ -80,7 +103,7 @@
                 android:minWidth="0dp"
                 android:minHeight="0dp"
                 android:paddingHorizontal="10dp"
-                android:text="▶ Test Animation"
+                android:text="▶ Replay Now"
                 android:textAllCaps="false"
                 android:textColor="@color/white"
                 android:textSize="10.5sp"
@@ -101,35 +124,87 @@
             android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- Speed & Cursor Quick Selectors -->
+    <!-- Speed Adjustment Stepper & Display -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
+        android:gravity="center_vertical"
+        android:background="@drawable/dialog_slider_pill_bg"
+        android:paddingHorizontal="10dp"
+        android:paddingVertical="6dp"
         android:orientation="horizontal">
 
-        <!-- Speed Button -->
-        <Button
-            android:id="@+id/btn_typing_speed_select"
-            android:layout_width="0dp"
-            android:layout_height="36dp"
-            android:layout_marginEnd="4dp"
-            android:layout_weight="1"
-            android:background="@drawable/morsalin_button_bg"
-            android:text="Speed: Fast (38ms)"
-            android:textAllCaps="false"
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="SPEED:"
             android:textColor="@color/white"
-            android:textSize="11sp" />
+            android:textSize="11sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tv_typing_speed_val"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:text="35 ms (Fast)"
+            android:textColor="#00F5D4"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btn_speed_minus"
+            android:layout_width="38dp"
+            android:layout_height="32dp"
+            android:background="@drawable/dialog_step_button_bg"
+            android:text="−"
+            android:textColor="@color/white"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btn_speed_plus"
+            android:layout_width="38dp"
+            android:layout_height="32dp"
+            android:layout_marginStart="6dp"
+            android:background="@drawable/dialog_step_button_bg"
+            android:text="+"
+            android:textColor="@color/white"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- Cursor & Loop Delay Quick Selectors -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:orientation="horizontal">
 
         <!-- Cursor Button -->
         <Button
             android:id="@+id/btn_typing_cursor_select"
             android:layout_width="0dp"
             android:layout_height="36dp"
-            android:layout_marginStart="4dp"
+            android:layout_marginEnd="4dp"
             android:layout_weight="1"
             android:background="@drawable/morsalin_button_bg"
             android:text="Cursor: Bar (|)"
+            android:textAllCaps="false"
+            android:textColor="@color/white"
+            android:textSize="11sp" />
+
+        <!-- Loop Delay Selector -->
+        <Button
+            android:id="@+id/btn_typing_delay_select"
+            android:layout_width="0dp"
+            android:layout_height="36dp"
+            android:layout_marginStart="4dp"
+            android:layout_weight="1"
+            android:background="@drawable/morsalin_button_bg"
+            android:text="Pause: 1.8s"
             android:textAllCaps="false"
             android:textColor="@color/white"
             android:textSize="11sp" />
@@ -140,7 +215,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:layout_marginBottom="4dp"
-        android:text="CHOOSE ANIMATION STYLE"
+        android:text="CHOOSE ANIMATION STYLE (18 PRO STYLES)"
         android:textColor="@color/white"
         android:textSize="11sp"
         android:textStyle="bold" />
@@ -165,7 +240,7 @@
         android:layout_height="40dp"
         android:layout_marginTop="10dp"
         android:background="@drawable/morsalin_button_bg"
-        android:text="Close"
+        android:text="Close &amp; Apply Everywhere"
         android:textAllCaps="false"
         android:textColor="@color/white"
         android:textSize="13sp"

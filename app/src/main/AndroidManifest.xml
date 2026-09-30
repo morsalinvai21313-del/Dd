@@ -84,6 +84,16 @@
             android:exported="false"
             android:label="Notification Designer" />
 
+        <activity
+            android:name=".activities.ClassToSmaliActivity"
+            android:exported="false"
+            android:label="Class → Smali Exporter" />
+
+        <activity
+            android:name=".activities.SmaliPreviewActivity"
+            android:exported="false"
+            android:label="Smali Code Preview" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

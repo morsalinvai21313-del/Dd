@@ -125,24 +125,23 @@ public class MainActivity extends AppCompatActivity {
         findViewById(R.id.card_cat_notification_designer).setOnClickListener(v -> {
             launchWithAnimation(v, new Intent(MainActivity.this, NotificationDesignerActivity.class));
         });
+
+        findViewById(R.id.card_cat_class_to_smali).setOnClickListener(v -> {
+            launchWithAnimation(v, new Intent(MainActivity.this, ClassToSmaliActivity.class));
+        });
     }
 
     private void launchWithAnimation(View triggerView, Intent intent) {
         if (triggerView != null) {
             triggerView.animate()
-                    .scaleX(0.94f)
-                    .scaleY(0.94f)
-                    .setDuration(80)
-                    .withEndAction(() -> {
-                        triggerView.animate().scaleX(1.0f).scaleY(1.0f).setDuration(80).start();
-                        startActivity(intent);
-                        TransitionAnimationManager.applyForward(MainActivity.this);
-                    })
+                    .scaleX(0.95f)
+                    .scaleY(0.95f)
+                    .setDuration(60)
+                    .withEndAction(() -> triggerView.animate().scaleX(1.0f).scaleY(1.0f).setDuration(60).start())
                     .start();
-        } else {
-            startActivity(intent);
-            TransitionAnimationManager.applyForward(MainActivity.this);
         }
+        startActivity(intent);
+        TransitionAnimationManager.applyForward(MainActivity.this);
     }
 
     private void showImportDialog() {

@@ -89,6 +89,10 @@ public class SettingsActivity extends AppCompatActivity {
     private int builderPaletteType = ConverterAnimationManager.PALETTE_CYBER_NEON;
     private boolean builderOverdrive = true;
 
+    // Lazy load flags to eliminate lag when opening Settings
+    private boolean transitionListPopulated = false;
+    private boolean converterAnimListPopulated = false;
+
     // About Developer views
     private AnimatedAvatarBorderView viewAvatarSanny;
     private AnimatedAvatarBorderView viewAvatarMorsalin;
@@ -111,8 +115,6 @@ public class SettingsActivity extends AppCompatActivity {
         setupAboutDeveloperScreen();
 
         refreshMenuSummaries();
-        populateTransitionList();
-        populateConverterAnimList();
 
         if (getIntent().getBooleanExtra(EXTRA_OPEN_TRANSITIONS, false)) {
             showTransitionPicker(false);
@@ -730,11 +732,13 @@ public class SettingsActivity extends AppCompatActivity {
         // Typing text animation status
         boolean typingOn = MorsalinTypingTextHelper.isTypingEnabled(this);
         int typingStyle = MorsalinTypingTextHelper.getTypingStyle(this);
+        boolean loopOn = MorsalinTypingTextHelper.isLoopEnabled(this);
         if (tvMenuTypingAnim != null) {
             String styleShort = MorsalinTypingTextHelper.STYLE_NAMES[typingStyle % MorsalinTypingTextHelper.STYLE_NAMES.length]
                     .replaceFirst("^\\d+\\.\\s*", "")
                     .split(" ")[0];
-            String tName = typingOn ? "ON (" + styleShort + ") ›" : "OFF ›";
+            String loopBadge = loopOn ? " 🔁" : "";
+            String tName = typingOn ? "ON (" + styleShort + loopBadge + ") ›" : "OFF ›";
             tvMenuTypingAnim.setText(tName);
         }
 
@@ -865,10 +869,14 @@ public class SettingsActivity extends AppCompatActivity {
         }
 
         Button btnMasterToggle = dialog.findViewById(R.id.btn_typing_master_toggle);
+        Button btnLoopToggle = dialog.findViewById(R.id.btn_typing_loop_toggle);
         Button btnTestAnim = dialog.findViewById(R.id.btn_test_typing_anim);
         TextView tvPreview = dialog.findViewById(R.id.tv_typing_preview_display);
-        Button btnSpeedSelect = dialog.findViewById(R.id.btn_typing_speed_select);
+        TextView tvSpeedVal = dialog.findViewById(R.id.tv_typing_speed_val);
+        Button btnSpeedMinus = dialog.findViewById(R.id.btn_speed_minus);
+        Button btnSpeedPlus = dialog.findViewById(R.id.btn_speed_plus);
         Button btnCursorSelect = dialog.findViewById(R.id.btn_typing_cursor_select);
+        Button btnDelaySelect = dialog.findViewById(R.id.btn_typing_delay_select);
         LinearLayout layoutItems = dialog.findViewById(R.id.layout_typing_style_items);
         Button btnClose = dialog.findViewById(R.id.btn_close_typing_dialog);
 
@@ -888,21 +896,33 @@ public class SettingsActivity extends AppCompatActivity {
             }
         });
 
-        // Speed selector
-        final int[] speedOptions = {18, 38, 65, 110};
-        final String[] speedLabels = {"Speed: Ultra (18ms)", "Speed: Fast (38ms)", "Speed: Normal (65ms)", "Speed: Cinema (110ms)"};
-        updateTypingSpeedButtonText(btnSpeedSelect, speedOptions, speedLabels);
-        btnSpeedSelect.setOnClickListener(v -> {
-            int curSpeed = MorsalinTypingTextHelper.getTypingSpeed(SettingsActivity.this);
-            int nextIdx = 0;
-            for (int i = 0; i < speedOptions.length; i++) {
-                if (speedOptions[i] == curSpeed) {
-                    nextIdx = (i + 1) % speedOptions.length;
-                    break;
-                }
-            }
-            MorsalinTypingTextHelper.setTypingSpeed(SettingsActivity.this, speedOptions[nextIdx]);
-            updateTypingSpeedButtonText(btnSpeedSelect, speedOptions, speedLabels);
+        // Continuous Loop Toggle
+        updateTypingLoopToggleUi(btnLoopToggle, MorsalinTypingTextHelper.isLoopEnabled(this));
+        btnLoopToggle.setOnClickListener(v -> {
+            boolean now = !MorsalinTypingTextHelper.isLoopEnabled(SettingsActivity.this);
+            MorsalinTypingTextHelper.setLoopEnabled(SettingsActivity.this, now);
+            updateTypingLoopToggleUi(btnLoopToggle, now);
+            refreshMenuSummaries();
+            MorsalinTypingTextHelper.animateText(tvPreview, testSample);
+            MorsalinToast.show(SettingsActivity.this, R.drawable.ic_settings_anim,
+                    "Loop Mode Updated",
+                    now ? "Continuous Infinite Loop (ON)" : "Single Run (OFF)");
+        });
+
+        // Speed stepper & display
+        updateTypingSpeedDisplay(tvSpeedVal);
+        btnSpeedMinus.setOnClickListener(v -> {
+            int current = MorsalinTypingTextHelper.getTypingSpeed(SettingsActivity.this);
+            int updated = Math.max(10, current - 5);
+            MorsalinTypingTextHelper.setTypingSpeed(SettingsActivity.this, updated);
+            updateTypingSpeedDisplay(tvSpeedVal);
+            MorsalinTypingTextHelper.animateText(tvPreview, testSample);
+        });
+        btnSpeedPlus.setOnClickListener(v -> {
+            int current = MorsalinTypingTextHelper.getTypingSpeed(SettingsActivity.this);
+            int updated = Math.min(200, current + 5);
+            MorsalinTypingTextHelper.setTypingSpeed(SettingsActivity.this, updated);
+            updateTypingSpeedDisplay(tvSpeedVal);
             MorsalinTypingTextHelper.animateText(tvPreview, testSample);
         });
 
@@ -916,6 +936,23 @@ public class SettingsActivity extends AppCompatActivity {
             MorsalinTypingTextHelper.animateText(tvPreview, testSample);
         });
 
+        // Loop Delay selector
+        final int[] delayOptions = {1000, 1800, 2500, 3500};
+        updateTypingDelayButtonText(btnDelaySelect);
+        btnDelaySelect.setOnClickListener(v -> {
+            int curDelay = MorsalinTypingTextHelper.getLoopDelay(SettingsActivity.this);
+            int nextIdx = 1;
+            for (int i = 0; i < delayOptions.length; i++) {
+                if (delayOptions[i] == curDelay) {
+                    nextIdx = (i + 1) % delayOptions.length;
+                    break;
+                }
+            }
+            MorsalinTypingTextHelper.setLoopDelay(SettingsActivity.this, delayOptions[nextIdx]);
+            updateTypingDelayButtonText(btnDelaySelect);
+            MorsalinTypingTextHelper.animateText(tvPreview, testSample);
+        });
+
         // Test Animation button
         btnTestAnim.setOnClickListener(v -> MorsalinTypingTextHelper.animateText(tvPreview, testSample));
 
@@ -925,27 +962,40 @@ public class SettingsActivity extends AppCompatActivity {
         // Initial preview run
         MorsalinTypingTextHelper.animateText(tvPreview, testSample);
 
-        btnClose.setOnClickListener(v -> dialog.dismiss());
+        btnClose.setOnClickListener(v -> {
+            dialog.dismiss();
+            // Refresh universal text animation in current activity
+            MorsalinTypingTextHelper.applyUniversalTextAnimation(SettingsActivity.this);
+        });
         dialog.show();
     }
 
     private void updateTypingMasterToggleUi(Button btn, boolean isEnabled) {
         if (btn == null) return;
-        btn.setText(isEnabled ? "⚡ Typing Animation: ENABLED" : "💤 Typing Animation: DISABLED");
+        btn.setText(isEnabled ? "⚡ Animation: ON" : "💤 Animation: OFF");
         btn.setTextColor(Color.WHITE);
     }
 
-    private void updateTypingSpeedButtonText(Button btn, int[] speeds, String[] labels) {
+    private void updateTypingLoopToggleUi(Button btn, boolean isLoop) {
         if (btn == null) return;
-        int curSpeed = MorsalinTypingTextHelper.getTypingSpeed(this);
-        String label = labels[1];
-        for (int i = 0; i < speeds.length; i++) {
-            if (speeds[i] == curSpeed) {
-                label = labels[i];
-                break;
-            }
-        }
-        btn.setText(label);
+        btn.setText(isLoop ? "🔁 Loop: Continuous" : "⏹ Loop: Single Run");
+        btn.setTextColor(Color.WHITE);
+    }
+
+    private void updateTypingSpeedDisplay(TextView tv) {
+        if (tv == null) return;
+        int speed = MorsalinTypingTextHelper.getTypingSpeed(this);
+        String label = (speed <= 20) ? "Ultra Turbo"
+                : (speed <= 40) ? "Fast"
+                : (speed <= 70) ? "Normal"
+                : (speed <= 110) ? "Cinematic" : "Relaxed";
+        tv.setText(speed + " ms (" + label + ")");
+    }
+
+    private void updateTypingDelayButtonText(Button btn) {
+        if (btn == null) return;
+        int delay = MorsalinTypingTextHelper.getLoopDelay(this);
+        btn.setText("Pause: " + (delay / 1000f) + "s");
         btn.setTextColor(Color.WHITE);
     }
 
@@ -961,25 +1011,29 @@ public class SettingsActivity extends AppCompatActivity {
         if (layoutItems == null) return;
         layoutItems.removeAllViews();
         int activeStyle = MorsalinTypingTextHelper.getTypingStyle(this);
-        boolean isEnabled = MorsalinTypingTextHelper.isTypingEnabled(this);
 
         for (int i = 0; i < MorsalinTypingTextHelper.STYLE_NAMES.length; i++) {
             final int styleIdx = i;
             String styleName = MorsalinTypingTextHelper.STYLE_NAMES[i];
+            String styleDesc = (i < MorsalinTypingTextHelper.STYLE_DESCRIPTIONS.length)
+                    ? MorsalinTypingTextHelper.STYLE_DESCRIPTIONS[i] : "";
             boolean isSelected = (styleIdx == activeStyle);
 
             LinearLayout card = new LinearLayout(this);
-            card.setOrientation(LinearLayout.HORIZONTAL);
-            card.setGravity(android.view.Gravity.CENTER_VERTICAL);
+            card.setOrientation(LinearLayout.VERTICAL);
             card.setBackgroundResource(R.drawable.morsalin_button_bg);
             card.setClickable(true);
             card.setFocusable(true);
-            card.setPadding(dpToPx(14), dpToPx(12), dpToPx(14), dpToPx(12));
+            card.setPadding(dpToPx(14), dpToPx(10), dpToPx(14), dpToPx(10));
 
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
             lp.setMargins(0, 0, 0, dpToPx(8));
             card.setLayoutParams(lp);
+
+            LinearLayout rowTop = new LinearLayout(this);
+            rowTop.setOrientation(LinearLayout.HORIZONTAL);
+            rowTop.setGravity(android.view.Gravity.CENTER_VERTICAL);
 
             TextView tv = new TextView(this);
             tv.setText(styleName);
@@ -988,16 +1042,27 @@ public class SettingsActivity extends AppCompatActivity {
             tv.setTypeface(null, isSelected ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
             LinearLayout.LayoutParams tvLp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
             tv.setLayoutParams(tvLp);
-            card.addView(tv);
+            rowTop.addView(tv);
 
             TextView tvBadge = new TextView(this);
-            tvBadge.setText(isSelected ? "✓ ACTIVE" : "SELECT");
-            tvBadge.setTextSize(11f);
+            tvBadge.setText(isSelected ? "✓ ACTIVE 🔁" : "SELECT");
+            tvBadge.setTextSize(10.5f);
             tvBadge.setTypeface(null, android.graphics.Typeface.BOLD);
             tvBadge.setTextColor(Color.WHITE);
             tvBadge.setBackgroundResource(R.drawable.dialog_step_button_bg);
             tvBadge.setPadding(dpToPx(8), dpToPx(3), dpToPx(8), dpToPx(3));
-            card.addView(tvBadge);
+            rowTop.addView(tvBadge);
+
+            card.addView(rowTop);
+
+            if (!styleDesc.isEmpty()) {
+                TextView tvDesc = new TextView(this);
+                tvDesc.setText(styleDesc);
+                tvDesc.setTextSize(11f);
+                tvDesc.setTextColor(Color.parseColor("#B0BEC5"));
+                tvDesc.setPadding(0, dpToPx(4), 0, 0);
+                card.addView(tvDesc);
+            }
 
             card.setOnClickListener(v -> {
                 MorsalinTypingTextHelper.setTypingStyle(SettingsActivity.this, styleIdx);
@@ -1295,6 +1360,10 @@ public class SettingsActivity extends AppCompatActivity {
         tvHeaderTitle.setText("Transition Animations");
         hideAllSubScreens();
         scrollTransitionPicker.setVisibility(View.VISIBLE);
+        if (!transitionListPopulated) {
+            populateTransitionList();
+            transitionListPopulated = true;
+        }
         if (animate) {
             scrollTransitionPicker.setAlpha(0f);
             scrollTransitionPicker.setTranslationX(60f);
@@ -1307,6 +1376,10 @@ public class SettingsActivity extends AppCompatActivity {
         tvHeaderTitle.setText("Conversion Animations");
         hideAllSubScreens();
         scrollConverterAnimPicker.setVisibility(View.VISIBLE);
+        if (!converterAnimListPopulated) {
+            populateConverterAnimList();
+            converterAnimListPopulated = true;
+        }
         if (animate) {
             scrollConverterAnimPicker.setAlpha(0f);
             scrollConverterAnimPicker.setTranslationX(60f);

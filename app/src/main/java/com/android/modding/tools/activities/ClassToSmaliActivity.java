@@ -1,0 +1,858 @@
+package com.android.modding.tools.activities;
+
+import com.android.modding.tools.R;
+import com.android.modding.tools.dialogs.MorsalinDialogHelper;
+import com.android.modding.tools.helpers.ClassToSmaliProcessor;
+import com.android.modding.tools.helpers.ClassToSmaliRecentManager;
+import com.android.modding.tools.helpers.ConversionAnimationView;
+import com.android.modding.tools.helpers.ConverterAnimationManager;
+import com.android.modding.tools.helpers.FileExporter;
+import com.android.modding.tools.helpers.GeneratedPackageExporter;
+import com.android.modding.tools.helpers.GlobalTouchParticleManager;
+import com.android.modding.tools.helpers.MorsalinToast;
+import com.android.modding.tools.helpers.TransitionAnimationManager;
+
+import android.app.AlertDialog;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
+import android.content.Intent;
+import android.database.Cursor;
+import android.graphics.Color;
+import android.net.Uri;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.provider.OpenableColumns;
+import android.view.View;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.appcompat.app.AppCompatActivity;
+
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
+import java.util.zip.ZipOutputStream;
+
+public class ClassToSmaliActivity extends AppCompatActivity {
+
+    private final ExecutorService executor = Executors.newSingleThreadExecutor();
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+
+    private ScrollView scrollMain;
+    private Button btnSelectClassFile;
+    private View cardSelectedFileInfo;
+
+    // File info TextViews
+    private TextView tvFileStatusBadge;
+    private TextView tvInfoFilename;
+    private TextView tvInfoFilesize;
+    private TextView tvInfoFormat;
+    private TextView tvInfoVersion;
+    private TextView tvInfoSuperclass;
+    private TextView tvInfoAccessFlags;
+    private TextView tvInfoMethodsFields;
+    private TextView tvInfoInterfaces;
+
+    private Button btnConvertToSmali;
+
+    // Processing animation panel (Reuses existing app's ConversionAnimationView)
+    private View layoutPkgAnimPanel;
+    private TextView tvPkgAnimBadge;
+    private TextView tvPkgAnimStatus;
+    private ConversionAnimationView viewPkgConversionAnim;
+
+    // Success card
+    private View layoutSuccessCard;
+    private TextView tvResultFilename;
+    private TextView tvResultSize;
+    private TextView tvResultStatus;
+    private Button btnResultPreview;
+    private Button btnResultCopy;
+    private Button btnResultSaveSmali;
+    private Button btnResultSaveZip;
+    private Button btnResultShare;
+
+    // Error card
+    private View layoutErrorCard;
+    private TextView tvErrorTitle;
+    private TextView tvErrorMessage;
+    private TextView tvErrorDetails;
+    private Button btnErrorTryAgain;
+    private Button btnErrorViewDetails;
+
+    // Recent exports
+    private TextView tvRecentCount;
+    private LinearLayout containerRecentExports;
+
+    // State
+    private byte[] selectedClassBytes = null;
+    private String selectedFileName = "";
+    private ClassToSmaliProcessor.ClassMetadata selectedMetadata = null;
+    private ClassToSmaliProcessor.ConversionResult latestConversionResult = null;
+
+    // Activity Result Launchers
+    private ActivityResultLauncher<String[]> openClassFileLauncher;
+    private ActivityResultLauncher<String> createSmaliDocumentLauncher;
+    private ActivityResultLauncher<String> createZipDocumentLauncher;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_class_to_smali);
+
+        GlobalTouchParticleManager.attach(this);
+
+        initLaunchers();
+        initViews();
+        refreshRecentExports();
+    }
+
+    private void initLaunchers() {
+        openClassFileLauncher = registerForActivityResult(
+                new ActivityResultContracts.OpenDocument(),
+                uri -> {
+                    if (uri != null) {
+                        handlePickedClassUri(uri);
+                    }
+                }
+        );
+
+        createSmaliDocumentLauncher = registerForActivityResult(
+                new ActivityResultContracts.CreateDocument("text/plain"),
+                uri -> {
+                    if (uri != null && latestConversionResult != null) {
+                        writeSmaliToUri(uri, latestConversionResult.smaliContent);
+                    }
+                }
+        );
+
+        createZipDocumentLauncher = registerForActivityResult(
+                new ActivityResultContracts.CreateDocument("application/zip"),
+                uri -> {
+                    if (uri != null && latestConversionResult != null) {
+                        writeZipToUri(uri, latestConversionResult.smaliFileName, latestConversionResult.smaliContent);
+                    }
+                }
+        );
+    }
+
+    private void initViews() {
+        scrollMain = findViewById(R.id.scroll_cts_main);
+
+        findViewById(R.id.btn_cts_back).setOnClickListener(v -> {
+            finish();
+            TransitionAnimationManager.applyBackward(this);
+        });
+
+        findViewById(R.id.btn_cts_reset).setOnClickListener(v -> {
+            MorsalinDialogHelper.showResetDialog(this, "Reset Tool",
+                    "Clear the currently loaded class file and conversion output?", this::resetAllState);
+        });
+
+        btnSelectClassFile = findViewById(R.id.btn_select_class_file);
+        btnSelectClassFile.setOnClickListener(v -> launchClassFilePicker());
+
+        cardSelectedFileInfo = findViewById(R.id.card_selected_file_info);
+        tvFileStatusBadge = findViewById(R.id.tv_file_status_badge);
+        tvInfoFilename = findViewById(R.id.tv_info_filename);
+        tvInfoFilesize = findViewById(R.id.tv_info_filesize);
+        tvInfoFormat = findViewById(R.id.tv_info_format);
+        tvInfoVersion = findViewById(R.id.tv_info_version);
+        tvInfoSuperclass = findViewById(R.id.tv_info_superclass);
+        tvInfoAccessFlags = findViewById(R.id.tv_info_access_flags);
+        tvInfoMethodsFields = findViewById(R.id.tv_info_methods_fields);
+        tvInfoInterfaces = findViewById(R.id.tv_info_interfaces);
+
+        btnConvertToSmali = findViewById(R.id.btn_convert_to_smali);
+        btnConvertToSmali.setEnabled(false);
+        btnConvertToSmali.setAlpha(0.6f);
+        btnConvertToSmali.setOnClickListener(v -> startConversionPipeline());
+
+        // Processing Panel
+        layoutPkgAnimPanel = findViewById(R.id.layout_pkg_anim_panel);
+        tvPkgAnimBadge = findViewById(R.id.tv_pkg_anim_badge);
+        tvPkgAnimStatus = findViewById(R.id.tv_pkg_anim_status);
+        viewPkgConversionAnim = findViewById(R.id.view_pkg_conversion_anim);
+
+        // Success Card
+        layoutSuccessCard = findViewById(R.id.layout_cts_success_card);
+        tvResultFilename = findViewById(R.id.tv_result_filename);
+        tvResultSize = findViewById(R.id.tv_result_size);
+        tvResultStatus = findViewById(R.id.tv_result_status);
+        btnResultPreview = findViewById(R.id.btn_result_preview);
+        btnResultCopy = findViewById(R.id.btn_result_copy);
+        btnResultSaveSmali = findViewById(R.id.btn_result_save_smali);
+        btnResultSaveZip = findViewById(R.id.btn_result_save_zip);
+        btnResultShare = findViewById(R.id.btn_result_share);
+
+        btnResultPreview.setOnClickListener(v -> openSmaliPreview());
+        btnResultCopy.setOnClickListener(v -> copySmaliResult());
+        btnResultSaveSmali.setOnClickListener(v -> saveSmaliFile());
+        btnResultSaveZip.setOnClickListener(v -> saveZipFile());
+        btnResultShare.setOnClickListener(v -> shareSmaliResult());
+
+        // Error Card
+        layoutErrorCard = findViewById(R.id.layout_cts_error_card);
+        tvErrorTitle = findViewById(R.id.tv_error_title);
+        tvErrorMessage = findViewById(R.id.tv_error_message);
+        tvErrorDetails = findViewById(R.id.tv_error_details);
+        btnErrorTryAgain = findViewById(R.id.btn_error_try_again);
+        btnErrorViewDetails = findViewById(R.id.btn_error_view_details);
+
+        btnErrorTryAgain.setOnClickListener(v -> launchClassFilePicker());
+        btnErrorViewDetails.setOnClickListener(v -> showErrorDetailsDialog());
+
+        // Recent Exports
+        tvRecentCount = findViewById(R.id.tv_recent_count);
+        containerRecentExports = findViewById(R.id.container_recent_exports);
+    }
+
+    private void launchClassFilePicker() {
+        try {
+            openClassFileLauncher.launch(new String[]{"*/*"});
+        } catch (Exception e) {
+            // Fallback to standard ACTION_GET_CONTENT
+            Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+            intent.setType("*/*");
+            intent.addCategory(Intent.CATEGORY_OPENABLE);
+            try {
+                startActivityForResult(Intent.createChooser(intent, "Select .class file"), 1001);
+            } catch (Exception ex) {
+                MorsalinToast.show(this, R.drawable.ic_download, "Error", "File picker not available: " + ex.getMessage());
+            }
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == 1001 && resultCode == RESULT_OK && data != null && data.getData() != null) {
+            handlePickedClassUri(data.getData());
+        }
+    }
+
+    private void handlePickedClassUri(Uri uri) {
+        String fileName = queryFileName(uri);
+        if (fileName == null || fileName.isEmpty()) {
+            fileName = "SelectedClass.class";
+        }
+
+        try {
+            byte[] bytes = readUriBytes(uri);
+            if (bytes == null || bytes.length < 4) {
+                showInvalidFileDialog("The selected file is empty or unreadable.");
+                return;
+            }
+
+            // Verify Magic CAFEBABE
+            int magic = ((bytes[0] & 0xFF) << 24) | ((bytes[1] & 0xFF) << 16) |
+                    ((bytes[2] & 0xFF) << 8) | (bytes[3] & 0xFF);
+            if (magic != ClassToSmaliProcessor.MAGIC_CAFEBABE) {
+                showInvalidFileDialog("The selected file is not a compiled Java class file.\n\nPlease select a valid .class file (Header 0xCAFEBABE).");
+                return;
+            }
+
+            selectedClassBytes = bytes;
+            selectedFileName = fileName;
+
+            // Parse metadata safely
+            try {
+                selectedMetadata = ClassToSmaliProcessor.parseMetadata(bytes, fileName);
+            } catch (Exception metaEx) {
+                selectedMetadata = new ClassToSmaliProcessor.ClassMetadata();
+                selectedMetadata.fileSizeBytes = bytes.length;
+                selectedMetadata.simpleName = fileName.replace(".class", "");
+            }
+
+            displaySelectedFileInfo();
+            MorsalinToast.show(this, R.drawable.ic_code_convert, "Class File Loaded",
+                    fileName + " (" + selectedMetadata.getFormattedSize() + ") is ready to convert!");
+
+        } catch (Exception e) {
+            showInvalidFileDialog("Failed to read file: " + e.getMessage());
+        }
+    }
+
+    private void showInvalidFileDialog(String message) {
+        new AlertDialog.Builder(this)
+                .setTitle("Invalid File")
+                .setMessage(message)
+                .setPositiveButton("Select Again", (dialog, which) -> launchClassFilePicker())
+                .setNegativeButton("Cancel", null)
+                .show();
+    }
+
+    private void displaySelectedFileInfo() {
+        if (selectedMetadata == null) return;
+
+        cardSelectedFileInfo.setVisibility(View.VISIBLE);
+        cardSelectedFileInfo.setAlpha(0f);
+        cardSelectedFileInfo.animate().alpha(1f).setDuration(250).start();
+
+        tvFileStatusBadge.setText("Status: Ready");
+        tvInfoFilename.setText(selectedFileName);
+        tvInfoFilesize.setText(selectedMetadata.getFormattedSize());
+        tvInfoFormat.setText("Java Class (.class)");
+        tvInfoVersion.setText(selectedMetadata.javaVersion);
+        tvInfoSuperclass.setText(!selectedMetadata.superClassName.isEmpty() ? selectedMetadata.superClassName : "None");
+        tvInfoAccessFlags.setText(!selectedMetadata.accessFlagsString.isEmpty() ? selectedMetadata.accessFlagsString : "package-private");
+        tvInfoMethodsFields.setText(selectedMetadata.methodsCount + " Methods • " + selectedMetadata.fieldsCount + " Fields");
+
+        if (selectedMetadata.interfaces.isEmpty()) {
+            tvInfoInterfaces.setText("None");
+        } else {
+            tvInfoInterfaces.setText(String.join(", ", selectedMetadata.interfaces));
+        }
+
+        btnConvertToSmali.setEnabled(true);
+        btnConvertToSmali.setAlpha(1.0f);
+
+        // Hide success & error cards from previous runs
+        layoutSuccessCard.setVisibility(View.GONE);
+        layoutErrorCard.setVisibility(View.GONE);
+
+        scrollMain.post(() -> scrollMain.smoothScrollTo(0, cardSelectedFileInfo.getTop() - 20));
+    }
+
+    private void startConversionPipeline() {
+        if (selectedClassBytes == null) {
+            MorsalinToast.show(this, R.drawable.ic_code_convert, "Select File First", "Please select a .class file first.");
+            return;
+        }
+
+        btnConvertToSmali.setEnabled(false);
+        btnConvertToSmali.setAlpha(0.5f);
+        btnSelectClassFile.setEnabled(false);
+
+        layoutSuccessCard.setVisibility(View.GONE);
+        layoutErrorCard.setVisibility(View.GONE);
+
+        layoutPkgAnimPanel.setVisibility(View.VISIBLE);
+        layoutPkgAnimPanel.setAlpha(0f);
+        layoutPkgAnimPanel.animate().alpha(1f).setDuration(200).start();
+
+        // Configure the EXACT SAME ConversionAnimationView
+        viewPkgConversionAnim.loadSelectedFromPrefs();
+        viewPkgConversionAnim.setLanguages("JAVA.CLASS", "DALVIK.SMALI");
+        tvPkgAnimBadge.setText("ENGINE: " + viewPkgConversionAnim.getActiveStyleTitle().toUpperCase());
+
+        final String[] stages = {
+                "Converting Class to Smali...",
+                "Stage 1/5 • Analyzing class bytecode & constant pool...",
+                "Stage 2/5 • Reading bytecode instructions & methods...",
+                "Stage 3/5 • Preparing Dalvik registers & DEX mappings...",
+                "Stage 4/5 • Generating Smali directives & instructions...",
+                "Stage 5/5 • Finalizing output & verifying syntax (100%)"
+        };
+
+        viewPkgConversionAnim.updateState(10, stages[1]);
+        tvPkgAnimStatus.setText(stages[1]);
+        viewPkgConversionAnim.startAnimationLoop();
+
+        scrollMain.post(() -> scrollMain.smoothScrollTo(0, layoutPkgAnimPanel.getTop() - 20));
+
+        // Progressive stage animation
+        mainHandler.postDelayed(() -> {
+            viewPkgConversionAnim.updateState(32, stages[2]);
+            tvPkgAnimStatus.setText(stages[2]);
+        }, 420);
+
+        mainHandler.postDelayed(() -> {
+            viewPkgConversionAnim.updateState(58, stages[3]);
+            tvPkgAnimStatus.setText(stages[3]);
+        }, 900);
+
+        mainHandler.postDelayed(() -> {
+            viewPkgConversionAnim.updateState(82, stages[4]);
+            tvPkgAnimStatus.setText(stages[4]);
+        }, 1400);
+
+        mainHandler.postDelayed(() -> {
+            viewPkgConversionAnim.updateState(100, stages[5]);
+            tvPkgAnimStatus.setText(stages[5]);
+        }, 1850);
+
+        // Execute real disassembly in background thread
+        executor.execute(() -> {
+            ClassToSmaliProcessor.ConversionResult result;
+            try {
+                result = ClassToSmaliProcessor.convertClassToSmali(selectedClassBytes, selectedFileName);
+            } catch (Exception e) {
+                result = ClassToSmaliProcessor.ConversionResult.failure(
+                        "Conversion Failed", "Bytecode processing exception: " + e.getMessage(), null);
+            }
+
+            final ClassToSmaliProcessor.ConversionResult finalResult = result;
+
+            // Wait for visual animation to complete smoothly (~2.2 seconds total)
+            mainHandler.postDelayed(() -> onConversionFinished(finalResult), 2200);
+        });
+    }
+
+    private void onConversionFinished(ClassToSmaliProcessor.ConversionResult result) {
+        latestConversionResult = result;
+
+        btnConvertToSmali.setEnabled(true);
+        btnConvertToSmali.setAlpha(1.0f);
+        btnSelectClassFile.setEnabled(true);
+
+        layoutPkgAnimPanel.setVisibility(View.GONE);
+
+        if (result.success) {
+            layoutSuccessCard.setVisibility(View.VISIBLE);
+            layoutSuccessCard.setAlpha(0f);
+            layoutSuccessCard.setScaleX(0.96f);
+            layoutSuccessCard.setScaleY(0.96f);
+            layoutSuccessCard.animate()
+                    .alpha(1f)
+                    .scaleX(1f)
+                    .scaleY(1f)
+                    .setDuration(280)
+                    .start();
+
+            tvResultFilename.setText(result.smaliFileName);
+            tvResultSize.setText("Size: " + formatSize(result.smaliContent.length()));
+            tvResultStatus.setText("Status: Successfully converted");
+
+            // Save to recent exports
+            ClassToSmaliRecentManager.addRecent(
+                    this,
+                    result.smaliFileName,
+                    formatSize(result.smaliContent.length()),
+                    result.smaliContent,
+                    result.metadata != null ? result.metadata.className : "UnknownClass"
+            );
+            refreshRecentExports();
+
+            MorsalinToast.show(this, R.drawable.ic_code_convert, "Smali Generated!",
+                    result.smaliFileName + " generated successfully!");
+
+            scrollMain.post(() -> scrollMain.smoothScrollTo(0, layoutSuccessCard.getTop() - 20));
+
+        } else {
+            layoutErrorCard.setVisibility(View.VISIBLE);
+            layoutErrorCard.setAlpha(0f);
+            layoutErrorCard.animate().alpha(1f).setDuration(250).start();
+
+            tvErrorTitle.setText(result.errorMessage != null ? result.errorMessage : "Conversion Failed");
+            tvErrorMessage.setText(result.errorDetails != null ? result.errorDetails : "No valid Smali output was generated.");
+            if (result.missingDependency != null && !result.missingDependency.isEmpty()) {
+                tvErrorDetails.setText("Missing class dependency: " + result.missingDependency);
+                tvErrorDetails.setVisibility(View.VISIBLE);
+            } else {
+                tvErrorDetails.setVisibility(View.GONE);
+            }
+
+            scrollMain.post(() -> scrollMain.smoothScrollTo(0, layoutErrorCard.getTop() - 20));
+        }
+    }
+
+    private void openSmaliPreview() {
+        if (latestConversionResult == null || latestConversionResult.smaliContent.isEmpty()) {
+            MorsalinToast.show(this, R.drawable.ic_code_convert, "No Output", "Please convert a class file first.");
+            return;
+        }
+
+        Intent intent = new Intent(this, SmaliPreviewActivity.class);
+        intent.putExtra(SmaliPreviewActivity.EXTRA_SMALI_CONTENT, latestConversionResult.smaliContent);
+        intent.putExtra(SmaliPreviewActivity.EXTRA_SMALI_FILE_NAME, latestConversionResult.smaliFileName);
+        startActivity(intent);
+        TransitionAnimationManager.applyForward(this);
+    }
+
+    private void copySmaliResult() {
+        if (latestConversionResult == null) return;
+        ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+        if (cm != null) {
+            cm.setPrimaryClip(ClipData.newPlainText("smali", latestConversionResult.smaliContent));
+            MorsalinToast.show(this, R.drawable.ic_content_copy, "Copied to Clipboard",
+                    latestConversionResult.smaliFileName + " copied successfully!");
+        }
+    }
+
+    private void saveSmaliFile() {
+        if (latestConversionResult == null) return;
+
+        // Also save to Downloads/MorsalinXML/ClassToSmali/Exports/ automatically
+        byte[] bytes = latestConversionResult.smaliContent.getBytes(StandardCharsets.UTF_8);
+        FileExporter.ExportResult res = GeneratedPackageExporter.saveSingleFileToDownloads(
+                this, "MorsalinXML/ClassToSmali/Exports",
+                latestConversionResult.smaliFileName, "text/plain", bytes);
+
+        // Open system Save As picker so user can pick any folder
+        try {
+            createSmaliDocumentLauncher.launch(latestConversionResult.smaliFileName);
+        } catch (Exception e) {
+            MorsalinToast.show(this, R.drawable.ic_download,
+                    res.success ? "Saved to Downloads" : "Export Error", res.message);
+        }
+    }
+
+    private void saveZipFile() {
+        if (latestConversionResult == null) return;
+
+        // Create ZIP bytes
+        byte[] zipBytes = createZipBytes(latestConversionResult.smaliFileName, latestConversionResult.smaliContent);
+        if (zipBytes == null) {
+            MorsalinToast.show(this, R.drawable.ic_download, "Error", "Failed to create ZIP package.");
+            return;
+        }
+
+        // Verify ZIP structure
+        if (!verifyZipContent(zipBytes, latestConversionResult.smaliFileName)) {
+            MorsalinToast.show(this, R.drawable.ic_download, "ZIP Verification Warning",
+                    "Created ZIP with " + latestConversionResult.smaliFileName);
+        }
+
+        // Save to Downloads folder
+        FileExporter.ExportResult res = GeneratedPackageExporter.saveSingleFileToDownloads(
+                this, "MorsalinXML/ClassToSmali/Exports",
+                latestConversionResult.zipFileName, "application/zip", zipBytes);
+
+        // Open system Save As picker for user's chosen location
+        try {
+            createZipDocumentLauncher.launch(latestConversionResult.zipFileName);
+        } catch (Exception e) {
+            MorsalinToast.show(this, R.drawable.ic_download,
+                    res.success ? "ZIP Saved to Downloads" : "Export Error", res.message);
+        }
+    }
+
+    private byte[] createZipBytes(String smaliFileName, String smaliContent) {
+        try {
+            ByteArrayOutputStream baos = new ByteArrayOutputStream();
+            ZipOutputStream zos = new ZipOutputStream(baos);
+
+            String folderPrefix = smaliFileName.replace(".smali", "") + "_Smali/";
+
+            // Entry 1: Smali file inside folder
+            ZipEntry smaliEntry = new ZipEntry(folderPrefix + smaliFileName);
+            zos.putNextEntry(smaliEntry);
+            zos.write(smaliContent.getBytes(StandardCharsets.UTF_8));
+            zos.closeEntry();
+
+            // Entry 2: Info README.txt
+            String readme = "# Morsalin XML Creator — Class → Smali Exporter\n" +
+                    "# Generated : " + smaliFileName + "\n" +
+                    "# Tool      : ⚡ Class → Smali Exporter\n" +
+                    "# Runtime   : MT Manager / APKTool M / Baksmali Compatible\n";
+            ZipEntry readmeEntry = new ZipEntry(folderPrefix + "README.txt");
+            zos.putNextEntry(readmeEntry);
+            zos.write(readme.getBytes(StandardCharsets.UTF_8));
+            zos.closeEntry();
+
+            zos.finish();
+            zos.close();
+            return baos.toByteArray();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private boolean verifyZipContent(byte[] zipBytes, String expectedFileName) {
+        if (zipBytes == null || zipBytes.length == 0) return false;
+        try (ZipInputStream zis = new ZipInputStream(new java.io.ByteArrayInputStream(zipBytes))) {
+            ZipEntry entry;
+            while ((entry = zis.getNextEntry()) != null) {
+                if (entry.getName().endsWith(expectedFileName)) {
+                    return true;
+                }
+            }
+        } catch (Exception ignored) {}
+        return false;
+    }
+
+    private void writeSmaliToUri(Uri uri, String content) {
+        try (OutputStream os = getContentResolver().openOutputStream(uri)) {
+            if (os != null) {
+                os.write(content.getBytes(StandardCharsets.UTF_8));
+                os.flush();
+                MorsalinToast.show(this, R.drawable.ic_download, "File Saved", "Smali file saved successfully!");
+            }
+        } catch (Exception e) {
+            MorsalinToast.show(this, R.drawable.ic_download, "Save Failed", "Could not save file: " + e.getMessage());
+        }
+    }
+
+    private void writeZipToUri(Uri uri, String smaliFileName, String smaliContent) {
+        byte[] zipBytes = createZipBytes(smaliFileName, smaliContent);
+        if (zipBytes == null) return;
+        try (OutputStream os = getContentResolver().openOutputStream(uri)) {
+            if (os != null) {
+                os.write(zipBytes);
+                os.flush();
+                MorsalinToast.show(this, R.drawable.ic_download, "ZIP Saved", "Smali ZIP saved successfully!");
+            }
+        } catch (Exception e) {
+            MorsalinToast.show(this, R.drawable.ic_download, "Save Failed", "Could not save ZIP: " + e.getMessage());
+        }
+    }
+
+    private void shareSmaliResult() {
+        if (latestConversionResult == null) return;
+        try {
+            // Write temporary file in cacheDir
+            File cacheFile = new File(getCacheDir(), latestConversionResult.smaliFileName);
+            try (FileOutputStream fos = new FileOutputStream(cacheFile)) {
+                fos.write(latestConversionResult.smaliContent.getBytes(StandardCharsets.UTF_8));
+            }
+
+            Uri fileUri = androidx.core.content.FileProvider.getUriForFile(
+                    this, getPackageName() + ".fileprovider", cacheFile);
+
+            Intent shareIntent = new Intent(Intent.ACTION_SEND);
+            shareIntent.setType("text/plain");
+            shareIntent.putExtra(Intent.EXTRA_STREAM, fileUri);
+            shareIntent.putExtra(Intent.EXTRA_SUBJECT, latestConversionResult.smaliFileName);
+            shareIntent.putExtra(Intent.EXTRA_TEXT, latestConversionResult.smaliContent);
+            shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            startActivity(Intent.createChooser(shareIntent, "Share Smali via"));
+
+        } catch (Exception e) {
+            // Fallback to text sharing
+            Intent textIntent = new Intent(Intent.ACTION_SEND);
+            textIntent.setType("text/plain");
+            textIntent.putExtra(Intent.EXTRA_TEXT, latestConversionResult.smaliContent);
+            startActivity(Intent.createChooser(textIntent, "Share Smali via"));
+        }
+    }
+
+    private void showErrorDetailsDialog() {
+        if (latestConversionResult == null) return;
+        new AlertDialog.Builder(this)
+                .setTitle("Conversion Details")
+                .setMessage("Error:\n" + latestConversionResult.errorMessage +
+                        "\n\nDetails:\n" + latestConversionResult.errorDetails +
+                        (latestConversionResult.missingDependency != null ? "\n\nMissing:\n" + latestConversionResult.missingDependency : ""))
+                .setPositiveButton("Close", null)
+                .show();
+    }
+
+    private void refreshRecentExports() {
+        if (containerRecentExports == null) return;
+        containerRecentExports.removeAllViews();
+
+        List<ClassToSmaliRecentManager.RecentSmaliItem> list = ClassToSmaliRecentManager.getRecents(this);
+        tvRecentCount.setText(list.size() + (list.size() == 1 ? " file" : " files"));
+
+        if (list.isEmpty()) {
+            TextView emptyTv = new TextView(this);
+            emptyTv.setText("No recent Smali exports yet. Converted files will appear here.");
+            emptyTv.setTextColor(Color.parseColor("#78909C"));
+            emptyTv.setTextSize(12f);
+            emptyTv.setPadding(0, 10, 0, 10);
+            containerRecentExports.addView(emptyTv);
+            return;
+        }
+
+        for (ClassToSmaliRecentManager.RecentSmaliItem item : list) {
+            View itemView = buildRecentItemView(item);
+            containerRecentExports.addView(itemView);
+        }
+    }
+
+    private View buildRecentItemView(ClassToSmaliRecentManager.RecentSmaliItem item) {
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setBackgroundResource(R.drawable.morsalin_button_bg);
+        card.setPadding(dpToPx(12), dpToPx(10), dpToPx(12), dpToPx(10));
+
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.setMargins(0, 0, 0, dpToPx(8));
+        card.setLayoutParams(lp);
+
+        // Header Row: Title & Size
+        LinearLayout row1 = new LinearLayout(this);
+        row1.setOrientation(LinearLayout.HORIZONTAL);
+        row1.setGravity(android.view.Gravity.CENTER_VERTICAL);
+
+        TextView tvName = new TextView(this);
+        tvName.setText(item.fileName);
+        tvName.setTextColor(Color.WHITE);
+        tvName.setTextSize(13.5f);
+        tvName.setTypeface(null, android.graphics.Typeface.BOLD);
+        LinearLayout.LayoutParams nameLp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+        tvName.setLayoutParams(nameLp);
+        row1.addView(tvName);
+
+        TextView tvSize = new TextView(this);
+        tvSize.setText(item.formattedSize);
+        tvSize.setTextColor(Color.parseColor("#00E5FF"));
+        tvSize.setTextSize(11.5f);
+        tvSize.setTypeface(null, android.graphics.Typeface.BOLD);
+        row1.addView(tvSize);
+
+        card.addView(row1);
+
+        // Subtitle: Timestamp
+        TextView tvTime = new TextView(this);
+        tvTime.setText(item.timestamp);
+        tvTime.setTextColor(Color.parseColor("#90A4AE"));
+        tvTime.setTextSize(11f);
+        tvTime.setPadding(0, dpToPx(2), 0, dpToPx(6));
+        card.addView(tvTime);
+
+        // Buttons Row: OPEN, SHARE, DELETE
+        LinearLayout rowBtns = new LinearLayout(this);
+        rowBtns.setOrientation(LinearLayout.HORIZONTAL);
+        rowBtns.setGravity(android.view.Gravity.CENTER_VERTICAL);
+
+        Button btnOpen = createSmallButton("OPEN", Color.parseColor("#00E5FF"), () -> {
+            Intent intent = new Intent(this, SmaliPreviewActivity.class);
+            intent.putExtra(SmaliPreviewActivity.EXTRA_SMALI_CONTENT, item.smaliContent);
+            intent.putExtra(SmaliPreviewActivity.EXTRA_SMALI_FILE_NAME, item.fileName);
+            startActivity(intent);
+            TransitionAnimationManager.applyForward(this);
+        });
+
+        Button btnShare = createSmallButton("SHARE", Color.WHITE, () -> {
+            Intent sendIntent = new Intent(Intent.ACTION_SEND);
+            sendIntent.setType("text/plain");
+            sendIntent.putExtra(Intent.EXTRA_SUBJECT, item.fileName);
+            sendIntent.putExtra(Intent.EXTRA_TEXT, item.smaliContent);
+            startActivity(Intent.createChooser(sendIntent, "Share Smali via"));
+        });
+
+        Button btnDelete = createSmallButton("DELETE", Color.parseColor("#FF5252"), () -> {
+            ClassToSmaliRecentManager.deleteRecent(this, item.id);
+            refreshRecentExports();
+            MorsalinToast.show(this, R.drawable.ic_refresh_reset, "Deleted", item.fileName + " removed.");
+        });
+
+        rowBtns.addView(btnOpen);
+        rowBtns.addView(btnShare);
+        rowBtns.addView(btnDelete);
+
+        card.addView(rowBtns);
+        return card;
+    }
+
+    private Button createSmallButton(String text, int textColor, Runnable onClick) {
+        Button btn = new Button(this);
+        btn.setText(text);
+        btn.setTextColor(textColor);
+        btn.setTextSize(11f);
+        btn.setTypeface(null, android.graphics.Typeface.BOLD);
+        btn.setBackgroundResource(R.drawable.dialog_step_button_bg);
+        btn.setPadding(dpToPx(10), dpToPx(2), dpToPx(10), dpToPx(2));
+        btn.setMinHeight(dpToPx(30));
+        btn.setMinWidth(0);
+        btn.setAllCaps(false);
+
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, dpToPx(30));
+        lp.setMargins(0, 0, dpToPx(8), 0);
+        btn.setLayoutParams(lp);
+
+        btn.setOnClickListener(v -> onClick.run());
+        return btn;
+    }
+
+    private void resetAllState() {
+        selectedClassBytes = null;
+        selectedFileName = "";
+        selectedMetadata = null;
+        latestConversionResult = null;
+
+        cardSelectedFileInfo.setVisibility(View.GONE);
+        layoutSuccessCard.setVisibility(View.GONE);
+        layoutErrorCard.setVisibility(View.GONE);
+        layoutPkgAnimPanel.setVisibility(View.GONE);
+
+        btnConvertToSmali.setEnabled(false);
+        btnConvertToSmali.setAlpha(0.6f);
+
+        // Clean up temp files
+        cleanUpTempFiles();
+
+        MorsalinToast.show(this, R.drawable.ic_refresh_reset, "Reset", "Tool state cleared.");
+    }
+
+    private void cleanUpTempFiles() {
+        try {
+            File[] files = getCacheDir().listFiles();
+            if (files != null) {
+                for (File f : files) {
+                    if (f.getName().endsWith(".smali") || f.getName().endsWith(".class") || f.getName().endsWith(".dex")) {
+                        f.delete();
+                    }
+                }
+            }
+        } catch (Exception ignored) {}
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        cleanUpTempFiles();
+        executor.shutdown();
+    }
+
+    @Override
+    public void onBackPressed() {
+        super.onBackPressed();
+        TransitionAnimationManager.applyBackward(this);
+    }
+
+    private byte[] readUriBytes(Uri uri) throws Exception {
+        try (InputStream is = getContentResolver().openInputStream(uri);
+             ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
+            if (is == null) return null;
+            byte[] buf = new byte[8192];
+            int read;
+            while ((read = is.read(buf)) != -1) {
+                baos.write(buf, 0, read);
+            }
+            return baos.toByteArray();
+        }
+    }
+
+    private String queryFileName(Uri uri) {
+        String result = null;
+        if ("content".equals(uri.getScheme())) {
+            try (Cursor cursor = getContentResolver().query(uri, null, null, null, null)) {
+                if (cursor != null && cursor.moveToFirst()) {
+                    int idx = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME);
+                    if (idx >= 0) {
+                        result = cursor.getString(idx);
+                    }
+                }
+            } catch (Exception ignored) {}
+        }
+        if (result == null) {
+            String path = uri.getPath();
+            if (path != null) {
+                int cut = path.lastIndexOf('/');
+                if (cut != -1) {
+                    result = path.substring(cut + 1);
+                }
+            }
+        }
+        return result;
+    }
+
+    private String formatSize(long bytes) {
+        if (bytes <= 0) return "0 B";
+        if (bytes < 1024) return bytes + " B";
+        return String.format(java.util.Locale.US, "%.1f KB", bytes / 1024.0);
+    }
+
+    private int dpToPx(int dp) {
+        return (int) (dp * getResources().getDisplayMetrics().density + 0.5f);
+    }
+}

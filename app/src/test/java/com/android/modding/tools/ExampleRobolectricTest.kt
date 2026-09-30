@@ -11,6 +11,8 @@ import com.android.modding.tools.generators.XmlGenerator
 import com.android.modding.tools.generators.XmlFormatter
 import com.android.modding.tools.generators.XmlValidator
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -119,5 +121,48 @@ class ExampleRobolectricTest {
 
     val validHex = XmlGenerator.sanitizeColor("#FF00FFE6", "#00000000")
     assertEquals("#FF00FFE6", validHex)
+  }
+
+  @Test
+  fun `verify typing helper styles and continuous loop configuration`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    assertEquals(18, com.android.modding.tools.helpers.MorsalinTypingTextHelper.STYLE_NAMES.size)
+    assertEquals(18, com.android.modding.tools.helpers.MorsalinTypingTextHelper.STYLE_DESCRIPTIONS.size)
+    assertTrue(com.android.modding.tools.helpers.MorsalinTypingTextHelper.CURSOR_SYMBOLS.isNotEmpty())
+    assertTrue(com.android.modding.tools.helpers.MorsalinTypingTextHelper.isLoopEnabled(context))
+  }
+
+  @Test
+  fun `verify ClassToSmaliProcessor handles invalid data gracefully without crashing`() {
+    val res1 = com.android.modding.tools.helpers.ClassToSmaliProcessor.convertClassToSmali(null, "Test.class")
+    assertFalse(res1.success)
+    assertNotNull(res1.errorMessage)
+
+    val randomBytes = byteArrayOf(0x01, 0x02, 0x03, 0x04, 0x05, 0x06)
+    val res2 = com.android.modding.tools.helpers.ClassToSmaliProcessor.convertClassToSmali(randomBytes, "Corrupt.class")
+    assertFalse(res2.success)
+    assertTrue(res2.errorMessage.contains("Invalid Class File"))
+  }
+
+  @Test
+  fun `verify ClassToSmaliRecentManager storage operations`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    com.android.modding.tools.helpers.ClassToSmaliRecentManager.addRecent(
+      context,
+      "SampleTest.smali",
+      "12.4 KB",
+      ".class public LSampleTest;\n.super Ljava/lang/Object;",
+      "SampleTest"
+    )
+
+    val recents = com.android.modding.tools.helpers.ClassToSmaliRecentManager.getRecents(context)
+    assertTrue(recents.isNotEmpty())
+    val top = recents[0]
+    assertEquals("SampleTest.smali", top.fileName)
+    assertEquals("12.4 KB", top.formattedSize)
+
+    com.android.modding.tools.helpers.ClassToSmaliRecentManager.deleteRecent(context, top.id)
+    val updated = com.android.modding.tools.helpers.ClassToSmaliRecentManager.getRecents(context)
+    assertTrue(updated.none { it.id == top.id })
   }
 }
