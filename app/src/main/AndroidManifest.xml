@@ -136,6 +136,17 @@
             android:exported="false"
             android:label="App Utilities" />
 
+        <activity
+            android:name=".activities.CodeEditorCategoryActivity"
+            android:exported="false"
+            android:label="Code Editor" />
+
+        <activity
+            android:name=".activities.CodeEditorActivity"
+            android:exported="false"
+            android:label="Pro Code &amp; Review Studio"
+            android:windowSoftInputMode="adjustResize" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

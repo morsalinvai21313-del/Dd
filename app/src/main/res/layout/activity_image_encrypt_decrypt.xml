@@ -99,31 +99,48 @@
                     <Button
                         android:id="@+id/btn_ied_pick_image"
                         android:layout_width="0dp"
-                        android:layout_height="48dp"
+                        android:layout_height="46dp"
                         android:layout_marginEnd="6dp"
                         android:layout_weight="1"
                         android:background="@drawable/morsalin_button_bg"
                         app:backgroundTint="@null"
                         android:drawableStart="@drawable/ic_cat_layout"
                         app:drawableTint="@color/morsalin_cyan"
-                        android:drawablePadding="8dp"
-                        android:text="SELECT IMAGE"
+                        android:drawablePadding="6dp"
+                        android:paddingHorizontal="8dp"
+                        android:singleLine="true"
+                        android:text="SELECT FILE"
                         android:textAllCaps="false"
                         android:textColor="@color/white"
-                        android:textSize="13sp"
+                        android:textSize="12sp"
                         android:textStyle="bold" />
 
                     <Button
                         android:id="@+id/btn_ied_sample_image"
                         android:layout_width="wrap_content"
-                        android:layout_height="48dp"
-                        android:layout_marginStart="6dp"
+                        android:layout_height="46dp"
+                        android:layout_marginHorizontal="3dp"
                         android:background="@drawable/morsalin_button_bg"
                         app:backgroundTint="@null"
-                        android:paddingHorizontal="14dp"
-                        android:text="★ SAMPLE"
+                        android:paddingHorizontal="10dp"
+                        android:singleLine="true"
+                        android:text="★ IMAGE"
                         android:textColor="@color/morsalin_cyan"
-                        android:textSize="12.5sp"
+                        android:textSize="11.5sp"
+                        android:textStyle="bold" />
+
+                    <Button
+                        android:id="@+id/btn_ied_sample_encrypted"
+                        android:layout_width="wrap_content"
+                        android:layout_height="46dp"
+                        android:layout_marginStart="3dp"
+                        android:background="@drawable/morsalin_button_bg"
+                        app:backgroundTint="@null"
+                        android:paddingHorizontal="10dp"
+                        android:singleLine="true"
+                        android:text="★ CIPHER"
+                        android:textColor="@color/morsalin_green"
+                        android:textSize="11.5sp"
                         android:textStyle="bold" />
                 </LinearLayout>
             </LinearLayout>
@@ -213,10 +230,13 @@
                     android:layout_weight="1"
                     android:background="@drawable/morsalin_button_bg"
                     app:backgroundTint="@null"
-                    android:text="ENCRYPT IMAGE"
+                    android:maxLines="1"
+                    android:paddingHorizontal="4dp"
+                    android:singleLine="true"
+                    android:text="🔒 ENCRYPT IMAGE"
                     android:textAllCaps="false"
                     android:textColor="@color/white"
-                    android:textSize="14sp"
+                    android:textSize="13sp"
                     android:textStyle="bold" />
 
                 <Button
@@ -227,10 +247,13 @@
                     android:layout_weight="1"
                     android:background="@drawable/morsalin_button_bg"
                     app:backgroundTint="@null"
-                    android:text="DECRYPT FILE"
+                    android:maxLines="1"
+                    android:paddingHorizontal="4dp"
+                    android:singleLine="true"
+                    android:text="🔓 DECRYPT FILE"
                     android:textAllCaps="false"
                     android:textColor="@color/morsalin_cyan"
-                    android:textSize="14sp"
+                    android:textSize="13sp"
                     android:textStyle="bold" />
             </LinearLayout>
 

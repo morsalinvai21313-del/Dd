@@ -45,6 +45,10 @@ public class XmlCreatorCategoryActivity extends AppCompatActivity {
         com.android.modding.tools.helpers.SocialButtonAnimationHelper.bindSocialButtons(findViewById(android.R.id.content), this);
 
         // Tools Navigation
+        View btnCodeStudio = findViewById(R.id.btn_tool_code_studio);
+        if (btnCodeStudio != null) {
+            btnCodeStudio.setOnClickListener(v -> launchTool(CodeEditorActivity.class));
+        }
         findViewById(R.id.btn_tool_normal_xml).setOnClickListener(v -> launchTool(NormalEditorActivity.class));
         findViewById(R.id.btn_tool_gradient_xml).setOnClickListener(v -> launchTool(GradientEditorActivity.class));
         findViewById(R.id.btn_tool_3d_xml).setOnClickListener(v -> launchTool(ThreeDEditorActivity.class));

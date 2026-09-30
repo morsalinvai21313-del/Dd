@@ -35,6 +35,11 @@ public class TouchParticleOverlayView extends View {
     public static final int STYLE_FROZEN_ICE = 13;
     public static final int STYLE_STARLIGHT_NOVA = 14;
     public static final int STYLE_NEON_LASERS = 15;
+    public static final int STYLE_PHOENIX_VORTEX = 16;
+    public static final int STYLE_QUANTUM_PORTAL = 17;
+    public static final int STYLE_DIAMOND_SHIMMER = 18;
+    public static final int STYLE_CYBER_LIGHTNING = 19;
+    public static final int STYLE_DRAGON_ENERGY = 20;
 
     public static final String[] STYLE_NAMES = {
             "None (Normal)",
@@ -52,7 +57,12 @@ public class TouchParticleOverlayView extends View {
             "Sakura Petals",
             "Frozen Ice Shards",
             "Starlight Supernova",
-            "Neon Laser Sparks"
+            "Neon Laser Sparks",
+            "Phoenix Flame Vortex",
+            "Quantum Portal Rings",
+            "Diamond Shimmer Stars",
+            "Cyber Glitch Lightning",
+            "Dragon Energy Blast"
     };
 
     private static class Particle {
@@ -215,6 +225,68 @@ public class TouchParticleOverlayView extends View {
                 ap.color = aurora[random.nextInt(aurora.length)];
                 break;
 
+            case AmbientBackgroundAnimationManager.STYLE_HYPERSPACE_WARP:
+                ap.shape = 2; // Fast streaking dash
+                ap.size = 4.0f + random.nextFloat() * 6.0f;
+                ap.vx = 0f;
+                ap.vy = 4.5f + random.nextFloat() * 6.5f;
+                ap.baseAlpha = 0.35f + random.nextFloat() * 0.40f;
+                if (!randomY) ap.y = -25f;
+                int[] warps = {0xFFFFFFFF, 0xFF80D8FF, 0xFF00E5FF, 0xFFB388FF};
+                ap.color = warps[random.nextInt(warps.length)];
+                break;
+
+            case AmbientBackgroundAnimationManager.STYLE_HOLO_HEX_GRID:
+                ap.shape = 4; // Diamond / tech node
+                ap.size = 3.5f + random.nextFloat() * 4.0f;
+                ap.vx = (random.nextFloat() - 0.5f) * 0.35f;
+                ap.vy = -0.45f - random.nextFloat() * 0.65f;
+                ap.baseAlpha = 0.25f + random.nextFloat() * 0.30f;
+                int[] hexs = {0xFF00E5FF, 0xFF00B0FF, 0xFF651FFF, 0xFF1DE9B6};
+                ap.color = hexs[random.nextInt(hexs.length)];
+                break;
+
+            case AmbientBackgroundAnimationManager.STYLE_CELESTIAL_GOLD:
+                ap.shape = 1; // Star
+                ap.size = 3.0f + random.nextFloat() * 4.5f;
+                ap.vx = (random.nextFloat() - 0.5f) * 0.4f;
+                ap.vy = -0.35f - random.nextFloat() * 0.50f;
+                ap.baseAlpha = 0.30f + random.nextFloat() * 0.40f;
+                int[] golds = {0xFFFFD700, 0xFFFFE082, 0xFFFFAB00, 0xFFFFF8E1};
+                ap.color = golds[random.nextInt(golds.length)];
+                break;
+
+            case AmbientBackgroundAnimationManager.STYLE_PLASMA_STORM:
+                ap.shape = 3; // Electric sparkle
+                ap.size = 3.0f + random.nextFloat() * 5.0f;
+                ap.vx = (random.nextFloat() - 0.5f) * 0.8f;
+                ap.vy = -0.6f - random.nextFloat() * 0.9f;
+                ap.baseAlpha = 0.30f + random.nextFloat() * 0.45f;
+                int[] plasmas = {0xFFD500F9, 0xFF00E5FF, 0xFF7C4DFF, 0xFFFFFFFF};
+                ap.color = plasmas[random.nextInt(plasmas.length)];
+                break;
+
+            case AmbientBackgroundAnimationManager.STYLE_SAKURA_BREEZE:
+                ap.shape = 7; // Petal
+                ap.size = 4.0f + random.nextFloat() * 4.5f;
+                ap.vx = 0.4f + random.nextFloat() * 0.7f;
+                ap.vy = 0.6f + random.nextFloat() * 0.8f;
+                ap.baseAlpha = 0.28f + random.nextFloat() * 0.35f;
+                if (!randomY) ap.y = -15f;
+                int[] petals = {0xFFFF80AB, 0xFFFF4081, 0xFFF8BBD0, 0xFFFFC1E3};
+                ap.color = petals[random.nextInt(petals.length)];
+                break;
+
+            case AmbientBackgroundAnimationManager.STYLE_SYNTHWAVE_GRID:
+                ap.shape = 0; // Glowing orb
+                ap.size = 4.5f + random.nextFloat() * 6.5f;
+                ap.vx = (random.nextFloat() - 0.5f) * 0.3f;
+                ap.vy = -0.40f - random.nextFloat() * 0.60f;
+                ap.baseAlpha = 0.25f + random.nextFloat() * 0.35f;
+                int[] synths = {0xFFFF007F, 0xFF00F5D4, 0xFF7928CA, 0xFFFFBE0B};
+                ap.color = synths[random.nextInt(synths.length)];
+                break;
+
             default:
                 ap.baseAlpha = 0f;
                 break;
@@ -375,6 +447,51 @@ public class TouchParticleOverlayView extends View {
                 p.vx *= 1.5f;
                 p.vy *= 1.5f;
                 break;
+
+            case STYLE_PHOENIX_VORTEX:
+                p.shapeType = random.nextInt(3) == 0 ? 3 : 7;
+                p.maxSize = 4.8f + random.nextFloat() * 6.5f;
+                int[] phoenixCols = {0xFFFF1744, 0xFFFF6D00, 0xFFFFD600, 0xFFFF9100, 0xFFFF3D00};
+                p.color = phoenixCols[random.nextInt(phoenixCols.length)];
+                p.vx *= 1.25f;
+                p.vy -= 2.0f;
+                break;
+
+            case STYLE_QUANTUM_PORTAL:
+                p.shapeType = random.nextBoolean() ? 5 : 0;
+                p.maxSize = 5.2f + random.nextFloat() * 7.0f;
+                int[] portalCols = {0xFF00E5FF, 0xFF7C4DFF, 0xFFE040FB, 0xFF00B0FF, 0xFFFFFFFF};
+                p.color = portalCols[random.nextInt(portalCols.length)];
+                p.vx *= 1.15f;
+                p.vy *= 1.15f;
+                break;
+
+            case STYLE_DIAMOND_SHIMMER:
+                p.shapeType = 4;
+                p.maxSize = 4.5f + random.nextFloat() * 6.5f;
+                int[] diamondCols = {0xFFE0F7FA, 0xFF80DEEA, 0xFFFFFFFF, 0xFFB2EBF2, 0xFFFFD700};
+                p.color = diamondCols[random.nextInt(diamondCols.length)];
+                p.vx *= 1.1f;
+                p.vy *= 1.1f;
+                break;
+
+            case STYLE_CYBER_LIGHTNING:
+                p.shapeType = random.nextBoolean() ? 3 : 6;
+                p.maxSize = 4.2f + random.nextFloat() * 7.2f;
+                int[] lightningCols = {0xFF00E5FF, 0xFF76FF03, 0xFFFFFF00, 0xFFFFFFFF, 0xFF00FFCC};
+                p.color = lightningCols[random.nextInt(lightningCols.length)];
+                p.vx *= 1.6f;
+                p.vy *= 1.6f;
+                break;
+
+            case STYLE_DRAGON_ENERGY:
+                p.shapeType = random.nextInt(3) == 0 ? 5 : 0;
+                p.maxSize = 4.8f + random.nextFloat() * 7.5f;
+                int[] dragonCols = {0xFF00E676, 0xFF00FFCC, 0xFFFFD700, 0xFF00B0FF, 0xFFFFFFFF};
+                p.color = dragonCols[random.nextInt(dragonCols.length)];
+                p.vy -= 1.5f;
+                p.vx *= 1.2f;
+                break;
         }
         p.size = p.maxSize;
     }
@@ -474,6 +591,17 @@ public class TouchParticleOverlayView extends View {
                 } else if (currentStyle == STYLE_SAKURA_PETALS) {
                     p.vx += (float) Math.sin((age / 80.0)) * 0.4f;
                     p.vy += 0.15f;
+                } else if (currentStyle == STYLE_PHOENIX_VORTEX) {
+                    p.vx += (float) Math.cos((age / 60.0)) * 0.5f;
+                    p.vy -= 0.35f;
+                } else if (currentStyle == STYLE_DRAGON_ENERGY) {
+                    p.vx += (float) Math.sin((age / 70.0)) * 0.4f;
+                    p.vy -= 0.25f;
+                } else if (currentStyle == STYLE_CYBER_LIGHTNING) {
+                    if (random.nextInt(4) == 0) {
+                        p.vx += (random.nextFloat() - 0.5f) * 1.5f;
+                        p.vy += (random.nextFloat() - 0.5f) * 1.5f;
+                    }
                 }
                 p.rotation += p.rotSpeed;
 

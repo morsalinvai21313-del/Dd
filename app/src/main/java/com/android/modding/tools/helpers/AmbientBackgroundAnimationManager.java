@@ -19,6 +19,12 @@ public class AmbientBackgroundAnimationManager {
     public static final int STYLE_CYBER_EMBERS = 4;
     public static final int STYLE_FROZEN_SNOW = 5;
     public static final int STYLE_AURORA_WAVE = 6;
+    public static final int STYLE_HYPERSPACE_WARP = 7;
+    public static final int STYLE_HOLO_HEX_GRID = 8;
+    public static final int STYLE_CELESTIAL_GOLD = 9;
+    public static final int STYLE_PLASMA_STORM = 10;
+    public static final int STYLE_SAKURA_BREEZE = 11;
+    public static final int STYLE_SYNTHWAVE_GRID = 12;
 
     public static final String[] STYLE_NAMES = {
             "None (Normal Background)",
@@ -27,7 +33,13 @@ public class AmbientBackgroundAnimationManager {
             "Floating Quantum Orbs",
             "Cyberpunk Embers",
             "Frosted Snow Crystals",
-            "Digital Aurora Wave"
+            "Digital Aurora Wave",
+            "Hyperspace Warp Streaks",
+            "Holographic Hex Matrix",
+            "Golden Celestial Dust",
+            "Electric Plasma Storm",
+            "Sakura Blossom Breeze",
+            "Synthwave Horizon Grid"
     };
 
     public static final String[] STYLE_DESCRIPTIONS = {
@@ -37,7 +49,13 @@ public class AmbientBackgroundAnimationManager {
             "Smooth ambient quantum orbs drifting across screen",
             "Warm glowing embers floating upwards",
             "Delicate frozen snow crystals falling gently",
-            "Digital chromatic aurora wave across the top"
+            "Digital chromatic aurora wave across the top",
+            "Cosmic hyperspace speed streaks with luminous trails",
+            "Cyan and violet cybernetic tech nodes drifting in space",
+            "Sparkling celestial golden dust dancing in the air",
+            "Electrified plasma violet and cyan lightning sparks",
+            "Gentle floating sakura blossom petals in wind",
+            "Retro synthwave neon pink & cyan grid shimmer"
     };
 
     private static int cachedStyle = -1;

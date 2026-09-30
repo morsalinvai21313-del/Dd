@@ -835,11 +835,9 @@ public class SettingsActivity extends AppCompatActivity {
             card.addView(tvBadge);
 
             card.setOnClickListener(v -> {
+                dialog.dismiss();
                 GlobalTouchParticleManager.setSavedStyle(SettingsActivity.this, styleIdx);
                 refreshMenuSummaries();
-                // Spawn instant burst right at the tapped location
-                float[] loc = new float[2];
-                v.getLocationOnScreen(new int[]{(int) loc[0], (int) loc[1]});
                 TouchParticleOverlayView overlay = GlobalTouchParticleManager.getOverlay(SettingsActivity.this);
                 if (overlay != null) {
                     overlay.setStyle(styleIdx);
@@ -847,7 +845,6 @@ public class SettingsActivity extends AppCompatActivity {
                 }
                 MorsalinToast.show(SettingsActivity.this, R.drawable.ic_settings_anim,
                         "Touch Particle Active", styleName);
-                dialog.dismiss();
             });
 
             layoutItems.addView(card);
@@ -964,8 +961,7 @@ public class SettingsActivity extends AppCompatActivity {
 
         btnClose.setOnClickListener(v -> {
             dialog.dismiss();
-            // Refresh universal text animation in current activity
-            MorsalinTypingTextHelper.applyUniversalTextAnimation(SettingsActivity.this);
+            refreshMenuSummaries();
         });
         dialog.show();
     }
@@ -1131,12 +1127,11 @@ public class SettingsActivity extends AppCompatActivity {
             card.addView(tvBadge);
 
             card.setOnClickListener(v -> {
+                dialog.dismiss();
                 ButtonPressAnimationHelper.setSavedStyle(SettingsActivity.this, styleIdx);
-                ButtonPressAnimationHelper.animateSingleClick(v, SettingsActivity.this);
                 refreshMenuSummaries();
                 MorsalinToast.show(SettingsActivity.this, R.drawable.ic_settings_anim,
                         "Button Interaction Applied", styleName);
-                dialog.dismiss();
             });
 
             layoutItems.addView(card);
@@ -1198,12 +1193,12 @@ public class SettingsActivity extends AppCompatActivity {
             card.addView(tvBadge);
 
             card.setOnClickListener(v -> {
+                dialog.dismiss();
                 AmbientBackgroundAnimationManager.setSavedStyle(SettingsActivity.this, styleIdx);
                 GlobalTouchParticleManager.refreshAll(SettingsActivity.this);
                 refreshMenuSummaries();
                 MorsalinToast.show(SettingsActivity.this, R.drawable.ic_settings_anim,
                         "Ambient Background Set", styleName);
-                dialog.dismiss();
             });
 
             layoutItems.addView(card);
@@ -1265,11 +1260,11 @@ public class SettingsActivity extends AppCompatActivity {
             card.addView(tvBadge);
 
             card.setOnClickListener(v -> {
+                dialog.dismiss();
                 AmbientGlowAnimationHelper.setSavedStyle(SettingsActivity.this, styleIdx);
                 refreshMenuSummaries();
                 MorsalinToast.show(SettingsActivity.this, R.drawable.ic_settings_anim,
                         "Ambient Glow Configured", styleName);
-                dialog.dismiss();
             });
 
             layoutItems.addView(card);
@@ -1331,11 +1326,11 @@ public class SettingsActivity extends AppCompatActivity {
             card.addView(tvBadge);
 
             card.setOnClickListener(v -> {
+                dialog.dismiss();
                 StaggeredEntranceAnimationHelper.setSavedStyle(SettingsActivity.this, styleIdx);
                 refreshMenuSummaries();
                 MorsalinToast.show(SettingsActivity.this, R.drawable.ic_settings_anim,
                         "Entrance Animation Set", styleName);
-                dialog.dismiss();
             });
 
             layoutItems.addView(card);
@@ -1414,12 +1409,8 @@ public class SettingsActivity extends AppCompatActivity {
         refreshMenuSummaries();
         hideAllSubScreens();
         scrollSettingsMenu.setVisibility(View.VISIBLE);
-        scrollSettingsMenu.setAlpha(0f);
-        scrollSettingsMenu.setTranslationX(-60f);
-        scrollSettingsMenu.animate().alpha(1f).translationX(0f).setDuration(220).start();
-        if (scrollSettingsMenu.getChildCount() > 0 && scrollSettingsMenu.getChildAt(0) instanceof LinearLayout) {
-            StaggeredEntranceAnimationHelper.animateContainer((LinearLayout) scrollSettingsMenu.getChildAt(0), this);
-        }
+        scrollSettingsMenu.setAlpha(1f);
+        scrollSettingsMenu.setTranslationX(0f);
     }
 
     private void handleBackNavigation() {
@@ -1483,14 +1474,16 @@ public class SettingsActivity extends AppCompatActivity {
                 btnDelete.setVisibility(View.GONE);
             }
 
+            itemView.setTag(item.id);
+
             View.OnClickListener selectListener = v -> {
                 TransitionAnimationManager.setSelectedAnimation(this, item.id);
                 TransitionAnimationManager.setShuffleMode(this, TransitionAnimationManager.SHUFFLE_OFF);
                 refreshMenuSummaries();
-                populateTransitionList();
+                updateTransitionSelectionInPlace(item.id);
                 MorsalinToast.show(this, R.drawable.ic_settings_anim,
                         "Transition Activated!",
-                        item.name + " is now active across the entire app.");
+                        item.name + " is now active.");
             };
 
             itemView.setOnClickListener(selectListener);
@@ -1560,15 +1553,17 @@ public class SettingsActivity extends AppCompatActivity {
                 btnDelete.setVisibility(View.GONE);
             }
 
+            itemView.setTag(item.id);
+
             View.OnClickListener selectAndPreviewListener = v -> {
                 ConverterAnimationManager.setSelectedAnimation(this, item.id);
                 ConverterAnimationManager.setShuffleMode(this, ConverterAnimationManager.SHUFFLE_OFF);
                 refreshMenuSummaries();
-                populateConverterAnimList();
+                updateConverterAnimSelectionInPlace(item.id);
                 previewConverterAnimationItem(item);
                 MorsalinToast.show(this, R.drawable.ic_code_convert,
                         "Conversion Animation Set!",
-                        item.name + " is now active for all conversions.");
+                        item.name + " is now active.");
             };
 
             itemView.setOnClickListener(selectAndPreviewListener);
@@ -1578,12 +1573,44 @@ public class SettingsActivity extends AppCompatActivity {
                 ConverterAnimationManager.setSelectedAnimation(this, item.id);
                 ConverterAnimationManager.setShuffleMode(this, ConverterAnimationManager.SHUFFLE_OFF);
                 refreshMenuSummaries();
-                populateConverterAnimList();
+                updateConverterAnimSelectionInPlace(item.id);
                 previewConverterAnimationItem(item);
                 scrollConverterAnimPicker.smoothScrollTo(0, 0);
             });
 
             layoutConverterAnimOptions.addView(itemView);
+        }
+    }
+
+    private void updateTransitionSelectionInPlace(String activeId) {
+        if (layoutAnimOptions == null || activeId == null) return;
+        int count = layoutAnimOptions.getChildCount();
+        for (int i = 0; i < count; i++) {
+            View child = layoutAnimOptions.getChildAt(i);
+            Object tag = child.getTag();
+            if (tag != null) {
+                boolean isMatch = tag.equals(activeId);
+                RadioButton rb = child.findViewById(R.id.rb_anim_select);
+                if (rb != null) {
+                    rb.setChecked(isMatch);
+                }
+            }
+        }
+    }
+
+    private void updateConverterAnimSelectionInPlace(String activeId) {
+        if (layoutConverterAnimOptions == null || activeId == null) return;
+        int count = layoutConverterAnimOptions.getChildCount();
+        for (int i = 0; i < count; i++) {
+            View child = layoutConverterAnimOptions.getChildAt(i);
+            Object tag = child.getTag();
+            if (tag != null) {
+                boolean isMatch = tag.equals(activeId);
+                RadioButton rb = child.findViewById(R.id.rb_anim_select);
+                if (rb != null) {
+                    rb.setChecked(isMatch);
+                }
+            }
         }
     }
 

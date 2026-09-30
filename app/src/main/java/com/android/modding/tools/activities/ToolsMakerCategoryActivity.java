@@ -45,6 +45,10 @@ public class ToolsMakerCategoryActivity extends AppCompatActivity {
         com.android.modding.tools.helpers.SocialButtonAnimationHelper.bindSocialButtons(findViewById(android.R.id.content), this);
 
         // Tools Navigation
+        View btnCodeStudio = findViewById(R.id.btn_tool_code_studio);
+        if (btnCodeStudio != null) {
+            btnCodeStudio.setOnClickListener(v -> launchTool(CodeEditorActivity.class));
+        }
         findViewById(R.id.btn_tool_animation_maker).setOnClickListener(v -> launchTool(AnimationMakerActivity.class));
         findViewById(R.id.btn_tool_text_animation_maker).setOnClickListener(v -> launchTool(TextAnimationMakerActivity.class));
         findViewById(R.id.btn_tool_advanced_dialog_maker).setOnClickListener(v -> launchTool(AdvancedDialogMakerActivity.class));

@@ -107,7 +107,7 @@ public class MainActivity extends AppCompatActivity {
 
         View cardConverter = findViewById(R.id.card_cat_converter);
         if (cardConverter != null) {
-            cardConverter.setOnClickListener(v -> launchWithAnimation(v, new Intent(MainActivity.this, ConverterCategoryActivity.class)));
+            cardConverter.setOnClickListener(v -> launchWithAnimation(v, new Intent(MainActivity.this, CodeEditorCategoryActivity.class)));
         }
 
         View cardQr = findViewById(R.id.card_cat_qr_scanner);

@@ -151,6 +151,26 @@
 
             <include layout="@layout/view_rainbow_separator" />
 
+            <!-- Pro Code Studio: Real XML, HTML, Notepad & Live Review -->
+            <Button
+                android:id="@+id/btn_tool_code_studio"
+                android:layout_width="match_parent"
+                android:layout_height="54dp"
+                android:background="@drawable/morsalin_button_bg"
+                app:backgroundTint="@null"
+                android:drawableStart="@drawable/ic_code_convert"
+                app:drawableTint="@color/morsalin_green"
+                android:drawablePadding="12dp"
+                android:gravity="start|center_vertical"
+                android:paddingHorizontal="16dp"
+                android:text="★ Real Code Editor (XML • HTML • Notepad)"
+                android:textAllCaps="false"
+                android:textColor="@color/morsalin_green"
+                android:textSize="14.5sp"
+                android:textStyle="bold" />
+
+            <include layout="@layout/view_rainbow_separator" />
+
             <!-- Tool 1: Android Animation Maker -->
             <Button
                 android:id="@+id/btn_tool_animation_maker"

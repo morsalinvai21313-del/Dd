@@ -19,13 +19,25 @@ public class AmbientGlowAnimationHelper {
     public static final int STYLE_MATRIX_PULSE = 2;
     public static final int STYLE_SOLAR_GOLD = 3;
     public static final int STYLE_HOLO_AURORA = 4;
+    public static final int STYLE_VIOLET_PLASMA = 5;
+    public static final int STYLE_CRIMSON_PHOENIX = 6;
+    public static final int STYLE_ARCTIC_DIAMOND = 7;
+    public static final int STYLE_SYNTHWAVE_SUNSET = 8;
+    public static final int STYLE_TOXIC_CYBER = 9;
+    public static final int STYLE_CELESTIAL_STARLIGHT = 10;
 
     public static final String[] STYLE_NAMES = {
             "Disabled (Normal)",
             "Cyber Cyan & Magenta",
             "Matrix Emerald Pulse",
             "Solar Flare Gold",
-            "Holographic Aurora"
+            "Holographic Aurora",
+            "Electric Violet Plasma",
+            "Crimson Phoenix Flame",
+            "Arctic Diamond Glacier",
+            "Synthwave Sunset Horizon",
+            "Toxic Cyber Green",
+            "Celestial Starlight Breathing"
     };
 
     public static final String[] STYLE_DESCRIPTIONS = {
@@ -33,7 +45,13 @@ public class AmbientGlowAnimationHelper {
             "Subtle pulsing cyan and magenta border illumination",
             "Matrix emerald green breathing pulse effect",
             "Warm golden glow with smooth ambient rhythm",
-            "Dynamic holographic chromatic border shimmer"
+            "Dynamic holographic chromatic border shimmer",
+            "High-energy violet & electric purple breathing aura",
+            "Blazing crimson red heat pulsation",
+            "Cool arctic ice cyan crystalline shimmer",
+            "Warm retro synthwave neon magenta horizon",
+            "Ultra-vivid toxic neon green hacker glow",
+            "Ethereal cosmic starlight gentle luminance"
     };
 
     private static int cachedStyle = -1;

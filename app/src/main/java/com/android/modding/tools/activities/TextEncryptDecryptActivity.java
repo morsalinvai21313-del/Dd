@@ -82,6 +82,11 @@ public class TextEncryptDecryptActivity extends AppCompatActivity {
         findViewById(R.id.btn_ted_encrypt).setOnClickListener(v -> processCrypto(true));
         findViewById(R.id.btn_ted_decrypt).setOnClickListener(v -> processCrypto(false));
 
+        Button btnSample = findViewById(R.id.btn_ted_sample_text);
+        if (btnSample != null) {
+            btnSample.setOnClickListener(v -> loadSampleText());
+        }
+
         cardResult = findViewById(R.id.card_ted_result);
         tvResultBadge = findViewById(R.id.tv_ted_result_badge);
         tvResultStats = findViewById(R.id.tv_ted_result_stats);
@@ -149,6 +154,7 @@ public class TextEncryptDecryptActivity extends AppCompatActivity {
 
             cardResult.setVisibility(View.VISIBLE);
             tvResultBadge.setText(encrypt ? "RESULT: ENCRYPTED" : "RESULT: DECRYPTED");
+            tvResultBadge.setTextColor(Color.parseColor(encrypt ? "#69F0AE" : "#00E5FF"));
             tvResultStats.setText(algoName + " • " + result.length() + " chars");
             etOutput.setText(result);
 
@@ -157,9 +163,27 @@ public class TextEncryptDecryptActivity extends AppCompatActivity {
                     algoName + " processing completed.");
 
         } catch (Exception e) {
-            MorsalinToast.show(this, R.drawable.ic_refresh_reset, "Error",
-                    (encrypt ? "Encryption" : "Decryption") + " failed: " + e.getMessage());
+            String errorMsg = e.getMessage();
+            if (errorMsg != null && (errorMsg.contains("WRONG_FINAL_BLOCK_LENGTH") || errorMsg.contains("bad padding") || errorMsg.contains("Pad block corrupted"))) {
+                errorMsg = "Incorrect security key or corrupt encrypted payload.";
+            } else if (errorMsg != null && errorMsg.contains("bad base-64")) {
+                errorMsg = "Input is not valid Base64 encoded text.";
+            } else if (errorMsg == null || errorMsg.isEmpty()) {
+                errorMsg = "Check passphrase key & matching algorithm.";
+            }
+            MorsalinToast.show(this, R.drawable.ic_refresh_reset,
+                    (encrypt ? "Encryption Failed" : "Decryption Failed"), errorMsg);
         }
+    }
+
+    private void loadSampleText() {
+        if (etInput == null) return;
+        String sample = "Hello World! This is a confidential security message created with Morsalin XML Creator.";
+        etInput.setText(sample);
+        if (etKey != null && etKey.getText().toString().isEmpty()) {
+            etKey.setText("Morsalin2026");
+        }
+        MorsalinToast.show(this, R.drawable.ic_cat_layout, "Sample Loaded", "Sample text ready to encrypt or test!");
     }
 
     private String encryptAes(String plainText, String keyStr) throws Exception {

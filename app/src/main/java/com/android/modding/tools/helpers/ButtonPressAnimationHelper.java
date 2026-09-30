@@ -22,13 +22,25 @@ public class ButtonPressAnimationHelper {
     public static final int STYLE_CYBER_PULSE = 2;
     public static final int STYLE_GENTLE_DEPTH = 3;
     public static final int STYLE_POP_OVERSHOOT = 4;
+    public static final int STYLE_3D_TILT = 5;
+    public static final int STYLE_CYBER_GLITCH = 6;
+    public static final int STYLE_NEON_SHOCKWAVE = 7;
+    public static final int STYLE_RUBBER_BAND = 8;
+    public static final int STYLE_MAGNETIC_LIFT = 9;
+    public static final int STYLE_QUANTUM_RIPPLE = 10;
 
     public static final String[] STYLE_NAMES = {
             "Disabled (Normal)",
             "Spring Elastic Bounce",
             "Glow Pulse",
             "Gentle Depth Squeeze",
-            "Pop & Overshoot"
+            "Pop & Overshoot",
+            "3D Hologram Tilt",
+            "Cyber Glitch Jitter",
+            "Neon Shockwave Halo",
+            "Rubber Band Flex",
+            "Magnetic Elevation Lift",
+            "Matrix Quantum Ripple"
     };
 
     public static final String[] STYLE_DESCRIPTIONS = {
@@ -36,7 +48,13 @@ public class ButtonPressAnimationHelper {
             "Physics-based spring bounce back when clicked",
             "Subtle glow pulse on press",
             "Smooth and subtle depth scaling",
-            "Pops out slightly and settles back"
+            "Pops out slightly and settles back",
+            "Tilts slightly in 3D perspective with depth shadow",
+            "Cyberpunk rapid horizontal twitch jitter",
+            "Expands with luminous alpha flash",
+            "Horizontal stretch & snappy rubber rebound",
+            "Floats upward slightly like a magnetic pad",
+            "Subtle quantum rotation twist and snap"
     };
 
     private static int cachedStyle = -1;
@@ -118,6 +136,58 @@ public class ButtonPressAnimationHelper {
                         .setDuration(90)
                         .start();
                 break;
+            case STYLE_3D_TILT:
+                v.animate().cancel();
+                v.animate()
+                        .rotationX(12f)
+                        .scaleX(0.95f)
+                        .scaleY(0.95f)
+                        .setDuration(80)
+                        .start();
+                break;
+            case STYLE_CYBER_GLITCH:
+                v.animate().cancel();
+                v.animate()
+                        .translationX(6f)
+                        .scaleX(0.96f)
+                        .setDuration(60)
+                        .start();
+                break;
+            case STYLE_NEON_SHOCKWAVE:
+                v.animate().cancel();
+                v.animate()
+                        .scaleX(1.08f)
+                        .scaleY(1.08f)
+                        .alpha(0.75f)
+                        .setDuration(90)
+                        .start();
+                break;
+            case STYLE_RUBBER_BAND:
+                v.animate().cancel();
+                v.animate()
+                        .scaleX(1.15f)
+                        .scaleY(0.85f)
+                        .setDuration(80)
+                        .start();
+                break;
+            case STYLE_MAGNETIC_LIFT:
+                v.animate().cancel();
+                v.animate()
+                        .translationY(-8f)
+                        .scaleX(1.02f)
+                        .scaleY(1.02f)
+                        .setDuration(90)
+                        .start();
+                break;
+            case STYLE_QUANTUM_RIPPLE:
+                v.animate().cancel();
+                v.animate()
+                        .rotation(-3f)
+                        .scaleX(0.94f)
+                        .scaleY(0.94f)
+                        .setDuration(80)
+                        .start();
+                break;
         }
     }
 
@@ -155,6 +225,58 @@ public class ButtonPressAnimationHelper {
                         .scaleY(1.0f)
                         .setDuration(180)
                         .setInterpolator(new OvershootInterpolator(2.0f))
+                        .start();
+                break;
+            case STYLE_3D_TILT:
+                v.animate()
+                        .rotationX(0f)
+                        .scaleX(1.0f)
+                        .scaleY(1.0f)
+                        .setDuration(220)
+                        .setInterpolator(new OvershootInterpolator(2.0f))
+                        .start();
+                break;
+            case STYLE_CYBER_GLITCH:
+                v.animate()
+                        .translationX(0f)
+                        .scaleX(1.0f)
+                        .setDuration(160)
+                        .setInterpolator(new OvershootInterpolator(2.2f))
+                        .start();
+                break;
+            case STYLE_NEON_SHOCKWAVE:
+                v.animate()
+                        .scaleX(1.0f)
+                        .scaleY(1.0f)
+                        .alpha(1.0f)
+                        .setDuration(200)
+                        .setInterpolator(new DecelerateInterpolator())
+                        .start();
+                break;
+            case STYLE_RUBBER_BAND:
+                v.animate()
+                        .scaleX(1.0f)
+                        .scaleY(1.0f)
+                        .setDuration(240)
+                        .setInterpolator(new OvershootInterpolator(3.0f))
+                        .start();
+                break;
+            case STYLE_MAGNETIC_LIFT:
+                v.animate()
+                        .translationY(0f)
+                        .scaleX(1.0f)
+                        .scaleY(1.0f)
+                        .setDuration(200)
+                        .setInterpolator(new OvershootInterpolator(1.6f))
+                        .start();
+                break;
+            case STYLE_QUANTUM_RIPPLE:
+                v.animate()
+                        .rotation(0f)
+                        .scaleX(1.0f)
+                        .scaleY(1.0f)
+                        .setDuration(220)
+                        .setInterpolator(new OvershootInterpolator(2.5f))
                         .start();
                 break;
         }

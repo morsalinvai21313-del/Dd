@@ -1,0 +1,270 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/morsalin_bg"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical">
+
+    <!-- Top Action Bar -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="12dp">
+
+        <Button
+            android:id="@+id/btn_category_back"
+            android:layout_width="wrap_content"
+            android:layout_height="38dp"
+            android:background="@drawable/morsalin_button_bg"
+            app:backgroundTint="@null"
+            android:drawableStart="@drawable/ic_arrow_back"
+            android:drawablePadding="4dp"
+            android:paddingHorizontal="12dp"
+            android:text="Back"
+            android:textColor="@color/white"
+            android:textSize="13sp" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:fontFamily="@font/comic_neue"
+            android:text="Code Editor"
+            android:textColor="@color/morsalin_cyan"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btn_category_about"
+            android:layout_width="wrap_content"
+            android:layout_height="38dp"
+            android:background="@drawable/morsalin_button_bg"
+            app:backgroundTint="@null"
+            android:drawableStart="@drawable/ic_about_dev"
+            android:drawablePadding="4dp"
+            android:paddingHorizontal="10dp"
+            android:text="About"
+            android:textColor="@color/white"
+            android:textSize="12.5sp" />
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="14dp"
+            android:paddingBottom="24dp">
+
+            <!-- Hero Card with Code Editor Illustration & Circular Social Badges -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/morsalin_hero_card_bg"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="16dp">
+
+                <!-- Left Social Buttons -->
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:orientation="vertical">
+
+                    <ImageButton
+                        android:id="@+id/btn_social_telegram_left"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:background="@drawable/morsalin_social_circle_bg"
+                        android:contentDescription="Telegram"
+                        android:padding="7dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ic_social_telegram" />
+
+                    <ImageButton
+                        android:id="@+id/btn_social_facebook_left"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:layout_marginTop="10dp"
+                        android:background="@drawable/morsalin_social_circle_bg"
+                        android:contentDescription="Facebook"
+                        android:padding="7dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ic_social_facebook" />
+                </LinearLayout>
+
+                <!-- Center Hero Image -->
+                <ImageView
+                    android:id="@+id/iv_category_hero"
+                    android:layout_width="0dp"
+                    android:layout_height="100dp"
+                    android:layout_weight="1"
+                    android:contentDescription="Code Editor"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/hero_converter" />
+
+                <!-- Right Social Buttons -->
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:orientation="vertical">
+
+                    <ImageButton
+                        android:id="@+id/btn_social_telegram_right"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:background="@drawable/morsalin_social_circle_bg"
+                        android:contentDescription="Telegram"
+                        android:padding="7dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ic_social_telegram" />
+
+                    <ImageButton
+                        android:id="@+id/btn_social_facebook_right"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:layout_marginTop="10dp"
+                        android:background="@drawable/morsalin_social_circle_bg"
+                        android:contentDescription="Facebook"
+                        android:padding="7dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ic_social_facebook" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <include layout="@layout/view_rainbow_separator" />
+
+            <!-- Option 1: Text Editor -->
+            <Button
+                android:id="@+id/btn_tool_text_editor"
+                android:layout_width="match_parent"
+                android:layout_height="54dp"
+                android:background="@drawable/morsalin_button_bg"
+                app:backgroundTint="@null"
+                android:drawableStart="@drawable/ic_code_convert"
+                app:drawableTint="@color/morsalin_cyan"
+                android:drawablePadding="12dp"
+                android:gravity="center"
+                android:paddingHorizontal="16dp"
+                android:fontFamily="@font/comic_neue"
+                android:text="Text Editor"
+                android:textAllCaps="false"
+                android:textColor="@color/morsalin_cyan"
+                android:textSize="16.5sp"
+                android:textStyle="bold" />
+
+            <include layout="@layout/view_rainbow_separator" />
+
+            <!-- Option 2: Note Pad -->
+            <Button
+                android:id="@+id/btn_tool_notepad"
+                android:layout_width="match_parent"
+                android:layout_height="54dp"
+                android:background="@drawable/morsalin_button_bg"
+                app:backgroundTint="@null"
+                android:drawableStart="@drawable/ic_content_copy"
+                app:drawableTint="@color/morsalin_cyan"
+                android:drawablePadding="12dp"
+                android:gravity="center"
+                android:paddingHorizontal="16dp"
+                android:fontFamily="@font/comic_neue"
+                android:text="Note Pad"
+                android:textAllCaps="false"
+                android:textColor="@color/morsalin_cyan"
+                android:textSize="16.5sp"
+                android:textStyle="bold" />
+
+            <include layout="@layout/view_rainbow_separator" />
+
+            <!-- Option 3: HTML Editor -->
+            <Button
+                android:id="@+id/btn_tool_html_editor"
+                android:layout_width="match_parent"
+                android:layout_height="54dp"
+                android:background="@drawable/morsalin_button_bg"
+                app:backgroundTint="@null"
+                android:drawableStart="@drawable/ic_download"
+                app:drawableTint="@color/morsalin_cyan"
+                android:drawablePadding="12dp"
+                android:gravity="center"
+                android:paddingHorizontal="16dp"
+                android:fontFamily="@font/comic_neue"
+                android:text="HTML Editor"
+                android:textAllCaps="false"
+                android:textColor="@color/morsalin_cyan"
+                android:textSize="16.5sp"
+                android:textStyle="bold" />
+
+            <include layout="@layout/view_rainbow_separator" />
+
+            <!-- Option 4: XML Editor -->
+            <Button
+                android:id="@+id/btn_tool_xml_editor"
+                android:layout_width="match_parent"
+                android:layout_height="54dp"
+                android:background="@drawable/morsalin_button_bg"
+                app:backgroundTint="@null"
+                android:drawableStart="@drawable/ic_cat_layout"
+                app:drawableTint="@color/morsalin_cyan"
+                android:drawablePadding="12dp"
+                android:gravity="center"
+                android:paddingHorizontal="16dp"
+                android:fontFamily="@font/comic_neue"
+                android:text="XML Editor"
+                android:textAllCaps="false"
+                android:textColor="@color/morsalin_cyan"
+                android:textSize="16.5sp"
+                android:textStyle="bold" />
+
+            <include layout="@layout/view_rainbow_separator" />
+
+            <!-- Option 5: Dex Editor -->
+            <Button
+                android:id="@+id/btn_tool_dex_editor"
+                android:layout_width="match_parent"
+                android:layout_height="54dp"
+                android:background="@drawable/morsalin_button_bg"
+                app:backgroundTint="@null"
+                android:drawableStart="@drawable/ic_settings_anim"
+                app:drawableTint="@color/morsalin_cyan"
+                android:drawablePadding="12dp"
+                android:gravity="center"
+                android:paddingHorizontal="16dp"
+                android:fontFamily="@font/comic_neue"
+                android:text="Dex Editor"
+                android:textAllCaps="false"
+                android:textColor="@color/morsalin_cyan"
+                android:textSize="16.5sp"
+                android:textStyle="bold" />
+
+            <include layout="@layout/view_rainbow_separator" />
+
+            <!-- Footer Badge -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/morsalin_hero_card_bg"
+                android:gravity="center"
+                android:paddingVertical="10dp"
+                android:fontFamily="@font/comic_neue"
+                android:text="Editor Apps By PaPi 16. Copyright 2025"
+                android:textColor="@color/morsalin_cyan"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

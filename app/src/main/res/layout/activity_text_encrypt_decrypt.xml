@@ -127,81 +127,106 @@
                     android:textSize="13sp" />
 
                 <!-- Algorithm Selector Chips -->
-                <TextView
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
-                    android:text="ALGORITHM"
-                    android:textColor="#90A4AE"
-                    android:textSize="11.5sp"
-                    android:textStyle="bold" />
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="ALGORITHM"
+                        android:textColor="#90A4AE"
+                        android:textSize="11.5sp"
+                        android:textStyle="bold" />
+
+                    <Button
+                        android:id="@+id/btn_ted_sample_text"
+                        android:layout_width="wrap_content"
+                        android:layout_height="32dp"
+                        android:background="@drawable/morsalin_button_bg"
+                        app:backgroundTint="@null"
+                        android:minWidth="0dp"
+                        android:minHeight="0dp"
+                        android:paddingHorizontal="10dp"
+                        android:text="★ SAMPLE"
+                        android:textColor="@color/morsalin_cyan"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
 
                 <HorizontalScrollView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
+                    android:layout_marginTop="8dp"
+                    android:clipToPadding="false"
+                    android:paddingEnd="12dp"
                     android:scrollbars="none">
 
                     <LinearLayout
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
                         android:orientation="horizontal">
 
                         <Button
                             android:id="@+id/btn_algo_aes"
                             android:layout_width="wrap_content"
-                            android:layout_height="36dp"
+                            android:layout_height="38dp"
                             android:background="@drawable/morsalin_button_bg"
                             app:backgroundTint="@null"
                             android:minWidth="0dp"
                             android:minHeight="0dp"
-                            android:paddingHorizontal="14dp"
+                            android:paddingHorizontal="16dp"
                             android:text="AES-256"
                             android:textColor="@color/morsalin_cyan"
-                            android:textSize="12sp"
+                            android:textSize="12.5sp"
                             android:textStyle="bold" />
 
                         <Button
                             android:id="@+id/btn_algo_base64"
                             android:layout_width="wrap_content"
-                            android:layout_height="36dp"
+                            android:layout_height="38dp"
                             android:layout_marginStart="8dp"
                             android:background="@drawable/morsalin_button_bg"
                             app:backgroundTint="@null"
                             android:minWidth="0dp"
                             android:minHeight="0dp"
-                            android:paddingHorizontal="14dp"
+                            android:paddingHorizontal="16dp"
                             android:text="Base64"
                             android:textColor="@color/white"
-                            android:textSize="12sp" />
+                            android:textSize="12.5sp" />
 
                         <Button
                             android:id="@+id/btn_algo_hex"
                             android:layout_width="wrap_content"
-                            android:layout_height="36dp"
+                            android:layout_height="38dp"
                             android:layout_marginStart="8dp"
                             android:background="@drawable/morsalin_button_bg"
                             app:backgroundTint="@null"
                             android:minWidth="0dp"
                             android:minHeight="0dp"
-                            android:paddingHorizontal="14dp"
+                            android:paddingHorizontal="16dp"
                             android:text="Hex"
                             android:textColor="@color/white"
-                            android:textSize="12sp" />
+                            android:textSize="12.5sp" />
 
                         <Button
                             android:id="@+id/btn_algo_xor"
                             android:layout_width="wrap_content"
-                            android:layout_height="36dp"
+                            android:layout_height="38dp"
                             android:layout_marginStart="8dp"
                             android:background="@drawable/morsalin_button_bg"
                             app:backgroundTint="@null"
                             android:minWidth="0dp"
                             android:minHeight="0dp"
-                            android:paddingHorizontal="14dp"
+                            android:paddingHorizontal="16dp"
                             android:text="XOR Cipher"
                             android:textColor="@color/white"
-                            android:textSize="12sp" />
+                            android:textSize="12.5sp" />
                     </LinearLayout>
                 </HorizontalScrollView>
             </LinearLayout>
@@ -221,10 +246,12 @@
                     android:layout_weight="1"
                     android:background="@drawable/morsalin_button_bg"
                     app:backgroundTint="@null"
-                    android:text="ENCRYPT"
+                    android:maxLines="1"
+                    android:singleLine="true"
+                    android:text="🔒 ENCRYPT"
                     android:textAllCaps="false"
                     android:textColor="@color/white"
-                    android:textSize="14sp"
+                    android:textSize="13.5sp"
                     android:textStyle="bold" />
 
                 <Button
@@ -235,10 +262,12 @@
                     android:layout_weight="1"
                     android:background="@drawable/morsalin_button_bg"
                     app:backgroundTint="@null"
-                    android:text="DECRYPT"
+                    android:maxLines="1"
+                    android:singleLine="true"
+                    android:text="🔓 DECRYPT"
                     android:textAllCaps="false"
                     android:textColor="@color/morsalin_cyan"
-                    android:textSize="14sp"
+                    android:textSize="13.5sp"
                     android:textStyle="bold" />
             </LinearLayout>
 

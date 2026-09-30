@@ -151,6 +151,26 @@
 
             <include layout="@layout/view_rainbow_separator" />
 
+            <!-- Tool 0: Pro Code Editor -->
+            <Button
+                android:id="@+id/btn_tool_code_editor"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:background="@drawable/morsalin_button_bg"
+                app:backgroundTint="@null"
+                android:drawableStart="@drawable/ic_code_convert"
+                app:drawableTint="@color/morsalin_green"
+                android:drawablePadding="12dp"
+                android:gravity="start|center_vertical"
+                android:paddingHorizontal="16dp"
+                android:text="★ Real Code Editor (XML • HTML • Notepad)"
+                android:textAllCaps="false"
+                android:textColor="@color/morsalin_green"
+                android:textSize="14.5sp"
+                android:textStyle="bold" />
+
+            <include layout="@layout/view_rainbow_separator" />
+
             <!-- Tool 1: Java <-> Kotlin Converter -->
             <Button
                 android:id="@+id/btn_tool_java_kotlin"

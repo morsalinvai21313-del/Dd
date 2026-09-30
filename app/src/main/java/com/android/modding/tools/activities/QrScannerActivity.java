@@ -2,6 +2,7 @@ package com.android.modding.tools.activities;
 
 import com.android.modding.tools.R;
 import com.android.modding.tools.helpers.GlobalTouchParticleManager;
+import com.android.modding.tools.helpers.MorsalinQrGenerator;
 import com.android.modding.tools.helpers.MorsalinToast;
 import com.android.modding.tools.helpers.TransitionAnimationManager;
 
@@ -13,6 +14,7 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
@@ -115,12 +117,19 @@ public class QrScannerActivity extends AppCompatActivity {
         });
 
         cameraPreviewView = findViewById(R.id.camera_preview_view);
+        if (cameraPreviewView != null) {
+            cameraPreviewView.setImplementationMode(PreviewView.ImplementationMode.COMPATIBLE);
+            cameraPreviewView.setScaleType(PreviewView.ScaleType.FILL_CENTER);
+            cameraPreviewView.setBackgroundColor(Color.BLACK);
+        }
         viewLaserLine = findViewById(R.id.view_qr_laser_line);
         layoutPermissionDenied = findViewById(R.id.layout_camera_permission_denied);
         btnGrantPermission = findViewById(R.id.btn_grant_camera_permission);
         btnTorch = findViewById(R.id.btn_qr_torch);
         btnFlipCamera = findViewById(R.id.btn_qr_flip_camera);
         btnScanGallery = findViewById(R.id.btn_qr_scan_gallery);
+        Button btnSampleCode = findViewById(R.id.btn_qr_sample_code);
+        Button btnTorchBottom = findViewById(R.id.btn_qr_torch_bottom);
 
         cardResult = findViewById(R.id.card_qr_result);
         tvResultType = findViewById(R.id.tv_qr_result_type);
@@ -132,8 +141,14 @@ public class QrScannerActivity extends AppCompatActivity {
 
         btnGrantPermission.setOnClickListener(v -> checkAndRequestCamera());
         btnTorch.setOnClickListener(v -> toggleTorch());
+        if (btnTorchBottom != null) {
+            btnTorchBottom.setOnClickListener(v -> toggleTorch());
+        }
         btnFlipCamera.setOnClickListener(v -> flipCamera());
         btnScanGallery.setOnClickListener(v -> galleryLauncher.launch("image/*"));
+        if (btnSampleCode != null) {
+            btnSampleCode.setOnClickListener(v -> loadSampleQr());
+        }
 
         btnScanAgain.setOnClickListener(v -> resumeScanning());
 
@@ -199,24 +214,47 @@ public class QrScannerActivity extends AppCompatActivity {
     }
 
     private void startCamera() {
-        ListenableFuture<ProcessCameraProvider> cameraProviderFuture = ProcessCameraProvider.getInstance(this);
-        cameraProviderFuture.addListener(() -> {
-            try {
-                cameraProvider = cameraProviderFuture.get();
-                bindCameraUseCases();
-            } catch (ExecutionException | InterruptedException e) {
-                Toast.makeText(this, "Failed to start camera: " + e.getMessage(), Toast.LENGTH_SHORT).show();
-            }
-        }, ContextCompat.getMainExecutor(this));
+        if (cameraPreviewView == null) return;
+        cameraPreviewView.post(() -> {
+            ListenableFuture<ProcessCameraProvider> cameraProviderFuture = ProcessCameraProvider.getInstance(QrScannerActivity.this);
+            cameraProviderFuture.addListener(() -> {
+                try {
+                    cameraProvider = cameraProviderFuture.get();
+                    bindCameraUseCases();
+                } catch (ExecutionException | InterruptedException e) {
+                    Toast.makeText(QrScannerActivity.this, "Failed to start camera: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                }
+            }, ContextCompat.getMainExecutor(QrScannerActivity.this));
+        });
     }
 
     private void bindCameraUseCases() {
         if (cameraProvider == null) return;
         cameraProvider.unbindAll();
 
-        CameraSelector cameraSelector = new CameraSelector.Builder()
-                .requireLensFacing(lensFacing)
-                .build();
+        CameraSelector cameraSelector = null;
+        try {
+            CameraSelector target = new CameraSelector.Builder().requireLensFacing(lensFacing).build();
+            if (cameraProvider.hasCamera(target)) {
+                cameraSelector = target;
+            } else {
+                int oppositeFacing = (lensFacing == CameraSelector.LENS_FACING_BACK)
+                        ? CameraSelector.LENS_FACING_FRONT : CameraSelector.LENS_FACING_BACK;
+                CameraSelector fallback = new CameraSelector.Builder().requireLensFacing(oppositeFacing).build();
+                if (cameraProvider.hasCamera(fallback)) {
+                    cameraSelector = fallback;
+                    lensFacing = oppositeFacing;
+                }
+            }
+        } catch (Exception e) {
+            cameraSelector = CameraSelector.DEFAULT_BACK_CAMERA;
+        }
+
+        if (cameraSelector == null) {
+            MorsalinToast.show(this, R.drawable.ic_cat_layout, "Virtual Scanner Active",
+                    "No physical camera found. Use 'SAMPLE QR' or 'GALLERY' to scan instantly!");
+            return;
+        }
 
         Preview preview = new Preview.Builder().build();
         preview.setSurfaceProvider(cameraPreviewView.getSurfaceProvider());
@@ -230,7 +268,17 @@ public class QrScannerActivity extends AppCompatActivity {
         try {
             camera = cameraProvider.bindToLifecycle(this, cameraSelector, preview, imageAnalysis);
         } catch (Exception e) {
-            Toast.makeText(this, "Camera binding failed: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+            MorsalinToast.show(this, R.drawable.ic_refresh_reset, "Camera Hardware Notice",
+                    "Could not access live lens: " + e.getMessage() + ". You can still test with 'SAMPLE QR'!");
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+            layoutPermissionDenied.setVisibility(View.GONE);
+            startCamera();
         }
     }
 
@@ -247,22 +295,81 @@ public class QrScannerActivity extends AppCompatActivity {
 
             int width = image.getWidth();
             int height = image.getHeight();
+            int rotation = image.getImageInfo().getRotationDegrees();
+
+            byte[] finalBytes = bytes;
+            int finalW = width;
+            int finalH = height;
+
+            if (rotation == 90) {
+                finalBytes = rotateY90(bytes, width, height);
+                finalW = height;
+                finalH = width;
+            } else if (rotation == 270) {
+                finalBytes = rotateY270(bytes, width, height);
+                finalW = height;
+                finalH = width;
+            } else if (rotation == 180) {
+                finalBytes = rotateY180(bytes, width, height);
+            }
 
             PlanarYUVLuminanceSource source = new PlanarYUVLuminanceSource(
-                    bytes, width, height, 0, 0, width, height, false);
+                    finalBytes, finalW, finalH, 0, 0, finalW, finalH, false);
             BinaryBitmap bitmap = new BinaryBitmap(new HybridBinarizer(source));
 
             MultiFormatReader reader = new MultiFormatReader();
-            Result result = reader.decodeWithState(bitmap);
+            Result result = null;
+            try {
+                result = reader.decodeWithState(bitmap);
+            } catch (Exception e) {
+                // Try fallback without rotation if decoding failed
+                if (finalBytes != bytes) {
+                    PlanarYUVLuminanceSource rawSource = new PlanarYUVLuminanceSource(
+                            bytes, width, height, 0, 0, width, height, false);
+                    result = reader.decodeWithState(new BinaryBitmap(new HybridBinarizer(rawSource)));
+                }
+            }
 
             if (result != null && result.getText() != null && !result.getText().isEmpty()) {
-                runOnUiThread(() -> onCodeDetected(result.getText(), result.getBarcodeFormat().toString()));
+                final Result finalResult = result;
+                runOnUiThread(() -> onCodeDetected(finalResult.getText(), finalResult.getBarcodeFormat().toString()));
             }
         } catch (Exception ignored) {
             // No barcode found in current frame
         } finally {
             image.close();
         }
+    }
+
+    private byte[] rotateY90(byte[] data, int width, int height) {
+        byte[] y = new byte[width * height];
+        int i = 0;
+        for (int x = 0; x < width; x++) {
+            for (int r = height - 1; r >= 0; r--) {
+                y[i++] = data[r * width + x];
+            }
+        }
+        return y;
+    }
+
+    private byte[] rotateY270(byte[] data, int width, int height) {
+        byte[] y = new byte[width * height];
+        int i = 0;
+        for (int x = width - 1; x >= 0; x--) {
+            for (int r = 0; r < height; r++) {
+                y[i++] = data[r * width + x];
+            }
+        }
+        return y;
+    }
+
+    private byte[] rotateY180(byte[] data, int width, int height) {
+        byte[] y = new byte[width * height];
+        int total = width * height;
+        for (int i = 0; i < total; i++) {
+            y[i] = data[total - 1 - i];
+        }
+        return y;
     }
 
     private void onCodeDetected(String text, String format) {
@@ -305,14 +412,28 @@ public class QrScannerActivity extends AppCompatActivity {
         bindCameraUseCases();
     }
 
-    private void decodeImageUri(Uri uri) {
-        try (InputStream is = getContentResolver().openInputStream(uri)) {
-            Bitmap bitmap = BitmapFactory.decodeStream(is);
-            if (bitmap == null) {
-                Toast.makeText(this, "Failed to decode image.", Toast.LENGTH_SHORT).show();
-                return;
-            }
+    private void loadSampleQr() {
+        try {
+            Bitmap sampleBitmap = MorsalinQrGenerator.generateQrBitmap(
+                    "https://t.me/anonymous_modder_king",
+                    512,
+                    null,
+                    0xFF00E5FF,
+                    0xFF040E17
+            );
+            decodeBitmap(sampleBitmap, "Sample QR");
+        } catch (Exception e) {
+            Toast.makeText(this, "Could not create sample QR: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+        }
+    }
 
+    private void decodeBitmap(Bitmap bitmap, String sourceLabel) {
+        if (bitmap == null) {
+            Toast.makeText(this, "Failed to decode image.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        try {
             int width = bitmap.getWidth();
             int height = bitmap.getHeight();
             int[] pixels = new int[width * height];
@@ -325,12 +446,23 @@ public class QrScannerActivity extends AppCompatActivity {
             Result result = reader.decode(binaryBitmap);
 
             if (result != null && result.getText() != null) {
+                MorsalinToast.show(this, R.drawable.ic_code_convert, "QR Decoded Successfully",
+                        sourceLabel + " scanned!");
                 onCodeDetected(result.getText(), result.getBarcodeFormat().toString());
             } else {
-                Toast.makeText(this, "No QR or barcode detected in image.", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "No QR or barcode detected in " + sourceLabel + ".", Toast.LENGTH_SHORT).show();
             }
         } catch (Exception e) {
-            Toast.makeText(this, "Error scanning image: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Error scanning " + sourceLabel + ": " + e.getMessage(), Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void decodeImageUri(Uri uri) {
+        try (InputStream is = getContentResolver().openInputStream(uri)) {
+            Bitmap bitmap = BitmapFactory.decodeStream(is);
+            decodeBitmap(bitmap, "Gallery Image");
+        } catch (Exception e) {
+            Toast.makeText(this, "Error reading image file: " + e.getMessage(), Toast.LENGTH_SHORT).show();
         }
     }
 

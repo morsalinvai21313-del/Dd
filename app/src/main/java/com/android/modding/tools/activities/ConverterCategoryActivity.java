@@ -45,6 +45,10 @@ public class ConverterCategoryActivity extends AppCompatActivity {
         com.android.modding.tools.helpers.SocialButtonAnimationHelper.bindSocialButtons(findViewById(android.R.id.content), this);
 
         // Tools Navigation
+        View btnCodeEditor = findViewById(R.id.btn_tool_code_editor);
+        if (btnCodeEditor != null) {
+            btnCodeEditor.setOnClickListener(v -> launchTool(CodeEditorActivity.class));
+        }
         findViewById(R.id.btn_tool_java_kotlin).setOnClickListener(v -> launchTool(JavaKotlinConverterActivity.class));
         findViewById(R.id.btn_tool_class_to_smali).setOnClickListener(v -> launchTool(ClassToSmaliActivity.class));
     }

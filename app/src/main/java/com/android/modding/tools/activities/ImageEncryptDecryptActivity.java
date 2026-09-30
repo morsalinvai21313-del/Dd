@@ -115,6 +115,10 @@ public class ImageEncryptDecryptActivity extends AppCompatActivity {
         });
 
         findViewById(R.id.btn_ied_sample_image).setOnClickListener(v -> loadSampleImage());
+        Button btnSampleEnc = findViewById(R.id.btn_ied_sample_encrypted);
+        if (btnSampleEnc != null) {
+            btnSampleEnc.setOnClickListener(v -> loadSampleEncrypted());
+        }
 
         cardPreview = findViewById(R.id.card_ied_preview);
         ivPreview = findViewById(R.id.iv_ied_preview);
@@ -165,6 +169,55 @@ public class ImageEncryptDecryptActivity extends AppCompatActivity {
         }
     }
 
+    private void loadSampleEncrypted() {
+        try {
+            InputStream is = getResources().openRawResource(R.drawable.hero_encrypt_decrypt);
+            ByteArrayOutputStream baos = new ByteArrayOutputStream();
+            byte[] buf = new byte[8192];
+            int r;
+            while ((r = is.read(buf)) != -1) {
+                baos.write(buf, 0, r);
+            }
+            is.close();
+
+            byte[] raw = baos.toByteArray();
+            String defaultKey = "Morsalin2026";
+            if (etKey != null && !etKey.getText().toString().isEmpty()) {
+                defaultKey = etKey.getText().toString();
+            } else if (etKey != null) {
+                etKey.setText(defaultKey);
+            }
+
+            loadedBytes = executeAesEncrypt(raw, defaultKey);
+            loadedFileName = "sample_encrypted.menc";
+            isLoadedEncrypted = true;
+
+            ivPreview.setImageResource(R.drawable.ic_code_convert);
+            cardPreview.setVisibility(View.VISIBLE);
+            tvFileMeta.setText("Encrypted Cipher Payload • " + (loadedBytes.length / 1024) + " KB • Ready to Decrypt with '" + defaultKey + "'");
+
+            MorsalinToast.show(this, R.drawable.ic_code_convert, "Encrypted Sample Loaded",
+                    "Ready to decrypt! Key: " + defaultKey);
+
+        } catch (Exception e) {
+            MorsalinToast.show(this, R.drawable.ic_refresh_reset, "Error", "Could not create sample: " + e.getMessage());
+        }
+    }
+
+    private boolean isPlainImageBytes(byte[] bytes) {
+        if (bytes == null || bytes.length < 4) return false;
+        // PNG: 89 50 4E 47
+        if ((bytes[0] & 0xFF) == 0x89 && bytes[1] == 0x50 && bytes[2] == 0x4E && bytes[3] == 0x47) return true;
+        // JPEG: FF D8 FF
+        if ((bytes[0] & 0xFF) == 0xFF && (bytes[1] & 0xFF) == 0xD8 && (bytes[2] & 0xFF) == 0xFF) return true;
+        // GIF: 47 49 46 38
+        if (bytes[0] == 'G' && bytes[1] == 'I' && bytes[2] == 'F' && bytes[3] == '8') return true;
+        // WebP: RIFF .... WEBP
+        if (bytes.length >= 12 && bytes[0] == 'R' && bytes[1] == 'I' && bytes[2] == 'F' && bytes[3] == 'F'
+                && bytes[8] == 'W' && bytes[9] == 'E' && bytes[10] == 'B' && bytes[11] == 'P') return true;
+        return false;
+    }
+
     private void handlePickedUri(Uri uri) {
         try {
             InputStream is = getContentResolver().openInputStream(uri);
@@ -205,7 +258,13 @@ public class ImageEncryptDecryptActivity extends AppCompatActivity {
 
     private void startCryptoProcess(boolean encrypt) {
         if (loadedBytes == null || loadedBytes.length == 0) {
-            MorsalinToast.show(this, R.drawable.ic_cat_layout, "Select File First", "Please select an image first.");
+            MorsalinToast.show(this, R.drawable.ic_cat_layout, "Select File First", "Please select a file first.");
+            return;
+        }
+
+        if (!encrypt && isPlainImageBytes(loadedBytes)) {
+            MorsalinToast.show(this, R.drawable.ic_cat_layout, "Already an Image",
+                    "This is an unencrypted image! Click 'ENCRYPT IMAGE' to protect it with AES-256.");
             return;
         }
 
@@ -274,8 +333,18 @@ public class ImageEncryptDecryptActivity extends AppCompatActivity {
         layoutPkgAnimPanel.setVisibility(View.GONE);
 
         if (!success) {
-            MorsalinToast.show(this, R.drawable.ic_refresh_reset, "Failed",
-                    (encrypt ? "Encryption" : "Decryption") + " failed: " + (error != null ? error : "Key mismatch"));
+            String cleanMsg = "Invalid security key or corrupted cipher file.";
+            if (error != null) {
+                if (error.contains("WRONG_FINAL_BLOCK_LENGTH") || error.contains("bad padding") || error.contains("corrupted") || error.contains("Pad block")) {
+                    cleanMsg = "Incorrect security key! Please check your passphrase.";
+                } else if (error.contains("Payload too short") || error.contains("too short")) {
+                    cleanMsg = "File is not an encrypted payload or is corrupted.";
+                } else {
+                    cleanMsg = error;
+                }
+            }
+            MorsalinToast.show(this, R.drawable.ic_refresh_reset,
+                    (encrypt ? "Encryption Failed" : "Decryption Failed"), cleanMsg);
             return;
         }
 
