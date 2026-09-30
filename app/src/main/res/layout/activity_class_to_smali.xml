@@ -103,6 +103,21 @@
                     android:textColor="@color/white"
                     android:textSize="13.5sp"
                     android:textStyle="bold" />
+
+                <Button
+                    android:id="@+id/btn_load_sample_class"
+                    android:layout_width="match_parent"
+                    android:layout_height="40dp"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/dialog_step_button_bg"
+                    app:backgroundTint="@null"
+                    android:drawableStart="@drawable/ic_code_convert"
+                    android:drawablePadding="8dp"
+                    android:text="★ LOAD SAMPLE CLASS (MainActivity.class)"
+                    android:textAllCaps="false"
+                    android:textColor="@color/morsalin_cyan"
+                    android:textSize="12.5sp"
+                    android:textStyle="bold" />
             </LinearLayout>
 
             <!-- Card 2: Selected File Information Card -->

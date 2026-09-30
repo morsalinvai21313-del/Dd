@@ -3,6 +3,8 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
 
     <application
         android:allowBackup="true"
@@ -93,6 +95,41 @@
             android:name=".activities.SmaliPreviewActivity"
             android:exported="false"
             android:label="Smali Code Preview" />
+
+        <activity
+            android:name=".activities.XmlCreatorCategoryActivity"
+            android:exported="false"
+            android:label="XML Creator" />
+
+        <activity
+            android:name=".activities.ToolsMakerCategoryActivity"
+            android:exported="false"
+            android:label="Tools Maker" />
+
+        <activity
+            android:name=".activities.ConverterCategoryActivity"
+            android:exported="false"
+            android:label="Converter" />
+
+        <activity
+            android:name=".activities.EncryptDecryptCategoryActivity"
+            android:exported="false"
+            android:label="Encrypt / Decrypt" />
+
+        <activity
+            android:name=".activities.TextEncryptDecryptActivity"
+            android:exported="false"
+            android:label="Text Encrypt / Decrypt" />
+
+        <activity
+            android:name=".activities.ImageEncryptDecryptActivity"
+            android:exported="false"
+            android:label="Image Encrypt / Decrypt" />
+
+        <activity
+            android:name=".activities.QrScannerActivity"
+            android:exported="false"
+            android:label="QR Scanner" />
 
         <provider
             android:name="androidx.core.content.FileProvider"

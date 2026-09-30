@@ -1,0 +1,294 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/morsalin_bg"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical">
+
+    <!-- Top Action Bar -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="12dp">
+
+        <Button
+            android:id="@+id/btn_category_back"
+            android:layout_width="wrap_content"
+            android:layout_height="38dp"
+            android:background="@drawable/morsalin_button_bg"
+            app:backgroundTint="@null"
+            android:drawableStart="@drawable/ic_arrow_back"
+            android:drawablePadding="4dp"
+            android:paddingHorizontal="12dp"
+            android:text="Back"
+            android:textColor="@color/white"
+            android:textSize="13sp" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="XML Creator"
+            android:textColor="@color/morsalin_cyan"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btn_category_about"
+            android:layout_width="wrap_content"
+            android:layout_height="38dp"
+            android:background="@drawable/morsalin_button_bg"
+            app:backgroundTint="@null"
+            android:drawableStart="@drawable/ic_about_dev"
+            android:drawablePadding="4dp"
+            android:paddingHorizontal="10dp"
+            android:text="About"
+            android:textColor="@color/white"
+            android:textSize="12.5sp" />
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="14dp"
+            android:paddingBottom="30dp">
+
+            <!-- Hero Card with 3D Illustration & Social Buttons -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/morsalin_hero_card_bg"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:paddingVertical="18dp"
+                android:paddingHorizontal="12dp">
+
+                <!-- Left Social Buttons -->
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:orientation="vertical">
+
+                    <ImageButton
+                        android:id="@+id/btn_social_telegram_left"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:background="@null"
+                        android:contentDescription="Telegram"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ic_social_telegram" />
+
+                    <ImageButton
+                        android:id="@+id/btn_social_facebook_left"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:layout_marginTop="12dp"
+                        android:background="@null"
+                        android:contentDescription="Facebook"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ic_social_facebook" />
+                </LinearLayout>
+
+                <!-- Center 3D Hero Image -->
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:orientation="vertical">
+
+                    <ImageView
+                        android:layout_width="100dp"
+                        android:layout_height="100dp"
+                        android:contentDescription="XML Creator"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/hero_xml_creator" />
+                </LinearLayout>
+
+                <!-- Right Social Buttons -->
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:orientation="vertical">
+
+                    <ImageButton
+                        android:id="@+id/btn_social_telegram_right"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:background="@null"
+                        android:contentDescription="Telegram"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ic_social_telegram" />
+
+                    <ImageButton
+                        android:id="@+id/btn_social_facebook_right"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:layout_marginTop="12dp"
+                        android:background="@null"
+                        android:contentDescription="Facebook"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ic_social_facebook" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Decorative Dashed Separator -->
+            <include layout="@layout/view_rainbow_separator" />
+
+            <!-- Tool 1: Normal XML -->
+            <Button
+                android:id="@+id/btn_tool_normal_xml"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:background="@drawable/morsalin_category_item_bg"
+                app:backgroundTint="@null"
+                android:drawableStart="@drawable/ic_code_convert"
+                android:drawablePadding="12dp"
+                android:gravity="start|center_vertical"
+                android:paddingHorizontal="16dp"
+                android:text="Normal XML"
+                android:textAllCaps="false"
+                android:textColor="@color/white"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <include layout="@layout/view_rainbow_separator" />
+
+            <!-- Tool 2: Gradient XML -->
+            <Button
+                android:id="@+id/btn_tool_gradient_xml"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:background="@drawable/morsalin_category_item_bg"
+                app:backgroundTint="@null"
+                android:drawableStart="@drawable/ic_code_convert"
+                android:drawablePadding="12dp"
+                android:gravity="start|center_vertical"
+                android:paddingHorizontal="16dp"
+                android:text="Gradient XML"
+                android:textAllCaps="false"
+                android:textColor="@color/white"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <include layout="@layout/view_rainbow_separator" />
+
+            <!-- Tool 3: 3D XML -->
+            <Button
+                android:id="@+id/btn_tool_3d_xml"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:background="@drawable/morsalin_category_item_bg"
+                app:backgroundTint="@null"
+                android:drawableStart="@drawable/ic_cat_layout"
+                android:drawablePadding="12dp"
+                android:gravity="start|center_vertical"
+                android:paddingHorizontal="16dp"
+                android:text="3D XML"
+                android:textAllCaps="false"
+                android:textColor="@color/white"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <include layout="@layout/view_rainbow_separator" />
+
+            <!-- Tool 4: Advance XML / Layout XML -->
+            <Button
+                android:id="@+id/btn_tool_layout_xml"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:background="@drawable/morsalin_category_item_bg"
+                app:backgroundTint="@null"
+                android:drawableStart="@drawable/ic_cat_layout"
+                android:drawablePadding="12dp"
+                android:gravity="start|center_vertical"
+                android:paddingHorizontal="16dp"
+                android:text="Advance XML (Layout / Ripple)"
+                android:textAllCaps="false"
+                android:textColor="@color/white"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <include layout="@layout/view_rainbow_separator" />
+
+            <!-- Tool 5: Presets XML -->
+            <Button
+                android:id="@+id/btn_tool_presets_xml"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:background="@drawable/morsalin_category_item_bg"
+                app:backgroundTint="@null"
+                android:drawableStart="@drawable/ic_code_convert"
+                android:drawablePadding="12dp"
+                android:gravity="start|center_vertical"
+                android:paddingHorizontal="16dp"
+                android:text="XML Presets"
+                android:textAllCaps="false"
+                android:textColor="@color/white"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <include layout="@layout/view_rainbow_separator" />
+
+            <!-- Tool 6: History XML -->
+            <Button
+                android:id="@+id/btn_tool_history_xml"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:background="@drawable/morsalin_category_item_bg"
+                app:backgroundTint="@null"
+                android:drawableStart="@drawable/ic_download"
+                android:drawablePadding="12dp"
+                android:gravity="start|center_vertical"
+                android:paddingHorizontal="16dp"
+                android:text="Saved History"
+                android:textAllCaps="false"
+                android:textColor="@color/white"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <include layout="@layout/view_rainbow_separator" />
+
+            <!-- Bottom About Button -->
+            <Button
+                android:id="@+id/btn_category_bottom_about"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:background="@drawable/morsalin_category_item_bg"
+                app:backgroundTint="@null"
+                android:drawableStart="@drawable/ic_about_dev"
+                android:drawablePadding="12dp"
+                android:gravity="start|center_vertical"
+                android:paddingHorizontal="16dp"
+                android:text="About Developer &amp; App"
+                android:textAllCaps="false"
+                android:textColor="@color/morsalin_cyan"
+                android:textSize="14.5sp"
+                android:textStyle="bold" />
+
+            <!-- Copyright Footer -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:gravity="center"
+                android:text="•••••••••• Morsalin XML Creator • Copyright 2026 ••••••••••"
+                android:textColor="#546E7A"
+                android:textSize="11sp" />
+
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

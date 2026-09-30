@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="36dp"
+    android:height="36dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Circle background -->
+    <path
+        android:fillColor="#1D8AE6"
+        android:pathData="M12,2C6.48,2 2,6.48 2,12s4.48,10 10,10 10,-4.48 10,-10S17.52,2 12,2z" />
+    <!-- Telegram paper plane -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M9.78,15.65l-0.38,3.56c0.55,0 0.79,-0.24 1.07,-0.52l2.58,-2.48l5.35,3.94c0.98,0.54 1.68,0.26 1.94,-0.91l3.51,-16.51l0.01,-0.01c0.31,-1.45 -0.52,-2.02 -1.48,-1.66L1.87,8.44C0.46,8.99 0.48,9.78 1.63,10.13l5.77,1.8l13.41,-8.46c0.63,-0.38 1.21,-0.17 0.74,0.25L9.78,15.65z" />
+</vector>

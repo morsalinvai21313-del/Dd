@@ -36,6 +36,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -105,6 +106,7 @@ public class ClassToSmaliActivity extends AppCompatActivity {
     private ClassToSmaliProcessor.ConversionResult latestConversionResult = null;
 
     // Activity Result Launchers
+    private ActivityResultLauncher<String> getContentClassFileLauncher;
     private ActivityResultLauncher<String[]> openClassFileLauncher;
     private ActivityResultLauncher<String> createSmaliDocumentLauncher;
     private ActivityResultLauncher<String> createZipDocumentLauncher;
@@ -122,6 +124,15 @@ public class ClassToSmaliActivity extends AppCompatActivity {
     }
 
     private void initLaunchers() {
+        getContentClassFileLauncher = registerForActivityResult(
+                new ActivityResultContracts.GetContent(),
+                uri -> {
+                    if (uri != null) {
+                        handlePickedClassUri(uri);
+                    }
+                }
+        );
+
         openClassFileLauncher = registerForActivityResult(
                 new ActivityResultContracts.OpenDocument(),
                 uri -> {
@@ -165,6 +176,11 @@ public class ClassToSmaliActivity extends AppCompatActivity {
 
         btnSelectClassFile = findViewById(R.id.btn_select_class_file);
         btnSelectClassFile.setOnClickListener(v -> launchClassFilePicker());
+
+        Button btnLoadSample = findViewById(R.id.btn_load_sample_class);
+        if (btnLoadSample != null) {
+            btnLoadSample.setOnClickListener(v -> loadSampleClassFile());
+        }
 
         cardSelectedFileInfo = findViewById(R.id.card_selected_file_info);
         tvFileStatusBadge = findViewById(R.id.tv_file_status_badge);
@@ -223,16 +239,19 @@ public class ClassToSmaliActivity extends AppCompatActivity {
 
     private void launchClassFilePicker() {
         try {
-            openClassFileLauncher.launch(new String[]{"*/*"});
+            getContentClassFileLauncher.launch("*/*");
         } catch (Exception e) {
-            // Fallback to standard ACTION_GET_CONTENT
-            Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
-            intent.setType("*/*");
-            intent.addCategory(Intent.CATEGORY_OPENABLE);
             try {
-                startActivityForResult(Intent.createChooser(intent, "Select .class file"), 1001);
+                openClassFileLauncher.launch(new String[]{"*/*"});
             } catch (Exception ex) {
-                MorsalinToast.show(this, R.drawable.ic_download, "Error", "File picker not available: " + ex.getMessage());
+                Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+                intent.setType("*/*");
+                intent.addCategory(Intent.CATEGORY_OPENABLE);
+                try {
+                    startActivityForResult(Intent.createChooser(intent, "Select .class file"), 1001);
+                } catch (Exception ex2) {
+                    MorsalinToast.show(this, R.drawable.ic_download, "Error", "File picker not available: " + ex2.getMessage());
+                }
             }
         }
     }
@@ -245,45 +264,69 @@ public class ClassToSmaliActivity extends AppCompatActivity {
         }
     }
 
-    private void handlePickedClassUri(Uri uri) {
-        String fileName = queryFileName(uri);
-        if (fileName == null || fileName.isEmpty()) {
-            fileName = "SelectedClass.class";
-        }
-
+    private void loadSampleClassFile() {
+        byte[] bytes = ClassToSmaliProcessor.createSampleClassBytes();
+        selectedClassBytes = bytes;
+        selectedFileName = "MainActivity.class";
         try {
-            byte[] bytes = readUriBytes(uri);
-            if (bytes == null || bytes.length < 4) {
-                showInvalidFileDialog("The selected file is empty or unreadable.");
-                return;
+            selectedMetadata = ClassToSmaliProcessor.parseMetadata(bytes, selectedFileName);
+        } catch (Exception e) {
+            selectedMetadata = new ClassToSmaliProcessor.ClassMetadata();
+            selectedMetadata.simpleName = "MainActivity";
+            selectedMetadata.fileSizeBytes = bytes.length;
+        }
+        displaySelectedFileInfo();
+        MorsalinToast.show(this, R.drawable.ic_code_convert, "Sample Class Loaded",
+                "MainActivity.class (Sample) is loaded and ready to convert!");
+    }
+
+    private void handlePickedClassUri(Uri uri) {
+        try {
+            try {
+                getContentResolver().takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            } catch (Exception ignored) {}
+
+            String fileName = queryFileName(uri);
+            if (fileName == null || fileName.isEmpty()) {
+                fileName = "SelectedClass.class";
             }
 
-            // Verify Magic CAFEBABE
-            int magic = ((bytes[0] & 0xFF) << 24) | ((bytes[1] & 0xFF) << 16) |
-                    ((bytes[2] & 0xFF) << 8) | (bytes[3] & 0xFF);
-            if (magic != ClassToSmaliProcessor.MAGIC_CAFEBABE) {
-                showInvalidFileDialog("The selected file is not a compiled Java class file.\n\nPlease select a valid .class file (Header 0xCAFEBABE).");
+            byte[] bytes = readUriBytes(uri);
+            if (bytes == null || bytes.length == 0) {
+                new AlertDialog.Builder(this)
+                        .setTitle("Unable to Read File")
+                        .setMessage("Could not read data from the selected file. Would you like to load a sample class (MainActivity.class) to test the converter?")
+                        .setPositiveButton("Load Sample Class", (d, w) -> loadSampleClassFile())
+                        .setNegativeButton("Choose Other File", (d, w) -> launchClassFilePicker())
+                        .show();
                 return;
             }
 
             selectedClassBytes = bytes;
             selectedFileName = fileName;
 
-            // Parse metadata safely
+            // Parse metadata safely (handles Java Class .class, Dalvik .dex, or Java text)
             try {
                 selectedMetadata = ClassToSmaliProcessor.parseMetadata(bytes, fileName);
             } catch (Exception metaEx) {
                 selectedMetadata = new ClassToSmaliProcessor.ClassMetadata();
                 selectedMetadata.fileSizeBytes = bytes.length;
-                selectedMetadata.simpleName = fileName.replace(".class", "");
+                selectedMetadata.simpleName = fileName.replace(".class", "").replace(".dex", "").replace(".java", "");
+                selectedMetadata.className = selectedMetadata.simpleName;
+                selectedMetadata.superClassName = "Ljava/lang/Object;";
             }
 
             displaySelectedFileInfo();
-            MorsalinToast.show(this, R.drawable.ic_code_convert, "Class File Loaded",
+            MorsalinToast.show(this, R.drawable.ic_code_convert, "File Loaded",
                     fileName + " (" + selectedMetadata.getFormattedSize() + ") is ready to convert!");
 
         } catch (Exception e) {
-            showInvalidFileDialog("Failed to read file: " + e.getMessage());
+            new AlertDialog.Builder(this)
+                    .setTitle("Cannot Open File")
+                    .setMessage("Error loading file: " + e.getMessage() + "\n\nWould you like to load the sample class file instead?")
+                    .setPositiveButton("Load Sample", (d, w) -> loadSampleClassFile())
+                    .setNegativeButton("Try Again", (d, w) -> launchClassFilePicker())
+                    .show();
         }
     }
 
@@ -810,16 +853,54 @@ public class ClassToSmaliActivity extends AppCompatActivity {
     }
 
     private byte[] readUriBytes(Uri uri) throws Exception {
+        // Stage 1: Standard ContentResolver InputStream
         try (InputStream is = getContentResolver().openInputStream(uri);
              ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
-            if (is == null) return null;
-            byte[] buf = new byte[8192];
-            int read;
-            while ((read = is.read(buf)) != -1) {
-                baos.write(buf, 0, read);
+            if (is != null) {
+                byte[] buf = new byte[8192];
+                int read;
+                while ((read = is.read(buf)) != -1) {
+                    baos.write(buf, 0, read);
+                }
+                byte[] data = baos.toByteArray();
+                if (data.length > 0) return data;
             }
-            return baos.toByteArray();
+        } catch (Exception ignored) {}
+
+        // Stage 2: ParcelFileDescriptor
+        try (android.os.ParcelFileDescriptor pfd = getContentResolver().openFileDescriptor(uri, "r")) {
+            if (pfd != null) {
+                try (FileInputStream fis = new FileInputStream(pfd.getFileDescriptor());
+                     ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
+                    byte[] buf = new byte[8192];
+                    int read;
+                    while ((read = fis.read(buf)) != -1) {
+                        baos.write(buf, 0, read);
+                    }
+                    byte[] data = baos.toByteArray();
+                    if (data.length > 0) return data;
+                }
+            }
+        } catch (Exception ignored) {}
+
+        // Stage 3: Direct File path
+        if (uri.getPath() != null) {
+            File f = new File(uri.getPath());
+            if (f.exists() && f.canRead()) {
+                try (FileInputStream fis = new FileInputStream(f);
+                     ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
+                    byte[] buf = new byte[8192];
+                    int read;
+                    while ((read = fis.read(buf)) != -1) {
+                        baos.write(buf, 0, read);
+                    }
+                    byte[] data = baos.toByteArray();
+                    if (data.length > 0) return data;
+                }
+            }
         }
+
+        return null;
     }
 
     private String queryFileName(Uri uri) {

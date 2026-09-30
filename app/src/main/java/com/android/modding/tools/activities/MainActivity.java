@@ -83,52 +83,41 @@ public class MainActivity extends AppCompatActivity {
             launchWithAnimation(v, new Intent(MainActivity.this, SettingsActivity.class));
         });
 
-        // Category Cards
-        findViewById(R.id.card_cat_3d).setOnClickListener(v -> {
-            launchWithAnimation(v, new Intent(MainActivity.this, ThreeDEditorActivity.class));
-        });
+        // 5 Main Categories
+        View cardXml = findViewById(R.id.card_cat_xml_creator);
+        if (cardXml != null) {
+            cardXml.setOnClickListener(v -> launchWithAnimation(v, new Intent(MainActivity.this, XmlCreatorCategoryActivity.class)));
+        }
 
-        findViewById(R.id.card_cat_gradient).setOnClickListener(v -> {
-            launchWithAnimation(v, new Intent(MainActivity.this, GradientEditorActivity.class));
-        });
+        View cardTools = findViewById(R.id.card_cat_tools_maker);
+        if (cardTools != null) {
+            cardTools.setOnClickListener(v -> launchWithAnimation(v, new Intent(MainActivity.this, ToolsMakerCategoryActivity.class)));
+        }
 
-        findViewById(R.id.card_cat_normal).setOnClickListener(v -> {
-            launchWithAnimation(v, new Intent(MainActivity.this, NormalEditorActivity.class));
-        });
+        View cardConverter = findViewById(R.id.card_cat_converter);
+        if (cardConverter != null) {
+            cardConverter.setOnClickListener(v -> launchWithAnimation(v, new Intent(MainActivity.this, ConverterCategoryActivity.class)));
+        }
 
-        findViewById(R.id.card_cat_layout).setOnClickListener(v -> {
-            launchWithAnimation(v, new Intent(MainActivity.this, LayoutXmlEditorActivity.class));
-        });
+        View cardEncrypt = findViewById(R.id.card_cat_encrypt_decrypt);
+        if (cardEncrypt != null) {
+            cardEncrypt.setOnClickListener(v -> launchWithAnimation(v, new Intent(MainActivity.this, EncryptDecryptCategoryActivity.class)));
+        }
 
-        findViewById(R.id.card_cat_ripple).setOnClickListener(v -> {
-            Intent rippleIntent = new Intent(MainActivity.this, NormalEditorActivity.class);
-            rippleIntent.putExtra("EXTRA_MODE_RIPPLE", true);
-            launchWithAnimation(v, rippleIntent);
-        });
+        View cardQr = findViewById(R.id.card_cat_qr_scanner);
+        if (cardQr != null) {
+            cardQr.setOnClickListener(v -> launchWithAnimation(v, new Intent(MainActivity.this, QrScannerActivity.class)));
+        }
 
-        findViewById(R.id.card_cat_java_kotlin).setOnClickListener(v -> {
-            launchWithAnimation(v, new Intent(MainActivity.this, JavaKotlinConverterActivity.class));
-        });
-
-        findViewById(R.id.card_cat_anim_maker).setOnClickListener(v -> {
-            launchWithAnimation(v, new Intent(MainActivity.this, AnimationMakerActivity.class));
-        });
-
-        findViewById(R.id.card_cat_text_anim_maker).setOnClickListener(v -> {
-            launchWithAnimation(v, new Intent(MainActivity.this, TextAnimationMakerActivity.class));
-        });
-
-        findViewById(R.id.card_cat_dialog_maker).setOnClickListener(v -> {
-            launchWithAnimation(v, new Intent(MainActivity.this, AdvancedDialogMakerActivity.class));
-        });
-
-        findViewById(R.id.card_cat_notification_designer).setOnClickListener(v -> {
-            launchWithAnimation(v, new Intent(MainActivity.this, NotificationDesignerActivity.class));
-        });
-
-        findViewById(R.id.card_cat_class_to_smali).setOnClickListener(v -> {
-            launchWithAnimation(v, new Intent(MainActivity.this, ClassToSmaliActivity.class));
-        });
+        // Bottom About Developer
+        View btnBottomAbout = findViewById(R.id.btn_home_bottom_about);
+        if (btnBottomAbout != null) {
+            btnBottomAbout.setOnClickListener(v -> {
+                Intent intent = new Intent(MainActivity.this, SettingsActivity.class);
+                intent.putExtra(SettingsActivity.EXTRA_OPEN_ABOUT, true);
+                launchWithAnimation(v, intent);
+            });
+        }
     }
 
     private void launchWithAnimation(View triggerView, Intent intent) {
