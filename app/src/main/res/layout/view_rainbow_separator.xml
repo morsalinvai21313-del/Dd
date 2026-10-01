@@ -2,12 +2,10 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:paddingVertical="7dp">
+    android:paddingVertical="5dp">
 
-    <ImageView
+    <com.android.modding.tools.helpers.AnimatedDividerView
+        android:id="@+id/animated_divider_view"
         android:layout_width="match_parent"
-        android:layout_height="3dp"
-        android:layerType="software"
-        android:contentDescription="@null"
-        android:src="@drawable/rainbow_dashed_line" />
+        android:layout_height="7dp" />
 </FrameLayout>

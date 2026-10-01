@@ -32,10 +32,7 @@ public class ConverterCategoryActivity extends AppCompatActivity {
         });
 
         View.OnClickListener openAbout = v -> {
-            Intent intent = new Intent(this, SettingsActivity.class);
-            intent.putExtra(SettingsActivity.EXTRA_OPEN_ABOUT, true);
-            startActivity(intent);
-            TransitionAnimationManager.applyForward(this);
+            com.android.modding.tools.dialogs.MorsalinDialogHelper.showAboutDialog(this);
         };
 
         findViewById(R.id.btn_category_about).setOnClickListener(openAbout);

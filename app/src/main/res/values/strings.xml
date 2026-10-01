@@ -65,4 +65,17 @@
     
     <!-- Default XML placeholder -->
     <string name="xml_placeholder">&lt;!-- XML will be generated here when you select colors or configure layers --&gt;</string>
+
+    <!-- About Dialog Customization -->
+    <string name="about_dialog_title">About XML Creator</string>
+    <string name="about_dev1_name">MX MORSALIN</string>
+    <string name="about_dev1_role">Program Creator,\nDeveloper,\nCode Designer &amp;\nModder</string>
+    <string name="about_dev2_name">DJ SANNY</string>
+    <string name="about_dev2_role">Pixellab\nAnimation Creator,\nDesigner &amp; Modder</string>
+    <string name="about_btn_telegram">TELEGRAM</string>
+    <string name="about_btn_youtube">YOUTUBE</string>
+    <string name="about_btn_channel">CHANNEL</string>
+    <string name="about_btn_discuss">DISCUSS</string>
+    <string name="about_btn_close">CLOSE</string>
+    <string name="about_credits_ticker">Special thanks &amp; mentorship of DJ SANNY. His profound insights, creative ideas, and constant guidance were the sparks that ignited many of the features you see today. This app is as much a testament to his collaborative spirit as it is to my coding efforts.</string>
 </resources>

@@ -71,6 +71,19 @@
             android:textStyle="bold" />
     </LinearLayout>
 
+    <!-- Quick Switch to Lighting Text Animations -->
+    <Button
+        android:id="@+id/btn_open_lighting_text_from_typing"
+        android:layout_width="match_parent"
+        android:layout_height="40dp"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/morsalin_button_bg"
+        android:text="✨ Animation View Lighting Text"
+        android:textAllCaps="false"
+        android:textColor="@color/morsalin_cyan"
+        android:textSize="12.5sp"
+        android:textStyle="bold" />
+
     <!-- Live Preview Interactive Card -->
     <LinearLayout
         android:layout_width="match_parent"

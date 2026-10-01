@@ -29,10 +29,7 @@ public class ToolsMakerCategoryActivity extends AppCompatActivity {
         });
 
         findViewById(R.id.btn_category_about).setOnClickListener(v -> {
-            Intent intent = new Intent(this, SettingsActivity.class);
-            intent.putExtra(SettingsActivity.EXTRA_OPEN_ABOUT, true);
-            startActivity(intent);
-            TransitionAnimationManager.applyForward(this);
+            com.android.modding.tools.dialogs.MorsalinDialogHelper.showAboutDialog(this);
         });
 
         // Social Links with smooth micro-animation

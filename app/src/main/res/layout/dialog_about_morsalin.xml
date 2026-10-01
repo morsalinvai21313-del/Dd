@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/about_dialog_screenshot_bg"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:paddingHorizontal="14dp"
+    android:paddingVertical="18dp">
+
+    <!-- Title: Clean neon cyan header text matching screenshot -->
+    <TextView
+        android:id="@+id/tv_about_dialog_title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/comic_neue"
+        android:text="@string/about_dialog_title"
+        android:textColor="@color/morsalin_cyan"
+        android:textSize="22sp"
+        android:textStyle="bold" />
+
+    <!-- Two Distinct Columns: Left (MX MORSALIN) & Right (DJ SANNY) -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:orientation="horizontal">
+
+        <!-- LEFT COLUMN: MX MORSALIN -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="7dp"
+            android:layout_weight="1"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <!-- Left Avatar centered directly above Left Box -->
+            <com.android.modding.tools.helpers.AnimatedAvatarBorderView
+                android:id="@+id/dialog_avatar_morsalin"
+                android:layout_width="92dp"
+                android:layout_height="92dp" />
+
+            <!-- Left Profile Info Box with cyan border matching screenshot -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="126dp"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/about_dialog_card_box_bg"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:paddingHorizontal="6dp"
+                android:paddingVertical="6dp">
+
+                <TextView
+                    android:id="@+id/tv_about_dev1_name"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/comic_neue"
+                    android:text="@string/about_dev1_name"
+                    android:textColor="@color/morsalin_cyan"
+                    android:textSize="15.5sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tv_about_dev1_role"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:fontFamily="@font/comic_neue"
+                    android:gravity="center"
+                    android:lineSpacingExtra="2dp"
+                    android:text="@string/about_dev1_role"
+                    android:textColor="@color/white"
+                    android:textSize="11.5sp" />
+            </LinearLayout>
+
+            <!-- Left Telegram Button (using signature morsalin_button_bg) -->
+            <Button
+                android:id="@+id/btn_about_telegram_morsalin"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/morsalin_button_bg"
+                android:fontFamily="@font/comic_neue"
+                android:includeFontPadding="false"
+                android:text="@string/about_btn_telegram"
+                android:textColor="@color/white"
+                android:textSize="13.5sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- RIGHT COLUMN: DJ SANNY -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="7dp"
+            android:layout_weight="1"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <!-- Right Avatar centered directly above Right Box -->
+            <com.android.modding.tools.helpers.AnimatedAvatarBorderView
+                android:id="@+id/dialog_avatar_sanny"
+                android:layout_width="92dp"
+                android:layout_height="92dp" />
+
+            <!-- Right Profile Info Box with cyan border matching screenshot -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="126dp"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/about_dialog_card_box_bg"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:paddingHorizontal="6dp"
+                android:paddingVertical="6dp">
+
+                <TextView
+                    android:id="@+id/tv_about_dev2_name"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/comic_neue"
+                    android:text="@string/about_dev2_name"
+                    android:textColor="@color/morsalin_cyan"
+                    android:textSize="15.5sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tv_about_dev2_role"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:fontFamily="@font/comic_neue"
+                    android:gravity="center"
+                    android:lineSpacingExtra="2dp"
+                    android:text="@string/about_dev2_role"
+                    android:textColor="@color/white"
+                    android:textSize="11.5sp" />
+            </LinearLayout>
+
+            <!-- Right YouTube Button (using signature morsalin_button_bg) -->
+            <Button
+                android:id="@+id/btn_about_youtube_sanny"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/morsalin_button_bg"
+                android:fontFamily="@font/comic_neue"
+                android:includeFontPadding="false"
+                android:text="@string/about_btn_youtube"
+                android:textColor="@color/white"
+                android:textSize="13.5sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Expanded Auto-Scrolling Movie Credits Ticker Box with matching theme color & cyan border -->
+    <com.android.modding.tools.helpers.MovieCreditsTickerView
+        android:id="@+id/dialog_credits_ticker"
+        android:layout_width="match_parent"
+        android:layout_height="135dp"
+        android:layout_marginTop="12dp" />
+
+    <!-- Channel & Discuss Buttons with signature morsalin_button_bg -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/btn_about_channel"
+            android:layout_width="0dp"
+            android:layout_height="44dp"
+            android:layout_marginEnd="6dp"
+            android:layout_weight="1"
+            android:background="@drawable/morsalin_button_bg"
+            android:fontFamily="@font/comic_neue"
+            android:includeFontPadding="false"
+            android:text="@string/about_btn_channel"
+            android:textColor="@color/white"
+            android:textSize="13.5sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btn_about_discuss"
+            android:layout_width="0dp"
+            android:layout_height="44dp"
+            android:layout_marginStart="6dp"
+            android:layout_weight="1"
+            android:background="@drawable/morsalin_button_bg"
+            android:fontFamily="@font/comic_neue"
+            android:includeFontPadding="false"
+            android:text="@string/about_btn_discuss"
+            android:textColor="@color/white"
+            android:textSize="13.5sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- Close Button with signature morsalin_button_bg -->
+    <Button
+        android:id="@+id/btn_about_close"
+        android:layout_width="150dp"
+        android:layout_height="44dp"
+        android:layout_marginTop="10dp"
+        android:background="@drawable/morsalin_button_bg"
+        android:fontFamily="@font/comic_neue"
+        android:includeFontPadding="false"
+        android:text="@string/about_btn_close"
+        android:textColor="@color/white"
+        android:textSize="14sp"
+        android:textStyle="bold" />
+
+</LinearLayout>
