@@ -104,7 +104,32 @@
         <activity
             android:name=".activities.ToolsMakerCategoryActivity"
             android:exported="false"
-            android:label="Tools Maker" />
+            android:label="Toast Maker" />
+
+        <activity
+            android:name=".activities.SimpleSmaliToastActivity"
+            android:exported="false"
+            android:label="Simple Smali Toast" />
+
+        <activity
+            android:name=".activities.Base64SmaliToastActivity"
+            android:exported="false"
+            android:label="Base64 Smali Toast" />
+
+        <activity
+            android:name=".activities.ColorfulToastActivity"
+            android:exported="false"
+            android:label="Colorful Toast Maker" />
+
+        <activity
+            android:name=".activities.AnimatedToastActivity"
+            android:exported="false"
+            android:label="Animated Toast Maker" />
+
+        <activity
+            android:name=".activities.ImageToastActivity"
+            android:exported="false"
+            android:label="Image Toast Maker" />
 
         <activity
             android:name=".activities.ConverterCategoryActivity"

@@ -57,7 +57,6 @@ public class CodeEditorActivity extends AppCompatActivity {
 
     private int currentMode = MODE_XML;
 
-    private Button tabXml, tabHtml, tabNotepad;
     private TextView tvStats;
     private TextView tvLineNumbers;
     private EditText etCode;
@@ -122,14 +121,6 @@ public class CodeEditorActivity extends AppCompatActivity {
             MorsalinToast.show(this, R.drawable.ic_refresh_reset, "Editor Cleared", "Buffer emptied.");
         });
 
-        tabXml = findViewById(R.id.tab_mode_xml);
-        tabHtml = findViewById(R.id.tab_mode_html);
-        tabNotepad = findViewById(R.id.tab_mode_notepad);
-
-        tabXml.setOnClickListener(v -> switchMode(MODE_XML));
-        tabHtml.setOnClickListener(v -> switchMode(MODE_HTML));
-        tabNotepad.setOnClickListener(v -> switchMode(MODE_NOTEPAD));
-
         tvStats = findViewById(R.id.tv_code_stats);
         tvLineNumbers = findViewById(R.id.tv_line_numbers);
         etCode = findViewById(R.id.et_code_content);
@@ -165,15 +156,16 @@ public class CodeEditorActivity extends AppCompatActivity {
     }
 
     private void setupMode(int mode) {
-        // Tab UI styling
-        tabXml.setBackgroundResource(mode == MODE_XML ? R.drawable.tab_selected_bg : R.drawable.tab_unselected_bg);
-        tabXml.setTextColor(mode == MODE_XML ? getResources().getColor(R.color.morsalin_cyan) : Color.WHITE);
-
-        tabHtml.setBackgroundResource(mode == MODE_HTML ? R.drawable.tab_selected_bg : R.drawable.tab_unselected_bg);
-        tabHtml.setTextColor(mode == MODE_HTML ? getResources().getColor(R.color.morsalin_cyan) : Color.WHITE);
-
-        tabNotepad.setBackgroundResource(mode == MODE_NOTEPAD ? R.drawable.tab_selected_bg : R.drawable.tab_unselected_bg);
-        tabNotepad.setTextColor(mode == MODE_NOTEPAD ? getResources().getColor(R.color.morsalin_cyan) : Color.WHITE);
+        TextView tvTitle = findViewById(R.id.tv_code_editor_title);
+        if (tvTitle != null) {
+            if (mode == MODE_XML) {
+                tvTitle.setText("XML Editor");
+            } else if (mode == MODE_HTML) {
+                tvTitle.setText("HTML Web Editor");
+            } else {
+                tvTitle.setText("Notepad");
+            }
+        }
 
         Button btnFormat = findViewById(R.id.btn_action_format);
         if (btnFormat != null) {

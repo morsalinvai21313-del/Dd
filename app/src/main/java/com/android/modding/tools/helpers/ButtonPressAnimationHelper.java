@@ -63,7 +63,7 @@ public class ButtonPressAnimationHelper {
     public static int getSavedStyle(Context context) {
         if (cachedStyle >= 0) return cachedStyle;
         SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
-        cachedStyle = sp.getInt(KEY_BUTTON_PRESS_STYLE, STYLE_SPRING_BOUNCE);
+        cachedStyle = sp.getInt(KEY_BUTTON_PRESS_STYLE, STYLE_OFF);
         return cachedStyle;
     }
 

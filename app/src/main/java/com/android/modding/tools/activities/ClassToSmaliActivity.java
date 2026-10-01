@@ -11,6 +11,7 @@ import com.android.modding.tools.helpers.GeneratedPackageExporter;
 import com.android.modding.tools.helpers.GlobalTouchParticleManager;
 import com.android.modding.tools.helpers.MorsalinToast;
 import com.android.modding.tools.helpers.TransitionAnimationManager;
+import com.android.modding.tools.generators.JavaToSmaliConverterEngine;
 
 import android.app.AlertDialog;
 import android.content.ClipData;
@@ -24,8 +25,11 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.OpenableColumns;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.View;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -56,6 +60,10 @@ public class ClassToSmaliActivity extends AppCompatActivity {
     private ScrollView scrollMain;
     private Button btnSelectClassFile;
     private View cardSelectedFileInfo;
+
+    // Code input & output
+    private EditText etJavaCodeInput;
+    private TextView tvSmaliPreviewCode;
 
     // File info TextViews
     private TextView tvFileStatusBadge;
@@ -174,12 +182,42 @@ public class ClassToSmaliActivity extends AppCompatActivity {
                     "Clear the currently loaded class file and conversion output?", this::resetAllState);
         });
 
+        etJavaCodeInput = findViewById(R.id.et_java_code_input);
+        tvSmaliPreviewCode = findViewById(R.id.tv_smali_preview_code);
+
+        Button btnPaste = findViewById(R.id.btn_cts_paste_code);
+        if (btnPaste != null) {
+            btnPaste.setOnClickListener(v -> pasteJavaCodeFromClipboard());
+        }
+
         btnSelectClassFile = findViewById(R.id.btn_select_class_file);
         btnSelectClassFile.setOnClickListener(v -> launchClassFilePicker());
 
         Button btnLoadSample = findViewById(R.id.btn_load_sample_class);
         if (btnLoadSample != null) {
             btnLoadSample.setOnClickListener(v -> loadSampleClassFile());
+        }
+
+        if (etJavaCodeInput != null) {
+            etJavaCodeInput.addTextChangedListener(new TextWatcher() {
+                @Override
+                public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+
+                @Override
+                public void onTextChanged(CharSequence s, int start, int before, int count) {}
+
+                @Override
+                public void afterTextChanged(Editable s) {
+                    boolean hasCode = s != null && !s.toString().trim().isEmpty();
+                    if (hasCode || selectedClassBytes != null) {
+                        btnConvertToSmali.setEnabled(true);
+                        btnConvertToSmali.setAlpha(1.0f);
+                    } else {
+                        btnConvertToSmali.setEnabled(false);
+                        btnConvertToSmali.setAlpha(0.6f);
+                    }
+                }
+            });
         }
 
         cardSelectedFileInfo = findViewById(R.id.card_selected_file_info);
@@ -235,6 +273,34 @@ public class ClassToSmaliActivity extends AppCompatActivity {
         // Recent Exports
         tvRecentCount = findViewById(R.id.tv_recent_count);
         containerRecentExports = findViewById(R.id.container_recent_exports);
+    }
+
+    private void pasteJavaCodeFromClipboard() {
+        try {
+            ClipboardManager clipboard = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+            if (clipboard != null && clipboard.hasPrimaryClip() && clipboard.getPrimaryClip().getItemCount() > 0) {
+                ClipData.Item item = clipboard.getPrimaryClip().getItemAt(0);
+                if (item != null && item.getText() != null) {
+                    String text = item.getText().toString();
+                    if (!text.isEmpty()) {
+                        if (etJavaCodeInput != null) {
+                            etJavaCodeInput.setText(text);
+                            selectedClassBytes = text.getBytes(StandardCharsets.UTF_8);
+                            selectedFileName = "CustomCode.java";
+                            try {
+                                selectedMetadata = ClassToSmaliProcessor.parseMetadata(selectedClassBytes, selectedFileName);
+                            } catch (Exception ignored) {}
+                            displaySelectedFileInfo();
+                        }
+                        MorsalinToast.show(this, R.drawable.ic_content_copy, "Code Pasted", "Java code pasted from clipboard.");
+                        return;
+                    }
+                }
+            }
+            MorsalinToast.show(this, R.drawable.ic_content_copy, "Clipboard Empty", "No text found in clipboard.");
+        } catch (Exception e) {
+            MorsalinToast.show(this, R.drawable.ic_download, "Error", "Could not paste: " + e.getMessage());
+        }
     }
 
     private void launchClassFilePicker() {
@@ -357,6 +423,16 @@ public class ClassToSmaliActivity extends AppCompatActivity {
             }
 
             displaySelectedFileInfo();
+
+            if (fileName.endsWith(".java") || fileName.endsWith(".txt")) {
+                try {
+                    String javaSource = new String(bytes, StandardCharsets.UTF_8);
+                    if (etJavaCodeInput != null) {
+                        etJavaCodeInput.setText(javaSource);
+                    }
+                } catch (Exception ignored) {}
+            }
+
             MorsalinToast.show(this, R.drawable.ic_code_convert, "File Loaded",
                     fileName + " (" + selectedMetadata.getFormattedSize() + ") is ready to convert!");
 
@@ -412,8 +488,16 @@ public class ClassToSmaliActivity extends AppCompatActivity {
     }
 
     private void startConversionPipeline() {
+        String enteredJava = etJavaCodeInput != null ? etJavaCodeInput.getText().toString().trim() : "";
+        if (!enteredJava.isEmpty()) {
+            selectedClassBytes = enteredJava.getBytes(StandardCharsets.UTF_8);
+            if (selectedFileName == null || selectedFileName.isEmpty() || !selectedFileName.endsWith(".java")) {
+                selectedFileName = "CustomCode.java";
+            }
+        }
+
         if (selectedClassBytes == null) {
-            MorsalinToast.show(this, R.drawable.ic_code_convert, "Select File First", "Please select a .class file first.");
+            MorsalinToast.show(this, R.drawable.ic_code_convert, "Select File or Paste Code", "Please type/paste Java code or choose a file from storage.");
             return;
         }
 
@@ -430,16 +514,16 @@ public class ClassToSmaliActivity extends AppCompatActivity {
 
         // Configure the EXACT SAME ConversionAnimationView
         viewPkgConversionAnim.loadSelectedFromPrefs();
-        viewPkgConversionAnim.setLanguages("JAVA.CLASS", "DALVIK.SMALI");
+        viewPkgConversionAnim.setLanguages("JAVA", "SMALI");
         tvPkgAnimBadge.setText("ENGINE: " + viewPkgConversionAnim.getActiveStyleTitle().toUpperCase());
 
         final String[] stages = {
-                "Converting Class to Smali...",
-                "Stage 1/5 • Analyzing class bytecode & constant pool...",
-                "Stage 2/5 • Reading bytecode instructions & methods...",
+                "Converting Java to Smali...",
+                "Stage 1/5 • Analyzing source syntax & declarations...",
+                "Stage 2/5 • Generating fields, methods & bytecode mappings...",
                 "Stage 3/5 • Preparing Dalvik registers & DEX mappings...",
-                "Stage 4/5 • Generating Smali directives & instructions...",
-                "Stage 5/5 • Finalizing output & verifying syntax (100%)"
+                "Stage 4/5 • Generating clean Smali directives & instructions...",
+                "Stage 5/5 • Finalizing Smali output & verifying syntax (100%)"
         };
 
         viewPkgConversionAnim.updateState(10, stages[1]);
@@ -473,10 +557,29 @@ public class ClassToSmaliActivity extends AppCompatActivity {
         executor.execute(() -> {
             ClassToSmaliProcessor.ConversionResult result;
             try {
-                result = ClassToSmaliProcessor.convertClassToSmali(selectedClassBytes, selectedFileName);
+                String asText = new String(selectedClassBytes, StandardCharsets.UTF_8);
+                boolean isSource = asText.contains("class ") || selectedFileName.endsWith(".java") || selectedFileName.endsWith(".txt");
+                if (isSource) {
+                    JavaToSmaliConverterEngine.ConversionOutput out = JavaToSmaliConverterEngine.convert(asText);
+                    if (out.success) {
+                        ClassToSmaliProcessor.ClassMetadata meta = new ClassToSmaliProcessor.ClassMetadata();
+                        meta.className = out.packageName.isEmpty() ? out.className : out.packageName.replace('.', '/') + "/" + out.className;
+                        meta.simpleName = out.className;
+                        meta.packageName = out.packageName;
+                        meta.fieldsCount = out.fieldsCount;
+                        meta.methodsCount = out.methodsCount;
+                        meta.fileSizeBytes = selectedClassBytes.length;
+                        meta.sourceFile = out.className + ".java";
+                        result = ClassToSmaliProcessor.ConversionResult.success(out.smaliCode, meta);
+                    } else {
+                        result = ClassToSmaliProcessor.convertClassToSmali(selectedClassBytes, selectedFileName);
+                    }
+                } else {
+                    result = ClassToSmaliProcessor.convertClassToSmali(selectedClassBytes, selectedFileName);
+                }
             } catch (Exception e) {
                 result = ClassToSmaliProcessor.ConversionResult.failure(
-                        "Conversion Failed", "Bytecode processing exception: " + e.getMessage(), null);
+                        "Conversion Failed", "Processing exception: " + e.getMessage(), null);
             }
 
             final ClassToSmaliProcessor.ConversionResult finalResult = result;
@@ -510,6 +613,9 @@ public class ClassToSmaliActivity extends AppCompatActivity {
             tvResultFilename.setText(result.smaliFileName);
             tvResultSize.setText("Size: " + formatSize(result.smaliContent.length()));
             tvResultStatus.setText("Status: Successfully converted");
+            if (tvSmaliPreviewCode != null) {
+                tvSmaliPreviewCode.setText(result.smaliContent);
+            }
 
             // Save to recent exports
             ClassToSmaliRecentManager.addRecent(

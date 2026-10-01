@@ -23,7 +23,7 @@ public class GlobalTouchParticleManager {
     public static int getSavedStyle(Context context) {
         if (cachedStyle >= 0) return cachedStyle;
         SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
-        cachedStyle = sp.getInt(KEY_PARTICLE_STYLE, TouchParticleOverlayView.STYLE_GOLDEN_STARS);
+        cachedStyle = sp.getInt(KEY_PARTICLE_STYLE, TouchParticleOverlayView.STYLE_NONE);
         return cachedStyle;
     }
 

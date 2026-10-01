@@ -45,16 +45,17 @@ public class XmlCreatorCategoryActivity extends AppCompatActivity {
         com.android.modding.tools.helpers.SocialButtonAnimationHelper.bindSocialButtons(findViewById(android.R.id.content), this);
 
         // Tools Navigation
-        View btnCodeStudio = findViewById(R.id.btn_tool_code_studio);
-        if (btnCodeStudio != null) {
-            btnCodeStudio.setOnClickListener(v -> launchTool(CodeEditorActivity.class));
-        }
-        findViewById(R.id.btn_tool_normal_xml).setOnClickListener(v -> launchTool(NormalEditorActivity.class));
-        findViewById(R.id.btn_tool_gradient_xml).setOnClickListener(v -> launchTool(GradientEditorActivity.class));
-        findViewById(R.id.btn_tool_3d_xml).setOnClickListener(v -> launchTool(ThreeDEditorActivity.class));
-        findViewById(R.id.btn_tool_layout_xml).setOnClickListener(v -> launchTool(LayoutXmlEditorActivity.class));
-        findViewById(R.id.btn_tool_presets_xml).setOnClickListener(v -> launchTool(PresetsActivity.class));
-        findViewById(R.id.btn_tool_history_xml).setOnClickListener(v -> launchTool(HistoryActivity.class));
+        View btnNormal = findViewById(R.id.btn_tool_normal_xml);
+        if (btnNormal != null) btnNormal.setOnClickListener(v -> launchTool(NormalEditorActivity.class));
+
+        View btnGradient = findViewById(R.id.btn_tool_gradient_xml);
+        if (btnGradient != null) btnGradient.setOnClickListener(v -> launchTool(GradientEditorActivity.class));
+
+        View btn3d = findViewById(R.id.btn_tool_3d_xml);
+        if (btn3d != null) btn3d.setOnClickListener(v -> launchTool(ThreeDEditorActivity.class));
+
+        View btnLayout = findViewById(R.id.btn_tool_layout_xml);
+        if (btnLayout != null) btnLayout.setOnClickListener(v -> launchTool(LayoutXmlEditorActivity.class));
     }
 
     private void launchTool(Class<?> activityClass) {

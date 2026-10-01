@@ -57,7 +57,7 @@ public class StaggeredEntranceAnimationHelper {
     public static int getSavedStyle(Context context) {
         if (cachedStyle >= 0) return cachedStyle;
         SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
-        cachedStyle = sp.getInt(KEY_STAGGERED_STYLE, STYLE_CASCADE_SLIDE);
+        cachedStyle = sp.getInt(KEY_STAGGERED_STYLE, STYLE_OFF);
         return cachedStyle;
     }
 

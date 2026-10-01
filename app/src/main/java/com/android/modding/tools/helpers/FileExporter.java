@@ -86,4 +86,54 @@ public class FileExporter {
             return new ExportResult(false, null, "Failed to export: " + e.getMessage());
         }
     }
+
+    /**
+     * Exports arbitrary text / Smali code to a file in Downloads/MorsalinSmali.
+     */
+    public static ExportResult exportText(Context context, String text, String fileName) {
+        if (fileName == null || fileName.trim().isEmpty()) {
+            fileName = "Morsalin_Export.smali";
+        }
+
+        try {
+            byte[] bytes = text != null ? text.getBytes(java.nio.charset.StandardCharsets.UTF_8) : new byte[0];
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                ContentValues values = new ContentValues();
+                values.put(MediaStore.MediaColumns.DISPLAY_NAME, fileName);
+                values.put(MediaStore.MediaColumns.MIME_TYPE, "text/plain");
+                values.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/MorsalinSmali");
+
+                Uri uri = context.getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+                if (uri != null) {
+                    try (OutputStream os = context.getContentResolver().openOutputStream(uri)) {
+                        if (os != null) {
+                            os.write(bytes);
+                            os.flush();
+                            if (context instanceof android.app.Activity) {
+                                MorsalinToast.show((android.app.Activity) context, R.drawable.ic_download, "Saved!", "File saved to Downloads/MorsalinSmali/" + fileName);
+                            }
+                            return new ExportResult(true, "Downloads/MorsalinSmali/" + fileName, "Saved to Downloads/MorsalinSmali/" + fileName);
+                        }
+                    }
+                }
+            }
+
+            File dir = context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
+            if (dir == null) dir = context.getFilesDir();
+            File file = new File(dir, fileName);
+            try (FileOutputStream fos = new FileOutputStream(file)) {
+                fos.write(bytes);
+                fos.flush();
+            }
+            if (context instanceof android.app.Activity) {
+                MorsalinToast.show((android.app.Activity) context, R.drawable.ic_download, "Saved!", "File saved to " + file.getName());
+            }
+            return new ExportResult(true, file.getAbsolutePath(), "Saved to " + file.getName());
+        } catch (Exception e) {
+            if (context instanceof android.app.Activity) {
+                MorsalinToast.show((android.app.Activity) context, R.drawable.ic_download, "Export Error", e.getMessage());
+            }
+            return new ExportResult(false, null, "Failed to export: " + e.getMessage());
+        }
+    }
 }

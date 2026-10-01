@@ -46,12 +46,18 @@ public class MainActivity extends AppCompatActivity {
         GlobalTouchParticleManager.attach(this);
 
         tvMainAppTitle = findViewById(R.id.tv_main_app_title);
-        playHeaderTypingAnimation();
-        AmbientGlowAnimationHelper.attachPulseToView(tvMainAppTitle, this);
+        if (MorsalinTypingTextHelper.isTypingEnabled(this)) {
+            playHeaderTypingAnimation();
+        } else if (tvMainAppTitle != null) {
+            tvMainAppTitle.setText("Tools King");
+        }
+        if (AmbientGlowAnimationHelper.isEnabled(this)) {
+            AmbientGlowAnimationHelper.attachPulseToView(tvMainAppTitle, this);
+        }
 
         // Staggered entrance animation for category cards
         View cardContainer = findViewById(R.id.layout_main_cards);
-        if (cardContainer instanceof android.view.ViewGroup) {
+        if (cardContainer instanceof android.view.ViewGroup && StaggeredEntranceAnimationHelper.isEnabled(this)) {
             StaggeredEntranceAnimationHelper.animateContainer((android.view.ViewGroup) cardContainer, this);
         }
 
@@ -61,7 +67,11 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        playHeaderTypingAnimation();
+        if (MorsalinTypingTextHelper.isTypingEnabled(this)) {
+            playHeaderTypingAnimation();
+        } else if (tvMainAppTitle != null) {
+            tvMainAppTitle.setText("Tools King");
+        }
     }
 
     private void playHeaderTypingAnimation() {
@@ -155,7 +165,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void launchWithAnimation(View triggerView, Intent intent) {
-        if (triggerView != null) {
+        if (triggerView != null && ButtonPressAnimationHelper.isEnabled(this)) {
             triggerView.animate()
                     .scaleX(0.95f)
                     .scaleY(0.95f)

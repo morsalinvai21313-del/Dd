@@ -2,19 +2,16 @@ package com.android.modding.tools.activities;
 
 import com.android.modding.tools.R;
 import com.android.modding.tools.helpers.GlobalTouchParticleManager;
+import com.android.modding.tools.helpers.SocialButtonAnimationHelper;
 import com.android.modding.tools.helpers.TransitionAnimationManager;
 
 import android.content.Intent;
-import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 
 import androidx.appcompat.app.AppCompatActivity;
 
 public class ToolsMakerCategoryActivity extends AppCompatActivity {
-
-    private static final String URL_TELEGRAM = "https://t.me/anonymous_modder_king";
-    private static final String URL_FACEBOOK = "https://www.facebook.com/share/19bhVG8oJF/";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -31,41 +28,47 @@ public class ToolsMakerCategoryActivity extends AppCompatActivity {
             TransitionAnimationManager.applyBackward(this);
         });
 
-        View.OnClickListener openAbout = v -> {
+        findViewById(R.id.btn_category_about).setOnClickListener(v -> {
             Intent intent = new Intent(this, SettingsActivity.class);
             intent.putExtra(SettingsActivity.EXTRA_OPEN_ABOUT, true);
             startActivity(intent);
             TransitionAnimationManager.applyForward(this);
-        };
-
-        findViewById(R.id.btn_category_about).setOnClickListener(openAbout);
-        findViewById(R.id.btn_category_bottom_about).setOnClickListener(openAbout);
+        });
 
         // Social Links with smooth micro-animation
-        com.android.modding.tools.helpers.SocialButtonAnimationHelper.bindSocialButtons(findViewById(android.R.id.content), this);
+        SocialButtonAnimationHelper.bindSocialButtons(findViewById(android.R.id.content), this);
 
-        // Tools Navigation
-        View btnCodeStudio = findViewById(R.id.btn_tool_code_studio);
-        if (btnCodeStudio != null) {
-            btnCodeStudio.setOnClickListener(v -> launchTool(CodeEditorActivity.class));
+        // 5 Dedicated Toast Maker Tools matching screenshot
+        View btnSimpleToast = findViewById(R.id.btn_tool_simple_toast);
+        if (btnSimpleToast != null) {
+            btnSimpleToast.setOnClickListener(v -> launchTool(SimpleSmaliToastActivity.class));
         }
-        findViewById(R.id.btn_tool_animation_maker).setOnClickListener(v -> launchTool(AnimationMakerActivity.class));
-        findViewById(R.id.btn_tool_text_animation_maker).setOnClickListener(v -> launchTool(TextAnimationMakerActivity.class));
-        findViewById(R.id.btn_tool_advanced_dialog_maker).setOnClickListener(v -> launchTool(AdvancedDialogMakerActivity.class));
-        findViewById(R.id.btn_tool_notification_designer).setOnClickListener(v -> launchTool(NotificationDesignerActivity.class));
+
+        View btnBase64Toast = findViewById(R.id.btn_tool_base64_toast);
+        if (btnBase64Toast != null) {
+            btnBase64Toast.setOnClickListener(v -> launchTool(Base64SmaliToastActivity.class));
+        }
+
+        View btnColorfulToast = findViewById(R.id.btn_tool_colorful_toast);
+        if (btnColorfulToast != null) {
+            btnColorfulToast.setOnClickListener(v -> launchTool(ColorfulToastActivity.class));
+        }
+
+        View btnAnimatedToast = findViewById(R.id.btn_tool_animated_toast);
+        if (btnAnimatedToast != null) {
+            btnAnimatedToast.setOnClickListener(v -> launchTool(AnimatedToastActivity.class));
+        }
+
+        View btnImageToast = findViewById(R.id.btn_tool_image_toast);
+        if (btnImageToast != null) {
+            btnImageToast.setOnClickListener(v -> launchTool(ImageToastActivity.class));
+        }
     }
 
     private void launchTool(Class<?> activityClass) {
         Intent intent = new Intent(this, activityClass);
         startActivity(intent);
         TransitionAnimationManager.applyForward(this);
-    }
-
-    private void openUrl(String url) {
-        try {
-            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
-            startActivity(intent);
-        } catch (Exception ignored) {}
     }
 
     @Override

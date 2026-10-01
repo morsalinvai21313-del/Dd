@@ -59,7 +59,7 @@ public class AmbientGlowAnimationHelper {
     public static int getSavedStyle(Context context) {
         if (cachedStyle >= 0) return cachedStyle;
         SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
-        cachedStyle = sp.getInt(KEY_AMBIENT_GLOW_STYLE, STYLE_CYBER_NEON);
+        cachedStyle = sp.getInt(KEY_AMBIENT_GLOW_STYLE, STYLE_OFF);
         return cachedStyle;
     }
 

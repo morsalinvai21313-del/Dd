@@ -20,6 +20,7 @@ public class TransitionAnimationManager {
     private static final String KEY_SHUFFLE_MODE = "transition_shuffle_mode"; // 0=Off, 1=All, 2=Cyber/Cinematic
     private static final String KEY_CUSTOM_TRANSITIONS = "custom_transitions_json";
 
+    public static final String ANIM_NONE = "anim_none";
     public static final int SHUFFLE_OFF = 0;
     public static final int SHUFFLE_ALL = 1;
     public static final int SHUFFLE_CYBER_CINEMA = 2;
@@ -64,6 +65,15 @@ public class TransitionAnimationManager {
     private static final List<AnimItem> BUILTIN_ANIM_LIST = new ArrayList<>();
 
     static {
+        BUILTIN_ANIM_LIST.add(new AnimItem(
+                ANIM_NONE,
+                "0. None (Disabled / Normal)",
+                "Standard instant transition without animations",
+                CAT_CLASSIC,
+                0, 0, 0, 0,
+                false
+        ));
+
         BUILTIN_ANIM_LIST.add(new AnimItem(
                 "anim_slide_horizontal",
                 "1. Slide Horizontal (Classic)",
@@ -426,7 +436,7 @@ public class TransitionAnimationManager {
     public static AnimItem getSelectedAnimation(Context context) {
         if (context == null) return BUILTIN_ANIM_LIST.get(0);
         SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
-        String selectedId = sp.getString(KEY_SELECTED_ANIM, "anim_slide_horizontal");
+        String selectedId = sp.getString(KEY_SELECTED_ANIM, ANIM_NONE);
         for (AnimItem item : getAllAnimations(context)) {
             if (item.id.equals(selectedId)) {
                 return item;
@@ -463,7 +473,9 @@ public class TransitionAnimationManager {
         if (activity == null) return;
         try {
             AnimItem item = resolveActiveTransition(activity);
-            activity.overridePendingTransition(item.enterAnim, item.exitAnim);
+            if (item != null && !ANIM_NONE.equals(item.id) && item.enterAnim != 0 && item.exitAnim != 0) {
+                activity.overridePendingTransition(item.enterAnim, item.exitAnim);
+            }
         } catch (Exception ignored) {}
     }
 
@@ -471,7 +483,9 @@ public class TransitionAnimationManager {
         if (activity == null) return;
         try {
             AnimItem item = resolveActiveTransition(activity);
-            activity.overridePendingTransition(item.popEnterAnim, item.popExitAnim);
+            if (item != null && !ANIM_NONE.equals(item.id) && item.popEnterAnim != 0 && item.popExitAnim != 0) {
+                activity.overridePendingTransition(item.popEnterAnim, item.popExitAnim);
+            }
         } catch (Exception ignored) {}
     }
 }

@@ -28,6 +28,7 @@
             android:textSize="13sp" />
 
         <TextView
+            android:id="@+id/tv_code_editor_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
@@ -48,56 +49,6 @@
             android:drawablePadding="4dp"
             android:paddingHorizontal="10dp"
             android:text="Clear"
-            android:textColor="@color/white"
-            android:textSize="12.5sp" />
-    </LinearLayout>
-
-    <!-- 3 Studio Mode Tabs: XML, HTML, NOTEPAD -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="44dp"
-        android:layout_marginHorizontal="12dp"
-        android:layout_marginTop="4dp"
-        android:background="@drawable/morsalin_code_bg"
-        android:orientation="horizontal"
-        android:padding="3dp">
-
-        <Button
-            android:id="@+id/tab_mode_xml"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:background="@drawable/tab_selected_bg"
-            app:backgroundTint="@null"
-            android:text="XML Editor"
-            android:textAllCaps="false"
-            android:textColor="@color/morsalin_cyan"
-            android:textSize="12.5sp"
-            android:textStyle="bold" />
-
-        <Button
-            android:id="@+id/tab_mode_html"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_marginStart="4dp"
-            android:layout_weight="1"
-            android:background="@drawable/tab_unselected_bg"
-            app:backgroundTint="@null"
-            android:text="HTML Web"
-            android:textAllCaps="false"
-            android:textColor="@color/white"
-            android:textSize="12.5sp" />
-
-        <Button
-            android:id="@+id/tab_mode_notepad"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_marginStart="4dp"
-            android:layout_weight="1"
-            android:background="@drawable/tab_unselected_bg"
-            app:backgroundTint="@null"
-            android:text="Notepad"
-            android:textAllCaps="false"
             android:textColor="@color/white"
             android:textSize="12.5sp" />
     </LinearLayout>
@@ -258,7 +209,7 @@
         </ScrollView>
     </LinearLayout>
 
-    <!-- Bottom Action Row: Copy, Share, Save -->
+    <!-- Bottom Action Row: Copy, Share, Export -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -269,7 +220,7 @@
         <Button
             android:id="@+id/btn_code_copy"
             android:layout_width="0dp"
-            android:layout_height="44dp"
+            android:layout_height="48dp"
             android:layout_marginEnd="4dp"
             android:layout_weight="1"
             android:background="@drawable/morsalin_button_bg"
@@ -277,41 +228,53 @@
             android:drawableStart="@drawable/ic_content_copy"
             app:drawableTint="@color/white"
             android:drawablePadding="6dp"
+            android:paddingHorizontal="10dp"
+            android:singleLine="true"
+            android:maxLines="1"
+            android:ellipsize="none"
             android:text="COPY"
             android:textColor="@color/white"
-            android:textSize="12sp"
+            android:textSize="12.5sp"
             android:textStyle="bold" />
 
         <Button
             android:id="@+id/btn_code_share"
             android:layout_width="0dp"
-            android:layout_height="44dp"
-            android:layout_marginHorizontal="4dp"
+            android:layout_height="48dp"
+            android:layout_marginHorizontal="3dp"
             android:layout_weight="1"
             android:background="@drawable/morsalin_button_bg"
             app:backgroundTint="@null"
             android:drawableStart="@drawable/ic_share"
             app:drawableTint="@color/morsalin_cyan"
             android:drawablePadding="6dp"
+            android:paddingHorizontal="10dp"
+            android:singleLine="true"
+            android:maxLines="1"
+            android:ellipsize="none"
             android:text="SHARE"
             android:textColor="@color/morsalin_cyan"
-            android:textSize="12sp"
+            android:textSize="12.5sp"
             android:textStyle="bold" />
 
         <Button
             android:id="@+id/btn_code_save"
             android:layout_width="0dp"
-            android:layout_height="44dp"
+            android:layout_height="48dp"
             android:layout_marginStart="4dp"
-            android:layout_weight="1"
+            android:layout_weight="1.2"
             android:background="@drawable/morsalin_button_bg"
             app:backgroundTint="@null"
             android:drawableStart="@drawable/ic_download"
             app:drawableTint="@color/morsalin_green"
             android:drawablePadding="6dp"
+            android:paddingHorizontal="12dp"
+            android:singleLine="true"
+            android:maxLines="1"
+            android:ellipsize="none"
             android:text="EXPORT"
             android:textColor="@color/morsalin_green"
-            android:textSize="12sp"
+            android:textSize="12.5sp"
             android:textStyle="bold" />
     </LinearLayout>
 

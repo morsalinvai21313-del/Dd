@@ -31,10 +31,11 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:fontFamily="@font/comic_neue"
             android:gravity="center"
-            android:text="Tools Maker"
+            android:text="Toast Maker"
             android:textColor="@color/morsalin_cyan"
-            android:textSize="18sp"
+            android:textSize="26sp"
             android:textStyle="bold" />
 
         <Button
@@ -54,7 +55,8 @@
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:fillViewport="true">
+        android:fillViewport="true"
+        android:scrollbars="none">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -63,7 +65,7 @@
             android:paddingHorizontal="14dp"
             android:paddingBottom="30dp">
 
-            <!-- Hero Card with 3D Illustration & Social Badges -->
+            <!-- Hero Card with 3D Red Toast & 4 Social Buttons (Matching Screenshot) -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -71,8 +73,8 @@
                 android:background="@drawable/morsalin_hero_card_bg"
                 android:gravity="center"
                 android:orientation="horizontal"
-                android:paddingHorizontal="12dp"
-                android:paddingVertical="16dp">
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="14dp">
 
                 <!-- Left Social Buttons -->
                 <LinearLayout
@@ -95,7 +97,7 @@
                         android:id="@+id/btn_social_facebook_left"
                         android:layout_width="44dp"
                         android:layout_height="44dp"
-                        android:layout_marginTop="10dp"
+                        android:layout_marginTop="12dp"
                         android:background="@drawable/morsalin_social_circle_bg"
                         android:contentDescription="Facebook"
                         android:padding="7dp"
@@ -103,7 +105,7 @@
                         android:src="@drawable/ic_social_facebook" />
                 </LinearLayout>
 
-                <!-- Center 3D Hero Artwork -->
+                <!-- Center 3D Red Toast Icon Artwork -->
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -112,11 +114,11 @@
                     android:orientation="vertical">
 
                     <ImageView
-                        android:layout_width="94dp"
-                        android:layout_height="94dp"
-                        android:contentDescription="Tools Maker"
+                        android:layout_width="100dp"
+                        android:layout_height="100dp"
+                        android:contentDescription="Toast Maker"
                         android:scaleType="fitCenter"
-                        android:src="@drawable/hero_tools_maker" />
+                        android:src="@drawable/hero_toast_maker_1790827342669" />
                 </LinearLayout>
 
                 <!-- Right Social Buttons -->
@@ -140,7 +142,7 @@
                         android:id="@+id/btn_social_facebook_right"
                         android:layout_width="44dp"
                         android:layout_height="44dp"
-                        android:layout_marginTop="10dp"
+                        android:layout_marginTop="12dp"
                         android:background="@drawable/morsalin_social_circle_bg"
                         android:contentDescription="Facebook"
                         android:padding="7dp"
@@ -149,130 +151,138 @@
                 </LinearLayout>
             </LinearLayout>
 
+            <!-- Decorative Rainbow Separator -->
             <include layout="@layout/view_rainbow_separator" />
 
-            <!-- Pro Code Studio: Real XML, HTML, Notepad & Live Review -->
-            <Button
-                android:id="@+id/btn_tool_code_studio"
+            <!-- Option 1: Simple Smali Toast Maker -->
+            <LinearLayout
+                android:id="@+id/btn_tool_simple_toast"
                 android:layout_width="match_parent"
-                android:layout_height="54dp"
+                android:layout_height="58dp"
                 android:background="@drawable/morsalin_button_bg"
-                app:backgroundTint="@null"
-                android:drawableStart="@drawable/ic_code_convert"
-                app:drawableTint="@color/morsalin_green"
-                android:drawablePadding="12dp"
-                android:gravity="start|center_vertical"
-                android:paddingHorizontal="16dp"
-                android:text="★ Real Code Editor (XML • HTML • Notepad)"
-                android:textAllCaps="false"
-                android:textColor="@color/morsalin_green"
-                android:textSize="14.5sp"
-                android:textStyle="bold" />
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:paddingHorizontal="16dp">
 
-            <include layout="@layout/view_rainbow_separator" />
-
-            <!-- Tool 1: Android Animation Maker -->
-            <Button
-                android:id="@+id/btn_tool_animation_maker"
-                android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:background="@drawable/morsalin_button_bg"
-                app:backgroundTint="@null"
-                android:drawableStart="@drawable/ic_settings_anim"
-                app:drawableTint="@color/morsalin_cyan"
-                android:drawablePadding="12dp"
-                android:gravity="start|center_vertical"
-                android:paddingHorizontal="16dp"
-                android:text="Android Animation Maker"
-                android:textAllCaps="false"
-                android:textColor="@color/white"
-                android:textSize="15sp"
-                android:textStyle="bold" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/comic_neue"
+                    android:gravity="center"
+                    android:text="Simple Smali Toast Maker"
+                    android:textColor="@color/morsalin_cyan"
+                    android:textSize="18.5sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
 
             <include layout="@layout/view_rainbow_separator" />
 
-            <!-- Tool 2: Text Animation Maker -->
-            <Button
-                android:id="@+id/btn_tool_text_animation_maker"
+            <!-- Option 2: Base64 Smali Toast Maker -->
+            <LinearLayout
+                android:id="@+id/btn_tool_base64_toast"
                 android:layout_width="match_parent"
-                android:layout_height="52dp"
+                android:layout_height="58dp"
                 android:background="@drawable/morsalin_button_bg"
-                app:backgroundTint="@null"
-                android:drawableStart="@drawable/ic_code_convert"
-                app:drawableTint="@color/morsalin_cyan"
-                android:drawablePadding="12dp"
-                android:gravity="start|center_vertical"
-                android:paddingHorizontal="16dp"
-                android:text="Text Animation Maker"
-                android:textAllCaps="false"
-                android:textColor="@color/white"
-                android:textSize="15sp"
-                android:textStyle="bold" />
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:paddingHorizontal="16dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/comic_neue"
+                    android:gravity="center"
+                    android:text="Base64 Smali Toast Maker"
+                    android:textColor="@color/morsalin_cyan"
+                    android:textSize="18.5sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
 
             <include layout="@layout/view_rainbow_separator" />
 
-            <!-- Tool 3: Advanced Dialog Maker -->
-            <Button
-                android:id="@+id/btn_tool_advanced_dialog_maker"
+            <!-- Option 3: Colorful Toast Maker -->
+            <LinearLayout
+                android:id="@+id/btn_tool_colorful_toast"
                 android:layout_width="match_parent"
-                android:layout_height="52dp"
+                android:layout_height="58dp"
                 android:background="@drawable/morsalin_button_bg"
-                app:backgroundTint="@null"
-                android:drawableStart="@drawable/ic_cat_layout"
-                app:drawableTint="@color/morsalin_cyan"
-                android:drawablePadding="12dp"
-                android:gravity="start|center_vertical"
-                android:paddingHorizontal="16dp"
-                android:text="Advanced Dialog Maker"
-                android:textAllCaps="false"
-                android:textColor="@color/white"
-                android:textSize="15sp"
-                android:textStyle="bold" />
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:paddingHorizontal="16dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/comic_neue"
+                    android:gravity="center"
+                    android:text="Colorful Toast Maker"
+                    android:textColor="@color/morsalin_cyan"
+                    android:textSize="18.5sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
 
             <include layout="@layout/view_rainbow_separator" />
 
-            <!-- Tool 4: Notification Designer -->
-            <Button
-                android:id="@+id/btn_tool_notification_designer"
+            <!-- Option 4: Animated Toast Maker -->
+            <LinearLayout
+                android:id="@+id/btn_tool_animated_toast"
                 android:layout_width="match_parent"
-                android:layout_height="52dp"
+                android:layout_height="58dp"
                 android:background="@drawable/morsalin_button_bg"
-                app:backgroundTint="@null"
-                android:drawableStart="@drawable/ic_download"
-                app:drawableTint="@color/morsalin_cyan"
-                android:drawablePadding="12dp"
-                android:gravity="start|center_vertical"
-                android:paddingHorizontal="16dp"
-                android:text="Notification Designer"
-                android:textAllCaps="false"
-                android:textColor="@color/white"
-                android:textSize="15sp"
-                android:textStyle="bold" />
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:paddingHorizontal="16dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/comic_neue"
+                    android:gravity="center"
+                    android:text="Animated Toast Maker"
+                    android:textColor="@color/morsalin_cyan"
+                    android:textSize="18.5sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
 
             <include layout="@layout/view_rainbow_separator" />
 
-            <!-- Bottom About Button -->
-            <Button
-                android:id="@+id/btn_category_bottom_about"
+            <!-- Option 5: Image Toast Maker -->
+            <LinearLayout
+                android:id="@+id/btn_tool_image_toast"
                 android:layout_width="match_parent"
-                android:layout_height="48dp"
+                android:layout_height="58dp"
                 android:background="@drawable/morsalin_button_bg"
-                app:backgroundTint="@null"
-                android:drawableStart="@drawable/ic_about_dev"
-                app:drawableTint="@color/morsalin_cyan"
-                android:drawablePadding="12dp"
-                android:gravity="start|center_vertical"
-                android:paddingHorizontal="16dp"
-                android:text="About Developer &amp; App"
-                android:textAllCaps="false"
-                android:textColor="@color/morsalin_cyan"
-                android:textSize="14sp"
-                android:textStyle="bold" />
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:paddingHorizontal="16dp">
 
-            <!-- Copyright Footer Badge -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/comic_neue"
+                    android:gravity="center"
+                    android:text="Image Toast Maker"
+                    android:textColor="@color/morsalin_cyan"
+                    android:textSize="18.5sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <include layout="@layout/view_rainbow_separator" />
+
+            <!-- Copyright Footer Badge (Apps By Morsalin 16. Copyright 2025) -->
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="36dp"
+                android:layout_height="40dp"
                 android:layout_marginTop="20dp"
                 android:background="@drawable/footer_dashed_badge_bg"
                 android:gravity="center">
@@ -280,9 +290,10 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Morsalin XML Creator • Morsalin • Copyright 2026"
+                    android:fontFamily="@font/comic_neue"
+                    android:text="Apps By Morsalin 16. Copyright 2025"
                     android:textColor="@color/morsalin_cyan"
-                    android:textSize="11sp"
+                    android:textSize="13.5sp"
                     android:textStyle="bold" />
             </LinearLayout>
 

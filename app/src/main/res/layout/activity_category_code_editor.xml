@@ -261,7 +261,7 @@
                 android:gravity="center"
                 android:paddingVertical="10dp"
                 android:fontFamily="@font/comic_neue"
-                android:text="Editor Apps By PaPi 16. Copyright 2025"
+                android:text="Editor Apps By Morsalin. Copyright 2025"
                 android:textColor="@color/morsalin_cyan"
                 android:textSize="13sp"
                 android:textStyle="bold" />

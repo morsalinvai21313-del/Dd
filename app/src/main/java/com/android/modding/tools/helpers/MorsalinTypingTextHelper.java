@@ -121,9 +121,9 @@ public class MorsalinTypingTextHelper {
     private static final Handler MAIN_HANDLER = new Handler(Looper.getMainLooper());
 
     public static boolean isTypingEnabled(Context context) {
-        if (context == null) return true;
+        if (context == null) return false;
         SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
-        return sp.getBoolean(KEY_TYPING_ENABLED, true);
+        return sp.getBoolean(KEY_TYPING_ENABLED, false);
     }
 
     public static void setTypingEnabled(Context context, boolean enabled) {
