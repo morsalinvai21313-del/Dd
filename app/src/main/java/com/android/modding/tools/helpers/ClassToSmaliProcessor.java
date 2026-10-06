@@ -83,6 +83,10 @@ public class ClassToSmaliProcessor {
         public final String errorDetails;
         public final String missingDependency;
         public final List<String> warnings;
+        public byte[] dexBytes = null;
+        public Map<String, String> allSmaliFiles = new HashMap<>();
+        public byte[] zipBytes = null;
+        public boolean roundTripValid = false;
 
         public ConversionResult(boolean success, String smaliContent, String smaliFileName,
                                 String zipFileName, ClassMetadata metadata, String errorMessage,
@@ -96,6 +100,9 @@ public class ClassToSmaliProcessor {
             this.errorDetails = errorDetails;
             this.missingDependency = missingDependency;
             this.warnings = warnings != null ? warnings : new ArrayList<>();
+            if (this.smaliContent != null && !this.smaliContent.isEmpty()) {
+                this.allSmaliFiles.put(this.smaliFileName, this.smaliContent);
+            }
         }
 
         public static ConversionResult success(String smali, ClassMetadata meta) {

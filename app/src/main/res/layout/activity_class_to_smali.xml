@@ -493,8 +493,24 @@
                     app:backgroundTint="@null"
                     android:drawableStart="@drawable/ic_download"
                     android:drawablePadding="6dp"
-                    android:text="EXPORT AS ZIP ARCHIVE (.zip)"
+                    android:text="EXPORT ALL SMALI AS ZIP (.zip)"
                     android:textColor="@color/morsalin_cyan"
+                    android:textSize="12sp"
+                    android:visibility="gone" />
+
+                <!-- Export DEX Binary button -->
+                <Button
+                    android:id="@+id/btn_result_save_dex"
+                    android:layout_width="match_parent"
+                    android:layout_height="40dp"
+                    android:layout_marginTop="6dp"
+                    android:background="@drawable/morsalin_button_bg"
+                    app:backgroundTint="@null"
+                    android:drawableStart="@drawable/ic_download"
+                    app:drawableTint="@color/morsalin_green"
+                    android:drawablePadding="6dp"
+                    android:text="EXPORT COMPILED DEX (classes.dex)"
+                    android:textColor="@color/morsalin_green"
                     android:textSize="12sp"
                     android:visibility="gone" />
             </LinearLayout>
