@@ -22,7 +22,6 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.OutputStream;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.nio.charset.StandardCharsets;
@@ -31,7 +30,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -41,13 +39,16 @@ import java.util.zip.ZipOutputStream;
 /**
  * Authoritative, Production-Grade Java → Bytecode → DEX → Smali Compilation Pipeline.
  *
- * Architecture:
- * 1. Java Source (.java)
- * 2. In-process ECJ (Eclipse Compiler for Java) → JVM Bytecode (.class)
- * 3. Android D8 Compiler → Dalvik Executable (.dex)
- * 4. Baksmali Disassembler → Authentic Dalvik Assembly (.smali)
- * 5. Smali Assembler Validation → Round-trip verification (.smali → .dex)
- * 6. Multi-class packaging & ZIP/DEX export support.
+ * Android Runtime Compatibility:
+ * 1. Uses Android-compatible Eclipse JDT (ECJ 3.18.0) which eliminates any static dependency
+ *    on javax.lang.model.SourceVersion (which was introduced in ECJ 3.19.0+ FileSystem.<clinit>).
+ * 2. Overrides initializeAnnotationProcessorManager() in AndroidEcjBatchCompiler to guarantee
+ *    that Annotation Processing (APT) is never initialized on Android ART/Dalvik, avoiding
+ *    NoClassDefFoundError for javax.annotation.processing or javax.lang.model.
+ * 3. Compiles Java source → JVM bytecode (.class) using ECJ.
+ * 4. Desugars and compiles .class → classes.dex using embedded Android D8.
+ * 5. Disassembles classes.dex → authentic .smali files using Baksmali.
+ * 6. Performs round-trip validation using Smali assembler (.smali → .dex).
  */
 public class JavaToSmaliToolchain {
 
@@ -57,6 +58,24 @@ public class JavaToSmaliToolchain {
 
     public interface ProgressListener {
         void onProgress(int percentage, String stageDescription);
+    }
+
+    /**
+     * Custom Android-compatible ECJ Batch Compiler.
+     * Prevents APT (Annotation Processing Tool) initialization on Android ART/Dalvik runtime.
+     */
+    public static class AndroidEcjBatchCompiler extends Main {
+        public AndroidEcjBatchCompiler(PrintWriter outWriter, PrintWriter errWriter, boolean systemExitWhenFinished) {
+            super(outWriter, errWriter, systemExitWhenFinished, null, null);
+        }
+
+        @Override
+        protected void initializeAnnotationProcessorManager() {
+            // Disabled on Android runtime:
+            // Standard Java -> Bytecode compilation does not require annotation processors.
+            // Overriding this ensures that on ART/Dalvik it never attempts to load
+            // javax.annotation.processing or javax.lang.model classes.
+        }
     }
 
     public static class CompilationResult {
@@ -184,23 +203,13 @@ public class JavaToSmaliToolchain {
             // 3. Extract package & class name
             String normalizedCode = javaSource.replace("\r\n", "\n").replace("\r", "\n");
             String packageName = extractPackageName(normalizedCode);
-            String className = extractClassName(normalizedCode, preferredFileName);
+            String primaryClassName = extractClassName(normalizedCode, preferredFileName);
 
-            File sourceFile;
-            if (!packageName.isEmpty()) {
-                File pkgFolder = new File(srcDir, packageName.replace('.', File.separatorChar));
-                pkgFolder.mkdirs();
-                sourceFile = new File(pkgFolder, className + ".java");
-            } else {
-                sourceFile = new File(srcDir, className + ".java");
-            }
+            // 4. Handle multiple top-level classes if present
+            List<File> sourceFiles = writeSourceFiles(srcDir, packageName, primaryClassName, normalizedCode);
 
-            try (FileOutputStream fos = new FileOutputStream(sourceFile)) {
-                fos.write(normalizedCode.getBytes(StandardCharsets.UTF_8));
-            }
-
-            // 4. STEP: Java Compilation with ECJ
-            reportProgress(listener, 25, "Compiling Java with ECJ compiler...");
+            // 5. STEP: Java Compilation with AndroidEcjBatchCompiler
+            reportProgress(listener, 25, "Compiling Java with Android-compatible compiler...");
             StringWriter outWriter = new StringWriter();
             StringWriter errWriter = new StringWriter();
             PrintWriter out = new PrintWriter(outWriter);
@@ -218,19 +227,21 @@ public class JavaToSmaliToolchain {
             ecjArgs.add(androidJar.getAbsolutePath());
             ecjArgs.add("-d");
             ecjArgs.add(classesDir.getAbsolutePath());
-            ecjArgs.add(sourceFile.getAbsolutePath());
+            for (File sf : sourceFiles) {
+                ecjArgs.add(sf.getAbsolutePath());
+            }
 
-            Main ecjMain = new Main(out, err, false, null, null);
+            AndroidEcjBatchCompiler ecjMain = new AndroidEcjBatchCompiler(out, err, false);
             boolean compiled = ecjMain.compile(ecjArgs.toArray(new String[0]));
 
             if (!compiled) {
                 String errorRaw = errWriter.toString().trim();
-                List<DiagnosticError> diagnostics = parseEcjDiagnostics(errorRaw, className + ".java");
+                List<DiagnosticError> diagnostics = parseEcjDiagnostics(errorRaw, primaryClassName + ".java");
                 String formattedMessage = buildUserFriendlyErrorMessage(diagnostics, errorRaw);
                 return CompilationResult.failure("Compilation Failed", formattedMessage, diagnostics);
             }
 
-            // 5. Collect compiled .class files
+            // 6. Collect compiled .class files
             List<File> classFiles = new ArrayList<>();
             collectFilesRecursively(classesDir, ".class", classFiles);
             if (classFiles.isEmpty()) {
@@ -238,7 +249,7 @@ public class JavaToSmaliToolchain {
                         "Java compiler succeeded but no .class files were produced.", null);
             }
 
-            // 6. STEP: DEX Conversion with Android D8
+            // 7. STEP: DEX Conversion with Android D8
             reportProgress(listener, 55, "Converting bytecode to DEX using D8...");
             List<Path> classFilePaths = new ArrayList<>();
             for (File cf : classFiles) {
@@ -271,7 +282,7 @@ public class JavaToSmaliToolchain {
             }
             byte[] dexBytes = readFileBytes(primaryDexFile);
 
-            // 7. STEP: Disassemble DEX to Smali using Baksmali
+            // 8. STEP: Disassemble DEX to Smali using Baksmali
             reportProgress(listener, 80, "Disassembling DEX to Smali using Baksmali...");
             for (File df : dexFiles) {
                 try {
@@ -285,7 +296,7 @@ public class JavaToSmaliToolchain {
                 }
             }
 
-            // 8. Collect generated .smali files
+            // 9. Collect generated .smali files
             List<File> smaliFiles = new ArrayList<>();
             collectFilesRecursively(smaliDir, ".smali", smaliFiles);
             if (smaliFiles.isEmpty()) {
@@ -310,8 +321,8 @@ public class JavaToSmaliToolchain {
                 totalMethods += countOccurrences(content, ".method ");
                 totalFields += countOccurrences(content, ".field ");
 
-                // Identify primary file: matches className.smali
-                if (sf.getName().equals(className + ".smali")) {
+                // Identify primary file: matches primaryClassName.smali
+                if (sf.getName().equals(primaryClassName + ".smali")) {
                     primarySmaliKey = relPath;
                     primarySmaliCode = content;
                 }
@@ -335,9 +346,9 @@ public class JavaToSmaliToolchain {
 
             String primarySmaliFileName = primarySmaliKey != null
                     ? primarySmaliKey.substring(primarySmaliKey.lastIndexOf('/') + 1)
-                    : className + ".smali";
+                    : primaryClassName + ".smali";
 
-            // 9. STEP: Round-Trip Smali Assembler Validation
+            // 10. STEP: Round-Trip Smali Assembler Validation
             reportProgress(listener, 92, "Validating Smali round-trip assembly...");
             boolean roundTripValid = false;
             try {
@@ -354,9 +365,9 @@ public class JavaToSmaliToolchain {
                 Log.w(TAG, "Smali assemble validation warning: " + asmEx.getMessage());
             }
 
-            // 10. Create ZIP package of all .smali files
+            // 11. Create ZIP package of all .smali files
             reportProgress(listener, 97, "Creating Smali export archive...");
-            byte[] zipBytes = createZipArchive(allSmaliMap, className);
+            byte[] zipBytes = createZipArchive(allSmaliMap, primaryClassName);
 
             reportProgress(listener, 100, "Compilation successful!");
 
@@ -364,7 +375,7 @@ public class JavaToSmaliToolchain {
                     true,
                     primarySmaliCode,
                     primarySmaliFileName,
-                    className,
+                    primaryClassName,
                     packageName,
                     allSmaliMap,
                     dexBytes,
@@ -532,6 +543,44 @@ public class JavaToSmaliToolchain {
         return null;
     }
 
+    private static List<File> writeSourceFiles(File srcDir, String packageName, String primaryClassName, String code) throws IOException {
+        List<File> files = new ArrayList<>();
+        File targetDir = srcDir;
+        if (!packageName.isEmpty()) {
+            targetDir = new File(srcDir, packageName.replace('.', File.separatorChar));
+            targetDir.mkdirs();
+        }
+
+        // Check if there are multiple public classes that need separate files
+        Matcher pubClassMatcher = Pattern.compile("public\\s+(?:final\\s+|abstract\\s+)?class\\s+([a-zA-Z0-9_]+)").matcher(code);
+        List<String> publicClassNames = new ArrayList<>();
+        while (pubClassMatcher.find()) {
+            publicClassNames.add(pubClassMatcher.group(1));
+        }
+
+        if (publicClassNames.size() > 1) {
+            // Write primary class file as-is, or if multiple public classes, convert secondary to package-private to avoid compiler clash
+            String sanitizedCode = code;
+            for (int i = 1; i < publicClassNames.size(); i++) {
+                String cName = publicClassNames.get(i);
+                sanitizedCode = sanitizedCode.replaceAll("public\\s+class\\s+" + cName, "class " + cName);
+            }
+            File mainFile = new File(targetDir, primaryClassName + ".java");
+            try (FileOutputStream fos = new FileOutputStream(mainFile)) {
+                fos.write(sanitizedCode.getBytes(StandardCharsets.UTF_8));
+            }
+            files.add(mainFile);
+        } else {
+            File mainFile = new File(targetDir, primaryClassName + ".java");
+            try (FileOutputStream fos = new FileOutputStream(mainFile)) {
+                fos.write(code.getBytes(StandardCharsets.UTF_8));
+            }
+            files.add(mainFile);
+        }
+
+        return files;
+    }
+
     private static String extractPackageName(String code) {
         Matcher m = Pattern.compile("package\\s+([a-zA-Z0-9_.]+)\\s*;").matcher(code);
         if (m.find()) {
@@ -563,13 +612,11 @@ public class JavaToSmaliToolchain {
         List<DiagnosticError> list = new ArrayList<>();
         if (rawError == null || rawError.isEmpty()) return list;
 
-        // Split by problem separator
         String[] problems = rawError.split("----------");
         for (String p : problems) {
             String clean = p.trim();
             if (clean.isEmpty() || clean.matches("\\d+\\s+problems?.*")) continue;
 
-            // Pattern: 1. ERROR in <path> (at line X)
             Matcher lineMatch = Pattern.compile("ERROR in .*?\\(at line (\\d+)\\)").matcher(clean);
             int line = -1;
             if (lineMatch.find()) {
@@ -578,7 +625,6 @@ public class JavaToSmaliToolchain {
                 } catch (Exception ignored) {}
             }
 
-            // Extract message and snippet
             String[] lines = clean.split("\n");
             StringBuilder snippet = new StringBuilder();
             String msg = "";
@@ -586,7 +632,6 @@ public class JavaToSmaliToolchain {
                 String l = lines[i].trim();
                 if (l.contains("ERROR in")) continue;
                 if (l.contains("^^^")) {
-                    // Previous line was code snippet, next line is error message
                     if (i > 0) snippet.append(lines[i - 1].trim());
                     if (i + 1 < lines.length) {
                         msg = lines[i + 1].trim();
@@ -599,6 +644,17 @@ public class JavaToSmaliToolchain {
                 msg = lines[lines.length - 1].trim();
             }
 
+            // Detect missing external library dependencies
+            if (msg.contains("cannot be resolved to a type")) {
+                Matcher typeMatcher = Pattern.compile("([a-zA-Z0-9_]+) cannot be resolved to a type").matcher(msg);
+                if (typeMatcher.find()) {
+                    String missingType = typeMatcher.group(1);
+                    if (isCommonExternalLibrary(missingType)) {
+                        msg = "Missing dependency: '" + missingType + "' is an external library not present in the standard Android classpath.";
+                    }
+                }
+            }
+
             if (!msg.isEmpty() || line > 0) {
                 list.add(new DiagnosticError(defaultFileName, line, -1, msg, snippet.toString()));
             }
@@ -606,13 +662,20 @@ public class JavaToSmaliToolchain {
         return list;
     }
 
+    private static boolean isCommonExternalLibrary(String typeName) {
+        return typeName.contains("Retrofit") || typeName.contains("OkHttp") ||
+                typeName.contains("Firebase") || typeName.contains("Gson") ||
+                typeName.contains("Glide") || typeName.contains("Picasso") ||
+                typeName.startsWith("NavController") || typeName.startsWith("Room");
+    }
+
     private static String buildUserFriendlyErrorMessage(List<DiagnosticError> diagnostics, String raw) {
         if (diagnostics == null || diagnostics.isEmpty()) {
-            return raw.isEmpty() ? "Unknown compilation syntax error occurred." : raw;
+            return raw.isEmpty() ? "Compilation syntax or reference error occurred." : raw;
         }
 
         StringBuilder sb = new StringBuilder();
-        sb.append("Java compilation failed with ").append(diagnostics.size()).append(" error(s):\n\n");
+        sb.append("Java compilation failed with ").append(diagnostics.size()).append(" diagnostic error(s):\n\n");
         for (int i = 0; i < diagnostics.size(); i++) {
             DiagnosticError d = diagnostics.get(i);
             sb.append("[").append(i + 1).append("] ");

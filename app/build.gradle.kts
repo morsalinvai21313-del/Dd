@@ -119,7 +119,7 @@ dependencies {
   implementation(libs.androidx.camera.view)
   implementation(libs.androidx.camera.core)
   implementation("com.google.zxing:core:3.5.3")
-  implementation("org.eclipse.jdt:ecj:3.26.0")
+  implementation("org.eclipse.jdt:ecj:3.18.0")
   implementation("com.android.tools.smali:smali-baksmali:3.0.8")
   implementation("com.android.tools.smali:smali-dexlib2:3.0.8")
   implementation("com.android.tools.smali:smali:3.0.8")

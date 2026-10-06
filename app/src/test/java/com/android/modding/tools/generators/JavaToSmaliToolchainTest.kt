@@ -353,4 +353,164 @@ class JavaToSmaliToolchainTest {
         assertTrue("Error details should contain diagnostics", res.errorDetails.contains("incompatible") || res.errorDetails.contains("cannot convert") || res.errorDetails.contains("Line"))
         assertTrue("Diagnostic errors list should not be empty", res.diagnosticErrors.isNotEmpty())
     }
+
+    @Test
+    fun test18_userPromptConverterTest() {
+        val src = """
+            package com.test.javatosmali;
+
+            public class ConverterTest {
+
+                private String name;
+                private int age;
+                private static int counter = 0;
+
+                public ConverterTest(String name, int age) {
+                    this.name = name;
+                    this.age = age;
+                    counter++;
+                }
+
+                public String getName() {
+                    return name;
+                }
+
+                public int getAge() {
+                    return age;
+                }
+
+                public int calculate(int a, int b) {
+                    int result = 0;
+
+                    if (a > b) {
+                        result = a * b;
+                    } else if (a == b) {
+                        result = a + b;
+                    } else {
+                        result = b - a;
+                    }
+
+                    return result;
+                }
+
+                public int calculateSum(int[] numbers) {
+                    int sum = 0;
+
+                    for (int i = 0; i < numbers.length; i++) {
+                        sum += numbers[i];
+                    }
+
+                    return sum;
+                }
+
+                public String getStatus() {
+                    if (age < 13) {
+                        return "Child";
+                    } else if (age < 20) {
+                        return "Teenager";
+                    } else if (age < 60) {
+                        return "Adult";
+                    } else {
+                        return "Senior";
+                    }
+                }
+
+                public String safeDivide(int a, int b) {
+                    try {
+                        int result = a / b;
+                        return "Result: " + result;
+                    } catch (ArithmeticException e) {
+                        return "Cannot divide by zero";
+                    }
+                }
+
+                public void printNumbers() {
+                    for (int i = 1; i <= 10; i++) {
+                        if (i % 2 == 0) {
+                            System.out.println("Even: " + i);
+                        } else {
+                            System.out.println("Odd: " + i);
+                        }
+                    }
+                }
+
+                public static String createMessage(String name) {
+                    return "Hello, " + name + "! Counter = " + counter;
+                }
+
+                public static void main(String[] args) {
+
+                    ConverterTest test =
+                            new ConverterTest("Morsalin", 22);
+
+                    int[] numbers = {
+                            10, 20, 30, 40, 50
+                    };
+
+                    int sum = test.calculateSum(numbers);
+
+                    System.out.println("Name: " + test.getName());
+                    System.out.println("Age: " + test.getAge());
+                    System.out.println("Status: " + test.getStatus());
+                    System.out.println("Calculate: " + test.calculate(10, 5));
+                    System.out.println("Sum: " + sum);
+                    System.out.println(test.safeDivide(100, 5));
+                    System.out.println(test.safeDivide(100, 0));
+
+                    test.printNumbers();
+
+                    System.out.println(
+                            createMessage("Morsalin")
+                    );
+                }
+            }
+        """.trimIndent()
+
+        val res = JavaToSmaliToolchain.compile(null, src, "ConverterTest.java", null)
+        assertTrue("Compilation of user prompt ConverterTest must succeed", res.success)
+        assertTrue("Contains class header", res.primarySmaliContent.contains(".class public Lcom/test/javatosmali/ConverterTest;"))
+        assertTrue("Contains constructor", res.primarySmaliContent.contains(".method public constructor <init>(Ljava/lang/String;I)V"))
+        assertTrue("Contains field name", res.primarySmaliContent.contains(".field private name:Ljava/lang/String;"))
+        assertTrue("Contains field age", res.primarySmaliContent.contains(".field private age:I"))
+        assertTrue("Contains static counter", res.primarySmaliContent.contains(".field private static counter:I"))
+        assertTrue("Contains iput-object", res.primarySmaliContent.contains("iput-object"))
+        assertTrue("Contains if-", res.primarySmaliContent.contains("if-"))
+        assertTrue("Contains :try_start", res.primarySmaliContent.contains(":try_start"))
+        assertTrue("Contains new-array", res.primarySmaliContent.contains("new-array"))
+        assertNotNull("DEX bytes exist", res.dexBytes)
+        assertTrue("DEX bytes non-empty", res.dexBytes.isNotEmpty())
+        assertTrue("Smali round-trip valid", res.roundTripValid)
+    }
+
+    @Test
+    fun test19_userPromptMainActivity() {
+        val src = """
+            package com.test.javatosmali;
+
+            import android.app.Activity;
+            import android.os.Bundle;
+            import android.widget.TextView;
+
+            public class MainActivity extends Activity {
+
+                private TextView textView;
+
+                @Override
+                protected void onCreate(Bundle savedInstanceState) {
+                    super.onCreate(savedInstanceState);
+
+                    textView = new TextView(this);
+                    textView.setText("Hello Morsalin");
+                    setContentView(textView);
+                }
+            }
+        """.trimIndent()
+
+        val res = JavaToSmaliToolchain.compile(null, src, "MainActivity.java", null)
+        assertTrue("Android API compilation must succeed", res.success)
+        assertTrue("Super class is Activity", res.primarySmaliContent.contains(".super Landroid/app/Activity;"))
+        assertTrue("Field textView exists", res.primarySmaliContent.contains(".field private textView:Landroid/widget/TextView;"))
+        assertTrue("onCreate overrides Activity", res.primarySmaliContent.contains("invoke-super"))
+        assertTrue("Round-trip valid", res.roundTripValid)
+    }
 }
