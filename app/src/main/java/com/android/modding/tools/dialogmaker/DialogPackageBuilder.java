@@ -121,39 +121,22 @@ public class DialogPackageBuilder {
         // 6. Generate Assets Directory Bundle (Only required assets, NO XML)
         DialogAssetGenerator.AssetBundle assetBundle = DialogAssetGenerator.generateAssets(config, context);
 
-        // 7. Assemble Clean Output Package: Strictly ONE classes.dex, ONE GUIDE.smali, and assets/
+        // 7. Assemble Clean Output Package: Strictly SINGLE classes.dex, ONE GUIDE.smali, and assets/
         String folderName = config.dialogName != null && !config.dialogName.trim().isEmpty()
                 ? config.dialogName.trim().replaceAll("\\s+", "_")
                 : (config.dialogType != null ? config.dialogType.trim().replaceAll("\\s+", "_") : "Dialog_Output");
         GeneratedPackageExporter.GeneratedPackage pkg =
                 new GeneratedPackageExporter.GeneratedPackage(folderName, config.dialogType);
 
-        // Strictly SINGLE classes.dex binary for target APK merge
+        // Strictly SINGLE classes.dex binary for target APK merge (NO DUPLICATE DEX)
         pkg.addDexBinary(dexBytes);
-        // Also provide explicitly named classes.dex reflecting the active dialog tool
-        pkg.binaryFiles.put(folderName + "_classes.dex", dexBytes);
 
-        // Authoritative GUIDE.smali
+        // Strictly SINGLE authoritative GUIDE.smali (NO DUPLICATE SMALI)
         pkg.addFile("GUIDE.smali", guideSmali);
-        pkg.addFile(folderName + "_GUIDE.smali", guideSmali);
+        pkg.guideFileName = "GUIDE.smali";
+        pkg.guideContent = guideSmali;
 
-        // Informative Installation Documentation (ZERO XML)
-        String readmeContent = "====================================================\n"
-                + "MORSALIN MODDING TOOLS - DALVIK DIALOG PACKAGE\n"
-                + "Tool: " + config.dialogType + "\n"
-                + "Package Folder: " + folderName + "\n"
-                + "Architecture: 100% Pure Dalvik Bytecode (ZERO XML)\n"
-                + "====================================================\n\n"
-                + "PACKAGE CONTENTS:\n"
-                + "1. classes.dex (Standard Dalvik executable binary ready for APK merge)\n"
-                + "2. " + folderName + "_classes.dex (Named copy of Dalvik bytecode)\n"
-                + "3. " + folderName + "_GUIDE.smali (Smali hook guide and instructions)\n"
-                + "4. assets/ (Dialog icons/images - purely programmatic, no XML layouts)\n\n"
-                + "SMALI INVOCATION HOOK:\n"
-                + "invoke-static {p0}, Lcom/morsalin/dialog/MorsalinCustomDialog;->show(Landroid/content/Context;)V\n";
-        pkg.addFile("README_" + folderName + ".txt", readmeContent);
-
-        // Assets directory files (only required files)
+        // Assets directory files (only dedicated required files for this dialog)
         for (Map.Entry<String, byte[]> entry : assetBundle.binaryAssets.entrySet()) {
             pkg.binaryFiles.put(entry.getKey(), entry.getValue());
         }

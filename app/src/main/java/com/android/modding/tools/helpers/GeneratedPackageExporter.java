@@ -80,10 +80,9 @@ public class GeneratedPackageExporter {
             this.guideFileName = (customGuideFileName != null && !customGuideFileName.trim().isEmpty())
                     ? customGuideFileName.trim() : "GUIDE.txt";
             this.guideContent = guideContent != null ? guideContent : "";
-            files.put("GUIDE.txt", this.guideContent);
-            if (!"GUIDE.txt".equals(this.guideFileName)) {
-                files.put(this.guideFileName, this.guideContent);
-            }
+            // Keep strictly a SINGLE guide file to prevent duplicate downloads
+            files.remove("GUIDE.txt");
+            files.put(this.guideFileName, this.guideContent);
         }
 
         public String getTreePreview() {
@@ -499,6 +498,19 @@ public class GeneratedPackageExporter {
         tvTitle.setText(pkg.toolTitle);
         tvSub.setText(pkg.getTreePreview());
 
+        if (btnZip != null) {
+            btnZip.setText("📦 Download ZIP Package");
+            btnZip.setOnClickListener(v -> {
+                dialog.dismiss();
+                FileExporter.ExportResult zipRes = exportPackageAsZip(context, pkg);
+                MorsalinToast.show(context, R.drawable.ic_download,
+                        zipRes.success ? "ZIP Package Downloaded" : "Export Error",
+                        zipRes.success
+                                ? "Saved " + pkg.projectFolderName + ".zip to Downloads/MorsalinXML/"
+                                : zipRes.message);
+            });
+        }
+
         if (btnDexOnly != null) {
             btnDexOnly.setText("⚡ Download classes.dex");
             btnDexOnly.setOnClickListener(v -> {
@@ -517,115 +529,37 @@ public class GeneratedPackageExporter {
             });
         }
 
-        if (btnJavaClass != null) {
-            btnJavaClass.setOnClickListener(v -> {
+        if (btnGuideOnly != null) {
+            btnGuideOnly.setText("📘 Download GUIDE.smali");
+            btnGuideOnly.setOnClickListener(v -> {
                 dialog.dismiss();
-                String javaPath = null;
-                String javaContent = null;
-                for (Map.Entry<String, String> e : pkg.files.entrySet()) {
-                    if (e.getKey().endsWith(".java")) {
-                        javaPath = e.getKey();
-                        javaContent = e.getValue();
-                        break;
-                    }
-                }
-                if (javaContent != null && javaPath != null) {
-                    String cleanName = javaPath.contains("/") ? javaPath.substring(javaPath.lastIndexOf('/') + 1) : javaPath;
-                    FileExporter.ExportResult res = saveSingleFileToDownloads(
-                            context, "MorsalinXML/" + pkg.projectFolderName,
-                            cleanName, "text/x-java-source", javaContent.getBytes(StandardCharsets.UTF_8));
-                    MorsalinToast.show(context, R.drawable.ic_download,
-                            res.success ? cleanName + " Downloaded" : "Export Error", res.message);
-                } else {
-                    MorsalinToast.show(context, R.drawable.ic_download, "Java Class", "Java class available in ZIP package!");
-                }
+                String guideName = pkg.guideFileName != null ? pkg.guideFileName : "GUIDE.smali";
+                FileExporter.ExportResult res = saveSingleFileToDownloads(
+                        context, "MorsalinXML/" + pkg.projectFolderName, guideName, "text/plain",
+                        pkg.guideContent.getBytes(StandardCharsets.UTF_8));
+                MorsalinToast.show(context, R.drawable.ic_download,
+                        res.success ? guideName + " Saved" : "Export Error", res.message);
             });
         }
 
         if (btnSmaliClass != null) {
-            if (pkg.files.containsKey("ReadMe.smali")) {
-                btnSmaliClass.setText("📜 Download ReadMe.smali (Hook)");
-            }
+            btnSmaliClass.setText("📋 Copy Smali Hook");
             btnSmaliClass.setOnClickListener(v -> {
                 dialog.dismiss();
-                String smaliPath = null;
-                String smaliContent = null;
-                for (Map.Entry<String, String> e : pkg.files.entrySet()) {
-                    if (e.getKey().endsWith(".smali")) {
-                        smaliPath = e.getKey();
-                        smaliContent = e.getValue();
-                        break;
-                    }
+                String hook = "invoke-static {p0}, Lcom/morsalin/dialog/MorsalinCustomDialog;->show(Landroid/content/Context;)V";
+                android.content.ClipboardManager cb = (android.content.ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
+                if (cb != null) {
+                    cb.setPrimaryClip(android.content.ClipData.newPlainText("Smali Hook", hook));
                 }
-                if (smaliContent != null && smaliPath != null) {
-                    String cleanName = smaliPath.contains("/") ? smaliPath.substring(smaliPath.lastIndexOf('/') + 1) : smaliPath;
-                    FileExporter.ExportResult res = saveSingleFileToDownloads(
-                            context, "MorsalinXML/" + pkg.projectFolderName,
-                            cleanName, "text/plain", smaliContent.getBytes(StandardCharsets.UTF_8));
-                    MorsalinToast.show(context, R.drawable.ic_download,
-                            res.success ? cleanName + " Downloaded" : "Export Error", res.message);
-                } else {
-                    MorsalinToast.show(context, R.drawable.ic_download, "Smali Class", "Smali class available in ZIP package!");
-                }
+                MorsalinToast.show(context, R.drawable.ic_content_copy, "Smali Hook Copied", hook);
             });
         }
 
-        btnZip.setText("📦 Download Complete ZIP");
-        btnZip.setOnClickListener(v -> {
-            dialog.dismiss();
-            FileExporter.ExportResult zipRes = exportPackageAsZip(context, pkg);
-            exportAllPackageFiles(context, pkg);
-            MorsalinToast.show(context, R.drawable.ic_download,
-                    zipRes.success ? "ZIP Package Downloaded" : "Export Error",
-                    zipRes.success
-                            ? "Saved " + pkg.projectFolderName + ".zip to Downloads/MorsalinXML/"
-                            : zipRes.message);
-        });
+        if (btnJavaClass != null) btnJavaClass.setVisibility(View.GONE);
+        if (btnAllFiles != null) btnAllFiles.setVisibility(View.GONE);
+        if (btnCurrent != null) btnCurrent.setVisibility(View.GONE);
 
-        btnAllFiles.setText("📂 Save All Files to Folder");
-        btnAllFiles.setOnClickListener(v -> {
-            dialog.dismiss();
-            FileExporter.ExportResult res = exportAllPackageFiles(context, pkg);
-            MorsalinToast.show(context, R.drawable.ic_download,
-                    res.success ? "Files Saved" : "Export Error", res.message);
-        });
-
-        btnGuideOnly.setText("📘 Download Integration Guide");
-        btnGuideOnly.setOnClickListener(v -> {
-            dialog.dismiss();
-            String guideName = pkg.guideFileName != null ? pkg.guideFileName : (pkg.projectFolderName + "_GUIDE.txt");
-            FileExporter.ExportResult res = saveSingleFileToDownloads(
-                    context, "MorsalinXML/" + pkg.projectFolderName, guideName, "text/plain",
-                    pkg.guideContent.getBytes(StandardCharsets.UTF_8));
-            MorsalinToast.show(context, R.drawable.ic_download,
-                    res.success ? guideName + " Saved" : "Export Error", res.message);
-        });
-
-        if (btnCurrent != null) {
-            btnCurrent.setVisibility(View.GONE);
-        }
-
-        btnCurrent.setOnClickListener(v -> {
-            dialog.dismiss();
-            if ("classes.dex".equals(currentTabFileName) && pkg.getDexBinary() != null) {
-                FileExporter.ExportResult res = saveSingleFileToDownloads(
-                        context, "MorsalinXML/" + pkg.projectFolderName, "classes.dex",
-                        "application/octet-stream", pkg.getDexBinary());
-                MorsalinToast.show(context, R.drawable.ic_download,
-                        res.success ? "classes.dex Saved" : "Export Error", res.message);
-                return;
-            }
-            String cleanName = currentTabFileName.contains("/")
-                    ? currentTabFileName.substring(currentTabFileName.lastIndexOf('/') + 1)
-                    : currentTabFileName;
-            String mime = cleanName.endsWith(".xml") ? "application/xml" : "text/plain";
-            FileExporter.ExportResult res = saveSingleFileToDownloads(
-                    context, "MorsalinXML/" + pkg.projectFolderName, cleanName, mime,
-                    (currentTabContent != null ? currentTabContent : "").getBytes(StandardCharsets.UTF_8));
-            MorsalinToast.show(context, R.drawable.ic_download,
-                    res.success ? "File Saved" : "Export Error", res.message);
-        });
-
+        btnCancel.setText("Close");
         btnCancel.setOnClickListener(v -> dialog.dismiss());
         dialog.show();
     }
@@ -655,14 +589,24 @@ public class GeneratedPackageExporter {
         TextView tvSub = dialog.findViewById(R.id.tv_export_dialog_subtitle);
         Button btnZip = dialog.findViewById(R.id.btn_export_zip);
         Button btnDexOnly = dialog.findViewById(R.id.btn_export_smali_only);
-        Button btnAllFiles = dialog.findViewById(R.id.btn_export_all_files);
         Button btnGuideOnly = dialog.findViewById(R.id.btn_export_guide_only);
+        Button btnSmaliClass = dialog.findViewById(R.id.btn_export_smali_class);
+        Button btnJavaClass = dialog.findViewById(R.id.btn_export_java_class);
+        Button btnAllFiles = dialog.findViewById(R.id.btn_export_all_files);
         Button btnCurrent = dialog.findViewById(R.id.btn_export_current_file);
         Button btnCancel = dialog.findViewById(R.id.btn_export_cancel);
 
         tvTitle.setText("Share: " + pkg.toolTitle);
         tvSub.setText(pkg.getTreePreview());
-        btnZip.setText("📦 Share Complete ZIP");
+
+        if (btnZip != null) {
+            btnZip.setText("📦 Share ZIP Package");
+            btnZip.setOnClickListener(v -> {
+                dialog.dismiss();
+                sharePackageAsZip(context, pkg);
+            });
+        }
+
         if (btnDexOnly != null) {
             btnDexOnly.setText("⚡ Share classes.dex");
             btnDexOnly.setOnClickListener(v -> {
@@ -673,49 +617,39 @@ public class GeneratedPackageExporter {
                 }
             });
         }
-        btnAllFiles.setText("📄 Share Summary Text");
-        btnGuideOnly.setText("📘 Share Integration Guide");
-        if (btnCurrent != null) {
-            btnCurrent.setVisibility(View.GONE);
+
+        if (btnGuideOnly != null) {
+            btnGuideOnly.setText("📘 Share GUIDE.smali");
+            btnGuideOnly.setOnClickListener(v -> {
+                dialog.dismiss();
+                String guideName = pkg.guideFileName != null ? pkg.guideFileName : "GUIDE.smali";
+                shareSingleTempFile(context, guideName, "text/plain",
+                        pkg.guideContent.getBytes(StandardCharsets.UTF_8));
+            });
         }
 
-        btnZip.setOnClickListener(v -> {
-            dialog.dismiss();
-            sharePackageAsZip(context, pkg);
-        });
+        if (btnSmaliClass != null) {
+            btnSmaliClass.setText("📋 Copy Smali Hook");
+            btnSmaliClass.setOnClickListener(v -> {
+                dialog.dismiss();
+                String hook = "invoke-static {p0}, Lcom/morsalin/dialog/MorsalinCustomDialog;->show(Landroid/content/Context;)V";
+                android.content.ClipboardManager cb = (android.content.ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
+                if (cb != null) {
+                    cb.setPrimaryClip(android.content.ClipData.newPlainText("Smali Hook", hook));
+                }
+                if (context instanceof Activity) {
+                    MorsalinToast.show((Activity) context, R.drawable.ic_content_copy, "Smali Hook Copied", hook);
+                } else {
+                    android.widget.Toast.makeText(context, "Smali Hook Copied", android.widget.Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
 
-        btnAllFiles.setOnClickListener(v -> {
-            dialog.dismiss();
-            StringBuilder combined = new StringBuilder();
-            for (Map.Entry<String, String> entry : pkg.files.entrySet()) {
-                combined.append("// ==========================================\n");
-                combined.append("// FILE: ").append(pkg.projectFolderName).append("/").append(entry.getKey()).append("\n");
-                combined.append("// ==========================================\n");
-                combined.append(entry.getValue()).append("\n\n");
-            }
-            ShareHelper.shareXmlText(context, combined.toString(), pkg.toolTitle + " Package");
-        });
+        if (btnJavaClass != null) btnJavaClass.setVisibility(View.GONE);
+        if (btnAllFiles != null) btnAllFiles.setVisibility(View.GONE);
+        if (btnCurrent != null) btnCurrent.setVisibility(View.GONE);
 
-        btnGuideOnly.setOnClickListener(v -> {
-            dialog.dismiss();
-            shareSingleTempFile(context, pkg.guideFileName, "text/plain",
-                    pkg.guideContent.getBytes(StandardCharsets.UTF_8));
-        });
-
-        btnCurrent.setOnClickListener(v -> {
-            dialog.dismiss();
-            if ("classes.dex".equals(currentTabFileName) && pkg.getDexBinary() != null) {
-                shareSingleTempFile(context, "classes.dex", "application/octet-stream", pkg.getDexBinary());
-                return;
-            }
-            String cleanName = currentTabFileName.contains("/")
-                    ? currentTabFileName.substring(currentTabFileName.lastIndexOf('/') + 1)
-                    : currentTabFileName;
-            shareSingleTempFile(context, cleanName, "text/plain",
-                    (currentTabContent != null ? currentTabContent : "").getBytes(StandardCharsets.UTF_8));
-        });
-
-        btnCancel.setOnClickListener(v -> dialog.dismiss());
+        btnCancel.setText("Close");
         dialog.show();
     }
 

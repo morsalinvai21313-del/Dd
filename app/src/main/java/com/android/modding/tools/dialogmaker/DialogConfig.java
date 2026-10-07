@@ -205,7 +205,9 @@ public class DialogConfig implements Serializable {
         c.messageVisible = true;
         c.messageText = "Operation finished successfully. Press OK to proceed.";
         c.messageColorHex = "#E2E8F0";
-        c.hasImage = false;
+        c.hasImage = true;
+        c.iconName = "SHIELD";
+        c.iconResIndex = 0;
         c.hasNoticeBadge = false;
         c.buttonCount = 2;
         c.btn1Text = "Cancel";

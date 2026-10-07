@@ -302,8 +302,11 @@ public class DialogPreviewHelper {
 
                 @Override
                 public void onFinish() {
-                    tvCountdown.setText("⏱️ Time Expired! Update Enforced");
+                    tvCountdown.setText("⏱️ Time Expired! Redirecting to Update...");
                     tvCountdown.setTextColor(parseColorSafe("#FF1744", Color.RED));
+                    if (forceUpdateMode) {
+                        handleAction(activity, config.btn3Action, config.btn3Url, config.btn3Text, dialog);
+                    }
                 }
             };
             timer.start();

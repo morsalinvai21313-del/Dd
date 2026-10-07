@@ -9,6 +9,7 @@ import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
@@ -86,7 +87,7 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
     protected LinearLayout cardPreview;
     protected TextView tvPreviewBadge;
     protected ImageView ivPreviewIcon;
-    protected TextView tvPreviewTitle, tvPreviewSubtitle, tvPreviewMessage;
+    protected TextView tvPreviewTitle, tvPreviewSubtitle, tvPreviewMessage, tvPreviewCountdown;
     protected CheckBox cbPreviewDontShow;
     protected Button btnPrev1, btnPrev2, btnPrevConfirm;
 
@@ -110,6 +111,7 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
     protected Button btnToggleIcon, btnIconColor;
     protected Button btnPickGallery, btnAvatarPreset, btnAvatarShape;
     protected TextView tvAvatarSizeLabel;
+    protected SeekBar seekAvatarSize;
     protected Button btnAvatarSizeMinus, btnAvatarSizePlus;
     protected Button btnSizePresetSmall, btnSizePresetMedium, btnSizePresetLarge;
     protected Button btnAvatarBorderWidth, btnAvatarBorderColor, btnAvatarBorderStyle;
@@ -237,6 +239,7 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
         tvPreviewTitle = findViewById(R.id.tv_preview_title);
         tvPreviewSubtitle = findViewById(R.id.tv_preview_subtitle);
         tvPreviewMessage = findViewById(R.id.tv_preview_message);
+        tvPreviewCountdown = findViewById(R.id.tv_preview_countdown);
         cbPreviewDontShow = findViewById(R.id.cb_preview_dont_show);
         btnPrev1 = findViewById(R.id.btn_prev_1);
         btnPrev2 = findViewById(R.id.btn_prev_2);
@@ -506,6 +509,24 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
         btnAvatarBorderWidth = findViewById(R.id.btn_avatar_border_width);
         btnAvatarBorderColor = findViewById(R.id.btn_avatar_border_color);
         btnAvatarBorderStyle = findViewById(R.id.btn_avatar_border_style);
+
+        seekAvatarSize = findViewById(R.id.seek_avatar_size);
+        if (seekAvatarSize != null) {
+            seekAvatarSize.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+                @Override
+                public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                    if (fromUser) {
+                        config.avatarSizeDp = 36 + progress; // 36dp..156dp
+                        if (tvAvatarSizeLabel != null) {
+                            tvAvatarSizeLabel.setText("📐 Photo Size: " + config.avatarSizeDp + "dp");
+                        }
+                        refreshPreview();
+                    }
+                }
+                @Override public void onStartTrackingTouch(SeekBar seekBar) {}
+                @Override public void onStopTrackingTouch(SeekBar seekBar) {}
+            });
+        }
 
         if (btnAvatarSizeMinus != null) {
             btnAvatarSizeMinus.setOnClickListener(v -> {
@@ -952,7 +973,7 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
 
     protected void updateHeightLabel() {
         if (tvHeightVal != null) {
-            String tag = config.heightDp >= 440 ? " (Tall / লম্বা)" :
+            String tag = config.heightDp >= 440 ? " (Tall)" :
                          config.heightDp <= 240 ? " (Compact)" : " (Standard)";
             tvHeightVal.setText(config.heightDp + "dp" + tag);
         }
@@ -1000,13 +1021,16 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
         if (tvAvatarSizeLabel != null) {
             tvAvatarSizeLabel.setText("📐 Photo Size: " + config.avatarSizeDp + "dp");
         }
+        if (seekAvatarSize != null) {
+            seekAvatarSize.setProgress(Math.max(0, Math.min(120, config.avatarSizeDp - 36)));
+        }
         if (btnAvatarBorderWidth != null) {
             btnAvatarBorderWidth.setText("Border: " + config.avatarBorderWidthDp + "dp");
         }
         if (btnAvatarBorderStyle != null) {
             String styleText = "SOLID".equalsIgnoreCase(config.avatarBorderStyle) ? "⚪ Solid" :
-                    "DOTTED".equalsIgnoreCase(config.avatarBorderStyle) ? "⁝⁝ Dotted (ডট চিহ্ন)" :
-                    "DASHED".equalsIgnoreCase(config.avatarBorderStyle) ? "╌╌ Dashed (ড্যাশ)" : "✨ Neon Glow";
+                    "DOTTED".equalsIgnoreCase(config.avatarBorderStyle) ? "⁝⁝ Dotted" :
+                    "DASHED".equalsIgnoreCase(config.avatarBorderStyle) ? "╌╌ Dashed" : "✨ Neon Glow";
             btnAvatarBorderStyle.setText("Border Style: " + styleText);
             btnAvatarBorderStyle.setTextColor(
                     "DOTTED".equalsIgnoreCase(config.avatarBorderStyle) ? Color.CYAN :
@@ -1023,7 +1047,7 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
     protected void updateNoticeControls() {
         if (btnToggleForceUpdate != null) {
             btnToggleForceUpdate.setText(config.isForceUpdate
-                    ? "🔒 Force Update: ON (No Exit / বাধ্যতামূলক)"
+                    ? "🔒 Force Update: ON (No Exit)"
                     : "🔒 Force Update: OFF (Allows Exit)");
             btnToggleForceUpdate.setTextColor(config.isForceUpdate ? Color.RED : Color.WHITE);
         }
@@ -1057,7 +1081,7 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
         if (tvRadiusVal != null) tvRadiusVal.setText("Corner Radius: " + config.cornerRadiusDp + "dp");
         if (seekWidth != null) seekWidth.setProgress(Math.max(0, config.widthPct - 70));
         if (tvWidthVal != null) {
-            String widthTag = config.widthPct >= 94 ? " (Wide / মোটা)" :
+            String widthTag = config.widthPct >= 94 ? " (Wide)" :
                               config.widthPct <= 75 ? " (Slim)" : " (Standard)";
             tvWidthVal.setText(config.widthPct + "%" + widthTag);
         }
@@ -1098,8 +1122,18 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
 
         // Card container background and dynamic height/width sizing
         cardPreview.setBackground(DialogPreviewHelper.buildDialogDrawable(config, this));
+        int padPx = DialogPreviewHelper.dpToPx(this, Math.max(10, config.paddingDp));
+        cardPreview.setPadding(padPx, padPx, padPx, padPx);
         int previewMinH = DialogPreviewHelper.dpToPx(this, Math.max(180, Math.round(config.heightDp * 0.72f)));
         cardPreview.setMinimumHeight(previewMinH);
+
+        ViewGroup.LayoutParams cardLp = cardPreview.getLayoutParams();
+        if (cardLp != null) {
+            int screenW = getResources().getDisplayMetrics().widthPixels - DialogPreviewHelper.dpToPx(this, 36);
+            int targetW = (int) (screenW * (config.widthPct / 100f));
+            cardLp.width = Math.max(DialogPreviewHelper.dpToPx(this, 220), targetW);
+            cardPreview.setLayoutParams(cardLp);
+        }
 
         // Notice Badge
         if (tvPreviewBadge != null) {
@@ -1148,8 +1182,10 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
                         Bitmap framed = DialogPreviewHelper.createFramedAvatarBitmap(
                                 this, rawBmp, config.avatarSizeDp, config.avatarShape,
                                 config.avatarBorderWidthDp, config.avatarBorderHex, config.avatarBorderStyle);
-                        ivPreviewIcon.setImageBitmap(framed != null ? framed : rawBmp);
+                        ivPreviewIcon.setImageTintList(null);
                         ivPreviewIcon.clearColorFilter();
+                        ivPreviewIcon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+                        ivPreviewIcon.setImageBitmap(framed != null ? framed : rawBmp);
                     }
                 } else {
                     int res = DialogPreviewHelper.ICON_RES[Math.min(config.iconResIndex, DialogPreviewHelper.ICON_RES.length - 1)];
@@ -1195,7 +1231,17 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
             }
         }
 
-        // Don't show again Checkbox (টিক চিহ্ন)
+        // Live Countdown Timer Badge Preview
+        if (tvPreviewCountdown != null) {
+            if (config.hasCountdownTimer) {
+                tvPreviewCountdown.setVisibility(View.VISIBLE);
+                tvPreviewCountdown.setText("⏱️ Mandatory Update in: " + config.countdownSeconds + "s");
+            } else {
+                tvPreviewCountdown.setVisibility(View.GONE);
+            }
+        }
+
+        // Don't show again Checkbox
         if (cbPreviewDontShow != null) {
             if (config.hasDontShowAgain && !config.isForceUpdate) {
                 cbPreviewDontShow.setVisibility(View.VISIBLE);
@@ -1207,12 +1253,29 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
             }
         }
 
+        // Responsive Action Buttons Layout
+        LinearLayout layoutButtons = findViewById(R.id.layout_preview_buttons);
+        boolean isVertical = "VERTICAL".equalsIgnoreCase(config.btnOrientation)
+                || (config.buttonCount == 3 && config.widthPct < 80);
+        if (layoutButtons != null) {
+            layoutButtons.setOrientation(isVertical ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
+        }
+
         // Buttons
         if (btnPrev1 != null) {
             btnPrev1.setVisibility((!config.isForceUpdate && config.buttonCount >= 2) ? View.VISIBLE : View.GONE);
             btnPrev1.setText(config.btn1Text);
             btnPrev1.setTextColor(DialogPreviewHelper.parseColorSafe(config.btn1ColorHex, Color.WHITE));
             btnPrev1.setBackground(DialogPreviewHelper.buildButtonDrawable(config, config.btn1BgHex, config.btn1BorderHex, config.btn1BorderWidthDp, this));
+            if (isVertical) {
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, DialogPreviewHelper.dpToPx(this, 38));
+                lp.bottomMargin = DialogPreviewHelper.dpToPx(this, 4);
+                btnPrev1.setLayoutParams(lp);
+            } else {
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, DialogPreviewHelper.dpToPx(this, 40), 1f);
+                lp.rightMargin = DialogPreviewHelper.dpToPx(this, 3);
+                btnPrev1.setLayoutParams(lp);
+            }
         }
 
         if (btnPrev2 != null) {
@@ -1220,12 +1283,38 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
             btnPrev2.setText(config.btn2Text);
             btnPrev2.setTextColor(DialogPreviewHelper.parseColorSafe(config.btn2ColorHex, Color.WHITE));
             btnPrev2.setBackground(DialogPreviewHelper.buildButtonDrawable(config, config.btn2BgHex, config.btn2BorderHex, config.btn2BorderWidthDp, this));
+            if (isVertical) {
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, DialogPreviewHelper.dpToPx(this, 38));
+                lp.bottomMargin = DialogPreviewHelper.dpToPx(this, 4);
+                btnPrev2.setLayoutParams(lp);
+            } else {
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, DialogPreviewHelper.dpToPx(this, 40), 1f);
+                lp.leftMargin = DialogPreviewHelper.dpToPx(this, 2);
+                lp.rightMargin = DialogPreviewHelper.dpToPx(this, 2);
+                btnPrev2.setLayoutParams(lp);
+            }
         }
 
         if (btnPrevConfirm != null) {
-            btnPrevConfirm.setText(config.isForceUpdate ? (config.btn3Text != null && !config.btn3Text.isEmpty() ? config.btn3Text : "UPDATE APP NOW") : config.btn3Text);
-            btnPrevConfirm.setBackground(DialogPreviewHelper.buildButtonDrawable(config, config.btn3BgHex, config.btn3BorderHex, config.btn3BorderWidthDp, this));
-            btnPrevConfirm.setTextColor(DialogPreviewHelper.parseColorSafe(config.btn3ColorHex, Color.CYAN));
+            boolean forceMode = config.isForceUpdate;
+            btnPrevConfirm.setText(forceMode
+                    ? (config.btn3Text != null && !config.btn3Text.isEmpty() ? config.btn3Text : "UPDATE APP NOW")
+                    : config.btn3Text);
+            btnPrevConfirm.setBackground(DialogPreviewHelper.buildButtonDrawable(config,
+                    forceMode ? (config.borderHex != null ? config.borderHex : "#FF1744") : config.btn3BgHex,
+                    config.btn3BorderHex, config.btn3BorderWidthDp, this));
+            btnPrevConfirm.setTextColor(DialogPreviewHelper.parseColorSafe(forceMode ? "#FFFFFF" : config.btn3ColorHex, Color.CYAN));
+            if (forceMode || config.buttonCount == 1 || isVertical) {
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, DialogPreviewHelper.dpToPx(this, forceMode ? 44 : 38));
+                lp.leftMargin = 0;
+                lp.rightMargin = 0;
+                btnPrevConfirm.setLayoutParams(lp);
+            } else {
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, DialogPreviewHelper.dpToPx(this, 40), 1f);
+                lp.leftMargin = DialogPreviewHelper.dpToPx(this, 3);
+                btnPrevConfirm.setLayoutParams(lp);
+            }
         }
     }
 
@@ -1304,16 +1393,12 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
     protected void downloadDex() {
         if (lastBuildResult != null && lastBuildResult.success && lastBuildResult.dexBytes != null) {
             String folder = getExportFolderName();
-            String namedDex = folder + "_classes.dex";
-            // Save standard classes.dex for direct APK copying
-            GeneratedPackageExporter.saveSingleFileToDownloads(
-                    this, "MorsalinXML/" + folder, "classes.dex", "application/octet-stream", lastBuildResult.dexBytes);
-            // Save named classes.dex explicitly named after the dialog tool
+            // Save strictly a SINGLE classes.dex file ready for direct APK copying without duplicate files
             FileExporter.ExportResult res = GeneratedPackageExporter.saveSingleFileToDownloads(
-                    this, "MorsalinXML/" + folder, namedDex, "application/octet-stream", lastBuildResult.dexBytes);
+                    this, "MorsalinXML/" + folder, "classes.dex", "application/octet-stream", lastBuildResult.dexBytes);
             MorsalinToast.show(this, R.drawable.ic_download,
-                    res.success ? namedDex + " Downloaded" : "Download Failed",
-                    res.success ? "Saved to Downloads/MorsalinXML/" + folder + "/" + namedDex : res.message);
+                    res.success ? "classes.dex Downloaded" : "Download Failed",
+                    res.success ? "Saved to Downloads/MorsalinXML/" + folder + "/classes.dex" : res.message);
         } else {
             MorsalinToast.show(this, R.drawable.ic_refresh, "Not Ready", "Please tap COMPILE first!");
         }

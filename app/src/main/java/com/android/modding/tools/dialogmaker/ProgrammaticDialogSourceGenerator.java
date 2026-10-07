@@ -187,10 +187,12 @@ public class ProgrammaticDialogSourceGenerator {
 
         // Icon / Image / Avatar with direct asset loading from APK assets
         if (config.hasImage) {
+            boolean isProfile = DialogConfig.TYPE_PROFILE.equalsIgnoreCase(config.dialogType)
+                    || "AVATAR".equalsIgnoreCase(config.imageKind) || config.hasCustomAvatar;
+            int imageSize = isProfile ? Math.max(36, config.avatarSizeDp) : config.imageSizeDp;
             String assetName = config.getPrimaryAssetFileName();
-            boolean isCircle = "CIRCLE".equalsIgnoreCase(config.avatarShape) || "AVATAR".equalsIgnoreCase(config.imageKind);
             sb.append("            ImageView ivIcon = new ImageView(context);\n");
-            sb.append("            int iconSize = dpToPx(context, ").append(config.imageSizeDp).append(");\n");
+            sb.append("            int iconSize = dpToPx(context, ").append(imageSize).append(");\n");
             sb.append("            LinearLayout.LayoutParams ivLp = new LinearLayout.LayoutParams(iconSize, iconSize);\n");
             sb.append("            ivLp.topMargin = dpToPx(context, 6);\n");
             sb.append("            ivLp.bottomMargin = dpToPx(context, 6);\n");
@@ -199,11 +201,7 @@ public class ProgrammaticDialogSourceGenerator {
             sb.append("            // Load PNG asset directly from APK assets/ folder\n");
             sb.append("            Bitmap loadedBmp = loadAssetBitmap(context, \"").append(escape(assetName)).append("\");\n");
             sb.append("            if (loadedBmp != null) {\n");
-            if (isCircle) {
-                sb.append("                ivIcon.setImageBitmap(getCircularBitmap(loadedBmp));\n");
-            } else {
-                sb.append("                ivIcon.setImageBitmap(loadedBmp);\n");
-            }
+            sb.append("                ivIcon.setImageBitmap(loadedBmp);\n");
             sb.append("            } else {\n");
             sb.append("                // Safe programmatic fallback emblem if asset is not yet copied\n");
             sb.append("                ivIcon.setImageBitmap(createFallbackEmblem(iconSize, parseColor(\"").append(escape(config.borderHex)).append("\", 0xFF00E5FF)));\n");

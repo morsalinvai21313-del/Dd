@@ -96,10 +96,14 @@ class DialogMakerIntegrationTest {
         assertNotNull(pkg.getDexBinary())
         assertTrue("Must contain classes.dex", pkg.binaryFiles.containsKey("classes.dex"))
         assertFalse("Must NOT contain classes_rename.dex", pkg.binaryFiles.containsKey("classes_rename.dex"))
+        val dexFileCount = pkg.binaryFiles.keys.count { it.endsWith(".dex") }
+        assertEquals("Must contain strictly 1 classes.dex file", 1, dexFileCount)
 
         assertTrue("Must contain GUIDE.smali", pkg.files.containsKey("GUIDE.smali"))
         assertFalse("Must NOT contain GUIDE.txt", pkg.files.containsKey("GUIDE.txt"))
         assertFalse("Must NOT contain ReadMe.smali", pkg.files.containsKey("ReadMe.smali"))
+        val smaliFileCount = pkg.files.keys.count { it.endsWith(".smali") }
+        assertEquals("Must contain strictly 1 GUIDE.smali file", 1, smaliFileCount)
 
         // ZERO XML check
         assertFalse("Must NOT contain layout XML", pkg.files.containsKey("res/layout/dialog_morsalin_custom.xml"))

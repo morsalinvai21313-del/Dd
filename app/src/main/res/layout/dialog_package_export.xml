@@ -5,7 +5,7 @@
     android:layout_height="wrap_content"
     android:background="@drawable/morsalin_bg"
     android:orientation="vertical"
-    android:padding="18dp">
+    android:padding="16dp">
 
     <!-- Header -->
     <LinearLayout
@@ -16,9 +16,9 @@
 
         <ImageView
             android:id="@+id/iv_export_icon"
-            android:layout_width="28dp"
-            android:layout_height="28dp"
-            android:src="@drawable/ic_save"
+            android:layout_width="26dp"
+            android:layout_height="26dp"
+            android:src="@drawable/ic_download"
             app:tint="@color/morsalin_cyan" />
 
         <TextView
@@ -27,9 +27,9 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="10dp"
             android:layout_weight="1"
-            android:text="Download Complete Package"
+            android:text="Download Package"
             android:textColor="@color/white"
-            android:textSize="16sp"
+            android:textSize="15.5sp"
             android:textStyle="bold" />
     </LinearLayout>
 
@@ -42,21 +42,35 @@
         android:background="@drawable/morsalin_code_bg"
         android:fontFamily="monospace"
         android:padding="10dp"
-        android:text="• classes.dex\n• res/...\n• GUIDE.txt"
+        android:text="• classes.dex\n• GUIDE.smali\n• assets/..."
         android:textColor="@color/morsalin_cyan"
         android:textSize="11sp" />
 
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:layout_marginVertical="12dp"
-        android:background="@color/morsalin_cyan" />
+        android:layout_marginVertical="10dp"
+        android:background="#2000E5FF" />
 
-    <!-- Option 1: Download Standalone classes.dex -->
+    <!-- Button 1: Download Complete ZIP Package -->
+    <Button
+        android:id="@+id/btn_export_zip"
+        android:layout_width="match_parent"
+        android:layout_height="44dp"
+        android:layout_marginBottom="8dp"
+        android:background="@drawable/morsalin_button_bg"
+        android:text="📦 Download ZIP Package"
+        android:textAllCaps="false"
+        android:textColor="@color/morsalin_cyan"
+        android:textSize="13sp"
+        android:textStyle="bold"
+        app:backgroundTint="@null" />
+
+    <!-- Button 2: Download Standalone classes.dex -->
     <Button
         android:id="@+id/btn_export_smali_only"
         android:layout_width="match_parent"
-        android:layout_height="46dp"
+        android:layout_height="44dp"
         android:layout_marginBottom="8dp"
         android:background="@drawable/morsalin_button_bg"
         android:text="⚡ Download classes.dex"
@@ -66,91 +80,54 @@
         android:textStyle="bold"
         app:backgroundTint="@null" />
 
-    <!-- Option 1B: Download Java Source Class File (.java) -->
+    <!-- Button 3: Download Dedicated GUIDE.smali -->
     <Button
-        android:id="@+id/btn_export_java_class"
+        android:id="@+id/btn_export_guide_only"
         android:layout_width="match_parent"
         android:layout_height="44dp"
         android:layout_marginBottom="8dp"
         android:background="@drawable/morsalin_button_bg"
-        android:text="☕ Download Java Class (.java)"
+        android:text="📘 Download GUIDE.smali"
         android:textAllCaps="false"
-        android:textColor="@color/morsalin_cyan"
-        android:textSize="12.5sp"
+        android:textColor="@color/white"
+        android:textSize="13sp"
         android:textStyle="bold"
         app:backgroundTint="@null" />
 
-    <!-- Option 1C: Download Smali Class File (.smali) -->
+    <!-- Button 4: Copy 1-Line Smali Hook -->
     <Button
         android:id="@+id/btn_export_smali_class"
         android:layout_width="match_parent"
         android:layout_height="44dp"
         android:layout_marginBottom="8dp"
         android:background="@drawable/morsalin_button_bg"
-        android:text="🔧 Download Smali Class (.smali)"
+        android:text="📋 Copy Smali Hook"
         android:textAllCaps="false"
         android:textColor="@color/morsalin_magenta"
-        android:textSize="12.5sp"
+        android:textSize="13sp"
         android:textStyle="bold"
         app:backgroundTint="@null" />
 
-    <!-- Option 2: Download ZIP + Folder to Downloads -->
+    <!-- Hidden Legacy References (Keep IDs safe to avoid crashes) -->
     <Button
-        android:id="@+id/btn_export_zip"
+        android:id="@+id/btn_export_java_class"
         android:layout_width="match_parent"
-        android:layout_height="44dp"
-        android:layout_marginBottom="8dp"
-        android:background="@drawable/morsalin_button_bg"
-        android:text="📦 Download Complete ZIP"
-        android:textAllCaps="false"
-        android:textColor="@color/morsalin_cyan"
-        android:textSize="12sp"
-        android:textStyle="bold"
-        app:backgroundTint="@null" />
+        android:layout_height="0dp"
+        android:visibility="gone" />
 
-    <!-- Option 3: Download All Unpacked Files to Folder -->
     <Button
         android:id="@+id/btn_export_all_files"
         android:layout_width="match_parent"
-        android:layout_height="42dp"
-        android:layout_marginBottom="8dp"
-        android:background="@drawable/morsalin_button_bg"
-        android:text="📂 Save All Files to Folder"
-        android:textAllCaps="false"
-        android:textColor="@color/white"
-        android:textSize="12sp"
-        android:textStyle="bold"
-        app:backgroundTint="@null" />
+        android:layout_height="0dp"
+        android:visibility="gone" />
 
-    <!-- Option 4: Download Dedicated Guide -->
-    <Button
-        android:id="@+id/btn_export_guide_only"
-        android:layout_width="match_parent"
-        android:layout_height="42dp"
-        android:layout_marginBottom="8dp"
-        android:background="@drawable/morsalin_button_bg"
-        android:text="📘 Download Integration Guide"
-        android:textAllCaps="false"
-        android:textColor="@color/morsalin_cyan"
-        android:textSize="12sp"
-        android:textStyle="bold"
-        app:backgroundTint="@null" />
-
-    <!-- Option 5: Download Current Active Tab File -->
     <Button
         android:id="@+id/btn_export_current_file"
         android:layout_width="match_parent"
-        android:layout_height="40dp"
-        android:layout_marginBottom="8dp"
-        android:background="@drawable/morsalin_button_bg"
-        android:text="📄 Download Current File"
-        android:textAllCaps="false"
-        android:textColor="@color/morsalin_text_muted"
-        android:textSize="11sp"
-        android:visibility="gone"
-        app:backgroundTint="@null" />
+        android:layout_height="0dp"
+        android:visibility="gone" />
 
-    <!-- Cancel -->
+    <!-- Cancel / Close -->
     <Button
         android:id="@+id/btn_export_cancel"
         android:layout_width="match_parent"
@@ -159,6 +136,6 @@
         android:text="Close"
         android:textAllCaps="false"
         android:textColor="@color/white"
-        android:textSize="12sp"
+        android:textSize="12.5sp"
         app:backgroundTint="@null" />
 </LinearLayout>
