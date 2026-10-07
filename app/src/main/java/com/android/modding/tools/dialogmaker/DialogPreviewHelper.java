@@ -8,7 +8,16 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.BitmapShader;
+import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.DashPathEffect;
+import android.graphics.Matrix;
+import android.graphics.Paint;
+import android.graphics.RectF;
+import android.graphics.Shader;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
@@ -102,12 +111,86 @@ public class DialogPreviewHelper {
         return Gravity.CENTER;
     }
 
+    public static Bitmap createFramedAvatarBitmap(
+            Context context, Bitmap src, int sizeDp, String shape,
+            int borderWidthDp, String borderHex, String borderStyle) {
+        if (src == null) return null;
+        try {
+            int sizePx = dpToPx(context, Math.max(36, sizeDp));
+            Bitmap output = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888);
+            Canvas canvas = new Canvas(output);
+
+            int strokePx = dpToPx(context, Math.max(0, borderWidthDp));
+            int strokeColor = parseColorSafe(borderHex, 0xFF00E5FF);
+
+            float halfStroke = strokePx / 2f;
+            RectF innerRect = new RectF(strokePx, strokePx, sizePx - strokePx, sizePx - strokePx);
+            RectF borderRect = new RectF(halfStroke, halfStroke, sizePx - halfStroke, sizePx - halfStroke);
+
+            Bitmap scaledSrc = Bitmap.createScaledBitmap(src, (int) Math.max(1, innerRect.width()), (int) Math.max(1, innerRect.height()), true);
+            BitmapShader shader = new BitmapShader(scaledSrc, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
+            Matrix matrix = new Matrix();
+            matrix.setTranslate(innerRect.left, innerRect.top);
+            shader.setLocalMatrix(matrix);
+
+            Paint imgPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+            imgPaint.setShader(shader);
+
+            boolean isCircle = "CIRCLE".equalsIgnoreCase(shape);
+            boolean isRounded = "ROUNDED".equalsIgnoreCase(shape);
+            float cornerRadius = isCircle ? sizePx / 2f : (isRounded ? sizePx * 0.22f : 0f);
+
+            if (isCircle) {
+                canvas.drawCircle(sizePx / 2f, sizePx / 2f, (sizePx - strokePx * 2) / 2f, imgPaint);
+            } else if (isRounded) {
+                canvas.drawRoundRect(innerRect, cornerRadius, cornerRadius, imgPaint);
+            } else {
+                canvas.drawRect(innerRect, imgPaint);
+            }
+
+            if (strokePx > 0) {
+                Paint borderPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+                borderPaint.setStyle(Paint.Style.STROKE);
+                borderPaint.setStrokeWidth(strokePx);
+                borderPaint.setColor(strokeColor);
+
+                if ("DOTTED".equalsIgnoreCase(borderStyle)) {
+                    borderPaint.setStrokeCap(Paint.Cap.ROUND);
+                    borderPaint.setPathEffect(new DashPathEffect(new float[]{Math.max(1f, strokePx * 0.4f), Math.max(4f, strokePx * 2.2f)}, 0));
+                } else if ("DASHED".equalsIgnoreCase(borderStyle)) {
+                    borderPaint.setPathEffect(new DashPathEffect(new float[]{strokePx * 3.2f, strokePx * 2.0f}, 0));
+                } else if ("GLOW".equalsIgnoreCase(borderStyle)) {
+                    borderPaint.setShadowLayer(strokePx * 2.5f, 0, 0, strokeColor);
+                }
+
+                if (isCircle) {
+                    canvas.drawCircle(sizePx / 2f, sizePx / 2f, (sizePx - strokePx) / 2f, borderPaint);
+                } else if (isRounded) {
+                    canvas.drawRoundRect(borderRect, cornerRadius, cornerRadius, borderPaint);
+                } else {
+                    canvas.drawRect(borderRect, borderPaint);
+                }
+            }
+
+            return output;
+        } catch (Throwable t) {
+            return src;
+        }
+    }
+
     public static void showInteractiveTestDialog(Activity activity, DialogConfig config) {
         if (activity == null || activity.isFinishing()) return;
 
         Dialog dialog = new Dialog(activity, R.style.Theme_MyApplication_Dialog);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
-        dialog.setCancelable(config.cancelable);
+
+        boolean forceUpdateMode = config.isForceUpdate
+                || (DialogConfig.TYPE_NOTICE.equalsIgnoreCase(config.dialogType) && config.isForceUpdate);
+        dialog.setCancelable(!forceUpdateMode && config.cancelable);
+        if (forceUpdateMode) {
+            dialog.setCanceledOnTouchOutside(false);
+            dialog.setOnKeyListener((d, keyCode, event) -> keyCode == android.view.KeyEvent.KEYCODE_BACK);
+        }
 
         LinearLayout root = new LinearLayout(activity);
         root.setOrientation(LinearLayout.VERTICAL);
@@ -133,32 +216,42 @@ public class DialogPreviewHelper {
         }
 
         // 2. Icon / Avatar / Image
-        if (config.hasImage) {
+        boolean isProfileImg = "AVATAR".equalsIgnoreCase(config.imageKind)
+                || DialogConfig.TYPE_PROFILE.equalsIgnoreCase(config.dialogType)
+                || config.hasCustomAvatar;
+        if (config.hasImage || isProfileImg) {
             ImageView iv = new ImageView(activity);
-            int size = dpToPx(activity, config.imageSizeDp);
+            int sizeDp = isProfileImg ? config.avatarSizeDp : config.imageSizeDp;
+            int size = dpToPx(activity, Math.max(32, sizeDp));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(size, size);
             lp.topMargin = dpToPx(activity, 6);
             lp.bottomMargin = dpToPx(activity, 4);
 
-            if (config.hasCustomAvatar && config.customAvatarBytes != null && config.customAvatarBytes.length > 0) {
-                try {
-                    android.graphics.Bitmap bmp = android.graphics.BitmapFactory.decodeByteArray(config.customAvatarBytes, 0, config.customAvatarBytes.length);
-                    if (bmp != null) {
-                        iv.setImageBitmap(bmp);
-                        iv.clearColorFilter();
-                    }
-                } catch (Throwable ignored) {}
-            } else if ("AVATAR".equalsIgnoreCase(config.imageKind)) {
-                int avatarRes = R.drawable.avatar_morsalin_cyber_1790834216696;
-                if ("Morsalin Neon".equalsIgnoreCase(config.avatarPreset)) {
-                    avatarRes = R.drawable.avatar_morsalin_neon_1790834232712;
-                } else if ("Sanny DJ".equalsIgnoreCase(config.avatarPreset)) {
-                    avatarRes = R.drawable.avatar_sanny_dj_1790834248190;
-                } else if ("Sanny Modder".equalsIgnoreCase(config.avatarPreset)) {
-                    avatarRes = R.drawable.avatar_sanny_modder_1790834263619;
+            if (isProfileImg) {
+                Bitmap rawBmp = null;
+                if (config.hasCustomAvatar && config.customAvatarBytes != null && config.customAvatarBytes.length > 0) {
+                    try {
+                        rawBmp = BitmapFactory.decodeByteArray(config.customAvatarBytes, 0, config.customAvatarBytes.length);
+                    } catch (Throwable ignored) {}
                 }
-                iv.setImageResource(avatarRes);
-                iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
+                if (rawBmp == null) {
+                    int avatarRes = R.drawable.avatar_morsalin_cyber_1790834216696;
+                    if ("Morsalin Neon".equalsIgnoreCase(config.avatarPreset)) {
+                        avatarRes = R.drawable.avatar_morsalin_neon_1790834232712;
+                    } else if ("Sanny DJ".equalsIgnoreCase(config.avatarPreset)) {
+                        avatarRes = R.drawable.avatar_sanny_dj_1790834248190;
+                    } else if ("Sanny Modder".equalsIgnoreCase(config.avatarPreset)) {
+                        avatarRes = R.drawable.avatar_sanny_modder_1790834263619;
+                    }
+                    rawBmp = BitmapFactory.decodeResource(activity.getResources(), avatarRes);
+                }
+                if (rawBmp != null) {
+                    Bitmap framed = createFramedAvatarBitmap(
+                            activity, rawBmp, config.avatarSizeDp, config.avatarShape,
+                            config.avatarBorderWidthDp, config.avatarBorderHex, config.avatarBorderStyle);
+                    iv.setImageBitmap(framed != null ? framed : rawBmp);
+                    iv.clearColorFilter();
+                }
             } else {
                 int res = ICON_RES[Math.min(config.iconResIndex, ICON_RES.length - 1)];
                 if (res != 0) {
@@ -167,7 +260,7 @@ public class DialogPreviewHelper {
                 }
             }
 
-            if (config.imageBgHex != null && !config.imageBgHex.trim().isEmpty()) {
+            if (!isProfileImg && config.imageBgHex != null && !config.imageBgHex.trim().isEmpty()) {
                 GradientDrawable ivBg = new GradientDrawable();
                 ivBg.setColor(parseColorSafe(config.imageBgHex, 0x2500E5FF));
                 ivBg.setCornerRadius(dpToPx(activity, "CIRCLE".equalsIgnoreCase(config.avatarShape) ? 999 : 12));
@@ -177,6 +270,44 @@ public class DialogPreviewHelper {
             }
 
             root.addView(iv, lp);
+        }
+
+        // Live Countdown Timer (টাইম সেট / কাউন্টডাউন টাইমার)
+        if (config.hasCountdownTimer) {
+            final TextView tvCountdown = new TextView(activity);
+            tvCountdown.setText("⏱️ Mandatory Update in: " + config.countdownSeconds + "s");
+            tvCountdown.setTextSize(12.5f);
+            tvCountdown.setTextColor(parseColorSafe("#FFB703", Color.YELLOW));
+            tvCountdown.setTypeface(null, Typeface.BOLD);
+            tvCountdown.setGravity(Gravity.CENTER);
+            tvCountdown.setPadding(dpToPx(activity, 14), dpToPx(activity, 4), dpToPx(activity, 14), dpToPx(activity, 4));
+            GradientDrawable timerBg = new GradientDrawable();
+            timerBg.setColor(parseColorSafe("#2A2000", 0xFF2A2000));
+            timerBg.setCornerRadius(dpToPx(activity, 8));
+            timerBg.setStroke(dpToPx(activity, 1), parseColorSafe("#FFB703", Color.YELLOW));
+            tvCountdown.setBackground(timerBg);
+            LinearLayout.LayoutParams cdLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            cdLp.topMargin = dpToPx(activity, 6);
+            cdLp.gravity = Gravity.CENTER_HORIZONTAL;
+            root.addView(tvCountdown, cdLp);
+
+            final int startSec = Math.max(3, config.countdownSeconds);
+            final android.os.CountDownTimer timer = new android.os.CountDownTimer(startSec * 1000L, 1000L) {
+                @Override
+                public void onTick(long millisUntilFinished) {
+                    long s = (millisUntilFinished / 1000L) + 1;
+                    tvCountdown.setText("⏱️ Mandatory Update in: " + s + "s");
+                }
+
+                @Override
+                public void onFinish() {
+                    tvCountdown.setText("⏱️ Time Expired! Update Enforced");
+                    tvCountdown.setTextColor(parseColorSafe("#FF1744", Color.RED));
+                }
+            };
+            timer.start();
+            dialog.setOnDismissListener(d -> timer.cancel());
         }
 
         // 3. Title
@@ -247,7 +378,7 @@ public class DialogPreviewHelper {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lpRow.topMargin = dpToPx(activity, 14);
 
-        if (config.buttonCount >= 2) {
+        if (!forceUpdateMode && config.buttonCount >= 2) {
             Button b1 = new Button(activity);
             b1.setText(config.btn1Text);
             b1.setTextSize(config.btn1SizeSp > 0 ? config.btn1SizeSp : 12.5f);
@@ -260,7 +391,7 @@ public class DialogPreviewHelper {
             btnRow.addView(b1, lp1);
         }
 
-        if (config.buttonCount == 3) {
+        if (!forceUpdateMode && config.buttonCount == 3) {
             Button b2 = new Button(activity);
             b2.setText(config.btn2Text);
             b2.setTextSize(config.btn2SizeSp > 0 ? config.btn2SizeSp : 12.5f);
@@ -275,13 +406,16 @@ public class DialogPreviewHelper {
         }
 
         Button b3 = new Button(activity);
-        b3.setText(config.btn3Text);
-        b3.setTextSize(config.btn3SizeSp > 0 ? config.btn3SizeSp : 12.5f);
+        b3.setText(forceUpdateMode ? (config.btn3Text != null && !config.btn3Text.isEmpty() ? config.btn3Text : "UPDATE APP NOW") : config.btn3Text);
+        b3.setTextSize(config.btn3SizeSp > 0 ? config.btn3SizeSp : 13f);
         b3.setTextColor(parseColorSafe(config.btn3ColorHex, Color.CYAN));
         b3.setTypeface(resolveFontTypeface(config.btn3Font), Typeface.BOLD);
         b3.setBackground(buildButtonDrawable(config, config.btn3BgHex, config.btn3BorderHex, config.btn3BorderWidthDp, activity));
-        LinearLayout.LayoutParams lp3 = new LinearLayout.LayoutParams(0, dpToPx(activity, 44), 1f);
-        if (config.buttonCount >= 2) lp3.leftMargin = dpToPx(activity, 4);
+        LinearLayout.LayoutParams lp3 = new LinearLayout.LayoutParams(
+                forceUpdateMode ? ViewGroup.LayoutParams.MATCH_PARENT : 0,
+                dpToPx(activity, 44),
+                forceUpdateMode ? 0f : 1f);
+        if (!forceUpdateMode && config.buttonCount >= 2) lp3.leftMargin = dpToPx(activity, 4);
         b3.setOnClickListener(v -> handleAction(activity, config.btn3Action, config.btn3Url, config.btn3Text, dialog));
         btnRow.addView(b3, lp3);
 
@@ -356,7 +490,7 @@ public class DialogPreviewHelper {
             oa.setDuration(dur);
             oa.start();
         } else if ("Slide".equalsIgnoreCase(mode)) {
-            ObjectAnimator oa = ObjectAnimator.ofFloat(view, View.TRANSLATION_Y, 120f, 0f);
+            ObjectAnimator oa = ObjectAnimator.ofFloat(view, View.TRANSLATION_Y, 140f, 0f);
             oa.setDuration(dur);
             oa.setInterpolator(new OvershootInterpolator(1.2f));
             oa.start();
@@ -366,6 +500,65 @@ public class DialogPreviewHelper {
             ObjectAnimator oa = ObjectAnimator.ofPropertyValuesHolder(view, pvhX, pvhY);
             oa.setDuration(dur);
             oa.setInterpolator(new BounceInterpolator());
+            oa.start();
+        } else if ("Flip 3D".equalsIgnoreCase(mode)) {
+            PropertyValuesHolder pvhRot = PropertyValuesHolder.ofFloat(View.ROTATION_Y, 75f, 0f);
+            PropertyValuesHolder pvhScale = PropertyValuesHolder.ofFloat(View.SCALE_X, 0.6f, 1f);
+            PropertyValuesHolder pvhAlpha = PropertyValuesHolder.ofFloat(View.ALPHA, 0.2f, 1f);
+            ObjectAnimator oa = ObjectAnimator.ofPropertyValuesHolder(view, pvhRot, pvhScale, pvhAlpha);
+            oa.setDuration(dur);
+            oa.setInterpolator(new OvershootInterpolator(1.2f));
+            oa.start();
+        } else if ("Cyber Glitch".equalsIgnoreCase(mode)) {
+            PropertyValuesHolder pvhX = PropertyValuesHolder.ofFloat(View.TRANSLATION_X, 0f, -18f, 18f, -8f, 8f, 0f);
+            PropertyValuesHolder pvhA = PropertyValuesHolder.ofFloat(View.ALPHA, 0.1f, 0.9f, 0.4f, 1f);
+            PropertyValuesHolder pvhS = PropertyValuesHolder.ofFloat(View.SCALE_X, 0.7f, 1.05f, 1f);
+            ObjectAnimator oa = ObjectAnimator.ofPropertyValuesHolder(view, pvhX, pvhA, pvhS);
+            oa.setDuration(dur);
+            oa.start();
+        } else if ("Boomerang".equalsIgnoreCase(mode)) {
+            PropertyValuesHolder pvhR = PropertyValuesHolder.ofFloat(View.ROTATION, -30f, 12f, 0f);
+            PropertyValuesHolder pvhSx = PropertyValuesHolder.ofFloat(View.SCALE_X, 0.3f, 1.15f, 1f);
+            PropertyValuesHolder pvhSy = PropertyValuesHolder.ofFloat(View.SCALE_Y, 0.3f, 1.15f, 1f);
+            ObjectAnimator oa = ObjectAnimator.ofPropertyValuesHolder(view, pvhR, pvhSx, pvhSy);
+            oa.setDuration(dur);
+            oa.setInterpolator(new OvershootInterpolator(1.3f));
+            oa.start();
+        } else if ("Matrix Drop".equalsIgnoreCase(mode)) {
+            PropertyValuesHolder pvhY = PropertyValuesHolder.ofFloat(View.TRANSLATION_Y, -260f, 0f);
+            PropertyValuesHolder pvhA = PropertyValuesHolder.ofFloat(View.ALPHA, 0.1f, 1f);
+            ObjectAnimator oa = ObjectAnimator.ofPropertyValuesHolder(view, pvhY, pvhA);
+            oa.setDuration(dur);
+            oa.setInterpolator(new BounceInterpolator());
+            oa.start();
+        } else if ("Hologram".equalsIgnoreCase(mode)) {
+            PropertyValuesHolder pvhA = PropertyValuesHolder.ofFloat(View.ALPHA, 0.05f, 0.8f, 0.3f, 0.9f, 0.6f, 1f);
+            PropertyValuesHolder pvhS = PropertyValuesHolder.ofFloat(View.SCALE_Y, 0.85f, 1.04f, 1f);
+            ObjectAnimator oa = ObjectAnimator.ofPropertyValuesHolder(view, pvhA, pvhS);
+            oa.setDuration(dur);
+            oa.start();
+        } else if ("Origami".equalsIgnoreCase(mode)) {
+            PropertyValuesHolder pvhRot = PropertyValuesHolder.ofFloat(View.ROTATION_X, 75f, 0f);
+            PropertyValuesHolder pvhY = PropertyValuesHolder.ofFloat(View.TRANSLATION_Y, 90f, 0f);
+            ObjectAnimator oa = ObjectAnimator.ofPropertyValuesHolder(view, pvhRot, pvhY);
+            oa.setDuration(dur);
+            oa.setInterpolator(new OvershootInterpolator(1.2f));
+            oa.start();
+        } else if ("Vortex".equalsIgnoreCase(mode)) {
+            PropertyValuesHolder pvhRot = PropertyValuesHolder.ofFloat(View.ROTATION, 270f, 0f);
+            PropertyValuesHolder pvhS = PropertyValuesHolder.ofFloat(View.SCALE_X, 0.2f, 1f);
+            PropertyValuesHolder pvhSy = PropertyValuesHolder.ofFloat(View.SCALE_Y, 0.2f, 1f);
+            ObjectAnimator oa = ObjectAnimator.ofPropertyValuesHolder(view, pvhRot, pvhS, pvhSy);
+            oa.setDuration(dur);
+            oa.setInterpolator(new OvershootInterpolator(1.1f));
+            oa.start();
+        } else if ("Warp".equalsIgnoreCase(mode)) {
+            PropertyValuesHolder pvhSx = PropertyValuesHolder.ofFloat(View.SCALE_X, 2.2f, 1f);
+            PropertyValuesHolder pvhSy = PropertyValuesHolder.ofFloat(View.SCALE_Y, 0.15f, 1f);
+            PropertyValuesHolder pvhA = PropertyValuesHolder.ofFloat(View.ALPHA, 0.2f, 1f);
+            ObjectAnimator oa = ObjectAnimator.ofPropertyValuesHolder(view, pvhSx, pvhSy, pvhA);
+            oa.setDuration(dur);
+            oa.setInterpolator(new OvershootInterpolator(1.2f));
             oa.start();
         } else { // Zoom / Scale
             PropertyValuesHolder pvhX = PropertyValuesHolder.ofFloat(View.SCALE_X, 0.35f, 1f);

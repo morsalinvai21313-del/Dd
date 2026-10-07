@@ -132,7 +132,18 @@ public class ProgrammaticDialogSourceGenerator {
         // Dialog creation
         sb.append("            final Dialog dialog = new Dialog(context);\n");
         sb.append("            dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);\n");
-        sb.append("            dialog.setCancelable(").append(config.cancelable).append(");\n");
+        if (config.isForceUpdate) {
+            sb.append("            dialog.setCancelable(false);\n");
+            sb.append("            dialog.setCanceledOnTouchOutside(false);\n");
+            sb.append("            dialog.setOnKeyListener(new android.content.DialogInterface.OnKeyListener() {\n");
+            sb.append("                @Override\n");
+            sb.append("                public boolean onKey(android.content.DialogInterface d, int keyCode, android.view.KeyEvent event) {\n");
+            sb.append("                    return keyCode == android.view.KeyEvent.KEYCODE_BACK;\n");
+            sb.append("                }\n");
+            sb.append("            });\n");
+        } else {
+            sb.append("            dialog.setCancelable(").append(config.cancelable).append(");\n");
+        }
         sb.append("            activeDialog = dialog;\n\n");
 
         // Root container (Taller vertical proportion)
@@ -245,8 +256,41 @@ public class ProgrammaticDialogSourceGenerator {
             sb.append("            root.addView(tvMsg, msgLp);\n\n");
         }
 
+        // Live Countdown Timer (টাইম সেট / কাউন্টডাউন টাইমার)
+        if (config.hasCountdownTimer) {
+            sb.append("            final TextView tvCountdown = new TextView(context);\n");
+            sb.append("            tvCountdown.setText(\"⏱️ Mandatory Update in: ").append(config.countdownSeconds).append("s\");\n");
+            sb.append("            tvCountdown.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);\n");
+            sb.append("            tvCountdown.setTextColor(parseColor(\"#FFB703\", 0xFFFFB703));\n");
+            sb.append("            tvCountdown.setTypeface(null, Typeface.BOLD);\n");
+            sb.append("            tvCountdown.setGravity(Gravity.CENTER);\n");
+            sb.append("            tvCountdown.setPadding(dpToPx(context, 14), dpToPx(context, 4), dpToPx(context, 14), dpToPx(context, 4));\n");
+            sb.append("            GradientDrawable cdBg = new GradientDrawable();\n");
+            sb.append("            cdBg.setColor(parseColor(\"#2A2000\", 0xFF2A2000));\n");
+            sb.append("            cdBg.setCornerRadius(dpToPx(context, 8));\n");
+            sb.append("            cdBg.setStroke(dpToPx(context, 1), parseColor(\"#FFB703\", 0xFFFFB703));\n");
+            sb.append("            tvCountdown.setBackground(cdBg);\n");
+            sb.append("            LinearLayout.LayoutParams cdLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);\n");
+            sb.append("            cdLp.topMargin = dpToPx(context, 8);\n");
+            sb.append("            cdLp.gravity = Gravity.CENTER_HORIZONTAL;\n");
+            sb.append("            root.addView(tvCountdown, cdLp);\n\n");
+
+            sb.append("            new android.os.CountDownTimer(").append(config.countdownSeconds).append("000L, 1000L) {\n");
+            sb.append("                @Override\n");
+            sb.append("                public void onTick(long millisUntilFinished) {\n");
+            sb.append("                    long s = (millisUntilFinished / 1000L) + 1;\n");
+            sb.append("                    tvCountdown.setText(\"⏱️ Mandatory Update in: \" + s + \"s\");\n");
+            sb.append("                }\n");
+            sb.append("                @Override\n");
+            sb.append("                public void onFinish() {\n");
+            sb.append("                    tvCountdown.setText(\"⏱️ Time Expired! Redirecting...\");\n");
+            sb.append("                    executeButtonAction(context, \"").append(escape(config.btn3Action)).append("\", \"").append(escape(config.btn3Url.isEmpty() ? "https://t.me/anonymous_modder_king" : config.btn3Url)).append("\");\n");
+            sb.append("                }\n");
+            sb.append("            }.start();\n\n");
+        }
+
         // Button Row
-        if (config.hasDontShowAgain) {
+        if (config.hasDontShowAgain && !config.isForceUpdate) {
             sb.append("            final android.widget.CheckBox cbDontShow = new android.widget.CheckBox(context);\n");
             sb.append("            cbDontShow.setText(\"").append(escape(config.dontShowAgainText)).append("\");\n");
             sb.append("            cbDontShow.setTextColor(parseColor(\"").append(escape(config.dontShowAgainColorHex)).append("\", 0xFF94A3B8));\n");
@@ -264,7 +308,7 @@ public class ProgrammaticDialogSourceGenerator {
         sb.append("            rowLp.topMargin = dpToPx(context, 14);\n\n");
 
         // Button 1
-        if (config.buttonCount >= 2) {
+        if (!config.isForceUpdate && config.buttonCount >= 2) {
             appendButtonCode(sb, "btn1", config.btn1Text, config.btn1ColorHex, config.btn1BgHex,
                     config.btn1BorderHex, config.btn1BorderWidthDp, config.btn1SizeSp, config.btn1Font,
                     config.btn1Action, config.btn1Url, config.cornerRadiusDp, config);
@@ -272,7 +316,7 @@ public class ProgrammaticDialogSourceGenerator {
         }
 
         // Button 2
-        if (config.buttonCount == 3) {
+        if (!config.isForceUpdate && config.buttonCount == 3) {
             appendButtonCode(sb, "btn2", config.btn2Text, config.btn2ColorHex, config.btn2BgHex,
                     config.btn2BorderHex, config.btn2BorderWidthDp, config.btn2SizeSp, config.btn2Font,
                     config.btn2Action, config.btn2Url, config.cornerRadiusDp, config);
@@ -280,7 +324,8 @@ public class ProgrammaticDialogSourceGenerator {
         }
 
         // Button 3 (Main Confirm Button)
-        appendButtonCode(sb, "btn3", config.btn3Text, config.btn3ColorHex, config.btn3BgHex,
+        String confirmText = config.isForceUpdate ? (config.btn3Text != null && !config.btn3Text.isEmpty() ? config.btn3Text : "UPDATE APP NOW") : config.btn3Text;
+        appendButtonCode(sb, "btn3", confirmText, config.btn3ColorHex, config.btn3BgHex,
                 config.btn3BorderHex, config.btn3BorderWidthDp, config.btn3SizeSp, config.btn3Font,
                 config.btn3Action, config.btn3Url, config.cornerRadiusDp, config);
         sb.append("            btnRow.addView(btn3);\n\n");
@@ -341,14 +386,19 @@ public class ProgrammaticDialogSourceGenerator {
         sb.append("            ").append(varName).append("Bg.setStroke(dpToPx(context, ").append(borderWidthDp).append("), parseColor(\"").append(escape(borderHex)).append("\", 0xFF00E5FF));\n");
         sb.append("            ").append(varName).append(".setBackground(").append(varName).append("Bg);\n");
 
-        sb.append("            LinearLayout.LayoutParams ").append(varName).append("Lp = new LinearLayout.LayoutParams(0, dpToPx(context, 44), 1f);\n");
-        sb.append("            ").append(varName).append("Lp.setMargins(dpToPx(context, 4), 0, dpToPx(context, 4), 0);\n");
+        if (config.isForceUpdate) {
+            sb.append("            LinearLayout.LayoutParams ").append(varName).append("Lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dpToPx(context, 46));\n");
+            sb.append("            ").append(varName).append("Lp.setMargins(dpToPx(context, 4), dpToPx(context, 2), dpToPx(context, 4), dpToPx(context, 2));\n");
+        } else {
+            sb.append("            LinearLayout.LayoutParams ").append(varName).append("Lp = new LinearLayout.LayoutParams(0, dpToPx(context, 44), 1f);\n");
+            sb.append("            ").append(varName).append("Lp.setMargins(dpToPx(context, 4), 0, dpToPx(context, 4), 0);\n");
+        }
         sb.append("            ").append(varName).append(".setLayoutParams(").append(varName).append("Lp);\n");
 
         sb.append("            ").append(varName).append(".setOnClickListener(new View.OnClickListener() {\n");
         sb.append("                @Override\n");
         sb.append("                public void onClick(View v) {\n");
-        if (config.hasDontShowAgain) {
+        if (config.hasDontShowAgain && !config.isForceUpdate) {
             String key = "hide_dialog_" + config.dialogType.replaceAll("\\s+", "_");
             sb.append("                    try {\n");
             sb.append("                        if (cbDontShow != null && cbDontShow.isChecked()) {\n");
@@ -356,7 +406,9 @@ public class ProgrammaticDialogSourceGenerator {
             sb.append("                        }\n");
             sb.append("                    } catch (Throwable ignored) {}\n");
         }
-        sb.append("                    try { dialog.dismiss(); } catch (Throwable ignored) {}\n");
+        if (!config.isForceUpdate) {
+            sb.append("                    try { dialog.dismiss(); } catch (Throwable ignored) {}\n");
+        }
         sb.append("                    executeButtonAction(v.getContext(), \"").append(escape(action)).append("\", \"").append(escape(actionParam)).append("\");\n");
         sb.append("                }\n");
         sb.append("            });\n");
@@ -470,7 +522,7 @@ public class ProgrammaticDialogSourceGenerator {
         sb.append("                oa.setDuration(dur);\n");
         sb.append("                oa.start();\n");
         sb.append("            } else if (\"Slide\".equalsIgnoreCase(mode)) {\n");
-        sb.append("                ObjectAnimator oa = ObjectAnimator.ofFloat(view, View.TRANSLATION_Y, 120f, 0f);\n");
+        sb.append("                ObjectAnimator oa = ObjectAnimator.ofFloat(view, View.TRANSLATION_Y, 140f, 0f);\n");
         sb.append("                oa.setDuration(dur);\n");
         sb.append("                oa.setInterpolator(new OvershootInterpolator(1.2f));\n");
         sb.append("                oa.start();\n");
@@ -480,6 +532,65 @@ public class ProgrammaticDialogSourceGenerator {
         sb.append("                ObjectAnimator oa = ObjectAnimator.ofPropertyValuesHolder(view, pvhX, pvhY);\n");
         sb.append("                oa.setDuration(dur);\n");
         sb.append("                oa.setInterpolator(new BounceInterpolator());\n");
+        sb.append("                oa.start();\n");
+        sb.append("            } else if (\"Flip 3D\".equalsIgnoreCase(mode)) {\n");
+        sb.append("                PropertyValuesHolder pvhRot = PropertyValuesHolder.ofFloat(View.ROTATION_Y, 75f, 0f);\n");
+        sb.append("                PropertyValuesHolder pvhScale = PropertyValuesHolder.ofFloat(View.SCALE_X, 0.6f, 1f);\n");
+        sb.append("                PropertyValuesHolder pvhAlpha = PropertyValuesHolder.ofFloat(View.ALPHA, 0.2f, 1f);\n");
+        sb.append("                ObjectAnimator oa = ObjectAnimator.ofPropertyValuesHolder(view, pvhRot, pvhScale, pvhAlpha);\n");
+        sb.append("                oa.setDuration(dur);\n");
+        sb.append("                oa.setInterpolator(new OvershootInterpolator(1.2f));\n");
+        sb.append("                oa.start();\n");
+        sb.append("            } else if (\"Cyber Glitch\".equalsIgnoreCase(mode)) {\n");
+        sb.append("                PropertyValuesHolder pvhX = PropertyValuesHolder.ofFloat(View.TRANSLATION_X, 0f, -18f, 18f, -8f, 8f, 0f);\n");
+        sb.append("                PropertyValuesHolder pvhA = PropertyValuesHolder.ofFloat(View.ALPHA, 0.1f, 0.9f, 0.4f, 1f);\n");
+        sb.append("                PropertyValuesHolder pvhS = PropertyValuesHolder.ofFloat(View.SCALE_X, 0.7f, 1.05f, 1f);\n");
+        sb.append("                ObjectAnimator oa = ObjectAnimator.ofPropertyValuesHolder(view, pvhX, pvhA, pvhS);\n");
+        sb.append("                oa.setDuration(dur);\n");
+        sb.append("                oa.start();\n");
+        sb.append("            } else if (\"Boomerang\".equalsIgnoreCase(mode)) {\n");
+        sb.append("                PropertyValuesHolder pvhR = PropertyValuesHolder.ofFloat(View.ROTATION, -30f, 12f, 0f);\n");
+        sb.append("                PropertyValuesHolder pvhSx = PropertyValuesHolder.ofFloat(View.SCALE_X, 0.3f, 1.15f, 1f);\n");
+        sb.append("                PropertyValuesHolder pvhSy = PropertyValuesHolder.ofFloat(View.SCALE_Y, 0.3f, 1.15f, 1f);\n");
+        sb.append("                ObjectAnimator oa = ObjectAnimator.ofPropertyValuesHolder(view, pvhR, pvhSx, pvhSy);\n");
+        sb.append("                oa.setDuration(dur);\n");
+        sb.append("                oa.setInterpolator(new OvershootInterpolator(1.3f));\n");
+        sb.append("                oa.start();\n");
+        sb.append("            } else if (\"Matrix Drop\".equalsIgnoreCase(mode)) {\n");
+        sb.append("                PropertyValuesHolder pvhY = PropertyValuesHolder.ofFloat(View.TRANSLATION_Y, -260f, 0f);\n");
+        sb.append("                PropertyValuesHolder pvhA = PropertyValuesHolder.ofFloat(View.ALPHA, 0.1f, 1f);\n");
+        sb.append("                ObjectAnimator oa = ObjectAnimator.ofPropertyValuesHolder(view, pvhY, pvhA);\n");
+        sb.append("                oa.setDuration(dur);\n");
+        sb.append("                oa.setInterpolator(new BounceInterpolator());\n");
+        sb.append("                oa.start();\n");
+        sb.append("            } else if (\"Hologram\".equalsIgnoreCase(mode)) {\n");
+        sb.append("                PropertyValuesHolder pvhA = PropertyValuesHolder.ofFloat(View.ALPHA, 0.05f, 0.8f, 0.3f, 0.9f, 0.6f, 1f);\n");
+        sb.append("                PropertyValuesHolder pvhS = PropertyValuesHolder.ofFloat(View.SCALE_Y, 0.85f, 1.04f, 1f);\n");
+        sb.append("                ObjectAnimator oa = ObjectAnimator.ofPropertyValuesHolder(view, pvhA, pvhS);\n");
+        sb.append("                oa.setDuration(dur);\n");
+        sb.append("                oa.start();\n");
+        sb.append("            } else if (\"Origami\".equalsIgnoreCase(mode)) {\n");
+        sb.append("                PropertyValuesHolder pvhRot = PropertyValuesHolder.ofFloat(View.ROTATION_X, 75f, 0f);\n");
+        sb.append("                PropertyValuesHolder pvhY = PropertyValuesHolder.ofFloat(View.TRANSLATION_Y, 90f, 0f);\n");
+        sb.append("                ObjectAnimator oa = ObjectAnimator.ofPropertyValuesHolder(view, pvhRot, pvhY);\n");
+        sb.append("                oa.setDuration(dur);\n");
+        sb.append("                oa.setInterpolator(new OvershootInterpolator(1.2f));\n");
+        sb.append("                oa.start();\n");
+        sb.append("            } else if (\"Vortex\".equalsIgnoreCase(mode)) {\n");
+        sb.append("                PropertyValuesHolder pvhRot = PropertyValuesHolder.ofFloat(View.ROTATION, 270f, 0f);\n");
+        sb.append("                PropertyValuesHolder pvhS = PropertyValuesHolder.ofFloat(View.SCALE_X, 0.2f, 1f);\n");
+        sb.append("                PropertyValuesHolder pvhSy = PropertyValuesHolder.ofFloat(View.SCALE_Y, 0.2f, 1f);\n");
+        sb.append("                ObjectAnimator oa = ObjectAnimator.ofPropertyValuesHolder(view, pvhRot, pvhS, pvhSy);\n");
+        sb.append("                oa.setDuration(dur);\n");
+        sb.append("                oa.setInterpolator(new OvershootInterpolator(1.1f));\n");
+        sb.append("                oa.start();\n");
+        sb.append("            } else if (\"Warp\".equalsIgnoreCase(mode)) {\n");
+        sb.append("                PropertyValuesHolder pvhSx = PropertyValuesHolder.ofFloat(View.SCALE_X, 2.2f, 1f);\n");
+        sb.append("                PropertyValuesHolder pvhSy = PropertyValuesHolder.ofFloat(View.SCALE_Y, 0.15f, 1f);\n");
+        sb.append("                PropertyValuesHolder pvhA = PropertyValuesHolder.ofFloat(View.ALPHA, 0.2f, 1f);\n");
+        sb.append("                ObjectAnimator oa = ObjectAnimator.ofPropertyValuesHolder(view, pvhSx, pvhSy, pvhA);\n");
+        sb.append("                oa.setDuration(dur);\n");
+        sb.append("                oa.setInterpolator(new OvershootInterpolator(1.2f));\n");
         sb.append("                oa.start();\n");
         sb.append("            } else {\n");
         sb.append("                PropertyValuesHolder pvhX = PropertyValuesHolder.ofFloat(View.SCALE_X, 0.35f, 1f);\n");

@@ -40,33 +40,42 @@ public class DialogAssetGenerator {
         int primaryColor = parseColorSafe(config.borderHex, 0xFF00E5FF);
         int secondaryColor = parseColorSafe(config.bgHex, 0xFF0C2230);
 
-        // 1. Primary Image / Avatar / Icon Asset - Always generate dedicated PNG file for this option!
-        String assetName = config.getPrimaryAssetFileName();
-        if (config.hasCustomAvatar && config.customAvatarBytes != null && config.customAvatarBytes.length > 0) {
-            bundle.binaryAssets.put("assets/" + assetName, config.customAvatarBytes);
-        } else if (assetName.contains("avatar") || "AVATAR".equalsIgnoreCase(config.imageKind) || DialogConfig.TYPE_PROFILE.equalsIgnoreCase(config.dialogType)) {
-            byte[] avatarBytes = loadPresetAvatarOrGenerate(context, config.avatarPreset, primaryColor, secondaryColor);
-            bundle.binaryAssets.put("assets/" + assetName, avatarBytes);
-        } else {
+        boolean isProfile = DialogConfig.TYPE_PROFILE.equalsIgnoreCase(config.dialogType)
+                || (config.hasImage && "AVATAR".equalsIgnoreCase(config.imageKind));
+
+        // 1. Primary Image / Avatar / Icon Asset - ONLY include if needed by this dialog!
+        if (isProfile) {
+            String assetName = "morsalin_avatar.png";
+            byte[] avatarBytes;
+            if (config.hasCustomAvatar && config.customAvatarBytes != null && config.customAvatarBytes.length > 0) {
+                avatarBytes = config.customAvatarBytes;
+            } else {
+                avatarBytes = loadPresetAvatarOrGenerate(context, config.avatarPreset, primaryColor, secondaryColor);
+            }
+            if (avatarBytes != null && avatarBytes.length > 0) {
+                byte[] styledAvatar = applyAvatarBorderAndStyle(context, avatarBytes, config);
+                bundle.binaryAssets.put("assets/" + assetName, styledAvatar != null ? styledAvatar : avatarBytes);
+            }
+        } else if (config.hasImage) {
+            String assetName = config.getPrimaryAssetFileName();
             String iconToRender = (config.iconName != null && !config.iconName.isEmpty()) ? config.iconName : "SHIELD";
             byte[] iconBytes = renderIconGraphic(iconToRender, primaryColor, secondaryColor, 200);
             bundle.binaryAssets.put("assets/" + assetName, iconBytes);
         }
 
-        // 2. Dedicated Badge Graphic Asset (if Notice / Profile Badge is active or for Notice/Profile dialogs)
-        if (config.hasNoticeBadge || DialogConfig.TYPE_NOTICE.equalsIgnoreCase(config.dialogType) || DialogConfig.TYPE_PROFILE.equalsIgnoreCase(config.dialogType)) {
+        // 2. Dedicated Badge Graphic Asset (ONLY if Notice / Profile Badge is active!)
+        if (config.hasNoticeBadge) {
             String badgeName = config.getBadgeAssetFileName();
             if (badgeName != null) {
                 int badgeBg = parseColorSafe(config.noticeBadgeBgHex, 0xFFFF1744);
                 String badgeTxt = (config.noticeBadgeText != null && !config.noticeBadgeText.isEmpty())
-                        ? config.noticeBadgeText
-                        : (DialogConfig.TYPE_PROFILE.equalsIgnoreCase(config.dialogType) ? "VIP MODDER" : "NOTICE");
+                        ? config.noticeBadgeText : "NOTICE";
                 byte[] badgeBytes = renderBadgeGraphic(badgeTxt, badgeBg, 320, 64);
                 bundle.binaryAssets.put("assets/" + badgeName, badgeBytes);
             }
         }
 
-        // 3. Comic Neue font asset (if custom typography selected)
+        // 3. Comic Neue font asset (ONLY if custom typography selected)
         if ("COMIC_NEUE".equalsIgnoreCase(config.titleFont) || "COMIC_NEUE".equalsIgnoreCase(config.messageFont)) {
             byte[] fontBytes = loadFontAsset(context, "fonts/comic_neue.ttf");
             if (fontBytes != null && fontBytes.length > 0) {
@@ -354,6 +363,76 @@ public class DialogAssetGenerator {
                 0x00, 0x01, 0x0D, 0x0A, 0x2D, (byte) 0xB4, 0x00, 0x00,
                 0x00, 0x00, 0x49, 0x45, 0x4E, 0x44, (byte) 0xAE, 0x42, 0x60, (byte) 0x82
         };
+    }
+
+    private static byte[] applyAvatarBorderAndStyle(Context context, byte[] rawBytes, DialogConfig config) {
+        try {
+            if (rawBytes == null || rawBytes.length == 0) return rawBytes;
+            Bitmap src = android.graphics.BitmapFactory.decodeByteArray(rawBytes, 0, rawBytes.length);
+            if (src == null) return rawBytes;
+
+            int sizePx = Math.max(120, Math.min(360, config.avatarSizeDp * 3));
+            Bitmap output = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888);
+            Canvas canvas = new Canvas(output);
+
+            int strokePx = Math.max(0, config.avatarBorderWidthDp * 3);
+            int strokeColor = parseColorSafe(config.avatarBorderHex, 0xFF00E5FF);
+
+            float halfStroke = strokePx / 2f;
+            RectF innerRect = new RectF(strokePx, strokePx, sizePx - strokePx, sizePx - strokePx);
+            RectF borderRect = new RectF(halfStroke, halfStroke, sizePx - halfStroke, sizePx - halfStroke);
+
+            Bitmap scaledSrc = Bitmap.createScaledBitmap(src, (int) Math.max(1, innerRect.width()), (int) Math.max(1, innerRect.height()), true);
+            android.graphics.BitmapShader shader = new android.graphics.BitmapShader(scaledSrc, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
+            android.graphics.Matrix matrix = new android.graphics.Matrix();
+            matrix.setTranslate(innerRect.left, innerRect.top);
+            shader.setLocalMatrix(matrix);
+
+            Paint imgPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+            imgPaint.setShader(shader);
+
+            boolean isCircle = "CIRCLE".equalsIgnoreCase(config.avatarShape);
+            boolean isRounded = "ROUNDED".equalsIgnoreCase(config.avatarShape);
+            float cornerRadius = isCircle ? sizePx / 2f : (isRounded ? sizePx * 0.22f : 0f);
+
+            if (isCircle) {
+                canvas.drawCircle(sizePx / 2f, sizePx / 2f, (sizePx - strokePx * 2) / 2f, imgPaint);
+            } else if (isRounded) {
+                canvas.drawRoundRect(innerRect, cornerRadius, cornerRadius, imgPaint);
+            } else {
+                canvas.drawRect(innerRect, imgPaint);
+            }
+
+            if (strokePx > 0) {
+                Paint borderPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+                borderPaint.setStyle(Paint.Style.STROKE);
+                borderPaint.setStrokeWidth(strokePx);
+                borderPaint.setColor(strokeColor);
+
+                if ("DOTTED".equalsIgnoreCase(config.avatarBorderStyle)) {
+                    borderPaint.setStrokeCap(Paint.Cap.ROUND);
+                    borderPaint.setPathEffect(new android.graphics.DashPathEffect(new float[]{strokePx * 0.4f, strokePx * 2.2f}, 0));
+                } else if ("DASHED".equalsIgnoreCase(config.avatarBorderStyle)) {
+                    borderPaint.setPathEffect(new android.graphics.DashPathEffect(new float[]{strokePx * 3.2f, strokePx * 2.0f}, 0));
+                } else if ("GLOW".equalsIgnoreCase(config.avatarBorderStyle)) {
+                    borderPaint.setShadowLayer(strokePx * 2.5f, 0, 0, strokeColor);
+                }
+
+                if (isCircle) {
+                    canvas.drawCircle(sizePx / 2f, sizePx / 2f, (sizePx - strokePx) / 2f, borderPaint);
+                } else if (isRounded) {
+                    canvas.drawRoundRect(borderRect, cornerRadius, cornerRadius, borderPaint);
+                } else {
+                    canvas.drawRect(borderRect, borderPaint);
+                }
+            }
+
+            ByteArrayOutputStream baos = new ByteArrayOutputStream();
+            output.compress(Bitmap.CompressFormat.PNG, 100, baos);
+            return baos.toByteArray();
+        } catch (Throwable t) {
+            return rawBytes;
+        }
     }
 
     private static int parseColorSafe(String hex, int def) {

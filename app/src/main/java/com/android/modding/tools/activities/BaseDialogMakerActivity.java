@@ -27,6 +27,7 @@ import com.android.modding.tools.dialogmaker.DexValidator;
 import com.android.modding.tools.dialogmaker.DialogConfig;
 import com.android.modding.tools.dialogmaker.DialogPackageBuilder;
 import com.android.modding.tools.dialogmaker.DialogPreviewHelper;
+import com.android.modding.tools.dialogmaker.FullScreenGenerationOverlayHelper;
 import com.android.modding.tools.dialogs.ColorPickerDialog;
 import com.android.modding.tools.helpers.ConversionAnimationView;
 import com.android.modding.tools.helpers.FileExporter;
@@ -46,7 +47,11 @@ import com.android.modding.tools.models.XmlProject;
  */
 public abstract class BaseDialogMakerActivity extends AppCompatActivity {
 
-    protected static final String[] ANIM_MODES = {"Zoom", "Scale", "Fade", "Slide", "Bounce"};
+    protected static final String[] ANIM_MODES = {
+            "Zoom", "Bounce", "Fade", "Slide", "Flip 3D",
+            "Cyber Glitch", "Boomerang", "Matrix Drop", "Hologram",
+            "Origami", "Vortex", "Warp"
+    };
     protected static final String[] ICON_NAMES = {"SHIELD", "CODE", "SAVE", "REFRESH", "NONE"};
     protected static final String[] FONT_NAMES = {"DEFAULT", "MONOSPACE", "SANS_SERIF", "SERIF", "COMIC_NEUE"};
     protected static final String[] ALIGN_NAMES = {"CENTER", "LEFT", "RIGHT"};
@@ -67,6 +72,15 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
     private int msgFontIdx = 0;
     private int titleAlignIdx = 0;
     private int msgAlignIdx = 0;
+
+    // Quick Presets & Smali Hook Header Views
+    protected View layoutQuickPresetsCard;
+    protected TextView tvPresetsCardTitle;
+    protected Button btnPreset1, btnPreset2, btnPreset3, btnPreset4;
+    protected View layoutSmaliHookInfoCard;
+    protected TextView tvQuickSmaliHook;
+    protected Button btnCopyQuickHook;
+    protected Button btnTestAnimPreview;
 
     // Live Preview Views
     protected LinearLayout cardPreview;
@@ -95,6 +109,15 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
     protected TextView tvEmblemSectionTitle;
     protected Button btnToggleIcon, btnIconColor;
     protected Button btnPickGallery, btnAvatarPreset, btnAvatarShape;
+    protected TextView tvAvatarSizeLabel;
+    protected Button btnAvatarSizeMinus, btnAvatarSizePlus;
+    protected Button btnSizePresetSmall, btnSizePresetMedium, btnSizePresetLarge;
+    protected Button btnAvatarBorderWidth, btnAvatarBorderColor, btnAvatarBorderStyle;
+
+    // Notice & Mandatory Update Controls
+    protected View layoutNoticeUpdateSection;
+    protected Button btnToggleForceUpdate, btnToggleCountdown;
+    protected Button btnTimer5s, btnTimer10s, btnTimer15s, btnTimer30s, btnTimer60s;
 
     protected Button btnCount1, btnCount2, btnCount3;
     protected LinearLayout layoutBtn1, layoutBtn2, layoutBtnConfirm;
@@ -183,6 +206,29 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
         findViewById(R.id.btn_test_dialog).setOnClickListener(v -> {
             DialogPreviewHelper.showInteractiveTestDialog(this, config);
         });
+
+        // Quick Presets & 1-Line Smali Hook Header
+        layoutQuickPresetsCard = findViewById(R.id.layout_quick_presets_card);
+        tvPresetsCardTitle = findViewById(R.id.tv_presets_card_title);
+        btnPreset1 = findViewById(R.id.btn_preset_1);
+        btnPreset2 = findViewById(R.id.btn_preset_2);
+        btnPreset3 = findViewById(R.id.btn_preset_3);
+        btnPreset4 = findViewById(R.id.btn_preset_4);
+        setupPresets();
+
+        layoutSmaliHookInfoCard = findViewById(R.id.layout_smali_hook_info_card);
+        tvQuickSmaliHook = findViewById(R.id.tv_quick_smali_hook);
+        btnCopyQuickHook = findViewById(R.id.btn_copy_quick_hook);
+        if (btnCopyQuickHook != null) {
+            btnCopyQuickHook.setOnClickListener(v -> {
+                android.content.ClipboardManager cm = (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                if (cm != null) {
+                    String hook = "invoke-static {p0}, Lcom/morsalin/dialog/MorsalinCustomDialog;->show(Landroid/content/Context;)V";
+                    cm.setPrimaryClip(android.content.ClipData.newPlainText("SmaliHook", hook));
+                    MorsalinToast.show(this, R.drawable.ic_content_copy, "Hook Copied", "1-line Smali Hook copied to clipboard!");
+                }
+            });
+        }
 
         // Live Preview Views
         cardPreview = findViewById(R.id.card_live_dialog_preview);
@@ -450,6 +496,140 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
             });
         }
 
+        // Photo Size & Border Controls (ছবি সাইজ বাড়ানো/কমানো, বর্ডার, ডট চিহ্ন)
+        tvAvatarSizeLabel = findViewById(R.id.tv_avatar_size_label);
+        btnAvatarSizeMinus = findViewById(R.id.btn_avatar_size_minus);
+        btnAvatarSizePlus = findViewById(R.id.btn_avatar_size_plus);
+        btnSizePresetSmall = findViewById(R.id.btn_size_preset_small);
+        btnSizePresetMedium = findViewById(R.id.btn_size_preset_medium);
+        btnSizePresetLarge = findViewById(R.id.btn_size_preset_large);
+        btnAvatarBorderWidth = findViewById(R.id.btn_avatar_border_width);
+        btnAvatarBorderColor = findViewById(R.id.btn_avatar_border_color);
+        btnAvatarBorderStyle = findViewById(R.id.btn_avatar_border_style);
+
+        if (btnAvatarSizeMinus != null) {
+            btnAvatarSizeMinus.setOnClickListener(v -> {
+                config.avatarSizeDp = Math.max(36, config.avatarSizeDp - 8);
+                updateAvatarControls();
+                refreshPreview();
+            });
+        }
+        if (btnAvatarSizePlus != null) {
+            btnAvatarSizePlus.setOnClickListener(v -> {
+                config.avatarSizeDp = Math.min(160, config.avatarSizeDp + 8);
+                updateAvatarControls();
+                refreshPreview();
+            });
+        }
+        if (btnSizePresetSmall != null) {
+            btnSizePresetSmall.setOnClickListener(v -> {
+                config.avatarSizeDp = 56;
+                updateAvatarControls();
+                refreshPreview();
+            });
+        }
+        if (btnSizePresetMedium != null) {
+            btnSizePresetMedium.setOnClickListener(v -> {
+                config.avatarSizeDp = 76;
+                updateAvatarControls();
+                refreshPreview();
+            });
+        }
+        if (btnSizePresetLarge != null) {
+            btnSizePresetLarge.setOnClickListener(v -> {
+                config.avatarSizeDp = 104;
+                updateAvatarControls();
+                refreshPreview();
+            });
+        }
+        if (btnAvatarBorderWidth != null) {
+            btnAvatarBorderWidth.setOnClickListener(v -> {
+                int[] widths = {0, 2, 3, 5, 8};
+                int idx = 0;
+                for (int i = 0; i < widths.length; i++) {
+                    if (widths[i] == config.avatarBorderWidthDp) {
+                        idx = (i + 1) % widths.length;
+                        break;
+                    }
+                }
+                config.avatarBorderWidthDp = widths[idx];
+                updateAvatarControls();
+                refreshPreview();
+            });
+        }
+        if (btnAvatarBorderColor != null) {
+            btnAvatarBorderColor.setOnClickListener(v -> {
+                new ColorPickerDialog(this, config.avatarBorderHex, colorHex -> {
+                    config.avatarBorderHex = colorHex;
+                    updateAvatarControls();
+                    refreshPreview();
+                }).show();
+            });
+        }
+        if (btnAvatarBorderStyle != null) {
+            btnAvatarBorderStyle.setOnClickListener(v -> {
+                String[] styles = {"SOLID", "DOTTED", "DASHED", "GLOW"};
+                int cur = 0;
+                for (int i = 0; i < styles.length; i++) {
+                    if (styles[i].equalsIgnoreCase(config.avatarBorderStyle)) {
+                        cur = (i + 1) % styles.length;
+                        break;
+                    }
+                }
+                config.avatarBorderStyle = styles[cur];
+                updateAvatarControls();
+                refreshPreview();
+            });
+        }
+
+        // Section 4C: Mandatory Update & Timer (বাধ্যতামূলক আপডেট ও টাইমার)
+        layoutNoticeUpdateSection = findViewById(R.id.layout_notice_update_section);
+        btnToggleForceUpdate = findViewById(R.id.btn_toggle_force_update);
+        btnToggleCountdown = findViewById(R.id.btn_toggle_countdown);
+        btnTimer5s = findViewById(R.id.btn_timer_5s);
+        btnTimer10s = findViewById(R.id.btn_timer_10s);
+        btnTimer15s = findViewById(R.id.btn_timer_15s);
+        btnTimer30s = findViewById(R.id.btn_timer_30s);
+        btnTimer60s = findViewById(R.id.btn_timer_60s);
+
+        if (btnToggleForceUpdate != null) {
+            btnToggleForceUpdate.setOnClickListener(v -> {
+                config.isForceUpdate = !config.isForceUpdate;
+                if (config.isForceUpdate) {
+                    config.cancelable = false;
+                    config.buttonCount = 1;
+                    setButtonCount(1);
+                }
+                updateNoticeControls();
+                refreshPreview();
+            });
+        }
+        if (btnToggleCountdown != null) {
+            btnToggleCountdown.setOnClickListener(v -> {
+                config.hasCountdownTimer = !config.hasCountdownTimer;
+                if (config.hasCountdownTimer && config.countdownSeconds <= 0) {
+                    config.countdownSeconds = 15;
+                }
+                updateNoticeControls();
+                refreshPreview();
+            });
+        }
+        View.OnClickListener timerClick = v -> {
+            Button b = (Button) v;
+            String text = b.getText().toString().replace("s", "").trim();
+            try {
+                config.countdownSeconds = Integer.parseInt(text);
+                config.hasCountdownTimer = true;
+            } catch (Exception ignored) {}
+            updateNoticeControls();
+            refreshPreview();
+        };
+        if (btnTimer5s != null) btnTimer5s.setOnClickListener(timerClick);
+        if (btnTimer10s != null) btnTimer10s.setOnClickListener(timerClick);
+        if (btnTimer15s != null) btnTimer15s.setOnClickListener(timerClick);
+        if (btnTimer30s != null) btnTimer30s.setOnClickListener(timerClick);
+        if (btnTimer60s != null) btnTimer60s.setOnClickListener(timerClick);
+
         btnToggleIcon = findViewById(R.id.btn_toggle_icon);
         if (btnToggleIcon != null) {
             btnToggleIcon.setOnClickListener(v -> {
@@ -672,6 +852,14 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
             });
         }
 
+        btnTestAnimPreview = findViewById(R.id.btn_test_anim_preview);
+        if (btnTestAnimPreview != null) {
+            btnTestAnimPreview.setOnClickListener(v -> {
+                DialogPreviewHelper.playOpeningAnimation(cardPreview, config.openAnimMode, config.animDurationMs);
+                MorsalinToast.show(this, R.drawable.ic_about_dev, "Animation Preview", "Testing: " + config.openAnimMode);
+            });
+        }
+
         // Section 8: Build & Download Panels
         scrollView = findViewById(R.id.scroll_custom);
         layoutAnimPanel = findViewById(R.id.layout_anim_panel);
@@ -781,6 +969,11 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
                 tvEmblemSectionTitle.setText(getEmblemSectionTitle());
             }
         }
+        if (layoutNoticeUpdateSection != null) {
+            boolean isNotice = DialogConfig.TYPE_NOTICE.equalsIgnoreCase(config.dialogType)
+                    || config.isForceUpdate || config.hasCountdownTimer;
+            layoutNoticeUpdateSection.setVisibility(isNotice ? View.VISIBLE : View.GONE);
+        }
         setupCustomMakerOptions();
     }
 
@@ -801,6 +994,60 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
 
     protected void setupCustomMakerOptions() {
         // Subclasses can customize buttons or extra options
+    }
+
+    protected void updateAvatarControls() {
+        if (tvAvatarSizeLabel != null) {
+            tvAvatarSizeLabel.setText("📐 Photo Size: " + config.avatarSizeDp + "dp");
+        }
+        if (btnAvatarBorderWidth != null) {
+            btnAvatarBorderWidth.setText("Border: " + config.avatarBorderWidthDp + "dp");
+        }
+        if (btnAvatarBorderStyle != null) {
+            String styleText = "SOLID".equalsIgnoreCase(config.avatarBorderStyle) ? "⚪ Solid" :
+                    "DOTTED".equalsIgnoreCase(config.avatarBorderStyle) ? "⁝⁝ Dotted (ডট চিহ্ন)" :
+                    "DASHED".equalsIgnoreCase(config.avatarBorderStyle) ? "╌╌ Dashed (ড্যাশ)" : "✨ Neon Glow";
+            btnAvatarBorderStyle.setText("Border Style: " + styleText);
+            btnAvatarBorderStyle.setTextColor(
+                    "DOTTED".equalsIgnoreCase(config.avatarBorderStyle) ? Color.CYAN :
+                    "GLOW".equalsIgnoreCase(config.avatarBorderStyle) ? Color.MAGENTA : Color.GREEN);
+        }
+        if (btnAvatarPreset != null) {
+            btnAvatarPreset.setText("Preset: " + config.avatarPreset);
+        }
+        if (btnAvatarShape != null) {
+            btnAvatarShape.setText("Shape: " + config.avatarShape);
+        }
+    }
+
+    protected void updateNoticeControls() {
+        if (btnToggleForceUpdate != null) {
+            btnToggleForceUpdate.setText(config.isForceUpdate
+                    ? "🔒 Force Update: ON (No Exit / বাধ্যতামূলক)"
+                    : "🔒 Force Update: OFF (Allows Exit)");
+            btnToggleForceUpdate.setTextColor(config.isForceUpdate ? Color.RED : Color.WHITE);
+        }
+        if (btnToggleCountdown != null) {
+            btnToggleCountdown.setText(config.hasCountdownTimer
+                    ? "⏱️ Countdown Timer: " + config.countdownSeconds + "s"
+                    : "⏱️ Countdown Timer: OFF");
+            btnToggleCountdown.setTextColor(config.hasCountdownTimer ? Color.CYAN : Color.WHITE);
+        }
+    }
+
+    public void applyPreset(DialogConfig newPreset, String presetName) {
+        if (newPreset == null) return;
+        this.config = newPreset;
+        updateInputsFromConfig();
+        refreshPreview();
+        if (cardPreview != null) {
+            DialogPreviewHelper.playOpeningAnimation(cardPreview, config.openAnimMode, 300);
+        }
+        MorsalinToast.show(this, R.drawable.ic_save, "Preset Loaded", presetName + " applied!");
+    }
+
+    protected void setupPresets() {
+        // Overridden by subclasses to provide 4 dedicated presets
     }
 
     protected void updateInputsFromConfig() {
@@ -828,6 +1075,10 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
         if (etDontShowText != null) {
             etDontShowText.setText(config.dontShowAgainText);
         }
+
+        updateAvatarControls();
+        updateNoticeControls();
+        configureSpecificSections();
 
         setButtonCount(config.buttonCount);
 
@@ -861,29 +1112,45 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
             }
         }
 
-        // Icon / Image
+        // Icon / Image / Avatar
+        boolean isAvatarType = isProfileDialog() || config.hasCustomAvatar || "AVATAR".equalsIgnoreCase(config.imageKind);
         if (ivPreviewIcon != null) {
-            if (config.hasImage) {
+            if (config.hasImage || isAvatarType) {
                 ivPreviewIcon.setVisibility(View.VISIBLE);
-                if (config.hasCustomAvatar && config.customAvatarBytes != null && config.customAvatarBytes.length > 0) {
-                    try {
-                        Bitmap customBmp = BitmapFactory.decodeByteArray(config.customAvatarBytes, 0, config.customAvatarBytes.length);
-                        if (customBmp != null) {
-                            ivPreviewIcon.setImageBitmap(customBmp);
-                            ivPreviewIcon.clearColorFilter();
-                        }
-                    } catch (Throwable ignored) {}
-                } else if ("AVATAR".equalsIgnoreCase(config.imageKind)) {
-                    int avatarRes = R.drawable.avatar_morsalin_cyber_1790834216696;
-                    if ("Morsalin Neon".equalsIgnoreCase(config.avatarPreset)) {
-                        avatarRes = R.drawable.avatar_morsalin_neon_1790834232712;
-                    } else if ("Sanny DJ".equalsIgnoreCase(config.avatarPreset)) {
-                        avatarRes = R.drawable.avatar_sanny_dj_1790834248190;
-                    } else if ("Sanny Modder".equalsIgnoreCase(config.avatarPreset)) {
-                        avatarRes = R.drawable.avatar_sanny_modder_1790834263619;
+
+                int sizePx = DialogPreviewHelper.dpToPx(this, isAvatarType ? Math.max(36, config.avatarSizeDp) : config.imageSizeDp);
+                ViewGroup.LayoutParams lp = ivPreviewIcon.getLayoutParams();
+                if (lp != null) {
+                    lp.width = sizePx;
+                    lp.height = sizePx;
+                    ivPreviewIcon.setLayoutParams(lp);
+                }
+
+                if (isAvatarType) {
+                    Bitmap rawBmp = null;
+                    if (config.hasCustomAvatar && config.customAvatarBytes != null && config.customAvatarBytes.length > 0) {
+                        try {
+                            rawBmp = BitmapFactory.decodeByteArray(config.customAvatarBytes, 0, config.customAvatarBytes.length);
+                        } catch (Throwable ignored) {}
                     }
-                    ivPreviewIcon.setImageResource(avatarRes);
-                    ivPreviewIcon.clearColorFilter();
+                    if (rawBmp == null) {
+                        int avatarRes = R.drawable.avatar_morsalin_cyber_1790834216696;
+                        if ("Morsalin Neon".equalsIgnoreCase(config.avatarPreset)) {
+                            avatarRes = R.drawable.avatar_morsalin_neon_1790834232712;
+                        } else if ("Sanny DJ".equalsIgnoreCase(config.avatarPreset)) {
+                            avatarRes = R.drawable.avatar_sanny_dj_1790834248190;
+                        } else if ("Sanny Modder".equalsIgnoreCase(config.avatarPreset)) {
+                            avatarRes = R.drawable.avatar_sanny_modder_1790834263619;
+                        }
+                        rawBmp = BitmapFactory.decodeResource(getResources(), avatarRes);
+                    }
+                    if (rawBmp != null) {
+                        Bitmap framed = DialogPreviewHelper.createFramedAvatarBitmap(
+                                this, rawBmp, config.avatarSizeDp, config.avatarShape,
+                                config.avatarBorderWidthDp, config.avatarBorderHex, config.avatarBorderStyle);
+                        ivPreviewIcon.setImageBitmap(framed != null ? framed : rawBmp);
+                        ivPreviewIcon.clearColorFilter();
+                    }
                 } else {
                     int res = DialogPreviewHelper.ICON_RES[Math.min(config.iconResIndex, DialogPreviewHelper.ICON_RES.length - 1)];
                     if (res != 0) {
@@ -930,7 +1197,7 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
 
         // Don't show again Checkbox (টিক চিহ্ন)
         if (cbPreviewDontShow != null) {
-            if (config.hasDontShowAgain) {
+            if (config.hasDontShowAgain && !config.isForceUpdate) {
                 cbPreviewDontShow.setVisibility(View.VISIBLE);
                 cbPreviewDontShow.setText(config.dontShowAgainText != null && !config.dontShowAgainText.isEmpty()
                         ? config.dontShowAgainText : "Don't show this again");
@@ -942,52 +1209,92 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
 
         // Buttons
         if (btnPrev1 != null) {
-            btnPrev1.setVisibility(config.buttonCount >= 2 ? View.VISIBLE : View.GONE);
+            btnPrev1.setVisibility((!config.isForceUpdate && config.buttonCount >= 2) ? View.VISIBLE : View.GONE);
             btnPrev1.setText(config.btn1Text);
             btnPrev1.setTextColor(DialogPreviewHelper.parseColorSafe(config.btn1ColorHex, Color.WHITE));
             btnPrev1.setBackground(DialogPreviewHelper.buildButtonDrawable(config, config.btn1BgHex, config.btn1BorderHex, config.btn1BorderWidthDp, this));
         }
 
         if (btnPrev2 != null) {
-            btnPrev2.setVisibility(config.buttonCount == 3 ? View.VISIBLE : View.GONE);
+            btnPrev2.setVisibility((!config.isForceUpdate && config.buttonCount == 3) ? View.VISIBLE : View.GONE);
             btnPrev2.setText(config.btn2Text);
             btnPrev2.setTextColor(DialogPreviewHelper.parseColorSafe(config.btn2ColorHex, Color.WHITE));
             btnPrev2.setBackground(DialogPreviewHelper.buildButtonDrawable(config, config.btn2BgHex, config.btn2BorderHex, config.btn2BorderWidthDp, this));
         }
 
         if (btnPrevConfirm != null) {
-            btnPrevConfirm.setText(config.btn3Text);
+            btnPrevConfirm.setText(config.isForceUpdate ? (config.btn3Text != null && !config.btn3Text.isEmpty() ? config.btn3Text : "UPDATE APP NOW") : config.btn3Text);
             btnPrevConfirm.setBackground(DialogPreviewHelper.buildButtonDrawable(config, config.btn3BgHex, config.btn3BorderHex, config.btn3BorderWidthDp, this));
             btnPrevConfirm.setTextColor(DialogPreviewHelper.parseColorSafe(config.btn3ColorHex, Color.CYAN));
         }
     }
 
+    protected String getExportFolderName() {
+        if (config != null && config.dialogName != null && !config.dialogName.trim().isEmpty()) {
+            return config.dialogName.trim().replaceAll("\\s+", "_");
+        }
+        return (config != null && config.dialogType != null)
+                ? config.dialogType.trim().replaceAll("\\s+", "_") : "Dialog_Output";
+    }
+
+    protected void refreshReadyButtonLabels() {
+        String folder = getExportFolderName();
+        Button btnDlAll = findViewById(R.id.btn_download_all);
+        if (btnDlAll != null) {
+            btnDlAll.setText("📦 Download " + folder + ".zip");
+        }
+        Button btnDlDex = findViewById(R.id.btn_download_dex);
+        if (btnDlDex != null) {
+            btnDlDex.setText("⚡ Download " + folder + "_classes.dex");
+        }
+        Button btnDlGuide = findViewById(R.id.btn_download_guide);
+        if (btnDlGuide != null) {
+            btnDlGuide.setText("📜 Download " + folder + "_GUIDE.smali");
+        }
+        Button btnDlFolder = findViewById(R.id.btn_download_folder);
+        if (btnDlFolder != null) {
+            btnDlFolder.setText("📥 Save " + folder + " Files");
+        }
+    }
+
     protected void executeBuildPipeline() {
-        PackageGenerationRunner.runGeneratePipeline(
-                scrollView,
-                layoutAnimPanel,
-                animView,
-                tvAnimBadge,
-                tvAnimStatus,
-                layoutReadyPanel,
-                config.dialogType.toUpperCase(),
-                "CLASSES.DEX",
-                () -> {
-                    lastBuildResult = DialogPackageBuilder.buildDialogPackage(this, config);
+        String optionTitle = config.dialogName != null ? config.dialogName.replaceAll("_", " ") : config.dialogType;
+        FullScreenGenerationOverlayHelper.showAndExecute(
+                this,
+                optionTitle,
+                config,
+                () -> DialogPackageBuilder.buildDialogPackage(this, config),
+                result -> {
+                    lastBuildResult = result;
                     runOnUiThread(() -> {
-                        if (lastBuildResult.success) {
+                        if (lastBuildResult != null && lastBuildResult.success) {
                             DexValidator.ValidationResult vr = lastBuildResult.dexValidation;
+                            String folder = getExportFolderName();
                             String report = "⚡ DALVIK EXECUTABLE: classes.dex (100% VERIFIED)\n"
-                                    + "• Size: " + vr.sizeBytes + " bytes | Adler32: 0x" + vr.checksumHex + "\n"
-                                    + "• SHA-1: " + vr.sha1Hex.substring(0, Math.min(16, vr.sha1Hex.length())) + "...\n"
-                                    + "• Hook: invoke-static {p0}, Lcom/morsalin/dialog/MorsalinCustomDialog;->show(Landroid/content/Context;)V\n"
-                                    + "• Output: classes.dex + GUIDE.smali + assets (ZERO XML)";
+                                    + "• Dialog Mode : " + config.dialogType + "\n"
+                                    + "• Package ZIP : " + folder + ".zip\n"
+                                    + "• DEX Size    : " + vr.sizeBytes + " bytes | Adler32: 0x" + vr.checksumHex + "\n"
+                                    + "• SHA-1 Hash  : " + vr.sha1Hex.substring(0, Math.min(16, vr.sha1Hex.length())) + "...\n"
+                                    + "• Smali Hook  : invoke-static {p0}, Lcom/morsalin/dialog/MorsalinCustomDialog;->show(Landroid/content/Context;)V\n"
+                                    + "• Output Files: classes.dex + " + folder + "_GUIDE.smali + assets (ZERO XML)";
                             if (tvDexReport != null) tvDexReport.setText(report);
+
+                            if (layoutReadyPanel != null) {
+                                layoutReadyPanel.setVisibility(View.VISIBLE);
+                                layoutReadyPanel.setAlpha(0f);
+                                layoutReadyPanel.animate().alpha(1f).setDuration(280).start();
+                            }
+                            if (scrollView != null && layoutReadyPanel != null) {
+                                scrollView.post(() -> scrollView.smoothScrollTo(0, layoutReadyPanel.getTop()));
+                            }
+                            refreshReadyButtonLabels();
                             MorsalinToast.show(this, R.drawable.ic_download, "Build Succeeded",
-                                    "Programmatic Dialog classes.dex and GUIDE.smali ready!");
+                                    folder + " classes.dex and GUIDE.smali ready!");
                         } else {
-                            if (tvDexReport != null) tvDexReport.setText("❌ BUILD ERROR: " + lastBuildResult.errorMessage);
-                            MorsalinToast.show(this, R.drawable.ic_refresh, "Build Failed", lastBuildResult.errorMessage);
+                            String err = (lastBuildResult != null && lastBuildResult.errorMessage != null)
+                                    ? lastBuildResult.errorMessage : "Unknown compilation error";
+                            if (tvDexReport != null) tvDexReport.setText("❌ BUILD ERROR: " + err);
+                            MorsalinToast.show(this, R.drawable.ic_refresh, "Build Failed", err);
                         }
                     });
                 }
@@ -996,11 +1303,17 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
 
     protected void downloadDex() {
         if (lastBuildResult != null && lastBuildResult.success && lastBuildResult.dexBytes != null) {
-            String folder = "Dialog_Output";
+            String folder = getExportFolderName();
+            String namedDex = folder + "_classes.dex";
+            // Save standard classes.dex for direct APK copying
+            GeneratedPackageExporter.saveSingleFileToDownloads(
+                    this, "MorsalinXML/" + folder, "classes.dex", "application/octet-stream", lastBuildResult.dexBytes);
+            // Save named classes.dex explicitly named after the dialog tool
             FileExporter.ExportResult res = GeneratedPackageExporter.saveSingleFileToDownloads(
-                    this, folder, "classes.dex", "application/octet-stream", lastBuildResult.dexBytes);
+                    this, "MorsalinXML/" + folder, namedDex, "application/octet-stream", lastBuildResult.dexBytes);
             MorsalinToast.show(this, R.drawable.ic_download,
-                    res.success ? "classes.dex Downloaded" : "Download Failed", res.message);
+                    res.success ? namedDex + " Downloaded" : "Download Failed",
+                    res.success ? "Saved to Downloads/MorsalinXML/" + folder + "/" + namedDex : res.message);
         } else {
             MorsalinToast.show(this, R.drawable.ic_refresh, "Not Ready", "Please tap COMPILE first!");
         }
@@ -1008,11 +1321,13 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
 
     protected void downloadGuide() {
         if (lastBuildResult != null && lastBuildResult.success && lastBuildResult.guideContent != null) {
-            String folder = "Dialog_Output";
+            String folder = getExportFolderName();
+            String guideFile = folder + "_GUIDE.smali";
             FileExporter.ExportResult res = GeneratedPackageExporter.saveSingleFileToDownloads(
-                    this, folder, "GUIDE.smali", "text/plain", lastBuildResult.guideContent.getBytes());
+                    this, "MorsalinXML/" + folder, guideFile, "text/plain", lastBuildResult.guideContent.getBytes());
             MorsalinToast.show(this, R.drawable.ic_download,
-                    res.success ? "GUIDE.smali Downloaded" : "Download Failed", "Saved to Downloads/" + folder);
+                    res.success ? guideFile + " Downloaded" : "Download Failed",
+                    res.success ? "Saved to Downloads/MorsalinXML/" + folder + "/" + guideFile : res.message);
         } else {
             MorsalinToast.show(this, R.drawable.ic_refresh, "Not Ready", "Please tap COMPILE first!");
         }
@@ -1022,9 +1337,10 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
         if (lastBuildResult != null && lastBuildResult.success && lastBuildResult.generatedPackage != null) {
             FileExporter.ExportResult res = GeneratedPackageExporter.exportAllPackageFiles(
                     this, lastBuildResult.generatedPackage);
+            String folder = getExportFolderName();
             MorsalinToast.show(this, R.drawable.ic_download,
                     res.success ? "Files Exported" : "Export Failed",
-                    res.success ? "All package files saved to Downloads/MorsalinXML/Dialog_Output" : res.message);
+                    res.success ? "All " + folder + " files saved to Downloads/MorsalinXML/" + folder : res.message);
         } else {
             MorsalinToast.show(this, R.drawable.ic_refresh, "Not Ready", "Please tap COMPILE first!");
         }
@@ -1034,9 +1350,10 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
         if (lastBuildResult != null && lastBuildResult.success && lastBuildResult.generatedPackage != null) {
             FileExporter.ExportResult res = GeneratedPackageExporter.exportPackageAsZip(
                     this, lastBuildResult.generatedPackage);
+            String folder = getExportFolderName();
             MorsalinToast.show(this, R.drawable.ic_download,
                     res.success ? "ZIP Exported" : "Export Failed",
-                    res.success ? "Dialog_Output.zip saved to Downloads folder" : res.message);
+                    res.success ? folder + ".zip saved to Downloads folder!" : res.message);
         } else {
             MorsalinToast.show(this, R.drawable.ic_refresh, "Not Ready", "Please tap COMPILE first!");
         }

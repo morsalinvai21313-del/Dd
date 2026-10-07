@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#F5040E17"
+    android:clickable="true"
+    android:focusable="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:layout_marginHorizontal="16dp"
+        android:background="@drawable/dialog_neon_card_bg"
+        android:elevation="12dp"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:padding="22dp">
+
+        <!-- Glowing Header Pill -->
+        <TextView
+            android:id="@+id/tv_gen_badge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="#153648"
+            android:fontFamily="monospace"
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="4dp"
+            android:text="⚡ DALVIK COMPILATION MATRIX"
+            android:textColor="@color/morsalin_cyan"
+            android:textSize="11.5sp"
+            android:textStyle="bold" />
+
+        <!-- Target Tool Title -->
+        <TextView
+            android:id="@+id/tv_gen_target_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:fontFamily="@font/comic_neue"
+            android:gravity="center"
+            android:text="Compiling Dialog classes.dex"
+            android:textColor="@color/white"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tv_gen_subtitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:gravity="center"
+            android:text="Pure Zero-XML Architecture • Real D8 Engine"
+            android:textColor="#00FF88"
+            android:textSize="12sp" />
+
+        <!-- Large Cinematic Conversion Animation View -->
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="210dp"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/morsalin_preview_frame"
+            android:padding="4dp">
+
+            <com.android.modding.tools.helpers.ConversionAnimationView
+                android:id="@+id/gen_anim_view"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+        </FrameLayout>
+
+        <!-- Progress Percentage & Bar -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tv_gen_stage_counter"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:fontFamily="monospace"
+                android:text="STAGE 1/5"
+                android:textColor="@color/morsalin_cyan"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tv_gen_percentage"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="monospace"
+                android:text="15%"
+                android:textColor="#00FF88"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <ProgressBar
+            android:id="@+id/progress_bar_gen"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="8dp"
+            android:layout_marginTop="6dp"
+            android:max="100"
+            android:progress="15"
+            android:progressDrawable="@drawable/dialog_gen_progress" />
+
+        <!-- Real-time Status Message -->
+        <TextView
+            android:id="@+id/tv_gen_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:gravity="center"
+            android:minLines="2"
+            android:text="Analyzing View Tree &amp; Layout Dimensions..."
+            android:textColor="@color/white"
+            android:textSize="13sp" />
+
+        <!-- Success Flash Banner -->
+        <LinearLayout
+            android:id="@+id/layout_gen_success"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="#153E2A"
+            android:gravity="center"
+            android:orientation="horizontal"
+            android:padding="8dp"
+            android:visibility="gone">
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:src="@drawable/ic_download"
+                app:tint="#00FF88" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:fontFamily="monospace"
+                android:text="100% COMPILED &amp; VERIFIED!"
+                android:textColor="#00FF88"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Technical Specification Footer -->
+        <TextView
+            android:id="@+id/tv_gen_specs"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:fontFamily="monospace"
+            android:text="Dalvik Bytecode • Adler32 Checksum • Standalone DEX"
+            android:textColor="#64748B"
+            android:textSize="10.5sp" />
+    </LinearLayout>
+
+</FrameLayout>

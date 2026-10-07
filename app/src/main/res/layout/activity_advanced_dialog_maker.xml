@@ -139,7 +139,7 @@
                         android:layout_marginTop="2dp"
                         android:fontFamily="@font/comic_neue"
                         android:gravity="center"
-                        android:text="Real Dalvik DEX • XML Generator"
+                        android:text="Real Dalvik DEX • Pure Zero-XML Architecture"
                         android:textColor="@color/morsalin_green"
                         android:textSize="12sp" />
                 </LinearLayout>

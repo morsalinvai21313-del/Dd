@@ -92,10 +92,17 @@ public class DialogConfig implements Serializable {
     public String avatarPreset = "Morsalin Cyber"; // Morsalin Cyber, Morsalin Neon, Sanny DJ, Sanny Modder, Custom
     public String avatarShape = "CIRCLE"; // CIRCLE, ROUNDED, SQUARE
     public String avatarBorderHex = "#00E5FF";
-    public int avatarBorderWidthDp = 2;
+    public int avatarBorderWidthDp = 3;
+    public int avatarSizeDp = 72; // 40dp .. 140dp
+    public String avatarBorderStyle = "SOLID"; // SOLID, DOTTED, DASHED, GLOW
     public String customImageUri = "";
     public boolean hasCustomAvatar = false;
     public byte[] customAvatarBytes = null;
+
+    // Force Update Mode & Countdown Timer (বাধ্যতামূলক আপডেট ও টাইমার)
+    public boolean isForceUpdate = false; // When true: cancelable=false, no exit button, back button blocked
+    public boolean hasCountdownTimer = false;
+    public int countdownSeconds = 15; // 5, 10, 15, 30, 60 seconds
 
     // Don't Show Again Checkbox Feature
     public boolean hasDontShowAgain = false;
@@ -216,7 +223,7 @@ public class DialogConfig implements Serializable {
     public static DialogConfig createColorfulDefault() {
         DialogConfig c = new DialogConfig();
         c.dialogType = TYPE_COLORFUL;
-        c.dialogName = "Colorful_Neon_Dialog";
+        c.dialogName = "Colorful_Dialog";
         c.bgHex = "#120B24";
         c.isGradient = true;
         c.bgGradientEndHex = "#280A48";
@@ -257,7 +264,7 @@ public class DialogConfig implements Serializable {
     public static DialogConfig createProfileDefault() {
         DialogConfig c = new DialogConfig();
         c.dialogType = TYPE_PROFILE;
-        c.dialogName = "Profile_Card_Dialog";
+        c.dialogName = "Profile_Dialog";
         c.bgHex = "#0A1926";
         c.isGradient = true;
         c.bgGradientEndHex = "#112638";
@@ -303,7 +310,7 @@ public class DialogConfig implements Serializable {
     public static DialogConfig createNoticeDefault() {
         DialogConfig c = new DialogConfig();
         c.dialogType = TYPE_NOTICE;
-        c.dialogName = "Notice_Alert_Dialog";
+        c.dialogName = "Notice_Dialog";
         c.bgHex = "#1A1708";
         c.isGradient = true;
         c.bgGradientEndHex = "#2E2608";
@@ -346,7 +353,7 @@ public class DialogConfig implements Serializable {
     public static DialogConfig createCustomDefault() {
         DialogConfig c = new DialogConfig();
         c.dialogType = TYPE_CUSTOM;
-        c.dialogName = "Mix_And_Match_Dialog";
+        c.dialogName = "Custom_Dialog";
         c.bgHex = "#0C2230";
         c.isGradient = true;
         c.bgGradientEndHex = "#142F42";
@@ -437,7 +444,12 @@ public class DialogConfig implements Serializable {
             o.put("avatarShape", avatarShape);
             o.put("avatarBorderHex", avatarBorderHex);
             o.put("avatarBorderWidthDp", avatarBorderWidthDp);
+            o.put("avatarSizeDp", avatarSizeDp);
+            o.put("avatarBorderStyle", avatarBorderStyle);
             o.put("customImageUri", customImageUri);
+            o.put("isForceUpdate", isForceUpdate);
+            o.put("hasCountdownTimer", hasCountdownTimer);
+            o.put("countdownSeconds", countdownSeconds);
             o.put("hasDontShowAgain", hasDontShowAgain);
             o.put("dontShowAgainText", dontShowAgainText);
             o.put("dontShowAgainColorHex", dontShowAgainColorHex);
@@ -537,7 +549,12 @@ public class DialogConfig implements Serializable {
             c.avatarShape = o.optString("avatarShape", c.avatarShape);
             c.avatarBorderHex = o.optString("avatarBorderHex", c.avatarBorderHex);
             c.avatarBorderWidthDp = o.optInt("avatarBorderWidthDp", c.avatarBorderWidthDp);
+            c.avatarSizeDp = o.optInt("avatarSizeDp", c.avatarSizeDp);
+            c.avatarBorderStyle = o.optString("avatarBorderStyle", c.avatarBorderStyle);
             c.customImageUri = o.optString("customImageUri", c.customImageUri);
+            c.isForceUpdate = o.optBoolean("isForceUpdate", c.isForceUpdate);
+            c.hasCountdownTimer = o.optBoolean("hasCountdownTimer", c.hasCountdownTimer);
+            c.countdownSeconds = o.optInt("countdownSeconds", c.countdownSeconds);
             c.hasDontShowAgain = o.optBoolean("hasDontShowAgain", c.hasDontShowAgain);
             c.dontShowAgainText = o.optString("dontShowAgainText", c.dontShowAgainText);
             c.dontShowAgainColorHex = o.optString("dontShowAgainColorHex", c.dontShowAgainColorHex);
