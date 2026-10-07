@@ -78,8 +78,9 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
 
     // Controls
     protected TextView tvScreenTitle;
-    protected TextView tvWidthVal, tvRadiusVal;
-    protected SeekBar seekWidth, seekRadius;
+    protected TextView tvWidthVal, tvHeightVal, tvRadiusVal;
+    protected SeekBar seekWidth, seekHeight, seekRadius;
+    protected Button btnDimCompact, btnDimStandard, btnDimTall;
     protected Button btnBgColor, btnGradientToggle, btnGradientEndColor, btnBorderColor;
     protected Button btnPosCenter, btnPosTop, btnPosBottom;
 
@@ -89,7 +90,11 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
     protected EditText etMessage;
     protected Button btnMessageColor, btnMessageFont, btnMessageAlign;
 
-    protected Button btnToggleIcon, btnToggleAvatar, btnPickGallery;
+    // Section 4: Separated Profile Photo & Vector Emblem Sections
+    protected View layoutProfilePhotoSection, layoutVectorIconSection;
+    protected TextView tvEmblemSectionTitle;
+    protected Button btnToggleIcon, btnIconColor;
+    protected Button btnPickGallery, btnAvatarPreset, btnAvatarShape;
 
     protected Button btnCount1, btnCount2, btnCount3;
     protected LinearLayout layoutBtn1, layoutBtn2, layoutBtnConfirm;
@@ -199,13 +204,60 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
                 @Override
                 public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
                     if (fromUser) {
-                        config.widthPct = 70 + progress; // 70%..100%
+                        config.widthPct = 65 + progress; // 65%..100%
                         if (tvWidthVal != null) tvWidthVal.setText(config.widthPct + "%");
                         refreshPreview();
                     }
                 }
                 @Override public void onStartTrackingTouch(SeekBar seekBar) {}
                 @Override public void onStopTrackingTouch(SeekBar seekBar) {}
+            });
+        }
+
+        tvHeightVal = findViewById(R.id.tv_height_val);
+        seekHeight = findViewById(R.id.seek_dialog_height);
+        if (seekHeight != null) {
+            seekHeight.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+                @Override
+                public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                    if (fromUser) {
+                        config.heightDp = 200 + progress * 10; // 200dp..500dp
+                        updateHeightLabel();
+                        refreshPreview();
+                    }
+                }
+                @Override public void onStartTrackingTouch(SeekBar seekBar) {}
+                @Override public void onStopTrackingTouch(SeekBar seekBar) {}
+            });
+        }
+
+        btnDimCompact = findViewById(R.id.btn_dim_compact);
+        if (btnDimCompact != null) {
+            btnDimCompact.setOnClickListener(v -> {
+                config.heightDp = 240;
+                config.widthPct = 80;
+                updateInputsFromConfig();
+                refreshPreview();
+            });
+        }
+
+        btnDimStandard = findViewById(R.id.btn_dim_standard);
+        if (btnDimStandard != null) {
+            btnDimStandard.setOnClickListener(v -> {
+                config.heightDp = 320;
+                config.widthPct = 90;
+                updateInputsFromConfig();
+                refreshPreview();
+            });
+        }
+
+        btnDimTall = findViewById(R.id.btn_dim_tall);
+        if (btnDimTall != null) {
+            btnDimTall.setOnClickListener(v -> {
+                config.heightDp = 440;
+                config.widthPct = 94;
+                updateInputsFromConfig();
+                refreshPreview();
             });
         }
 
@@ -355,7 +407,49 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
             });
         }
 
-        // Section 4: Image / Icon
+        // Section 4: Separated Profile Avatar & Vector Emblem Sections
+        layoutProfilePhotoSection = findViewById(R.id.layout_profile_photo_section);
+        layoutVectorIconSection = findViewById(R.id.layout_vector_icon_section);
+        tvEmblemSectionTitle = findViewById(R.id.tv_emblem_section_title);
+
+        btnPickGallery = findViewById(R.id.btn_pick_gallery);
+        if (btnPickGallery != null) {
+            btnPickGallery.setOnClickListener(v -> galleryPickerLauncher.launch("image/*"));
+        }
+
+        btnAvatarPreset = findViewById(R.id.btn_avatar_preset);
+        if (btnAvatarPreset != null) {
+            btnAvatarPreset.setOnClickListener(v -> {
+                String[] presets = {"Morsalin Cyber", "Morsalin Neon", "Sanny DJ", "Sanny Modder"};
+                int cur = 0;
+                for (int i = 0; i < presets.length; i++) {
+                    if (presets[i].equalsIgnoreCase(config.avatarPreset)) {
+                        cur = (i + 1) % presets.length;
+                        break;
+                    }
+                }
+                config.avatarPreset = presets[cur];
+                config.hasCustomAvatar = false;
+                btnAvatarPreset.setText("Preset: " + config.avatarPreset);
+                refreshPreview();
+            });
+        }
+
+        btnAvatarShape = findViewById(R.id.btn_avatar_shape);
+        if (btnAvatarShape != null) {
+            btnAvatarShape.setOnClickListener(v -> {
+                if ("CIRCLE".equalsIgnoreCase(config.avatarShape)) {
+                    config.avatarShape = "ROUNDED";
+                } else if ("ROUNDED".equalsIgnoreCase(config.avatarShape)) {
+                    config.avatarShape = "SQUARE";
+                } else {
+                    config.avatarShape = "CIRCLE";
+                }
+                btnAvatarShape.setText("Shape: " + config.avatarShape);
+                refreshPreview();
+            });
+        }
+
         btnToggleIcon = findViewById(R.id.btn_toggle_icon);
         if (btnToggleIcon != null) {
             btnToggleIcon.setOnClickListener(v -> {
@@ -364,30 +458,22 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
                 config.iconName = name;
                 config.hasImage = !"NONE".equals(name);
                 config.iconResIndex = iconIdx;
-                btnToggleIcon.setText("Icon: " + name);
+                btnToggleIcon.setText("Emblem: " + name);
                 refreshPreview();
             });
         }
 
-        btnToggleAvatar = findViewById(R.id.btn_toggle_avatar);
-        if (btnToggleAvatar != null) {
-            btnToggleAvatar.setOnClickListener(v -> {
-                if ("AVATAR".equalsIgnoreCase(config.imageKind)) {
-                    config.imageKind = "ICON";
-                    btnToggleAvatar.setText("Kind: ICON");
-                } else {
-                    config.imageKind = "AVATAR";
-                    config.hasImage = true;
-                    btnToggleAvatar.setText("Kind: AVATAR");
-                }
-                refreshPreview();
+        btnIconColor = findViewById(R.id.btn_icon_color);
+        if (btnIconColor != null) {
+            btnIconColor.setOnClickListener(v -> {
+                new ColorPickerDialog(this, config.borderHex, colorHex -> {
+                    config.borderHex = colorHex;
+                    refreshPreview();
+                }).show();
             });
         }
 
-        btnPickGallery = findViewById(R.id.btn_pick_gallery);
-        if (btnPickGallery != null) {
-            btnPickGallery.setOnClickListener(v -> galleryPickerLauncher.launch("image/*"));
-        }
+        configureSpecificSections();
 
         // Section 5: Buttons
         btnCount1 = findViewById(R.id.btn_count_1);
@@ -676,13 +762,60 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
         return "Custom";
     }
 
+    protected void updateHeightLabel() {
+        if (tvHeightVal != null) {
+            String tag = config.heightDp >= 440 ? " (Tall / লম্বা)" :
+                         config.heightDp <= 240 ? " (Compact)" : " (Standard)";
+            tvHeightVal.setText(config.heightDp + "dp" + tag);
+        }
+    }
+
+    protected void configureSpecificSections() {
+        boolean isProfile = isProfileDialog();
+        if (layoutProfilePhotoSection != null) {
+            layoutProfilePhotoSection.setVisibility(isProfile ? View.VISIBLE : View.GONE);
+        }
+        if (layoutVectorIconSection != null) {
+            layoutVectorIconSection.setVisibility(isProfile ? View.GONE : View.VISIBLE);
+            if (tvEmblemSectionTitle != null) {
+                tvEmblemSectionTitle.setText(getEmblemSectionTitle());
+            }
+        }
+        setupCustomMakerOptions();
+    }
+
+    protected boolean isProfileDialog() {
+        return DialogConfig.TYPE_PROFILE.equalsIgnoreCase(config.dialogType);
+    }
+
+    protected String getEmblemSectionTitle() {
+        if (DialogConfig.TYPE_NOTICE.equalsIgnoreCase(config.dialogType)) {
+            return "4. NOTICE BADGE & ALERT EMBLEM (NO PHOTO)";
+        } else if (DialogConfig.TYPE_COLORFUL.equalsIgnoreCase(config.dialogType)) {
+            return "4. NEON GRAPHIC & VECTOR EMBLEM (NO PHOTO)";
+        } else if (DialogConfig.TYPE_SIMPLE_SMALI.equalsIgnoreCase(config.dialogType)) {
+            return "4. MINIMAL VECTOR EMBLEM (NO PHOTO)";
+        }
+        return "4. GRAPHIC & VECTOR EMBLEM (NO PHOTO)";
+    }
+
+    protected void setupCustomMakerOptions() {
+        // Subclasses can customize buttons or extra options
+    }
+
     protected void updateInputsFromConfig() {
         if (etTitle != null) etTitle.setText(config.titleText);
         if (etMessage != null) etMessage.setText(config.messageText);
         if (seekRadius != null) seekRadius.setProgress(config.cornerRadiusDp);
         if (tvRadiusVal != null) tvRadiusVal.setText("Corner Radius: " + config.cornerRadiusDp + "dp");
         if (seekWidth != null) seekWidth.setProgress(Math.max(0, config.widthPct - 70));
-        if (tvWidthVal != null) tvWidthVal.setText(config.widthPct + "%");
+        if (tvWidthVal != null) {
+            String widthTag = config.widthPct >= 94 ? " (Wide / মোটা)" :
+                              config.widthPct <= 75 ? " (Slim)" : " (Standard)";
+            tvWidthVal.setText(config.widthPct + "%" + widthTag);
+        }
+        if (seekHeight != null) seekHeight.setProgress(Math.max(0, (config.heightDp - 200) / 10));
+        updateHeightLabel();
 
         if (btnGradientToggle != null) {
             btnGradientToggle.setText(config.isGradient ? "Gradient: ON" : "Gradient: OFF");
@@ -712,8 +845,10 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
     protected void refreshPreview() {
         if (cardPreview == null) return;
 
-        // Card container background
+        // Card container background and dynamic height/width sizing
         cardPreview.setBackground(DialogPreviewHelper.buildDialogDrawable(config, this));
+        int previewMinH = DialogPreviewHelper.dpToPx(this, Math.max(180, Math.round(config.heightDp * 0.72f)));
+        cardPreview.setMinimumHeight(previewMinH);
 
         // Notice Badge
         if (tvPreviewBadge != null) {

@@ -229,7 +229,7 @@
                 android:textSize="14sp"
                 android:textStyle="bold" />
 
-            <!-- Width & Height -->
+            <!-- Width & Height Sliders (লম্বা বা মোটা কাস্টমাইজেশন) -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -240,7 +240,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Dialog Width:"
+                    android:text="Dialog Width (মোটা/প্রস্থ):"
                     android:textColor="@color/white"
                     android:textSize="13sp" />
                 <TextView
@@ -256,10 +256,83 @@
                 android:id="@+id/seek_dialog_width"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:max="30"
-                android:progress="20"
+                android:max="35"
+                android:progress="25"
                 android:progressDrawable="@drawable/dialog_seekbar_progress"
                 android:thumb="@drawable/dialog_seekbar_thumb" />
+
+            <!-- Height Slider (লম্বা কাস্টমাইজেশন) -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Dialog Height (লম্বা/উচ্চতা):"
+                    android:textColor="@color/white"
+                    android:textSize="13sp" />
+                <TextView
+                    android:id="@+id/tv_height_val"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="320dp (Standard)"
+                    android:textColor="@color/morsalin_green"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+            <SeekBar
+                android:id="@+id/seek_dialog_height"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:max="30"
+                android:progress="12"
+                android:progressDrawable="@drawable/dialog_seekbar_progress"
+                android:thumb="@drawable/dialog_seekbar_thumb" />
+
+            <!-- Quick Dimension Presets -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:orientation="horizontal">
+                <Button
+                    android:id="@+id/btn_dim_compact"
+                    android:layout_width="0dp"
+                    android:layout_height="34dp"
+                    android:layout_marginEnd="2dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/morsalin_button_bg"
+                    app:backgroundTint="@null"
+                    android:text="Compact"
+                    android:textColor="@color/white"
+                    android:textSize="11sp" />
+                <Button
+                    android:id="@+id/btn_dim_standard"
+                    android:layout_width="0dp"
+                    android:layout_height="34dp"
+                    android:layout_marginHorizontal="2dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/morsalin_button_bg"
+                    app:backgroundTint="@null"
+                    android:text="Standard"
+                    android:textColor="@color/morsalin_cyan"
+                    android:textSize="11sp" />
+                <Button
+                    android:id="@+id/btn_dim_tall"
+                    android:layout_width="0dp"
+                    android:layout_height="34dp"
+                    android:layout_marginStart="2dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/morsalin_button_bg"
+                    app:backgroundTint="@null"
+                    android:text="Tall (লম্বা)"
+                    android:textColor="@color/morsalin_green"
+                    android:textSize="11sp" />
+            </LinearLayout>
 
             <!-- Background & Gradient -->
             <LinearLayout
@@ -524,58 +597,115 @@
             <include layout="@layout/view_rainbow_separator" />
 
             <!-- ============================================== -->
-            <!-- SECTION 4: IMAGE / ICON                        -->
+            <!-- SECTION 4A: PROFILE PHOTO (PROFILE DIALOG ONLY) -->
             <!-- ============================================== -->
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="@font/comic_neue"
-                android:text="4. IMAGE / ICON / AVATAR"
-                android:textColor="@color/morsalin_cyan"
-                android:textSize="14sp"
-                android:textStyle="bold" />
-
             <LinearLayout
+                android:id="@+id/layout_profile_photo_section"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:orientation="horizontal">
-                <Button
-                    android:id="@+id/btn_toggle_icon"
-                    android:layout_width="0dp"
-                    android:layout_height="40dp"
-                    android:layout_marginEnd="4dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/morsalin_button_bg"
-                    app:backgroundTint="@null"
-                    android:text="Icon: SHIELD"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/comic_neue"
+                    android:text="4. PROFILE AVATAR &amp; PHOTO (EXCLUSIVE)"
                     android:textColor="@color/morsalin_cyan"
-                    android:textSize="12sp" />
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <!-- Gallery Photo Picker Button -->
                 <Button
-                    android:id="@+id/btn_toggle_avatar"
-                    android:layout_width="0dp"
-                    android:layout_height="40dp"
-                    android:layout_marginStart="4dp"
-                    android:layout_weight="1"
+                    android:id="@+id/btn_pick_gallery"
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:layout_marginTop="8dp"
                     android:background="@drawable/morsalin_button_bg"
                     app:backgroundTint="@null"
-                    android:text="Kind: ICON"
-                    android:textColor="@color/white"
-                    android:textSize="12sp" />
+                    android:text="🖼️ CHOOSE PHOTO FROM GALLERY"
+                    android:textColor="@color/morsalin_green"
+                    android:textSize="12.5sp"
+                    android:textStyle="bold" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:orientation="horizontal">
+                    <Button
+                        android:id="@+id/btn_avatar_preset"
+                        android:layout_width="0dp"
+                        android:layout_height="38dp"
+                        android:layout_marginEnd="3dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/morsalin_button_bg"
+                        app:backgroundTint="@null"
+                        android:text="Preset: Cyber"
+                        android:textColor="@color/white"
+                        android:textSize="11.5sp" />
+                    <Button
+                        android:id="@+id/btn_avatar_shape"
+                        android:layout_width="0dp"
+                        android:layout_height="38dp"
+                        android:layout_marginStart="3dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/morsalin_button_bg"
+                        app:backgroundTint="@null"
+                        android:text="Shape: Circle"
+                        android:textColor="@color/morsalin_cyan"
+                        android:textSize="11.5sp" />
+                </LinearLayout>
             </LinearLayout>
 
-            <!-- Gallery Image Picker (Profile & Custom Dialogs) -->
-            <Button
-                android:id="@+id/btn_pick_gallery"
+            <!-- ============================================== -->
+            <!-- SECTION 4B: GRAPHIC & VECTOR EMBLEMS (NO PHOTO)-->
+            <!-- ============================================== -->
+            <LinearLayout
+                android:id="@+id/layout_vector_icon_section"
                 android:layout_width="match_parent"
-                android:layout_height="42dp"
-                android:layout_marginTop="6dp"
-                android:background="@drawable/morsalin_button_bg"
-                app:backgroundTint="@null"
-                android:text="🖼️ CHOOSE PHOTO FROM GALLERY"
-                android:textColor="@color/morsalin_green"
-                android:textSize="12sp"
-                android:textStyle="bold" />
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tv_emblem_section_title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/comic_neue"
+                    android:text="4. GRAPHIC &amp; VECTOR EMBLEM"
+                    android:textColor="@color/morsalin_cyan"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:orientation="horizontal">
+                    <Button
+                        android:id="@+id/btn_toggle_icon"
+                        android:layout_width="0dp"
+                        android:layout_height="40dp"
+                        android:layout_marginEnd="3dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/morsalin_button_bg"
+                        app:backgroundTint="@null"
+                        android:text="Emblem: SHIELD"
+                        android:textColor="@color/morsalin_cyan"
+                        android:textSize="12sp" />
+                    <Button
+                        android:id="@+id/btn_icon_color"
+                        android:layout_width="0dp"
+                        android:layout_height="40dp"
+                        android:layout_marginStart="3dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/morsalin_button_bg"
+                        app:backgroundTint="@null"
+                        android:text="Emblem Color"
+                        android:textColor="@color/white"
+                        android:textSize="12sp" />
+                </LinearLayout>
+            </LinearLayout>
 
             <include layout="@layout/view_rainbow_separator" />
 
