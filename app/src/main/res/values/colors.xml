@@ -18,6 +18,7 @@
     <color name="morsalin_text_primary">#FFFFFF</color>
     <color name="morsalin_text_secondary">#00E5FF</color>
     <color name="morsalin_text_muted">#7EA8B8</color>
+    <color name="morsalin_text_gray">#7EA8B8</color>
     <color name="morsalin_code_bg">#ff051118</color>
     <color name="morsalin_code_text">#00FF88</color>
     <color name="morsalin_button_normal">#ff121817</color>

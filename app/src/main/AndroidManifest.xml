@@ -80,7 +80,32 @@
         <activity
             android:name=".activities.AdvancedDialogMakerActivity"
             android:exported="false"
-            android:label="Advanced Dialog Maker" />
+            android:label="Dialog Maker" />
+
+        <activity
+            android:name=".activities.SimpleSmaliDialogMakerActivity"
+            android:exported="false"
+            android:label="Simple Smali Dialog Maker" />
+
+        <activity
+            android:name=".activities.ColorfulDialogMakerActivity"
+            android:exported="false"
+            android:label="Colorful Dialog Maker" />
+
+        <activity
+            android:name=".activities.ProfileDialogMakerActivity"
+            android:exported="false"
+            android:label="Profile Dialog Maker" />
+
+        <activity
+            android:name=".activities.NoticeDialogMakerActivity"
+            android:exported="false"
+            android:label="Notice Dialog Maker" />
+
+        <activity
+            android:name=".activities.CustomDialogMakerActivity"
+            android:exported="false"
+            android:label="Custom Dialog Maker" />
 
         <activity
             android:name=".activities.NotificationDesignerActivity"

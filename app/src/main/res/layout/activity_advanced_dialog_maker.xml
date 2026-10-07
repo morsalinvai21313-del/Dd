@@ -15,7 +15,7 @@
         android:paddingHorizontal="12dp">
 
         <Button
-            android:id="@+id/btn_back"
+            android:id="@+id/btn_category_back"
             android:layout_width="wrap_content"
             android:layout_height="38dp"
             android:background="@drawable/morsalin_button_bg"
@@ -31,976 +31,276 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:fontFamily="@font/comic_neue"
             android:gravity="center"
-            android:text="Advanced Dialog Maker"
+            android:text="Dialog Maker"
             android:textColor="@color/morsalin_cyan"
-            android:textSize="17sp"
+            android:textSize="26sp"
             android:textStyle="bold" />
 
         <Button
-            android:id="@+id/btn_reset"
+            android:id="@+id/btn_category_about"
             android:layout_width="wrap_content"
             android:layout_height="38dp"
             android:background="@drawable/morsalin_button_bg"
             app:backgroundTint="@null"
-            android:drawableStart="@drawable/ic_refresh"
+            android:drawableStart="@drawable/ic_about_dev"
             android:drawablePadding="4dp"
-            android:paddingHorizontal="12dp"
-            android:text="Reset"
+            android:paddingHorizontal="10dp"
+            android:text="About"
             android:textColor="@color/white"
-            android:textSize="13sp" />
-    </LinearLayout>
-
-    <!-- STICKY FIXED LIVE DIALOG PREVIEW HEADER -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="#071720"
-        android:elevation="6dp"
-        android:orientation="vertical"
-        android:paddingHorizontal="12dp"
-        android:paddingTop="6dp"
-        android:paddingBottom="10dp">
-
-        <FrameLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@drawable/morsalin_preview_frame"
-            android:padding="10dp">
-
-            <!-- Live Miniature Android Dialog Card -->
-            <LinearLayout
-                android:id="@+id/card_live_dialog_preview"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:gravity="center_horizontal"
-                android:orientation="vertical"
-                android:padding="14dp">
-
-                <ImageView
-                    android:id="@+id/iv_dlg_preview_icon"
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
-                    android:src="@drawable/ic_about_dev"
-                    android:tint="@color/morsalin_cyan" />
-
-                <TextView
-                    android:id="@+id/tv_dlg_preview_title"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:gravity="center"
-                    android:text="Update Available"
-                    android:textColor="@color/morsalin_cyan"
-                    android:textSize="15sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/tv_dlg_preview_subtitle"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:gravity="center"
-                    android:text="Version 2.5 Pro Build"
-                    android:textColor="@color/morsalin_green"
-                    android:textSize="11sp"
-                    android:textStyle="bold" />
-
-                <ImageView
-                    android:id="@+id/iv_dlg_preview_banner"
-                    android:layout_width="match_parent"
-                    android:layout_height="64dp"
-                    android:layout_marginTop="6dp"
-                    android:scaleType="centerCrop"
-                    android:src="@drawable/img_avatar_morsalin"
-                    android:visibility="gone" />
-
-                <TextView
-                    android:id="@+id/tv_dlg_preview_message"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:gravity="center"
-                    android:text="Would you like to apply the new configuration now?"
-                    android:textColor="@color/white"
-                    android:textSize="12sp" />
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="34dp"
-                    android:layout_marginTop="10dp"
-                    android:orientation="horizontal">
-
-                    <Button
-                        android:id="@+id/btn_dlg_prev_1"
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_marginEnd="4dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/morsalin_button_bg"
-                        app:backgroundTint="@null"
-                        android:padding="0dp"
-                        android:text="Later"
-                        android:textColor="@color/white"
-                        android:textSize="11sp"
-                        android:textStyle="bold" />
-
-                    <Button
-                        android:id="@+id/btn_dlg_prev_2"
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_marginHorizontal="2dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/morsalin_button_bg"
-                        app:backgroundTint="@null"
-                        android:padding="0dp"
-                        android:text="Details"
-                        android:textColor="@color/white"
-                        android:textSize="11sp"
-                        android:textStyle="bold"
-                        android:visibility="gone" />
-
-                    <Button
-                        android:id="@+id/btn_dlg_prev_3"
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_marginStart="4dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/morsalin_button_bg"
-                        app:backgroundTint="@null"
-                        android:padding="0dp"
-                        android:text="Confirm"
-                        android:textColor="@color/white"
-                        android:textSize="11sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-            </LinearLayout>
-        </FrameLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="38dp"
-            android:layout_marginTop="8dp"
-            android:orientation="horizontal">
-
-            <Button
-                android:id="@+id/btn_dlg_test_popup"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_marginEnd="4dp"
-                android:layout_weight="1"
-                android:background="@drawable/morsalin_button_bg"
-                app:backgroundTint="@null"
-                android:text="TEST LIVE DIALOG POPUP"
-                android:textColor="@color/morsalin_cyan"
-                android:textSize="11sp"
-                android:textStyle="bold" />
-
-            <Button
-                android:id="@+id/btn_dlg_anim_preview"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_marginStart="4dp"
-                android:layout_weight="1"
-                android:background="@drawable/morsalin_button_bg"
-                app:backgroundTint="@null"
-                android:text="PLAY OPEN ANIM"
-                android:textColor="@color/morsalin_green"
-                android:textSize="11sp"
-                android:textStyle="bold" />
-        </LinearLayout>
+            android:textSize="12.5sp" />
     </LinearLayout>
 
     <ScrollView
-        android:id="@+id/scroll_dialog_maker"
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:fillViewport="true">
+        android:layout_height="match_parent"
+        android:fillViewport="true"
+        android:scrollbars="none">
 
         <LinearLayout
+            android:id="@+id/layout_dialog_menu_items"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingHorizontal="12dp"
-            android:paddingBottom="24dp">
+            android:paddingHorizontal="14dp"
+            android:paddingBottom="30dp">
 
-            <!-- Section 1: Title, Subtitle, Message, Icon & Gallery Image -->
+            <!-- Hero Card with Social Buttons & Preview Icon -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:background="@drawable/morsalin_bg"
-                android:orientation="vertical"
-                android:padding="12dp">
+                android:layout_marginTop="8dp"
+                android:background="@drawable/morsalin_hero_card_bg"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="14dp">
 
-                <TextView
+                <!-- Left Social Buttons -->
+                <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Dialog Content &amp; Media"
-                    android:textColor="@color/morsalin_cyan"
-                    android:textSize="14sp"
-                    android:textStyle="bold" />
+                    android:gravity="center"
+                    android:orientation="vertical">
 
-                <EditText
-                    android:id="@+id/et_dlg_title"
-                    android:layout_width="match_parent"
-                    android:layout_height="42dp"
-                    android:layout_marginTop="8dp"
-                    android:background="@drawable/morsalin_code_bg"
-                    android:hint="Dialog Title"
-                    android:paddingHorizontal="12dp"
-                    android:singleLine="true"
-                    android:text="Update Available"
-                    android:textColor="@color/white"
-                    android:textColorHint="@color/morsalin_text_muted"
-                    android:textSize="13sp" />
+                    <ImageButton
+                        android:id="@+id/btn_social_telegram_left"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:background="@drawable/morsalin_social_circle_bg"
+                        android:contentDescription="Telegram"
+                        android:padding="7dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ic_social_telegram" />
 
-                <EditText
-                    android:id="@+id/et_dlg_subtitle"
-                    android:layout_width="match_parent"
-                    android:layout_height="42dp"
-                    android:layout_marginTop="6dp"
-                    android:background="@drawable/morsalin_code_bg"
-                    android:hint="Subtitle (optional)"
-                    android:paddingHorizontal="12dp"
-                    android:singleLine="true"
-                    android:text="Version 2.5 Pro Build"
-                    android:textColor="@color/white"
-                    android:textColorHint="@color/morsalin_text_muted"
-                    android:textSize="13sp" />
-
-                <EditText
-                    android:id="@+id/et_dlg_message"
-                    android:layout_width="match_parent"
-                    android:layout_height="58dp"
-                    android:layout_marginTop="6dp"
-                    android:background="@drawable/morsalin_code_bg"
-                    android:gravity="top|start"
-                    android:hint="Dialog Message"
-                    android:padding="10dp"
-                    android:text="Would you like to apply the new configuration now?"
-                    android:textColor="@color/white"
-                    android:textColorHint="@color/morsalin_text_muted"
-                    android:textSize="13sp" />
-
-                <!-- Icon & Gallery Image Buttons -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="40dp"
-                    android:layout_marginTop="8dp"
-                    android:orientation="horizontal">
-
-                    <Button
-                        android:id="@+id/btn_dlg_icon_cycle"
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_marginEnd="4dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/morsalin_button_bg"
-                        app:backgroundTint="@null"
-                        android:text="ICON: SHIELD"
-                        android:textColor="@color/morsalin_cyan"
-                        android:textSize="11sp"
-                        android:textStyle="bold" />
-
-                    <Button
-                        android:id="@+id/btn_dlg_pick_gallery"
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_marginHorizontal="2dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/morsalin_button_bg"
-                        app:backgroundTint="@null"
-                        android:text="GALLERY IMAGE"
-                        android:textColor="@color/morsalin_green"
-                        android:textSize="11sp"
-                        android:textStyle="bold" />
-
-                    <Button
-                        android:id="@+id/btn_dlg_clear_image"
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_marginStart="4dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/morsalin_button_bg"
-                        app:backgroundTint="@null"
-                        android:text="TOGGLE BANNER"
-                        android:textColor="@color/white"
-                        android:textSize="11sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-            </LinearLayout>
-
-            <!-- Section 2: Buttons Configuration (1 / 2 / 3 Buttons) -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:background="@drawable/morsalin_bg"
-                android:orientation="vertical"
-                android:padding="12dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Buttons (1 / 2 / 3 Buttons)"
-                    android:textColor="@color/morsalin_cyan"
-                    android:textSize="14sp"
-                    android:textStyle="bold" />
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="38dp"
-                    android:layout_marginTop="8dp"
-                    android:orientation="horizontal">
-
-                    <Button
-                        android:id="@+id/btn_dlg_count_1"
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_marginEnd="4dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/morsalin_button_bg"
-                        app:backgroundTint="@null"
-                        android:text="1 BUTTON"
-                        android:textColor="@color/white"
-                        android:textSize="11sp"
-                        android:textStyle="bold" />
-
-                    <Button
-                        android:id="@+id/btn_dlg_count_2"
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_marginHorizontal="2dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/morsalin_button_bg"
-                        app:backgroundTint="@null"
-                        android:text="2 BUTTONS"
-                        android:textColor="@color/morsalin_cyan"
-                        android:textSize="11sp"
-                        android:textStyle="bold" />
-
-                    <Button
-                        android:id="@+id/btn_dlg_count_3"
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_marginStart="4dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/morsalin_button_bg"
-                        app:backgroundTint="@null"
-                        android:text="3 BUTTONS"
-                        android:textColor="@color/white"
-                        android:textSize="11sp"
-                        android:textStyle="bold" />
+                    <ImageButton
+                        android:id="@+id/btn_social_facebook_left"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:layout_marginTop="12dp"
+                        android:background="@drawable/morsalin_social_circle_bg"
+                        android:contentDescription="Facebook"
+                        android:padding="7dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ic_social_facebook" />
                 </LinearLayout>
 
+                <!-- Center Hero Image & Title -->
                 <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="40dp"
-                    android:layout_marginTop="8dp"
-                    android:orientation="horizontal">
-
-                    <EditText
-                        android:id="@+id/et_dlg_btn1"
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_marginEnd="3dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/morsalin_code_bg"
-                        android:gravity="center"
-                        android:hint="Button 1"
-                        android:singleLine="true"
-                        android:text="Later"
-                        android:textColor="@color/white"
-                        android:textSize="12sp" />
-
-                    <EditText
-                        android:id="@+id/et_dlg_btn2"
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_marginHorizontal="3dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/morsalin_code_bg"
-                        android:gravity="center"
-                        android:hint="Button 2"
-                        android:singleLine="true"
-                        android:text="Details"
-                        android:textColor="@color/white"
-                        android:textSize="12sp" />
-
-                    <EditText
-                        android:id="@+id/et_dlg_btn3"
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_marginStart="3dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/morsalin_code_bg"
-                        android:gravity="center"
-                        android:hint="Button 3"
-                        android:singleLine="true"
-                        android:text="Confirm"
-                        android:textColor="@color/white"
-                        android:textSize="12sp" />
-                </LinearLayout>
-
-                <!-- Button Links / URLs Configuration -->
-                <TextView
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:text="Button Click Links / URLs (Optional — Opens when tapped)"
-                    android:textColor="@color/morsalin_green"
-                    android:textSize="12sp"
-                    android:textStyle="bold" />
-
-                <EditText
-                    android:id="@+id/et_dlg_btn1_url"
-                    android:layout_width="match_parent"
-                    android:layout_height="40dp"
-                    android:layout_marginTop="6dp"
-                    android:background="@drawable/morsalin_code_bg"
-                    android:hint="Button 1 Link URL (e.g. https://... or leave empty to dismiss)"
-                    android:inputType="textUri"
-                    android:paddingHorizontal="10dp"
-                    android:singleLine="true"
-                    android:text=""
-                    android:textColor="@color/morsalin_cyan"
-                    android:textColorHint="@color/morsalin_text_muted"
-                    android:textSize="11sp" />
-
-                <EditText
-                    android:id="@+id/et_dlg_btn2_url"
-                    android:layout_width="match_parent"
-                    android:layout_height="40dp"
-                    android:layout_marginTop="6dp"
-                    android:background="@drawable/morsalin_code_bg"
-                    android:hint="Button 2 Link URL (e.g. https://... or leave empty)"
-                    android:inputType="textUri"
-                    android:paddingHorizontal="10dp"
-                    android:singleLine="true"
-                    android:text="https://www.youtube.com/@apk.modding"
-                    android:textColor="@color/morsalin_cyan"
-                    android:textColorHint="@color/morsalin_text_muted"
-                    android:textSize="11sp" />
-
-                <EditText
-                    android:id="@+id/et_dlg_btn3_url"
-                    android:layout_width="match_parent"
-                    android:layout_height="40dp"
-                    android:layout_marginTop="6dp"
-                    android:background="@drawable/morsalin_code_bg"
-                    android:hint="Button 3 (Main) Link URL (e.g. Telegram / Update Link)"
-                    android:inputType="textUri"
-                    android:paddingHorizontal="10dp"
-                    android:singleLine="true"
-                    android:text="https://t.me/anonymous_modder_king"
-                    android:textColor="@color/morsalin_cyan"
-                    android:textColorHint="@color/morsalin_text_muted"
-                    android:textSize="11sp" />
-
-                <!-- Quick Preset Link Buttons for Main Button -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="36dp"
-                    android:layout_marginTop="6dp"
-                    android:orientation="horizontal">
-
-                    <Button
-                        android:id="@+id/btn_dlg_url_tg"
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_marginEnd="3dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/morsalin_button_bg"
-                        app:backgroundTint="@null"
-                        android:text="TELEGRAM"
-                        android:textColor="@color/morsalin_cyan"
-                        android:textSize="10sp"
-                        android:textStyle="bold" />
-
-                    <Button
-                        android:id="@+id/btn_dlg_url_yt"
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_marginHorizontal="2dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/morsalin_button_bg"
-                        app:backgroundTint="@null"
-                        android:text="YOUTUBE"
-                        android:textColor="@color/morsalin_green"
-                        android:textSize="10sp"
-                        android:textStyle="bold" />
-
-                    <Button
-                        android:id="@+id/btn_dlg_url_fb"
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_marginHorizontal="2dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/morsalin_button_bg"
-                        app:backgroundTint="@null"
-                        android:text="FACEBOOK"
-                        android:textColor="@color/white"
-                        android:textSize="10sp"
-                        android:textStyle="bold" />
-
-                    <Button
-                        android:id="@+id/btn_dlg_url_clear"
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_marginStart="3dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/morsalin_button_bg"
-                        app:backgroundTint="@null"
-                        android:text="CLEAR LINKS"
-                        android:textColor="@color/morsalin_magenta"
-                        android:textSize="10sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-            </LinearLayout>
-
-            <!-- Section 3: Background, Border, Size, Padding, Shadow & Animations -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:background="@drawable/morsalin_bg"
-                android:orientation="vertical"
-                android:padding="12dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Style, Border, Size &amp; Animations"
-                    android:textColor="@color/morsalin_cyan"
-                    android:textSize="14sp"
-                    android:textStyle="bold" />
-
-                <!-- Corner Radius -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="Corner Radius"
-                        android:textColor="@color/white"
-                        android:textSize="13sp" />
-
-                    <TextView
-                        android:id="@+id/tv_dlg_radius_val"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="18 dp"
-                        android:textColor="@color/morsalin_cyan"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-
-                <SeekBar
-                    android:id="@+id/seek_dlg_radius"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:max="36"
-                    android:progress="18"
-                    android:progressDrawable="@drawable/dialog_seekbar_progress"
-                    android:thumb="@drawable/dialog_seekbar_thumb" />
-
-                <!-- Border Width -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="Border Width"
-                        android:textColor="@color/white"
-                        android:textSize="13sp" />
-
-                    <TextView
-                        android:id="@+id/tv_dlg_border_val"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="2 dp"
-                        android:textColor="@color/morsalin_cyan"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-
-                <SeekBar
-                    android:id="@+id/seek_dlg_border"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:max="8"
-                    android:progress="2"
-                    android:progressDrawable="@drawable/dialog_seekbar_progress"
-                    android:thumb="@drawable/dialog_seekbar_thumb" />
-
-                <!-- Padding & Elevation -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="Padding &amp; Shadow Elevation"
-                        android:textColor="@color/white"
-                        android:textSize="13sp" />
-
-                    <TextView
-                        android:id="@+id/tv_dlg_padding_val"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="18dp • Elev 12dp"
-                        android:textColor="@color/morsalin_cyan"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-
-                <SeekBar
-                    android:id="@+id/seek_dlg_padding"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:max="24"
-                    android:progress="10"
-                    android:progressDrawable="@drawable/dialog_seekbar_progress"
-                    android:thumb="@drawable/dialog_seekbar_thumb" />
-
-                <!-- Dialog Width Size -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="Dialog Width (%)"
-                        android:textColor="@color/white"
-                        android:textSize="13sp" />
-
-                    <TextView
-                        android:id="@+id/tv_dlg_width_val"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="90%"
-                        android:textColor="@color/morsalin_cyan"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-
-                <SeekBar
-                    android:id="@+id/seek_dlg_width"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:max="26"
-                    android:progress="20"
-                    android:progressDrawable="@drawable/dialog_seekbar_progress"
-                    android:thumb="@drawable/dialog_seekbar_thumb" />
-
-                <!-- Color Pickers Row 1 -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="40dp"
-                    android:layout_marginTop="10dp"
-                    android:orientation="horizontal">
-
-                    <Button
-                        android:id="@+id/btn_dlg_bg_color"
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_marginEnd="4dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/morsalin_button_bg"
-                        app:backgroundTint="@null"
-                        android:text="BG COLOR"
-                        android:textColor="@color/white"
-                        android:textSize="11sp"
-                        android:textStyle="bold" />
-
-                    <Button
-                        android:id="@+id/btn_dlg_border_color"
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_marginHorizontal="2dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/morsalin_button_bg"
-                        app:backgroundTint="@null"
-                        android:text="BORDER COLOR"
-                        android:textColor="@color/morsalin_cyan"
-                        android:textSize="11sp"
-                        android:textStyle="bold" />
-
-                    <Button
-                        android:id="@+id/btn_dlg_btn_color"
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_marginStart="4dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/morsalin_button_bg"
-                        app:backgroundTint="@null"
-                        android:text="BTN COLOR"
-                        android:textColor="@color/morsalin_green"
-                        android:textSize="11sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-
-                <!-- Color Pickers Row 2 -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="40dp"
-                    android:layout_marginTop="6dp"
-                    android:orientation="horizontal">
-
-                    <Button
-                        android:id="@+id/btn_dlg_title_color"
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_marginEnd="4dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/morsalin_button_bg"
-                        app:backgroundTint="@null"
-                        android:text="TITLE COLOR"
-                        android:textColor="@color/morsalin_cyan"
-                        android:textSize="11sp"
-                        android:textStyle="bold" />
-
-                    <Button
-                        android:id="@+id/btn_dlg_text_color"
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_marginStart="4dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/morsalin_button_bg"
-                        app:backgroundTint="@null"
-                        android:text="TEXT COLOR"
-                        android:textColor="@color/white"
-                        android:textSize="11sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-
-                <!-- Opening & Closing Animation Selectors -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="40dp"
-                    android:layout_marginTop="8dp"
-                    android:orientation="horizontal">
-
-                    <Button
-                        android:id="@+id/btn_dlg_open_anim"
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_marginEnd="4dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/morsalin_button_bg"
-                        app:backgroundTint="@null"
-                        android:text="OPEN: ZOOM"
-                        android:textColor="@color/morsalin_cyan"
-                        android:textSize="11sp"
-                        android:textStyle="bold" />
-
-                    <Button
-                        android:id="@+id/btn_dlg_close_anim"
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_marginStart="4dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/morsalin_button_bg"
-                        app:backgroundTint="@null"
-                        android:text="CLOSE: FADE"
-                        android:textColor="@color/morsalin_magenta"
-                        android:textSize="11sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-            </LinearLayout>
-
-            <!-- Section 4: Generate Package (Processing Animation -> classes.dex + XML + GUIDE.txt) -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                android:background="@drawable/morsalin_bg"
-                android:orientation="vertical"
-                android:padding="12dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Build &amp; Export Package (classes.dex + XML + Guide)"
-                    android:textColor="@color/morsalin_cyan"
-                    android:textSize="14sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="Tap GENERATE below to compile standalone classes.dex (with your button links), dialog XML, and Dialog GUIDE.txt into a ZIP package."
-                    android:textColor="@color/morsalin_text_muted"
-                    android:textSize="11sp" />
-
-                <Button
-                    android:id="@+id/btn_generate_package"
-                    android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:layout_marginTop="10dp"
-                    android:background="@drawable/morsalin_button_bg"
-                    app:backgroundTint="@null"
-                    android:text="⚡ Generate Package"
-                    android:textAllCaps="false"
-                    android:textColor="@color/morsalin_cyan"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
-
-                <!-- Processing Animation Panel (Uses Settings Conversion Visual Animation) -->
-                <LinearLayout
-                    android:id="@+id/layout_pkg_anim_panel"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:background="@drawable/morsalin_code_bg"
+                    android:layout_weight="1"
+                    android:gravity="center"
                     android:orientation="vertical"
-                    android:padding="10dp"
-                    android:visibility="gone">
+                    android:paddingHorizontal="10dp">
+
+                    <ImageView
+                        android:layout_width="72dp"
+                        android:layout_height="72dp"
+                        android:contentDescription="Dialog Maker Hero"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/hero_tools_maker" />
 
                     <TextView
-                        android:id="@+id/tv_pkg_anim_badge"
-                        android:layout_width="match_parent"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:fontFamily="@font/comic_neue"
                         android:gravity="center"
-                        android:text="ENGINE: QUANTUM CORE REACTOR"
+                        android:text="Dialog Maker Studio"
                         android:textColor="@color/morsalin_cyan"
-                        android:textSize="11sp"
+                        android:textSize="18sp"
                         android:textStyle="bold" />
 
                     <TextView
-                        android:id="@+id/tv_pkg_anim_status"
-                        android:layout_width="match_parent"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
+                        android:fontFamily="@font/comic_neue"
                         android:gravity="center"
-                        android:text="Compiling classes.dex &amp; Dialog resources..."
+                        android:text="Real Dalvik DEX • XML Generator"
                         android:textColor="@color/morsalin_green"
-                        android:textSize="11sp" />
-
-                    <com.android.modding.tools.helpers.ConversionAnimationView
-                        android:id="@+id/view_pkg_conversion_anim"
-                        android:layout_width="match_parent"
-                        android:layout_height="240dp"
-                        android:layout_marginTop="8dp" />
+                        android:textSize="12sp" />
                 </LinearLayout>
 
-                <!-- Ready / Download Panel (Revealed after processing animation finishes) -->
+                <!-- Right Social Buttons -->
                 <LinearLayout
-                    android:id="@+id/layout_pkg_ready_panel"
-                    android:layout_width="match_parent"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:background="@drawable/morsalin_preview_frame"
-                    android:orientation="vertical"
-                    android:padding="12dp"
-                    android:visibility="gone">
+                    android:gravity="center"
+                    android:orientation="vertical">
 
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center"
-                        android:text="✓ Dialog Package Ready"
-                        android:textColor="@color/morsalin_green"
-                        android:textSize="14sp"
-                        android:textStyle="bold" />
+                    <ImageButton
+                        android:id="@+id/btn_social_telegram_right"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:background="@drawable/morsalin_social_circle_bg"
+                        android:contentDescription="Telegram"
+                        android:padding="7dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ic_social_telegram" />
 
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:gravity="center"
-                        android:text="• classes.dex (Dalvik Binary)  • dialog_morsalin_custom.xml  • bg_morsalin_dialog.xml  • DIALOG_GUIDE.txt"
-                        android:textColor="@color/morsalin_cyan"
-                        android:textSize="11sp" />
-
-                    <Button
-                        android:id="@+id/btn_download_dex"
-                        android:layout_width="match_parent"
-                        android:layout_height="48dp"
+                    <ImageButton
+                        android:id="@+id/btn_social_facebook_right"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
                         android:layout_marginTop="12dp"
-                        android:background="@drawable/morsalin_button_bg"
-                        app:backgroundTint="@null"
-                        android:text="⚡ Download classes.dex"
-                        android:textAllCaps="false"
-                        android:textColor="@color/morsalin_green"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
-
-                    <Button
-                        android:id="@+id/btn_download_xml"
-                        android:layout_width="match_parent"
-                        android:layout_height="46dp"
-                        android:layout_marginTop="8dp"
-                        android:background="@drawable/morsalin_button_bg"
-                        app:backgroundTint="@null"
-                        android:text="📦 Download Complete ZIP"
-                        android:textAllCaps="false"
-                        android:textColor="@color/morsalin_cyan"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="42dp"
-                        android:layout_marginTop="8dp"
-                        android:orientation="horizontal">
-
-                        <Button
-                            android:id="@+id/btn_share_export"
-                            android:layout_width="0dp"
-                            android:layout_height="match_parent"
-                            android:layout_marginEnd="4dp"
-                            android:layout_weight="1"
-                            android:background="@drawable/morsalin_button_bg"
-                            app:backgroundTint="@null"
-                            android:text="Share"
-                            android:textAllCaps="false"
-                            android:textColor="@color/white"
-                            android:textSize="12sp"
-                            android:textStyle="bold" />
-
-                        <Button
-                            android:id="@+id/btn_save_history"
-                            android:layout_width="0dp"
-                            android:layout_height="match_parent"
-                            android:layout_marginStart="4dp"
-                            android:layout_weight="1"
-                            android:background="@drawable/morsalin_button_bg"
-                            app:backgroundTint="@null"
-                            android:text="Save to History"
-                            android:textAllCaps="false"
-                            android:textColor="@color/white"
-                            android:textSize="12sp"
-                            android:textStyle="bold" />
-                    </LinearLayout>
+                        android:background="@drawable/morsalin_social_circle_bg"
+                        android:contentDescription="Facebook"
+                        android:padding="7dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ic_social_facebook" />
                 </LinearLayout>
             </LinearLayout>
+
+            <!-- Decorative Rainbow Separator -->
+            <include layout="@layout/view_rainbow_separator" />
+
+            <!-- Option 1: Simple Smali Dialog Maker -->
+            <LinearLayout
+                android:id="@+id/btn_tool_simple_smali_dialog"
+                android:layout_width="match_parent"
+                android:layout_height="58dp"
+                android:background="@drawable/morsalin_button_bg"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:paddingHorizontal="16dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/comic_neue"
+                    android:gravity="center"
+                    android:text="Simple Smali Dialog Maker"
+                    android:textColor="@color/morsalin_cyan"
+                    android:textSize="18.5sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <include layout="@layout/view_rainbow_separator" />
+
+            <!-- Option 2: Colorful Dialog Maker -->
+            <LinearLayout
+                android:id="@+id/btn_tool_colorful_dialog"
+                android:layout_width="match_parent"
+                android:layout_height="58dp"
+                android:background="@drawable/morsalin_button_bg"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:paddingHorizontal="16dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/comic_neue"
+                    android:gravity="center"
+                    android:text="Colorful Dialog Maker"
+                    android:textColor="@color/morsalin_cyan"
+                    android:textSize="18.5sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <include layout="@layout/view_rainbow_separator" />
+
+            <!-- Option 3: Profile Dialog Maker -->
+            <LinearLayout
+                android:id="@+id/btn_tool_profile_dialog"
+                android:layout_width="match_parent"
+                android:layout_height="58dp"
+                android:background="@drawable/morsalin_button_bg"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:paddingHorizontal="16dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/comic_neue"
+                    android:gravity="center"
+                    android:text="Profile Dialog Maker"
+                    android:textColor="@color/morsalin_cyan"
+                    android:textSize="18.5sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <include layout="@layout/view_rainbow_separator" />
+
+            <!-- Option 4: Notice Dialog Maker -->
+            <LinearLayout
+                android:id="@+id/btn_tool_notice_dialog"
+                android:layout_width="match_parent"
+                android:layout_height="58dp"
+                android:background="@drawable/morsalin_button_bg"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:paddingHorizontal="16dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/comic_neue"
+                    android:gravity="center"
+                    android:text="Notice Dialog Maker"
+                    android:textColor="@color/morsalin_cyan"
+                    android:textSize="18.5sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <include layout="@layout/view_rainbow_separator" />
+
+            <!-- Option 5: Custom Dialog Maker -->
+            <LinearLayout
+                android:id="@+id/btn_tool_custom_dialog"
+                android:layout_width="match_parent"
+                android:layout_height="58dp"
+                android:background="@drawable/morsalin_button_bg"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:paddingHorizontal="16dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/comic_neue"
+                    android:gravity="center"
+                    android:text="Custom Dialog Maker"
+                    android:textColor="@color/morsalin_cyan"
+                    android:textSize="18.5sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <include layout="@layout/view_rainbow_separator" />
 
         </LinearLayout>
     </ScrollView>

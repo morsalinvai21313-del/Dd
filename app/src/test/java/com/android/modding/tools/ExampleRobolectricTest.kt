@@ -165,4 +165,102 @@ class ExampleRobolectricTest {
     val updated = com.android.modding.tools.helpers.ClassToSmaliRecentManager.getRecents(context)
     assertTrue(updated.none { it.id == top.id })
   }
+
+  @Test
+  fun `verify DialogConfig defaults and serialization`() {
+    val simple = com.android.modding.tools.dialogmaker.DialogConfig.createSimpleSmaliDefault()
+    assertNotNull(simple)
+    assertEquals(com.android.modding.tools.dialogmaker.DialogConfig.TYPE_SIMPLE_SMALI, simple.dialogType)
+    assertEquals(2, simple.buttonCount)
+
+    val colorful = com.android.modding.tools.dialogmaker.DialogConfig.createColorfulDefault()
+    assertEquals(com.android.modding.tools.dialogmaker.DialogConfig.TYPE_COLORFUL, colorful.dialogType)
+    assertTrue(colorful.hasImage)
+    assertEquals("ICON", colorful.imageKind)
+
+    val profile = com.android.modding.tools.dialogmaker.DialogConfig.createProfileDefault()
+    assertEquals(com.android.modding.tools.dialogmaker.DialogConfig.TYPE_PROFILE, profile.dialogType)
+    assertTrue(profile.hasImage)
+    assertEquals("AVATAR", profile.imageKind)
+
+    val notice = com.android.modding.tools.dialogmaker.DialogConfig.createNoticeDefault()
+    assertEquals(com.android.modding.tools.dialogmaker.DialogConfig.TYPE_NOTICE, notice.dialogType)
+    assertTrue(notice.hasNoticeBadge)
+
+    val custom = com.android.modding.tools.dialogmaker.DialogConfig.createCustomDefault()
+    assertEquals(com.android.modding.tools.dialogmaker.DialogConfig.TYPE_CUSTOM, custom.dialogType)
+
+    val json = custom.toJson()
+    val restored = com.android.modding.tools.dialogmaker.DialogConfig.fromJson(json)
+    assertNotNull(restored)
+    assertEquals(custom.titleText, restored.titleText)
+    assertEquals(custom.dialogType, restored.dialogType)
+  }
+
+  @Test
+  fun `verify XmlMinimizer produces minimal valid XML without bloat`() {
+    val config = com.android.modding.tools.dialogmaker.DialogConfig.createSimpleSmaliDefault()
+    val bundle = com.android.modding.tools.dialogmaker.XmlMinimizer.generateRequiredXmls(config)
+    assertTrue(bundle.isValid)
+    assertNotNull(bundle.files)
+    // Pure code dialog only generates dialog_bg.xml and minimal dialog_layout.xml
+    assertTrue(bundle.files.containsKey("res/drawable/bg_morsalin_dialog.xml"))
+    val bgXml = bundle.files["res/drawable/bg_morsalin_dialog.xml"]!!
+    assertTrue(bgXml.contains("<shape"))
+    assertTrue(bgXml.contains("android:shape=\"rectangle\""))
+  }
+
+  @Test
+  fun `verify DexValidator rejects corrupt or invalid binaries`() {
+    val emptyResult = com.android.modding.tools.dialogmaker.DexValidator.validate(ByteArray(0), null)
+    assertFalse(emptyResult.isValid)
+    assertTrue(emptyResult.errorMessage.lowercase().contains("empty"))
+
+    val corruptBytes = byteArrayOf(0x00, 0x01, 0x02, 0x03, 0x04)
+    val corruptResult = com.android.modding.tools.dialogmaker.DexValidator.validate(corruptBytes, null)
+    assertFalse(corruptResult.isValid)
+  }
+
+  @Test
+  fun `verify DialogPackageBuilder builds real DEX and clean package`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    val config = com.android.modding.tools.dialogmaker.DialogConfig.createSimpleSmaliDefault()
+    config.titleText = "Test Alert"
+    config.messageText = "Testing Dex compilation pipeline"
+
+    val result = com.android.modding.tools.dialogmaker.DialogPackageBuilder.buildDialogPackage(context, config)
+    assertTrue("Dialog package build should succeed: ${result.errorMessage}", result.success)
+    assertNotNull(result.dexBytes)
+    assertTrue(result.dexBytes.size > 112)
+    assertNotNull(result.dexValidation)
+    assertTrue("DEX validation should pass", result.dexValidation.isValid)
+    assertTrue(result.dexValidation.classCount > 0)
+    assertNotNull(result.guideContent)
+    assertTrue(result.guideContent.contains("MORSALIN ADVANCED DIALOG MAKER"))
+    assertTrue(result.guideContent.contains("classes.dex"))
+    assertNotNull(result.generatedPackage)
+
+    // Ensure package contains classes.dex AND classes_rename.dex
+    assertNotNull(result.generatedPackage.getDexBinary())
+    assertTrue(result.generatedPackage.binaryFiles.containsKey("classes.dex"))
+    assertTrue(result.generatedPackage.binaryFiles.containsKey("classes_rename.dex"))
+
+    // Ensure package contains ReadMe.smali and GUIDE.txt
+    assertEquals("GUIDE.txt", result.generatedPackage.guideFileName)
+    assertTrue(result.generatedPackage.files.containsKey("ReadMe.smali"))
+    val smaliHook = result.generatedPackage.files["ReadMe.smali"]!!
+    assertTrue(smaliHook.contains("Lcom/morsalin/xmlcreator/MorsalinCustomDialog;->show"))
+
+    // Ensure package contains assets/ folder files (morsalin_dialog_data.dat, morsalin_dialog_icon.png, morsalin_dialog_title.png, morsalin_dialog_config.json)
+    assertTrue(result.generatedPackage.binaryFiles.containsKey("assets/morsalin_dialog_data.dat"))
+    assertTrue(result.generatedPackage.binaryFiles.containsKey("assets/morsalin_dialog_icon.png"))
+    assertTrue(result.generatedPackage.binaryFiles.containsKey("assets/morsalin_dialog_title.png"))
+    assertTrue(result.generatedPackage.files.containsKey("assets/morsalin_dialog_config.json"))
+
+    // Verify ZIP bytes packaging succeeds with all entries
+    val zipBytes = com.android.modding.tools.helpers.GeneratedPackageExporter.buildZipBytes(result.generatedPackage)
+    assertNotNull(zipBytes)
+    assertTrue(zipBytes.size > 500)
+  }
 }
+

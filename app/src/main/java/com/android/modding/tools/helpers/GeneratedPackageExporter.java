@@ -91,7 +91,8 @@ public class GeneratedPackageExporter {
             sb.append(projectFolderName).append(".zip\n");
             List<String> allKeys = new ArrayList<>();
             for (Map.Entry<String, byte[]> b : binaryFiles.entrySet()) {
-                allKeys.add(b.getKey() + "  (" + b.getValue().length + " bytes DEX)");
+                String typeDesc = b.getKey().endsWith(".dex") ? " bytes DEX" : " bytes";
+                allKeys.add(b.getKey() + "  (" + b.getValue().length + typeDesc + ")");
             }
             allKeys.addAll(files.keySet());
             for (int i = 0; i < allKeys.size(); i++) {
@@ -542,6 +543,9 @@ public class GeneratedPackageExporter {
         }
 
         if (btnSmaliClass != null) {
+            if (pkg.files.containsKey("ReadMe.smali")) {
+                btnSmaliClass.setText("📜 Download ReadMe.smali (Hook)");
+            }
             btnSmaliClass.setOnClickListener(v -> {
                 dialog.dismiss();
                 String smaliPath = null;
@@ -755,12 +759,20 @@ public class GeneratedPackageExporter {
         int savedCount = 0;
         String baseFolder = "MorsalinXML/" + pkg.projectFolderName;
 
-        // 1. Save binary files (classes.dex)
+        // 1. Save binary files (classes.dex, classes_rename.dex, assets/...)
         for (Map.Entry<String, byte[]> bEntry : pkg.binaryFiles.entrySet()) {
             byte[] data = bEntry.getValue();
             if (data == null) continue;
+            String relPath = bEntry.getKey();
+            String subDir = baseFolder;
+            String fileName = relPath;
+            if (relPath.contains("/")) {
+                int lastSlash = relPath.lastIndexOf('/');
+                subDir = baseFolder + "/" + relPath.substring(0, lastSlash);
+                fileName = relPath.substring(lastSlash + 1);
+            }
             FileExporter.ExportResult res = saveSingleFileToDownloads(
-                    context, baseFolder, bEntry.getKey(), "application/octet-stream", data);
+                    context, subDir, fileName, "application/octet-stream", data);
             if (res.success) {
                 savedCount++;
             }
