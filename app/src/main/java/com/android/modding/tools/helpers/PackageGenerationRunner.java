@@ -119,6 +119,24 @@ public class PackageGenerationRunner {
             parentScroll.post(() -> parentScroll.smoothScrollTo(0, animPanel.getTop()));
         }
 
+        final java.util.concurrent.atomic.AtomicBoolean buildDone = new java.util.concurrent.atomic.AtomicBoolean(false);
+        final java.util.concurrent.atomic.AtomicBoolean animDone = new java.util.concurrent.atomic.AtomicBoolean(false);
+
+        // Run heavy DEX bytecode compilation on background worker thread
+        new Thread(() -> {
+            try {
+                if (onBuildPackageAndFinish != null) {
+                    onBuildPackageAndFinish.run();
+                }
+            } catch (Throwable t) {
+                t.printStackTrace();
+            }
+            buildDone.set(true);
+            if (animDone.get()) {
+                HANDLER.post(() -> revealReadyPanel(parentScroll, animPanel, animView, readyPanel));
+            }
+        }).start();
+
         HANDLER.postDelayed(() -> {
             if (animView != null) {
                 animView.updateState(28, stages[1]);
@@ -126,7 +144,7 @@ public class PackageGenerationRunner {
             if (tvAnimStatus != null) {
                 tvAnimStatus.setText(stages[1]);
             }
-        }, 420);
+        }, 350);
 
         HANDLER.postDelayed(() -> {
             if (animView != null) {
@@ -135,7 +153,7 @@ public class PackageGenerationRunner {
             if (tvAnimStatus != null) {
                 tvAnimStatus.setText(stages[2]);
             }
-        }, 900);
+        }, 750);
 
         HANDLER.postDelayed(() -> {
             if (animView != null) {
@@ -144,7 +162,7 @@ public class PackageGenerationRunner {
             if (tvAnimStatus != null) {
                 tvAnimStatus.setText(stages[3]);
             }
-        }, 1400);
+        }, 1150);
 
         HANDLER.postDelayed(() -> {
             if (animView != null) {
@@ -153,33 +171,50 @@ public class PackageGenerationRunner {
             if (tvAnimStatus != null) {
                 tvAnimStatus.setText(stages[4]);
             }
-        }, 1850);
-
-        HANDLER.postDelayed(() -> {
-            if (animView != null) {
-                animView.updateState(100, "✓ Complete: classes.dex + Resources Ready!");
-            }
-            if (onBuildPackageAndFinish != null) {
-                onBuildPackageAndFinish.run();
-            }
-            if (readyPanel != null) {
-                readyPanel.setVisibility(View.VISIBLE);
-                readyPanel.setAlpha(0f);
-                readyPanel.setScaleX(0.95f);
-                readyPanel.setScaleY(0.95f);
-                readyPanel.animate()
-                        .alpha(1f)
-                        .scaleX(1f)
-                        .scaleY(1f)
-                        .setDuration(280)
-                        .start();
-                if (parentScroll != null) {
-                    parentScroll.post(() -> {
-                        int targetY = Math.max(0, (animPanel != null ? animPanel.getTop() : readyPanel.getTop()) - 20);
-                        parentScroll.smoothScrollTo(0, targetY);
-                    });
+            animDone.set(true);
+            if (buildDone.get()) {
+                revealReadyPanel(parentScroll, animPanel, animView, readyPanel);
+            } else {
+                if (tvAnimStatus != null) {
+                    tvAnimStatus.setText("Finalizing bytecode verification...");
                 }
             }
-        }, 2150);
+        }, 1500);
+    }
+
+    private static void revealReadyPanel(
+            ScrollView parentScroll,
+            View animPanel,
+            ConversionAnimationView animView,
+            View readyPanel
+    ) {
+        if (animView != null) {
+            animView.updateState(100, "✓ Complete: classes.dex + Resources Ready!");
+            // Stop CPU/GPU-intensive particle and canvas loop to prevent any UI lag
+            HANDLER.postDelayed(() -> {
+                if (animView != null) {
+                    animView.stopAnimationLoop();
+                    animView.invalidate();
+                }
+            }, 300);
+        }
+        if (readyPanel != null) {
+            readyPanel.setVisibility(View.VISIBLE);
+            readyPanel.setAlpha(0f);
+            readyPanel.setScaleX(0.95f);
+            readyPanel.setScaleY(0.95f);
+            readyPanel.animate()
+                    .alpha(1f)
+                    .scaleX(1f)
+                    .scaleY(1f)
+                    .setDuration(280)
+                    .start();
+            if (parentScroll != null) {
+                parentScroll.post(() -> {
+                    int targetY = Math.max(0, (animPanel != null ? animPanel.getTop() : readyPanel.getTop()) - 20);
+                    parentScroll.smoothScrollTo(0, targetY);
+                });
+            }
+        }
     }
 }

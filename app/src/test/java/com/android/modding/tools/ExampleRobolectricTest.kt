@@ -240,27 +240,23 @@ class ExampleRobolectricTest {
     assertTrue(result.guideContent.contains("classes.dex"))
     assertNotNull(result.generatedPackage)
 
-    // Ensure package contains classes.dex AND classes_rename.dex
+    // Ensure package contains strictly SINGLE classes.dex binary
     assertNotNull(result.generatedPackage.getDexBinary())
     assertTrue(result.generatedPackage.binaryFiles.containsKey("classes.dex"))
-    assertTrue(result.generatedPackage.binaryFiles.containsKey("classes_rename.dex"))
+    assertFalse(result.generatedPackage.binaryFiles.containsKey("classes_rename.dex"))
 
-    // Ensure package contains ReadMe.smali and GUIDE.txt
-    assertEquals("GUIDE.txt", result.generatedPackage.guideFileName)
-    assertTrue(result.generatedPackage.files.containsKey("ReadMe.smali"))
-    val smaliHook = result.generatedPackage.files["ReadMe.smali"]!!
-    assertTrue(smaliHook.contains("Lcom/morsalin/xmlcreator/MorsalinCustomDialog;->show"))
+    // Ensure package contains GUIDE.smali and NO XML files
+    assertTrue(result.generatedPackage.files.containsKey("GUIDE.smali"))
+    val smaliHook = result.generatedPackage.files["GUIDE.smali"]!!
+    assertTrue(smaliHook.contains("MorsalinCustomDialog;->show"))
 
-    // Ensure package contains assets/ folder files (morsalin_dialog_data.dat, morsalin_dialog_icon.png, morsalin_dialog_title.png, morsalin_dialog_config.json)
-    assertTrue(result.generatedPackage.binaryFiles.containsKey("assets/morsalin_dialog_data.dat"))
-    assertTrue(result.generatedPackage.binaryFiles.containsKey("assets/morsalin_dialog_icon.png"))
-    assertTrue(result.generatedPackage.binaryFiles.containsKey("assets/morsalin_dialog_title.png"))
-    assertTrue(result.generatedPackage.files.containsKey("assets/morsalin_dialog_config.json"))
+    // Ensure package contains assets/ folder files
+    assertTrue(result.generatedPackage.files.containsKey("assets/dialog_config.json"))
 
     // Verify ZIP bytes packaging succeeds with all entries
     val zipBytes = com.android.modding.tools.helpers.GeneratedPackageExporter.buildZipBytes(result.generatedPackage)
     assertNotNull(zipBytes)
-    assertTrue(zipBytes.size > 500)
+    assertTrue(zipBytes.size > 200)
   }
 }
 

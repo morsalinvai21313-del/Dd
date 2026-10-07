@@ -9,6 +9,8 @@ import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.util.TypedValue;
@@ -21,12 +23,17 @@ import android.view.animation.OvershootInterpolator;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import com.android.modding.tools.R;
 import com.android.modding.tools.helpers.MorsalinToast;
 
+/**
+ * Universal Dialog Live Preview & Test Runner.
+ * Perfectly mirrors the programmatic output of classes.dex in real-time.
+ */
 public class DialogPreviewHelper {
 
     public static final int[] ICON_RES = {
@@ -34,6 +41,7 @@ public class DialogPreviewHelper {
             R.drawable.ic_code_convert,
             R.drawable.ic_save,
             R.drawable.ic_refresh,
+            R.drawable.ic_settings_anim,
             0
     };
 
@@ -55,21 +63,43 @@ public class DialogPreviewHelper {
     public static GradientDrawable buildDialogDrawable(DialogConfig config, Context context) {
         GradientDrawable gd = new GradientDrawable();
         gd.setShape(GradientDrawable.RECTANGLE);
-        gd.setColor(parseColorSafe(config.bgHex, 0xFF0C2230));
+        if (config.isGradient) {
+            gd.setOrientation(GradientDrawable.Orientation.TOP_BOTTOM);
+            int startC = parseColorSafe(config.bgHex, 0xFF0C2230);
+            int endC = parseColorSafe(config.bgGradientEndHex, 0xFF142F42);
+            gd.setColors(new int[]{startC, endC});
+        } else {
+            gd.setColor(parseColorSafe(config.bgHex, 0xFF0C2230));
+        }
         gd.setCornerRadius(dpToPx(context, config.cornerRadiusDp));
         gd.setStroke(dpToPx(context, config.borderWidthDp), parseColorSafe(config.borderHex, 0xFF00E5FF));
-        int pad = dpToPx(context, config.paddingDp);
-        gd.setPadding(pad, pad, pad, pad);
         return gd;
     }
 
-    public static GradientDrawable buildButtonDrawable(DialogConfig config, String bgHex, Context context) {
+    public static GradientDrawable buildButtonDrawable(DialogConfig config, String bgHex, String borderHex, int borderWidthDp, Context context) {
         GradientDrawable gd = new GradientDrawable();
         gd.setShape(GradientDrawable.RECTANGLE);
         gd.setColor(parseColorSafe(bgHex, 0xFF122C3D));
         gd.setCornerRadius(dpToPx(context, Math.max(4, config.cornerRadiusDp / 2)));
-        gd.setStroke(dpToPx(context, 1), parseColorSafe(config.borderHex, 0xFF00E5FF));
+        gd.setStroke(dpToPx(context, borderWidthDp), parseColorSafe(borderHex, 0xFF00E5FF));
         return gd;
+    }
+
+    public static GradientDrawable buildButtonDrawable(DialogConfig config, String bgHex, Context context) {
+        return buildButtonDrawable(config, bgHex, config.borderHex, 1, context);
+    }
+
+    public static Typeface resolveFontTypeface(String fontName) {
+        if ("MONOSPACE".equalsIgnoreCase(fontName)) return Typeface.MONOSPACE;
+        if ("SERIF".equalsIgnoreCase(fontName)) return Typeface.SERIF;
+        if ("SANS_SERIF".equalsIgnoreCase(fontName)) return Typeface.SANS_SERIF;
+        return Typeface.DEFAULT;
+    }
+
+    public static int resolveGravity(String alignment) {
+        if ("LEFT".equalsIgnoreCase(alignment)) return Gravity.START;
+        if ("RIGHT".equalsIgnoreCase(alignment)) return Gravity.END;
+        return Gravity.CENTER;
     }
 
     public static void showInteractiveTestDialog(Activity activity, DialogConfig config) {
@@ -84,34 +114,40 @@ public class DialogPreviewHelper {
         root.setGravity(Gravity.CENTER_HORIZONTAL);
         int pad = dpToPx(activity, config.paddingDp);
         root.setPadding(pad, pad, pad, pad);
+        root.setMinimumHeight(dpToPx(activity, Math.max(260, config.heightDp)));
         root.setBackground(buildDialogDrawable(config, activity));
 
-        // 1. Image / Icon / Badge
+        // 1. Notice Badge
         if (config.hasNoticeBadge) {
             TextView tvBadge = new TextView(activity);
             tvBadge.setText(config.noticeBadgeText);
-            tvBadge.setTextColor(parseColorSafe(config.noticeBadgeBgHex, 0xFFFFB703));
+            tvBadge.setTextColor(parseColorSafe(config.noticeBadgeTextHex, Color.WHITE));
             tvBadge.setTextSize(11f);
-            tvBadge.setTypeface(null, android.graphics.Typeface.BOLD);
-            tvBadge.setPadding(dpToPx(activity, 10), dpToPx(activity, 3), dpToPx(activity, 10), dpToPx(activity, 3));
+            tvBadge.setTypeface(null, Typeface.BOLD);
+            tvBadge.setPadding(dpToPx(activity, 12), dpToPx(activity, 3), dpToPx(activity, 12), dpToPx(activity, 3));
             GradientDrawable badgeBg = new GradientDrawable();
-            badgeBg.setColor(0x25FFFFFF);
+            badgeBg.setColor(parseColorSafe(config.noticeBadgeBgHex, 0xFFFF1744));
             badgeBg.setCornerRadius(dpToPx(activity, 8));
             tvBadge.setBackground(badgeBg);
             root.addView(tvBadge);
         }
 
+        // 2. Icon / Avatar / Image
         if (config.hasImage) {
             ImageView iv = new ImageView(activity);
-            if ("ICON".equalsIgnoreCase(config.imageKind)) {
-                int res = ICON_RES[Math.min(config.iconResIndex, ICON_RES.length - 1)];
-                if (res != 0) {
-                    iv.setImageResource(res);
-                    iv.setColorFilter(parseColorSafe(config.borderHex, Color.CYAN));
-                    LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dpToPx(activity, 40), dpToPx(activity, 40));
-                    lp.topMargin = dpToPx(activity, 6);
-                    root.addView(iv, lp);
-                }
+            int size = dpToPx(activity, config.imageSizeDp);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(size, size);
+            lp.topMargin = dpToPx(activity, 6);
+            lp.bottomMargin = dpToPx(activity, 4);
+
+            if (config.hasCustomAvatar && config.customAvatarBytes != null && config.customAvatarBytes.length > 0) {
+                try {
+                    android.graphics.Bitmap bmp = android.graphics.BitmapFactory.decodeByteArray(config.customAvatarBytes, 0, config.customAvatarBytes.length);
+                    if (bmp != null) {
+                        iv.setImageBitmap(bmp);
+                        iv.clearColorFilter();
+                    }
+                } catch (Throwable ignored) {}
             } else if ("AVATAR".equalsIgnoreCase(config.imageKind)) {
                 int avatarRes = R.drawable.avatar_morsalin_cyber_1790834216696;
                 if ("Morsalin Neon".equalsIgnoreCase(config.avatarPreset)) {
@@ -123,27 +159,44 @@ public class DialogPreviewHelper {
                 }
                 iv.setImageResource(avatarRes);
                 iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
-                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dpToPx(activity, 64), dpToPx(activity, 64));
-                lp.topMargin = dpToPx(activity, 6);
-                root.addView(iv, lp);
+            } else {
+                int res = ICON_RES[Math.min(config.iconResIndex, ICON_RES.length - 1)];
+                if (res != 0) {
+                    iv.setImageResource(res);
+                    iv.setColorFilter(parseColorSafe(config.borderHex, Color.CYAN));
+                }
             }
+
+            if (config.imageBgHex != null && !config.imageBgHex.trim().isEmpty()) {
+                GradientDrawable ivBg = new GradientDrawable();
+                ivBg.setColor(parseColorSafe(config.imageBgHex, 0x2500E5FF));
+                ivBg.setCornerRadius(dpToPx(activity, "CIRCLE".equalsIgnoreCase(config.avatarShape) ? 999 : 12));
+                iv.setBackground(ivBg);
+                int p = dpToPx(activity, 4);
+                iv.setPadding(p, p, p, p);
+            }
+
+            root.addView(iv, lp);
         }
 
-        // 2. Title
+        // 3. Title
         if (config.titleVisible) {
             TextView tvTitle = new TextView(activity);
             tvTitle.setText(config.titleText);
             tvTitle.setTextSize(config.titleSizeSp);
             tvTitle.setTextColor(parseColorSafe(config.titleColorHex, Color.CYAN));
-            tvTitle.setGravity(Gravity.CENTER);
-            if (config.titleBold) tvTitle.setTypeface(null, android.graphics.Typeface.BOLD);
+            tvTitle.setGravity(resolveGravity(config.titleAlignment));
+            tvTitle.setTypeface(resolveFontTypeface(config.titleFont), config.titleBold ? Typeface.BOLD : Typeface.NORMAL);
+            if (config.titleBgHex != null && !config.titleBgHex.trim().isEmpty()) {
+                tvTitle.setBackgroundColor(parseColorSafe(config.titleBgHex, Color.TRANSPARENT));
+            }
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             lp.topMargin = dpToPx(activity, 8);
             root.addView(tvTitle, lp);
         }
 
-        // 3. Subtitle
+        // 4. Subtitle
         if (config.subtitleVisible && config.subtitleText != null && !config.subtitleText.isEmpty()) {
             TextView tvSub = new TextView(activity);
             tvSub.setText(config.subtitleText);
@@ -156,33 +209,52 @@ public class DialogPreviewHelper {
             root.addView(tvSub, lp);
         }
 
-        // 4. Message
+        // 5. Message
         if (config.messageVisible && config.messageText != null && !config.messageText.isEmpty()) {
             TextView tvMsg = new TextView(activity);
             tvMsg.setText(config.messageText);
             tvMsg.setTextSize(config.messageSizeSp);
             tvMsg.setTextColor(parseColorSafe(config.messageColorHex, Color.WHITE));
-            tvMsg.setGravity(Gravity.CENTER);
+            tvMsg.setGravity(resolveGravity(config.messageAlignment));
+            tvMsg.setTypeface(resolveFontTypeface(config.messageFont));
+            tvMsg.setLineSpacing(0, config.messageLineSpacing);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             lp.topMargin = dpToPx(activity, 10);
+            lp.bottomMargin = dpToPx(activity, 6);
             root.addView(tvMsg, lp);
         }
 
-        // 5. Button Row
+        // Checkbox: Don't show again (টিক চিহ্ন)
+        if (config.hasDontShowAgain) {
+            android.widget.CheckBox cb = new android.widget.CheckBox(activity);
+            cb.setText(config.dontShowAgainText != null && !config.dontShowAgainText.isEmpty()
+                    ? config.dontShowAgainText : "Don't show this again");
+            cb.setTextColor(parseColorSafe(config.dontShowAgainColorHex, 0xFF94A3B8));
+            cb.setTextSize(12.5f);
+            LinearLayout.LayoutParams cbLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            cbLp.topMargin = dpToPx(activity, 8);
+            cbLp.bottomMargin = dpToPx(activity, 4);
+            cbLp.gravity = Gravity.CENTER_HORIZONTAL;
+            root.addView(cb, cbLp);
+        }
+
+        // 6. Buttons
         LinearLayout btnRow = new LinearLayout(activity);
-        btnRow.setOrientation(LinearLayout.HORIZONTAL);
+        btnRow.setOrientation("VERTICAL".equalsIgnoreCase(config.btnOrientation) ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
         LinearLayout.LayoutParams lpRow = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dpToPx(activity, 44));
-        lpRow.topMargin = dpToPx(activity, 16);
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lpRow.topMargin = dpToPx(activity, 14);
 
         if (config.buttonCount >= 2) {
             Button b1 = new Button(activity);
             b1.setText(config.btn1Text);
-            b1.setTextSize(12.5f);
+            b1.setTextSize(config.btn1SizeSp > 0 ? config.btn1SizeSp : 12.5f);
             b1.setTextColor(parseColorSafe(config.btn1ColorHex, Color.WHITE));
-            b1.setBackground(buildButtonDrawable(config, config.btn1BgHex, activity));
-            LinearLayout.LayoutParams lp1 = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
+            b1.setTypeface(resolveFontTypeface(config.btn1Font), Typeface.BOLD);
+            b1.setBackground(buildButtonDrawable(config, config.btn1BgHex, config.btn1BorderHex, config.btn1BorderWidthDp, activity));
+            LinearLayout.LayoutParams lp1 = new LinearLayout.LayoutParams(0, dpToPx(activity, 44), 1f);
             lp1.rightMargin = dpToPx(activity, 4);
             b1.setOnClickListener(v -> handleAction(activity, config.btn1Action, config.btn1Url, config.btn1Text, dialog));
             btnRow.addView(b1, lp1);
@@ -191,10 +263,11 @@ public class DialogPreviewHelper {
         if (config.buttonCount == 3) {
             Button b2 = new Button(activity);
             b2.setText(config.btn2Text);
-            b2.setTextSize(12.5f);
+            b2.setTextSize(config.btn2SizeSp > 0 ? config.btn2SizeSp : 12.5f);
             b2.setTextColor(parseColorSafe(config.btn2ColorHex, Color.WHITE));
-            b2.setBackground(buildButtonDrawable(config, config.btn2BgHex, activity));
-            LinearLayout.LayoutParams lp2 = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
+            b2.setTypeface(resolveFontTypeface(config.btn2Font), Typeface.BOLD);
+            b2.setBackground(buildButtonDrawable(config, config.btn2BgHex, config.btn2BorderHex, config.btn2BorderWidthDp, activity));
+            LinearLayout.LayoutParams lp2 = new LinearLayout.LayoutParams(0, dpToPx(activity, 44), 1f);
             lp2.leftMargin = dpToPx(activity, 2);
             lp2.rightMargin = dpToPx(activity, 2);
             b2.setOnClickListener(v -> handleAction(activity, config.btn2Action, config.btn2Url, config.btn2Text, dialog));
@@ -203,68 +276,95 @@ public class DialogPreviewHelper {
 
         Button b3 = new Button(activity);
         b3.setText(config.btn3Text);
-        b3.setTextSize(12.5f);
+        b3.setTextSize(config.btn3SizeSp > 0 ? config.btn3SizeSp : 12.5f);
         b3.setTextColor(parseColorSafe(config.btn3ColorHex, Color.CYAN));
-        b3.setBackground(buildButtonDrawable(config, config.btn3BgHex, activity));
-        LinearLayout.LayoutParams lp3 = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
+        b3.setTypeface(resolveFontTypeface(config.btn3Font), Typeface.BOLD);
+        b3.setBackground(buildButtonDrawable(config, config.btn3BgHex, config.btn3BorderHex, config.btn3BorderWidthDp, activity));
+        LinearLayout.LayoutParams lp3 = new LinearLayout.LayoutParams(0, dpToPx(activity, 44), 1f);
         if (config.buttonCount >= 2) lp3.leftMargin = dpToPx(activity, 4);
         b3.setOnClickListener(v -> handleAction(activity, config.btn3Action, config.btn3Url, config.btn3Text, dialog));
         btnRow.addView(b3, lp3);
 
         root.addView(btnRow, lpRow);
-        dialog.setContentView(root);
+
+        ScrollView sv = new ScrollView(activity);
+        sv.setFillViewport(true);
+        sv.addView(root);
+
+        dialog.setContentView(sv);
 
         if (dialog.getWindow() != null) {
             dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+            if ("TOP".equalsIgnoreCase(config.dialogPosition)) {
+                dialog.getWindow().setGravity(Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+            } else if ("BOTTOM".equalsIgnoreCase(config.dialogPosition)) {
+                dialog.getWindow().setGravity(Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+            } else {
+                dialog.getWindow().setGravity(Gravity.CENTER);
+            }
             int screenWidth = activity.getResources().getDisplayMetrics().widthPixels;
             int w = (int) (screenWidth * (config.widthPct / 100f));
             dialog.getWindow().setLayout(w, ViewGroup.LayoutParams.WRAP_CONTENT);
         }
 
         dialog.show();
-        playOpeningAnimation(root, config.openAnimMode);
+        playOpeningAnimation(root, config.openAnimMode, config.animDurationMs);
     }
 
     private static void handleAction(Activity activity, String action, String param, String label, Dialog dialog) {
         if (dialog != null) {
             try { dialog.dismiss(); } catch (Exception ignored) {}
         }
-        if (DialogConfig.ACTION_OPEN_URL.equals(action) && param != null && !param.trim().isEmpty()) {
+        if (DialogConfig.ACTION_OPEN_URL.equalsIgnoreCase(action) && param != null && !param.trim().isEmpty()) {
             try {
-                Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(param.trim()));
+                String u = param.trim();
+                if (!u.startsWith("http://") && !u.startsWith("https://") && !u.startsWith("tg://")) {
+                    u = "https://" + u;
+                }
+                Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(u));
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 activity.startActivity(intent);
             } catch (Exception e) {
                 MorsalinToast.show(activity, R.drawable.ic_cat_arrow, "Action", "Opening URL: " + param);
             }
-        } else if (DialogConfig.ACTION_COPY_TEXT.equals(action)) {
+        } else if (DialogConfig.ACTION_OPEN_ACTIVITY.equalsIgnoreCase(action) && param != null && !param.trim().isEmpty()) {
+            try {
+                Class<?> target = Class.forName(param.trim());
+                Intent intent = new Intent(activity, target);
+                activity.startActivity(intent);
+            } catch (Exception e) {
+                Toast.makeText(activity, "Activity not found: " + param, Toast.LENGTH_SHORT).show();
+            }
+        } else if (DialogConfig.ACTION_COPY_TEXT.equalsIgnoreCase(action)) {
             ClipboardManager cm = (ClipboardManager) activity.getSystemService(Context.CLIPBOARD_SERVICE);
             if (cm != null) {
                 cm.setPrimaryClip(ClipData.newPlainText("DialogText", param != null ? param : label));
                 MorsalinToast.show(activity, R.drawable.ic_content_copy, "Copied", "Copied to clipboard!");
             }
-        } else if (DialogConfig.ACTION_SHOW_TOAST.equals(action)) {
-            MorsalinToast.show(activity, R.drawable.ic_about_dev, label, param != null ? param : "Dialog Action Triggered!");
+        } else if (DialogConfig.ACTION_CUSTOM.equalsIgnoreCase(action) || DialogConfig.ACTION_SHOW_TOAST.equalsIgnoreCase(action)) {
+            MorsalinToast.show(activity, R.drawable.ic_about_dev, label, (param != null && !param.isEmpty()) ? param : "Dialog Action Triggered!");
         } else {
             MorsalinToast.show(activity, R.drawable.ic_about_dev, "Dialog Dismissed", "Action: " + label);
         }
     }
 
-    public static void playOpeningAnimation(View view, String mode) {
+    public static void playOpeningAnimation(View view, String mode, int durationMs) {
         if (view == null) return;
+        int dur = Math.max(150, durationMs > 0 ? durationMs : 350);
         if ("Fade".equalsIgnoreCase(mode)) {
-            ObjectAnimator oa = ObjectAnimator.ofFloat(view, View.ALPHA, 0.1f, 1f);
-            oa.setDuration(320);
+            ObjectAnimator oa = ObjectAnimator.ofFloat(view, View.ALPHA, 0.05f, 1f);
+            oa.setDuration(dur);
             oa.start();
         } else if ("Slide".equalsIgnoreCase(mode)) {
-            ObjectAnimator oa = ObjectAnimator.ofFloat(view, View.TRANSLATION_Y, 100f, 0f);
-            oa.setDuration(360);
+            ObjectAnimator oa = ObjectAnimator.ofFloat(view, View.TRANSLATION_Y, 120f, 0f);
+            oa.setDuration(dur);
             oa.setInterpolator(new OvershootInterpolator(1.2f));
             oa.start();
         } else if ("Bounce".equalsIgnoreCase(mode)) {
-            PropertyValuesHolder pvhX = PropertyValuesHolder.ofFloat(View.SCALE_X, 0.5f, 1.06f, 0.96f, 1f);
-            PropertyValuesHolder pvhY = PropertyValuesHolder.ofFloat(View.SCALE_Y, 0.5f, 1.06f, 0.96f, 1f);
+            PropertyValuesHolder pvhX = PropertyValuesHolder.ofFloat(View.SCALE_X, 0.45f, 1.05f, 0.95f, 1f);
+            PropertyValuesHolder pvhY = PropertyValuesHolder.ofFloat(View.SCALE_Y, 0.45f, 1.05f, 0.95f, 1f);
             ObjectAnimator oa = ObjectAnimator.ofPropertyValuesHolder(view, pvhX, pvhY);
-            oa.setDuration(460);
+            oa.setDuration(dur);
             oa.setInterpolator(new BounceInterpolator());
             oa.start();
         } else { // Zoom / Scale
@@ -272,9 +372,13 @@ public class DialogPreviewHelper {
             PropertyValuesHolder pvhY = PropertyValuesHolder.ofFloat(View.SCALE_Y, 0.35f, 1f);
             PropertyValuesHolder pvhA = PropertyValuesHolder.ofFloat(View.ALPHA, 0.2f, 1f);
             ObjectAnimator oa = ObjectAnimator.ofPropertyValuesHolder(view, pvhX, pvhY, pvhA);
-            oa.setDuration(340);
+            oa.setDuration(dur);
             oa.setInterpolator(new OvershootInterpolator(1.3f));
             oa.start();
         }
+    }
+
+    public static void playOpeningAnimation(View view, String mode) {
+        playOpeningAnimation(view, mode, 350);
     }
 }

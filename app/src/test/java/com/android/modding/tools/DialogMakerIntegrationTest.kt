@@ -6,6 +6,7 @@ import com.android.modding.tools.dialogmaker.DexValidator
 import com.android.modding.tools.dialogmaker.DialogConfig
 import com.android.modding.tools.dialogmaker.DialogPackageBuilder
 import com.android.modding.tools.dialogmaker.GuideGenerator
+import com.android.modding.tools.dialogmaker.ProgrammaticDialogSourceGenerator
 import com.android.modding.tools.dialogmaker.XmlMinimizer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -32,6 +33,7 @@ class DialogMakerIntegrationTest {
         val colorful = DialogConfig.createColorfulDefault()
         assertEquals(DialogConfig.TYPE_COLORFUL, colorful.dialogType)
         assertTrue(colorful.hasImage)
+        assertTrue(colorful.isGradient)
 
         val profile = DialogConfig.createProfileDefault()
         assertEquals(DialogConfig.TYPE_PROFILE, profile.dialogType)
@@ -47,26 +49,25 @@ class DialogMakerIntegrationTest {
     }
 
     @Test
-    fun `verify xml minimizer produces strictly minimal and valid xml files`() {
+    fun `verify programmatic dialog generator creates zero xml pure java code`() {
         val config = DialogConfig.createCustomDefault()
-        val bundle = XmlMinimizer.generateRequiredXmls(config)
+        val javaCode = ProgrammaticDialogSourceGenerator.generateJavaCode(config)
 
-        assertTrue("XML Bundle must be valid: ${bundle.errorMessage}", bundle.isValid)
-        // Strictly only 2 XML files: layout and drawable
-        assertEquals(2, bundle.files.size)
-        assertTrue(bundle.files.containsKey("res/layout/dialog_morsalin_custom.xml"))
-        assertTrue(bundle.files.containsKey("res/drawable/bg_morsalin_dialog.xml"))
-
-        val layoutContent = bundle.files["res/layout/dialog_morsalin_custom.xml"]!!
-        assertTrue(layoutContent.contains("android:id=\"@+id/dialog_root\""))
-        assertTrue(layoutContent.contains("android:background=\"@drawable/bg_morsalin_dialog\""))
-
-        val bgContent = bundle.files["res/drawable/bg_morsalin_dialog.xml"]!!
-        assertTrue(bgContent.contains("<shape xmlns:android=\"http://schemas.android.com/apk/res/android\""))
+        assertNotNull(javaCode)
+        assertTrue(javaCode.contains("package com.morsalin.dialog;"))
+        assertTrue(javaCode.contains("public class MorsalinCustomDialog"))
+        assertTrue(javaCode.contains("public static void show(final Context context)"))
+        assertTrue(javaCode.contains("new Dialog(context)"))
+        assertTrue(javaCode.contains("new GradientDrawable()"))
+        assertTrue(javaCode.contains("new TextView(context)"))
+        assertTrue(javaCode.contains("new Button(context)"))
+        // Verifies zero XML layout inflation
+        assertFalse(javaCode.contains("R.layout."))
+        assertFalse(javaCode.contains("R.drawable."))
     }
 
     @Test
-    fun `verify dialog package builder compiles real dex and passes dex validation`() {
+    fun `verify dialog package builder compiles real dex and outputs strictly single classes_dex, GUIDE_smali, and zero xml`() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val config = DialogConfig.createSimpleSmaliDefault()
 
@@ -87,46 +88,99 @@ class DialogMakerIntegrationTest {
         // Verify Guide file
         assertNotNull(buildResult.guideContent)
         assertTrue(buildResult.guideContent.contains("MORSALIN ADVANCED DIALOG MAKER"))
-        assertTrue(buildResult.guideContent.contains("Lcom/morsalin/xmlcreator/MorsalinCustomDialog;->show"))
+        assertTrue(buildResult.guideContent.contains("Lcom/morsalin/dialog/MorsalinCustomDialog;->show"))
 
-        // Verify package contains classes.dex & classes_rename.dex in binaryFiles, ReadMe.smali, GUIDE.txt, XMLs, and assets/ folder
+        // Verify package contains strictly SINGLE classes.dex, single GUIDE.smali, NO classes_rename.dex, and ZERO XML
         val pkg = buildResult.generatedPackage
         assertNotNull(pkg)
         assertNotNull(pkg.getDexBinary())
-        assertTrue(pkg.binaryFiles.containsKey("classes.dex"))
-        assertTrue(pkg.binaryFiles.containsKey("classes_rename.dex"))
-        assertTrue(pkg.binaryFiles.containsKey("assets/morsalin_dialog_data.dat"))
-        assertTrue(pkg.binaryFiles.containsKey("assets/morsalin_dialog_icon.png"))
-        assertTrue(pkg.binaryFiles.containsKey("assets/morsalin_dialog_title.png"))
+        assertTrue("Must contain classes.dex", pkg.binaryFiles.containsKey("classes.dex"))
+        assertFalse("Must NOT contain classes_rename.dex", pkg.binaryFiles.containsKey("classes_rename.dex"))
 
-        assertTrue(pkg.files.containsKey("GUIDE.txt"))
-        assertTrue(pkg.files.containsKey("ReadMe.smali"))
-        assertTrue(pkg.files.containsKey("assets/morsalin_dialog_config.json"))
-        assertTrue(pkg.files.containsKey("res/layout/dialog_morsalin_custom.xml"))
-        assertTrue(pkg.files.containsKey("res/drawable/bg_morsalin_dialog.xml"))
+        assertTrue("Must contain GUIDE.smali", pkg.files.containsKey("GUIDE.smali"))
+        assertFalse("Must NOT contain GUIDE.txt", pkg.files.containsKey("GUIDE.txt"))
+        assertFalse("Must NOT contain ReadMe.smali", pkg.files.containsKey("ReadMe.smali"))
+
+        // ZERO XML check
+        assertFalse("Must NOT contain layout XML", pkg.files.containsKey("res/layout/dialog_morsalin_custom.xml"))
+        assertFalse("Must NOT contain drawable XML", pkg.files.containsKey("res/drawable/bg_morsalin_dialog.xml"))
+        for (key in pkg.files.keys) {
+            assertFalse("Package must contain NO XML files: $key", key.endsWith(".xml"))
+        }
     }
 
     @Test
-    fun `verify guide generator includes all required sections`() {
+    fun `verify guide generator includes all required smali hook sections`() {
         val config = DialogConfig.createProfileDefault()
         val dexResult = DexValidator.ValidationResult(
             true, 5000, "12345678",
             "abcdef1234567890abcdef1234567890abcdef12", 1, 6,
-            "Lcom/morsalin/xmlcreator/MorsalinCustomDialog;", null
+            "Lcom/morsalin/dialog/MorsalinCustomDialog;", null
         )
-        val xmlBundle = XmlMinimizer.generateRequiredXmls(config)
-        val guide = GuideGenerator.generateGuide(config, dexResult, xmlBundle.files)
+        val guide = GuideGenerator.generateSmaliGuide(config, dexResult)
 
-        assertTrue(guide.contains("DIALOG INFORMATION"))
-        assertTrue(guide.contains("GENERATED FILES"))
-        assertTrue(guide.contains("CONFIGURATION"))
-        assertTrue(guide.contains("DEX INFORMATION"))
-        assertTrue(guide.contains("SMALI INFORMATION"))
-        assertTrue(guide.contains("MAIN ENTRY POINT"))
-        assertTrue(guide.contains("INTEGRATION GUIDE"))
-        assertTrue(guide.contains("XML GUIDE"))
-        assertTrue(guide.contains("HOOK / INTEGRATION POINT"))
-        assertTrue(guide.contains("TROUBLESHOOTING"))
-        assertTrue(guide.contains("IMPORTANT NOTICE"))
+        assertTrue(guide.contains("REAL DALVIK DEX SMALI HOOK & INTEGRATION GUIDE"))
+        assertTrue(guide.contains("OUTPUT DIRECTORY STRUCTURE"))
+        assertTrue(guide.contains("CONFIGURATION SUMMARY"))
+        assertTrue(guide.contains("DEX BINARY VALIDATION"))
+        assertTrue(guide.contains("1-LINE SMALI HOOK"))
+        assertTrue(guide.contains("invoke-static {p0}, Lcom/morsalin/dialog/MorsalinCustomDialog;->show(Landroid/content/Context;)V"))
+        assertTrue(guide.contains("DALVIK METHOD SIGNATURES IN classes.dex"))
+    }
+
+    @Test
+    fun `verify separate dedicated asset files are generated for all dialog options`() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+
+        // 1. Simple Smali Dialog
+        val simple = DialogConfig.createSimpleSmaliDefault()
+        val simpleBundle = com.android.modding.tools.dialogmaker.DialogAssetGenerator.generateAssets(simple, context)
+        assertTrue("Simple Smali must generate assets/dialog_icon.png",
+            simpleBundle.binaryAssets.containsKey("assets/dialog_icon.png"))
+        assertTrue(simpleBundle.binaryAssets["assets/dialog_icon.png"]!!.isNotEmpty())
+
+        // 2. Colorful Neon Dialog
+        val colorful = DialogConfig.createColorfulDefault()
+        val colorfulBundle = com.android.modding.tools.dialogmaker.DialogAssetGenerator.generateAssets(colorful, context)
+        assertTrue("Colorful Neon must generate assets/neon_dialog_icon.png",
+            colorfulBundle.binaryAssets.containsKey("assets/neon_dialog_icon.png"))
+
+        // 3. Profile Dialog
+        val profile = DialogConfig.createProfileDefault()
+        val profileBundle = com.android.modding.tools.dialogmaker.DialogAssetGenerator.generateAssets(profile, context)
+        assertTrue("Profile must generate assets/morsalin_avatar.png",
+            profileBundle.binaryAssets.containsKey("assets/morsalin_avatar.png"))
+        assertTrue("Profile must generate assets/profile_badge.png",
+            profileBundle.binaryAssets.containsKey("assets/profile_badge.png"))
+
+        // 4. Notice Alert Dialog
+        val notice = DialogConfig.createNoticeDefault()
+        val noticeBundle = com.android.modding.tools.dialogmaker.DialogAssetGenerator.generateAssets(notice, context)
+        assertTrue("Notice must generate assets/notice_alert_icon.png",
+            noticeBundle.binaryAssets.containsKey("assets/notice_alert_icon.png"))
+        assertTrue("Notice must generate assets/notice_badge.png",
+            noticeBundle.binaryAssets.containsKey("assets/notice_badge.png"))
+
+        // 5. Config JSON descriptor in all
+        assertTrue(simpleBundle.textAssets.containsKey("assets/dialog_config.json"))
+
+        // 6. Custom Gallery Avatar Asset
+        profile.hasCustomAvatar = true
+        profile.customAvatarBytes = byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A) // PNG header mock
+        val customBundle = com.android.modding.tools.dialogmaker.DialogAssetGenerator.generateAssets(profile, context)
+        assertEquals(8, customBundle.binaryAssets["assets/morsalin_avatar.png"]!!.size)
+    }
+
+    @Test
+    fun `verify dont show again checkbox generation and vertical proportion in java code`() {
+        val config = DialogConfig.createNoticeDefault()
+        config.hasDontShowAgain = true
+        config.dontShowAgainText = "Don't show this again"
+        val code = ProgrammaticDialogSourceGenerator.generateJavaCode(config)
+
+        assertTrue("Must contain CheckBox creation", code.contains("CheckBox cbDontShow = new android.widget.CheckBox(context);"))
+        assertTrue("Must contain CheckBox text", code.contains("Don't show this again"))
+        assertTrue("Must check SharedPreferences before showing", code.contains("morsalin_dialog_prefs"))
+        assertTrue("Must contain setMinimumHeight for vertical elegance", code.contains("root.setMinimumHeight("))
     }
 }

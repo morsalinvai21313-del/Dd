@@ -6,22 +6,25 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
+import android.graphics.Path;
 import android.graphics.RectF;
 import android.graphics.Shader;
 
 import java.io.ByteArrayOutputStream;
-import java.nio.charset.StandardCharsets;
+import java.io.InputStream;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Generates all required assets inside the assets/ directory for Dialog packages.
- * Produces:
- * - assets/Abc (Binary configuration & payload)
- * - assets/Modder_Hub_Icon (Valid PNG icon asset)
- * - assets/Modder_Hub_Title (Valid PNG title graphic asset)
- * - assets/dialog_config.json (JSON parameter descriptor)
- * - Dialog-type specific assets (e.g. profile_badge.dat, notice_badge.dat, neon_palette.dat)
+ * Generates Modder-Hub compliant, standalone asset files inside the assets/ directory.
+ * Generates separate, dedicated, high-resolution PNG asset files for each option:
+ * - assets/morsalin_avatar.png (for Profile / Avatar dialogs)
+ * - assets/notice_alert_icon.png (for Notice Alert dialogs)
+ * - assets/neon_dialog_icon.png (for Colorful Neon dialogs)
+ * - assets/dialog_icon.png (for Simple Smali & Custom dialogs)
+ * - assets/notice_badge.png / profile_badge.png (for Badges)
+ * - assets/fonts/comic_neue.ttf (if custom typography selected)
+ * - assets/dialog_config.json (parameter descriptor)
  */
 public class DialogAssetGenerator {
 
@@ -32,111 +35,115 @@ public class DialogAssetGenerator {
 
     public static AssetBundle generateAssets(DialogConfig config, Context context) {
         AssetBundle bundle = new AssetBundle();
+        if (config == null) return bundle;
 
-        // 1. assets/morsalin_dialog_data.dat (App-branded dialog payload)
-        byte[] payloadData = generateDialogPayload(config);
-        bundle.binaryAssets.put("assets/morsalin_dialog_data.dat", payloadData);
+        int primaryColor = parseColorSafe(config.borderHex, 0xFF00E5FF);
+        int secondaryColor = parseColorSafe(config.bgHex, 0xFF0C2230);
 
-        // 2. assets/morsalin_dialog_icon.png (App-branded PNG image bytes)
-        int primaryColor = parseColorSafe(config.borderHex, Color.CYAN);
-        int secondaryColor = parseColorSafe(config.bgHex, Color.DKGRAY);
-        byte[] iconPng = createPngGraphic(128, 128, "M", primaryColor, secondaryColor, true);
-        bundle.binaryAssets.put("assets/morsalin_dialog_icon.png", iconPng);
-
-        // 3. assets/morsalin_dialog_title.png (App-branded title graphic banner)
-        byte[] titlePng = createPngGraphic(320, 80, config.titleText, primaryColor, secondaryColor, false);
-        bundle.binaryAssets.put("assets/morsalin_dialog_title.png", titlePng);
-
-        // 4. assets/morsalin_dialog_config.json (Human-readable config)
-        bundle.textAssets.put("assets/morsalin_dialog_config.json", config.toJson());
-
-        // 5. Option-specific assets named by Morsalin app convention
-        if (DialogConfig.TYPE_PROFILE.equals(config.dialogType)) {
-            bundle.binaryAssets.put("assets/morsalin_profile_avatar.png", iconPng);
-            bundle.textAssets.put("assets/morsalin_profile_badge.dat",
-                    "STATUS:VERIFIED\nNAME:" + config.titleText + "\nBIO:" + config.subtitleText + "\nSHAPE:" + config.avatarShape);
-        } else if (DialogConfig.TYPE_NOTICE.equals(config.dialogType)) {
-            bundle.textAssets.put("assets/morsalin_notice_badge.dat",
-                    "PRIORITY:HIGH\nBADGE:" + config.noticeBadgeText + "\nBG:" + config.noticeBadgeBgHex);
-            bundle.textAssets.put("assets/morsalin_priority_alert.cfg", "ALERT_LEVEL=WARNING\nAUDIO_CHIME=FALSE\nCAN_CANCEL=" + config.cancelable);
-        } else if (DialogConfig.TYPE_COLORFUL.equals(config.dialogType)) {
-            bundle.textAssets.put("assets/morsalin_neon_palette.dat",
-                    "PRIMARY:" + config.borderHex + "\nBG:" + config.bgHex + "\nBTN:" + config.btnBgHex + "\nGLOW:TRUE\nANIM:" + config.openAnimMode);
+        // 1. Primary Image / Avatar / Icon Asset - Always generate dedicated PNG file for this option!
+        String assetName = config.getPrimaryAssetFileName();
+        if (config.hasCustomAvatar && config.customAvatarBytes != null && config.customAvatarBytes.length > 0) {
+            bundle.binaryAssets.put("assets/" + assetName, config.customAvatarBytes);
+        } else if (assetName.contains("avatar") || "AVATAR".equalsIgnoreCase(config.imageKind) || DialogConfig.TYPE_PROFILE.equalsIgnoreCase(config.dialogType)) {
+            byte[] avatarBytes = loadPresetAvatarOrGenerate(context, config.avatarPreset, primaryColor, secondaryColor);
+            bundle.binaryAssets.put("assets/" + assetName, avatarBytes);
         } else {
-            bundle.textAssets.put("assets/morsalin_dialog_manifest.cfg",
-                    "ENGINE=MorsalinCustomDialog\nVERSION=2.5\nTYPE=" + config.dialogType + "\nBUTTONS=" + config.buttonCount);
+            String iconToRender = (config.iconName != null && !config.iconName.isEmpty()) ? config.iconName : "SHIELD";
+            byte[] iconBytes = renderIconGraphic(iconToRender, primaryColor, secondaryColor, 200);
+            bundle.binaryAssets.put("assets/" + assetName, iconBytes);
         }
+
+        // 2. Dedicated Badge Graphic Asset (if Notice / Profile Badge is active or for Notice/Profile dialogs)
+        if (config.hasNoticeBadge || DialogConfig.TYPE_NOTICE.equalsIgnoreCase(config.dialogType) || DialogConfig.TYPE_PROFILE.equalsIgnoreCase(config.dialogType)) {
+            String badgeName = config.getBadgeAssetFileName();
+            if (badgeName != null) {
+                int badgeBg = parseColorSafe(config.noticeBadgeBgHex, 0xFFFF1744);
+                String badgeTxt = (config.noticeBadgeText != null && !config.noticeBadgeText.isEmpty())
+                        ? config.noticeBadgeText
+                        : (DialogConfig.TYPE_PROFILE.equalsIgnoreCase(config.dialogType) ? "VIP MODDER" : "NOTICE");
+                byte[] badgeBytes = renderBadgeGraphic(badgeTxt, badgeBg, 320, 64);
+                bundle.binaryAssets.put("assets/" + badgeName, badgeBytes);
+            }
+        }
+
+        // 3. Comic Neue font asset (if custom typography selected)
+        if ("COMIC_NEUE".equalsIgnoreCase(config.titleFont) || "COMIC_NEUE".equalsIgnoreCase(config.messageFont)) {
+            byte[] fontBytes = loadFontAsset(context, "fonts/comic_neue.ttf");
+            if (fontBytes != null && fontBytes.length > 0) {
+                bundle.binaryAssets.put("assets/fonts/comic_neue.ttf", fontBytes);
+            }
+        }
+
+        // 4. Standalone JSON Config Descriptor for MT Manager / APK inspection
+        bundle.textAssets.put("assets/dialog_config.json", config.toJson());
 
         return bundle;
     }
 
-    private static byte[] generateDialogPayload(DialogConfig config) {
+    private static byte[] renderIconGraphic(String iconName, int primaryColor, int secondaryColor, int size) {
         try {
-            ByteArrayOutputStream baos = new ByteArrayOutputStream();
-            // Magic Header: "MORSALIN\1\0"
-            baos.write(new byte[]{'M', 'O', 'R', 'S', 'A', 'L', 'I', 'N', 0x01, 0x00});
-
-            // Encoded metadata block
-            String meta = "NAME=" + config.dialogName + ";"
-                    + "TITLE=" + config.titleText + ";"
-                    + "MSG=" + config.messageText + ";"
-                    + "BG=" + config.bgHex + ";"
-                    + "BORDER=" + config.borderHex + ";"
-                    + "BTNS=" + config.buttonCount + ";"
-                    + "BTN1=" + config.btn1Text + ";"
-                    + "ACT1=" + config.btn1Action + ";"
-                    + "URL1=" + config.btn1Url + ";"
-                    + "BTN3=" + config.btn3Text + ";"
-                    + "ACT3=" + config.btn3Action + ";"
-                    + "URL3=" + config.btn3Url + ";"
-                    + "ANIM=" + config.openAnimMode;
-
-            baos.write(meta.getBytes(StandardCharsets.UTF_8));
-            return baos.toByteArray();
-        } catch (Exception e) {
-            return new byte[]{'A', 'B', 'C', 0x01, 0x00};
-        }
-    }
-
-    private static byte[] createPngGraphic(int width, int height, String text, int primaryColor, int secondaryColor, boolean isSquare) {
-        try {
-            Bitmap bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+            Bitmap bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
             Canvas canvas = new Canvas(bitmap);
 
-            Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            // Outer rounded rect card background with gradient
+            Paint bgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            bgPaint.setShader(new LinearGradient(0, 0, size, size, secondaryColor, 0xFF08141E, Shader.TileMode.CLAMP));
+            canvas.drawRoundRect(new RectF(4, 4, size - 4, size - 4), size * 0.22f, size * 0.22f, bgPaint);
 
-            // Draw Background rounded rectangle with gradient
-            LinearGradient gradient = new LinearGradient(0, 0, width, height,
-                    secondaryColor, primaryColor, Shader.TileMode.CLAMP);
-            paint.setShader(gradient);
-            float radius = isSquare ? 20f : 12f;
-            canvas.drawRoundRect(new RectF(2, 2, width - 2, height - 2), radius, radius, paint);
+            // Neon stroke border
+            Paint borderPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            borderPaint.setStyle(Paint.Style.STROKE);
+            borderPaint.setStrokeWidth(size * 0.04f);
+            borderPaint.setColor(primaryColor);
+            canvas.drawRoundRect(new RectF(4, 4, size - 4, size - 4), size * 0.22f, size * 0.22f, borderPaint);
 
-            // Draw Outer Neon Stroke
-            paint.setShader(null);
-            paint.setStyle(Paint.Style.STROKE);
-            paint.setStrokeWidth(3f);
-            paint.setColor(primaryColor);
-            canvas.drawRoundRect(new RectF(4, 4, width - 4, height - 4), radius, radius, paint);
+            // Draw crisp vector icon shape
+            Paint iconPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            iconPaint.setColor(primaryColor);
+            iconPaint.setStyle(Paint.Style.FILL_AND_STROKE);
 
-            // Draw Text / Emblem
-            paint.setStyle(Paint.Style.FILL);
-            paint.setColor(Color.WHITE);
-            paint.setTextAlign(Paint.Align.CENTER);
-            paint.setFakeBoldText(true);
+            String icon = (iconName != null) ? iconName.toUpperCase() : "SHIELD";
 
-            String safeText = text != null && !text.trim().isEmpty() ? text.trim() : "M";
-            if (isSquare) {
-                paint.setTextSize(height * 0.45f);
-                float y = (height / 2f) - ((paint.descent() + paint.ascent()) / 2f);
-                canvas.drawText(safeText.substring(0, Math.min(2, safeText.length())), width / 2f, y, paint);
+            if ("CODE".equals(icon)) {
+                // Draw Code brackets < / >
+                Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+                textPaint.setColor(primaryColor);
+                textPaint.setTextSize(size * 0.42f);
+                textPaint.setFakeBoldText(true);
+                textPaint.setTextAlign(Paint.Align.CENTER);
+                float y = (size / 2f) - ((textPaint.descent() + textPaint.ascent()) / 2f);
+                canvas.drawText("</>", size / 2f, y, textPaint);
+            } else if ("SAVE".equals(icon)) {
+                // Draw Floppy Disk / Save emblem
+                float m = size * 0.28f;
+                float w = size - m * 2;
+                canvas.drawRoundRect(new RectF(m, m, size - m, size - m), 8, 8, iconPaint);
+                Paint cut = new Paint(Paint.ANTI_ALIAS_FLAG);
+                cut.setColor(secondaryColor);
+                canvas.drawRect(m + w * 0.2f, m, size - m - w * 0.2f, m + w * 0.35f, cut);
+            } else if ("STAR".equals(icon)) {
+                // Draw 5-point Star
+                drawStar(canvas, size / 2f, size / 2f, size * 0.32f, size * 0.16f, iconPaint);
+            } else if ("HEART".equals(icon)) {
+                // Draw Heart
+                drawHeart(canvas, size / 2f, size / 2f, size * 0.3f, iconPaint);
+            } else if ("WARNING".equals(icon) || "ALERT".equals(icon)) {
+                drawWarningTriangle(canvas, size / 2f, size / 2f, size * 0.34f, iconPaint, secondaryColor);
+            } else if ("BELL".equals(icon)) {
+                drawBell(canvas, size / 2f, size / 2f, size * 0.32f, iconPaint);
+            } else if ("CHECK".equals(icon)) {
+                drawCheck(canvas, size / 2f, size / 2f, size * 0.32f, iconPaint);
+            } else if ("TROPHY".equals(icon)) {
+                drawTrophy(canvas, size / 2f, size / 2f, size * 0.32f, iconPaint);
+            } else if ("INFO".equals(icon)) {
+                drawInfo(canvas, size / 2f, size / 2f, size * 0.32f, iconPaint);
+            } else if ("USER".equals(icon) || "PROFILE".equals(icon)) {
+                drawUser(canvas, size / 2f, size / 2f, size * 0.32f, iconPaint);
+            } else if ("REFRESH".equals(icon)) {
+                drawRefresh(canvas, size / 2f, size / 2f, size * 0.3f, iconPaint);
             } else {
-                paint.setTextSize(height * 0.28f);
-                float y = (height / 2f) - ((paint.descent() + paint.ascent()) / 2f);
-                if (safeText.length() > 20) {
-                    safeText = safeText.substring(0, 18) + "...";
-                }
-                canvas.drawText(safeText, width / 2f, y, paint);
+                // Default: Shield
+                drawShield(canvas, size / 2f, size / 2f, size * 0.34f, iconPaint);
             }
 
             ByteArrayOutputStream baos = new ByteArrayOutputStream();
@@ -147,8 +154,196 @@ public class DialogAssetGenerator {
         }
     }
 
+    private static void drawShield(Canvas canvas, float cx, float cy, float r, Paint paint) {
+        Path p = new Path();
+        p.moveTo(cx, cy - r);
+        p.lineTo(cx + r, cy - r * 0.4f);
+        p.cubicTo(cx + r, cy + r * 0.4f, cx + r * 0.5f, cy + r, cx, cy + r * 1.05f);
+        p.cubicTo(cx - r * 0.5f, cy + r, cx - r, cy + r * 0.4f, cx - r, cy - r * 0.4f);
+        p.close();
+        canvas.drawPath(p, paint);
+    }
+
+    private static void drawStar(Canvas canvas, float cx, float cy, float outerR, float innerR, Paint paint) {
+        Path p = new Path();
+        double step = Math.PI / 5;
+        for (int i = 0; i < 10; i++) {
+            double r = (i % 2 == 0) ? outerR : innerR;
+            double angle = i * step - Math.PI / 2;
+            float x = (float) (cx + r * Math.cos(angle));
+            float y = (float) (cy + r * Math.sin(angle));
+            if (i == 0) p.moveTo(x, y);
+            else p.lineTo(x, y);
+        }
+        p.close();
+        canvas.drawPath(p, paint);
+    }
+
+    private static void drawHeart(Canvas canvas, float cx, float cy, float r, Paint paint) {
+        Path p = new Path();
+        p.moveTo(cx, cy - r * 0.3f);
+        p.cubicTo(cx, cy - r, cx - r, cy - r, cx - r, cy - r * 0.1f);
+        p.cubicTo(cx - r, cy + r * 0.5f, cx, cy + r * 0.9f, cx, cy + r);
+        p.cubicTo(cx, cy + r * 0.9f, cx + r, cy + r * 0.5f, cx + r, cy - r * 0.1f);
+        p.cubicTo(cx + r, cy - r, cx, cy - r, cx, cy - r * 0.3f);
+        p.close();
+        canvas.drawPath(p, paint);
+    }
+
+    private static void drawWarningTriangle(Canvas canvas, float cx, float cy, float r, Paint paint, int bg) {
+        Path p = new Path();
+        p.moveTo(cx, cy - r);
+        p.lineTo(cx + r, cy + r * 0.9f);
+        p.lineTo(cx - r, cy + r * 0.9f);
+        p.close();
+        canvas.drawPath(p, paint);
+
+        Paint mark = new Paint(Paint.ANTI_ALIAS_FLAG);
+        mark.setColor(bg);
+        mark.setStrokeWidth(r * 0.22f);
+        mark.setStrokeCap(Paint.Cap.ROUND);
+        canvas.drawLine(cx, cy - r * 0.35f, cx, cy + r * 0.25f, mark);
+        canvas.drawCircle(cx, cy + r * 0.62f, r * 0.12f, mark);
+    }
+
+    private static void drawBell(Canvas canvas, float cx, float cy, float r, Paint paint) {
+        Path p = new Path();
+        p.moveTo(cx, cy - r * 0.8f);
+        p.cubicTo(cx + r * 0.5f, cy - r * 0.8f, cx + r * 0.7f, cy, cx + r * 0.8f, cy + r * 0.5f);
+        p.lineTo(cx - r * 0.8f, cy + r * 0.5f);
+        p.cubicTo(cx - r * 0.7f, cy, cx - r * 0.5f, cy - r * 0.8f, cx, cy - r * 0.8f);
+        p.close();
+        canvas.drawPath(p, paint);
+        canvas.drawCircle(cx, cy + r * 0.7f, r * 0.2f, paint);
+        canvas.drawCircle(cx, cy - r * 0.9f, r * 0.12f, paint);
+    }
+
+    private static void drawCheck(Canvas canvas, float cx, float cy, float r, Paint paint) {
+        Paint line = new Paint(paint);
+        line.setStyle(Paint.Style.STROKE);
+        line.setStrokeWidth(r * 0.3f);
+        line.setStrokeCap(Paint.Cap.ROUND);
+        line.setStrokeJoin(Paint.Join.ROUND);
+        Path p = new Path();
+        p.moveTo(cx - r * 0.7f, cy);
+        p.lineTo(cx - r * 0.15f, cy + r * 0.55f);
+        p.lineTo(cx + r * 0.8f, cy - r * 0.6f);
+        canvas.drawPath(p, line);
+    }
+
+    private static void drawTrophy(Canvas canvas, float cx, float cy, float r, Paint paint) {
+        Path p = new Path();
+        p.moveTo(cx - r * 0.6f, cy - r * 0.8f);
+        p.lineTo(cx + r * 0.6f, cy - r * 0.8f);
+        p.cubicTo(cx + r * 0.6f, cy + r * 0.1f, cx + r * 0.2f, cy + r * 0.4f, cx, cy + r * 0.4f);
+        p.cubicTo(cx - r * 0.2f, cy + r * 0.4f, cx - r * 0.6f, cy + r * 0.1f, cx - r * 0.6f, cy - r * 0.8f);
+        p.close();
+        canvas.drawPath(p, paint);
+        canvas.drawRect(cx - r * 0.15f, cy + r * 0.4f, cx + r * 0.15f, cy + r * 0.7f, paint);
+        canvas.drawRect(cx - r * 0.5f, cy + r * 0.7f, cx + r * 0.5f, cy + r * 0.9f, paint);
+    }
+
+    private static void drawInfo(Canvas canvas, float cx, float cy, float r, Paint paint) {
+        Paint ring = new Paint(paint);
+        ring.setStyle(Paint.Style.STROKE);
+        ring.setStrokeWidth(r * 0.22f);
+        canvas.drawCircle(cx, cy, r * 0.8f, ring);
+        canvas.drawCircle(cx, cy - r * 0.35f, r * 0.14f, paint);
+        canvas.drawRect(cx - r * 0.1f, cy - r * 0.1f, cx + r * 0.1f, cy + r * 0.45f, paint);
+    }
+
+    private static void drawUser(Canvas canvas, float cx, float cy, float r, Paint paint) {
+        canvas.drawCircle(cx, cy - r * 0.35f, r * 0.38f, paint);
+        RectF oval = new RectF(cx - r * 0.8f, cy + r * 0.1f, cx + r * 0.8f, cy + r * 1.1f);
+        canvas.drawArc(oval, 180, 180, true, paint);
+    }
+
+    private static void drawRefresh(Canvas canvas, float cx, float cy, float r, Paint paint) {
+        Paint ring = new Paint(paint);
+        ring.setStyle(Paint.Style.STROKE);
+        ring.setStrokeWidth(r * 0.25f);
+        ring.setStrokeCap(Paint.Cap.ROUND);
+        RectF oval = new RectF(cx - r * 0.75f, cy - r * 0.75f, cx + r * 0.75f, cy + r * 0.75f);
+        canvas.drawArc(oval, 45, 270, false, ring);
+
+        Path arrow = new Path();
+        arrow.moveTo(cx + r * 0.75f, cy - r * 0.2f);
+        arrow.lineTo(cx + r * 0.75f, cy + r * 0.3f);
+        arrow.lineTo(cx + r * 0.25f, cy);
+        arrow.close();
+        canvas.drawPath(arrow, paint);
+    }
+
+    private static byte[] renderBadgeGraphic(String text, int bgColor, int width, int height) {
+        try {
+            Bitmap bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+            Canvas canvas = new Canvas(bitmap);
+
+            Paint bgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            bgPaint.setColor(bgColor);
+            canvas.drawRoundRect(new RectF(2, 2, width - 2, height - 2), height / 2f, height / 2f, bgPaint);
+
+            Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            textPaint.setColor(Color.WHITE);
+            textPaint.setTextSize(height * 0.46f);
+            textPaint.setFakeBoldText(true);
+            textPaint.setTextAlign(Paint.Align.CENTER);
+
+            float y = (height / 2f) - ((textPaint.descent() + textPaint.ascent()) / 2f);
+            String safeText = (text != null && !text.trim().isEmpty()) ? text.trim() : "NOTICE";
+            canvas.drawText(safeText, width / 2f, y, textPaint);
+
+            ByteArrayOutputStream baos = new ByteArrayOutputStream();
+            bitmap.compress(Bitmap.CompressFormat.PNG, 100, baos);
+            return baos.toByteArray();
+        } catch (Throwable t) {
+            return getFallbackPngBytes();
+        }
+    }
+
+    private static byte[] loadPresetAvatarOrGenerate(Context context, String preset, int primary, int secondary) {
+        if (context != null) {
+            int resId = 0;
+            if ("Morsalin Neon".equalsIgnoreCase(preset)) {
+                resId = com.android.modding.tools.R.drawable.avatar_morsalin_neon_1790834232712;
+            } else if ("Sanny DJ".equalsIgnoreCase(preset)) {
+                resId = com.android.modding.tools.R.drawable.avatar_sanny_dj_1790834248190;
+            } else if ("Sanny Modder".equalsIgnoreCase(preset)) {
+                resId = com.android.modding.tools.R.drawable.avatar_sanny_modder_1790834263619;
+            } else {
+                resId = com.android.modding.tools.R.drawable.avatar_morsalin_cyber_1790834216696;
+            }
+
+            try (InputStream is = context.getResources().openRawResource(resId);
+                 ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
+                byte[] buf = new byte[8192];
+                int n;
+                while ((n = is.read(buf)) != -1) {
+                    baos.write(buf, 0, n);
+                }
+                byte[] data = baos.toByteArray();
+                if (data.length > 100) return data;
+            } catch (Throwable ignored) {}
+        }
+        return renderIconGraphic("SHIELD", primary, secondary, 160);
+    }
+
+    private static byte[] loadFontAsset(Context context, String assetPath) {
+        if (context == null) return null;
+        try (InputStream is = context.getAssets().open(assetPath);
+             ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = is.read(buf)) != -1) {
+                baos.write(buf, 0, n);
+            }
+            return baos.toByteArray();
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
     private static byte[] getFallbackPngBytes() {
-        // Standard 1x1 valid transparent PNG
         return new byte[]{
                 (byte) 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A,
                 0x00, 0x00, 0x00, 0x0D, 0x49, 0x48, 0x44, 0x52,
