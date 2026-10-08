@@ -18,9 +18,12 @@ import com.android.modding.tools.helpers.ConverterAnimationManager;
 
 import java.util.concurrent.atomic.AtomicBoolean;
 
+import com.android.modding.tools.toastmaker.ToastConfig;
+import com.android.modding.tools.toastmaker.ToastPackageBuilder;
+
 /**
  * Full-Screen High-Tech Animated Compilation Overlay.
- * Appears prominently on screen during Dialog Dalvik compilation,
+ * Appears prominently on screen during Dialog & Toast Dalvik compilation,
  * displaying a 60fps Stark HUD / holographic canvas, live 5-stage progress,
  * and seamlessly dismisses when compilation completes at 100%.
  */
@@ -34,6 +37,14 @@ public class FullScreenGenerationOverlayHelper {
 
     public interface OnBuildCompleteListener {
         void onComplete(DialogPackageBuilder.BuildResult result);
+    }
+
+    public interface ToastBuildTask {
+        ToastPackageBuilder.BuildResult execute();
+    }
+
+    public interface OnToastBuildCompleteListener {
+        void onComplete(ToastPackageBuilder.BuildResult result);
     }
 
     public static void showAndExecute(
@@ -183,6 +194,179 @@ public class FullScreenGenerationOverlayHelper {
             View layoutSuccess,
             DialogPackageBuilder.BuildResult result,
             OnBuildCompleteListener listener
+    ) {
+        if (layoutSuccess != null) {
+            layoutSuccess.setVisibility(View.VISIBLE);
+            layoutSuccess.setAlpha(0f);
+            layoutSuccess.animate().alpha(1f).setDuration(200).start();
+        }
+
+        MAIN_HANDLER.postDelayed(() -> {
+            try {
+                if (animView != null) {
+                    animView.stopAnimationLoop();
+                }
+                if (dialog.isShowing()) {
+                    dialog.dismiss();
+                }
+            } catch (Throwable ignored) {}
+
+            if (listener != null) {
+                listener.onComplete(result);
+            }
+        }, 400);
+    }
+
+    public static void showAndExecuteToast(
+            Activity activity,
+            String optionName,
+            ToastConfig config,
+            ToastBuildTask buildTask,
+            OnToastBuildCompleteListener listener
+    ) {
+        if (activity == null || activity.isFinishing()) return;
+
+        Dialog dialog = new Dialog(activity, android.R.style.Theme_Black_NoTitleBar_Fullscreen);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        dialog.setContentView(R.layout.dialog_fullscreen_generation);
+        dialog.setCancelable(false);
+
+        Window window = dialog.getWindow();
+        if (window != null) {
+            window.setBackgroundDrawable(new ColorDrawable(Color.argb(250, 3, 11, 18)));
+            window.setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT);
+            window.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN);
+        }
+
+        TextView tvBadge = dialog.findViewById(R.id.tv_gen_badge);
+        TextView tvTitle = dialog.findViewById(R.id.tv_gen_target_title);
+        TextView tvSubtitle = dialog.findViewById(R.id.tv_gen_subtitle);
+        ConversionAnimationView animView = dialog.findViewById(R.id.gen_anim_view);
+        TextView tvStageCounter = dialog.findViewById(R.id.tv_gen_stage_counter);
+        TextView tvPercentage = dialog.findViewById(R.id.tv_gen_percentage);
+        ProgressBar progressBar = dialog.findViewById(R.id.progress_bar_gen);
+        TextView tvStatus = dialog.findViewById(R.id.tv_gen_status);
+        View layoutSuccess = dialog.findViewById(R.id.layout_gen_success);
+        TextView tvSpecs = dialog.findViewById(R.id.tv_gen_specs);
+
+        String cleanTitle = optionName != null && !optionName.trim().isEmpty() ? optionName : "Toast Package";
+        if (tvBadge != null) {
+            tvBadge.setText("⚡ MORSALIN TOAST ENGINE ⚡");
+        }
+        if (tvTitle != null) {
+            tvTitle.setText("⚡ " + cleanTitle.toUpperCase());
+        }
+        if (tvSubtitle != null) {
+            tvSubtitle.setText("Compiling Pure Dalvik classes.dex • Standalone Binary");
+        }
+
+        // Configure futuristic animation HUD
+        if (animView != null) {
+            ConverterAnimationManager.ConverterAnimItem animItem = new ConverterAnimationManager.ConverterAnimItem(
+                    "toast_hud", "Toast Hologram Assembler", "Assembling dynamic toast framework",
+                    ConverterAnimationManager.CAT_CINEMATIC, "⚡ STARK TOAST DALVIK ASSEMBLER ⚡",
+                    ConverterAnimationManager.ENGINE_JARVIS_HUD, ConverterAnimationManager.PALETTE_CYBER_NEON, false, false);
+            animView.applyAnimationConfig(animItem);
+            animView.setLanguages(config != null && config.toastType != null ? config.toastType.toUpperCase() : "TOAST", "CLASSES.DEX");
+            animView.updateState(15, "Initializing Dalvik Compiler...");
+            animView.startAnimationLoop();
+        }
+
+        dialog.show();
+
+        final String[] stages = new String[]{
+                "Stage 1/5 • Analyzing View Properties, Colors & Shapes...",
+                "Stage 2/5 • Generating Pure Java Bytecode & Dynamic Listeners...",
+                "Stage 3/5 • Compiling Dalvik classes.dex via D8 Engine...",
+                "Stage 4/5 • Verifying Adler32, SHA-1 Checksums & Magic Header...",
+                "Stage 5/5 • Generating GUIDE.smali & Bundling Audio Assets..."
+        };
+
+        final AtomicBoolean buildFinished = new AtomicBoolean(false);
+        final AtomicBoolean animFinished = new AtomicBoolean(false);
+        final ToastPackageBuilder.BuildResult[] resultHolder = new ToastPackageBuilder.BuildResult[1];
+
+        // Background compilation thread
+        new Thread(() -> {
+            try {
+                if (buildTask != null) {
+                    resultHolder[0] = buildTask.execute();
+                }
+            } catch (Throwable t) {
+                resultHolder[0] = ToastPackageBuilder.BuildResult.failure("Compilation error: " + t.getMessage());
+            }
+            buildFinished.set(true);
+
+            MAIN_HANDLER.post(() -> {
+                if (animFinished.get()) {
+                    finishAndDismissToast(dialog, animView, layoutSuccess, resultHolder[0], listener);
+                }
+            });
+        }).start();
+
+        // Stage 1
+        MAIN_HANDLER.postDelayed(() -> {
+            if (!dialog.isShowing()) return;
+            if (tvStageCounter != null) tvStageCounter.setText("STAGE 1/5");
+            if (tvPercentage != null) tvPercentage.setText("20%");
+            if (progressBar != null) progressBar.setProgress(20);
+            if (tvStatus != null) tvStatus.setText(stages[0]);
+            if (animView != null) animView.updateState(20, stages[0]);
+        }, 150);
+
+        // Stage 2
+        MAIN_HANDLER.postDelayed(() -> {
+            if (!dialog.isShowing()) return;
+            if (tvStageCounter != null) tvStageCounter.setText("STAGE 2/5");
+            if (tvPercentage != null) tvPercentage.setText("45%");
+            if (progressBar != null) progressBar.setProgress(45);
+            if (tvStatus != null) tvStatus.setText(stages[1]);
+            if (animView != null) animView.updateState(45, stages[1]);
+        }, 500);
+
+        // Stage 3
+        MAIN_HANDLER.postDelayed(() -> {
+            if (!dialog.isShowing()) return;
+            if (tvStageCounter != null) tvStageCounter.setText("STAGE 3/5");
+            if (tvPercentage != null) tvPercentage.setText("70%");
+            if (progressBar != null) progressBar.setProgress(70);
+            if (tvStatus != null) tvStatus.setText(stages[2]);
+            if (animView != null) animView.updateState(70, stages[2]);
+        }, 850);
+
+        // Stage 4
+        MAIN_HANDLER.postDelayed(() -> {
+            if (!dialog.isShowing()) return;
+            if (tvStageCounter != null) tvStageCounter.setText("STAGE 4/5");
+            if (tvPercentage != null) tvPercentage.setText("90%");
+            if (progressBar != null) progressBar.setProgress(90);
+            if (tvStatus != null) tvStatus.setText(stages[3]);
+            if (animView != null) animView.updateState(90, stages[3]);
+        }, 1250);
+
+        // Stage 5 (100% Completed)
+        MAIN_HANDLER.postDelayed(() -> {
+            if (!dialog.isShowing()) return;
+            if (tvStageCounter != null) tvStageCounter.setText("STAGE 5/5");
+            if (tvPercentage != null) tvPercentage.setText("100%");
+            if (progressBar != null) progressBar.setProgress(100);
+            if (tvStatus != null) tvStatus.setText(stages[4]);
+            if (animView != null) animView.updateState(100, "✓ Complete: classes.dex & GUIDE.smali Ready!");
+
+            animFinished.set(true);
+
+            if (buildFinished.get()) {
+                finishAndDismissToast(dialog, animView, layoutSuccess, resultHolder[0], listener);
+            }
+        }, 1600);
+    }
+
+    private static void finishAndDismissToast(
+            Dialog dialog,
+            ConversionAnimationView animView,
+            View layoutSuccess,
+            ToastPackageBuilder.BuildResult result,
+            OnToastBuildCompleteListener listener
     ) {
         if (layoutSuccess != null) {
             layoutSuccess.setVisibility(View.VISIBLE);

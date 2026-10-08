@@ -122,6 +122,8 @@ public class HistoryActivity extends AppCompatActivity {
                     intent = new Intent(HistoryActivity.this, AdvancedDialogMakerActivity.class);
                 } else if (XmlProject.TYPE_NOTIFICATION.equals(p.getType())) {
                     intent = new Intent(HistoryActivity.this, NotificationDesignerActivity.class);
+                } else if (XmlProject.TYPE_TOAST.equals(p.getType())) {
+                    intent = new Intent(HistoryActivity.this, SimpleSmaliToastActivity.class);
                 } else {
                     intent = new Intent(HistoryActivity.this, NormalEditorActivity.class);
                 }

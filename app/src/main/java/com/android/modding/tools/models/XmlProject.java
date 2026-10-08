@@ -21,6 +21,7 @@ public class XmlProject implements Serializable {
     public static final String TYPE_TEXT_ANIM = "TEXT_ANIM";
     public static final String TYPE_DIALOG = "DIALOG";
     public static final String TYPE_NOTIFICATION = "NOTIFICATION";
+    public static final String TYPE_TOAST = "TOAST";
 
     private String id;
     private String name;
