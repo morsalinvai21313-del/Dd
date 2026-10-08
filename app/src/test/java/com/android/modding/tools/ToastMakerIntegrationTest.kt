@@ -71,10 +71,10 @@ class ToastMakerIntegrationTest {
         val guide = ToastGuideGenerator.generateSmaliGuide(config, null, "const-string v0, \"Test\"")
 
         assertNotNull(guide)
+        assertTrue(guide.contains("REAL DALVIK SMALI HOOK FOR ONCREATE"))
         assertTrue(guide.contains("invoke-static {p0}, Lcom/morsalin/toast/MorsalinCustomToast;->show(Landroid/content/Context;)V"))
-        assertTrue(guide.contains("ধাপ ১"))
-        assertTrue(guide.contains("Step 1"))
-        assertTrue(guide.contains("classes.dex"))
+        assertTrue(guide.contains(ToastGuideGenerator.STYLISH_BORDER))
+        assertTrue(guide.contains("ডেভলপার বাই মোরসালিন খান"))
     }
 
     @Test
@@ -89,6 +89,9 @@ class ToastMakerIntegrationTest {
         assertTrue("Dex size must be >= 112 bytes", buildResult.dexBytes.size >= 112)
         assertNotNull(buildResult.generatedPackage)
         assertNotNull(buildResult.generatedPackage.getDexBinary())
-        assertTrue(buildResult.generatedPackage.files.containsKey("Morsalin_Simple_Toast_GUIDE.smali"))
+        assertTrue(buildResult.generatedPackage.files.containsKey("hook.smali"))
+        assertEquals("Must contain strictly 1 file (hook.smali) when no custom image is set", 1, buildResult.generatedPackage.files.size)
+        val guide = buildResult.guideContent
+        org.junit.Assert.assertFalse("Must NOT contain duplicate inline smali hook", guide.contains("ALTERNATIVE IN-LINE SMALI HOOK"))
     }
 }

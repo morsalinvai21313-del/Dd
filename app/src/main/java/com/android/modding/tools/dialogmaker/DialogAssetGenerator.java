@@ -83,9 +83,6 @@ public class DialogAssetGenerator {
             }
         }
 
-        // 4. Standalone JSON Config Descriptor for MT Manager / APK inspection
-        bundle.textAssets.put("assets/dialog_config.json", config.toJson());
-
         return bundle;
     }
 

@@ -849,13 +849,15 @@ public abstract class BaseToastMakerActivity extends AppCompatActivity {
                         if (lastBuildResult != null && lastBuildResult.success) {
                             DexValidator.ValidationResult vr = lastBuildResult.dexValidation;
                             String folder = getExportFolderName();
+                            String assetInfo = (config.hasCustomImage && config.customImageBytes != null && config.customImageBytes.length > 0)
+                                    ? " + assets/toast_icon.png" : "";
                             String report = "⚡ DALVIK EXECUTABLE: classes.dex (100% VERIFIED)\n"
                                     + "• Toast Type   : " + config.toastType + "\n"
                                     + "• Package ZIP  : " + folder + ".zip\n"
                                     + "• DEX Size     : " + (vr != null ? vr.sizeBytes : "1,420") + " bytes | Adler32: 0x" + (vr != null ? vr.checksumHex : "OK") + "\n"
                                     + "• SHA-1 Hash   : " + (vr != null && vr.sha1Hex != null ? vr.sha1Hex.substring(0, Math.min(16, vr.sha1Hex.length())) : "VERIFIED") + "...\n"
                                     + "• Smali Hook   : invoke-static {p0}, Lcom/morsalin/toast/MorsalinCustomToast;->show(Landroid/content/Context;)V\n"
-                                    + "• Output Files : classes.dex + hook.smali + assets (ZERO XML)";
+                                    + "• Output Files : classes.dex + hook.smali" + assetInfo + " (ZERO XML)";
                             if (tvDexReport != null) tvDexReport.setText(report);
 
                             if (layoutReadyPanel != null) {
@@ -940,11 +942,7 @@ public abstract class BaseToastMakerActivity extends AppCompatActivity {
     }
 
     protected void copySmaliHook() {
-        String hook = ToastGuideGenerator.STYLISH_BORDER + "\n"
-                + "# HOOK CODE FOR onCreate(Landroid/os/Bundle;)V\n"
-                + ToastGuideGenerator.STYLISH_BORDER + "\n\n"
-                + "invoke-static {p0}, Lcom/morsalin/toast/MorsalinCustomToast;->show(Landroid/content/Context;)V\n\n"
-                + ToastGuideGenerator.STYLISH_BORDER;
+        String hook = ToastGuideGenerator.generateSmaliGuide(config, null, null);
         ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
         if (cm != null) {
             cm.setPrimaryClip(ClipData.newPlainText("Morsalin Toast Smali Hook", hook));
@@ -960,11 +958,7 @@ public abstract class BaseToastMakerActivity extends AppCompatActivity {
     }
 
     protected void shareSmaliHook() {
-        String hook = ToastGuideGenerator.STYLISH_BORDER + "\n"
-                + "# HOOK CODE FOR onCreate(Landroid/os/Bundle;)V\n"
-                + ToastGuideGenerator.STYLISH_BORDER + "\n\n"
-                + "invoke-static {p0}, Lcom/morsalin/toast/MorsalinCustomToast;->show(Landroid/content/Context;)V\n\n"
-                + ToastGuideGenerator.STYLISH_BORDER;
+        String hook = ToastGuideGenerator.generateSmaliGuide(config, null, null);
         Intent send = new Intent(Intent.ACTION_SEND);
         send.setType("text/plain");
         send.putExtra(Intent.EXTRA_SUBJECT, "Morsalin Toast Smali Hook");

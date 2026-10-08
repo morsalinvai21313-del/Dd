@@ -236,8 +236,8 @@ class ExampleRobolectricTest {
     assertTrue("DEX validation should pass", result.dexValidation.isValid)
     assertTrue(result.dexValidation.classCount > 0)
     assertNotNull(result.guideContent)
-    assertTrue(result.guideContent.contains("MORSALIN ADVANCED DIALOG MAKER"))
-    assertTrue(result.guideContent.contains("classes.dex"))
+    assertTrue(result.guideContent.contains("REAL DALVIK SMALI HOOK FOR ONCREATE"))
+    assertTrue(result.guideContent.contains("ডেভলপার বাই মোরসালিন খান"))
     assertNotNull(result.generatedPackage)
 
     // Ensure package contains strictly SINGLE classes.dex binary
@@ -245,13 +245,14 @@ class ExampleRobolectricTest {
     assertTrue(result.generatedPackage.binaryFiles.containsKey("classes.dex"))
     assertFalse(result.generatedPackage.binaryFiles.containsKey("classes_rename.dex"))
 
-    // Ensure package contains GUIDE.smali and NO XML files
-    assertTrue(result.generatedPackage.files.containsKey("GUIDE.smali"))
-    val smaliHook = result.generatedPackage.files["GUIDE.smali"]!!
+    // Ensure package contains hook.smali and NO XML files
+    assertTrue(result.generatedPackage.files.containsKey("hook.smali"))
+    val smaliHook = result.generatedPackage.files["hook.smali"]!!
     assertTrue(smaliHook.contains("MorsalinCustomDialog;->show"))
 
-    // Ensure package contains assets/ folder files
-    assertTrue(result.generatedPackage.files.containsKey("assets/dialog_config.json"))
+    // Ensure package contains assets/ folder icon file and zero unnecessary text files
+    assertTrue(result.generatedPackage.binaryFiles.containsKey("assets/dialog_icon.png"))
+    assertFalse(result.generatedPackage.files.containsKey("assets/dialog_config.json"))
 
     // Verify ZIP bytes packaging succeeds with all entries
     val zipBytes = com.android.modding.tools.helpers.GeneratedPackageExporter.buildZipBytes(result.generatedPackage)

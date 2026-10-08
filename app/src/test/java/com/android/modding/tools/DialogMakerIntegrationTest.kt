@@ -85,12 +85,13 @@ class DialogMakerIntegrationTest {
         assertNotNull(dexVal.checksumHex)
         assertNotNull(dexVal.sha1Hex)
 
-        // Verify Guide file
+        // Verify hook.smali file
         assertNotNull(buildResult.guideContent)
-        assertTrue(buildResult.guideContent.contains("MORSALIN ADVANCED DIALOG MAKER"))
+        assertTrue(buildResult.guideContent.contains("REAL DALVIK SMALI HOOK FOR ONCREATE"))
         assertTrue(buildResult.guideContent.contains("Lcom/morsalin/dialog/MorsalinCustomDialog;->show"))
+        assertTrue(buildResult.guideContent.contains("ডেভলপার বাই মোরসালিন খান"))
 
-        // Verify package contains strictly SINGLE classes.dex, single GUIDE.smali, NO classes_rename.dex, and ZERO XML
+        // Verify package contains strictly SINGLE classes.dex, single hook.smali, NO classes_rename.dex, and ZERO XML
         val pkg = buildResult.generatedPackage
         assertNotNull(pkg)
         assertNotNull(pkg.getDexBinary())
@@ -99,11 +100,11 @@ class DialogMakerIntegrationTest {
         val dexFileCount = pkg.binaryFiles.keys.count { it.endsWith(".dex") }
         assertEquals("Must contain strictly 1 classes.dex file", 1, dexFileCount)
 
-        assertTrue("Must contain GUIDE.smali", pkg.files.containsKey("GUIDE.smali"))
+        assertTrue("Must contain hook.smali", pkg.files.containsKey("hook.smali"))
         assertFalse("Must NOT contain GUIDE.txt", pkg.files.containsKey("GUIDE.txt"))
         assertFalse("Must NOT contain ReadMe.smali", pkg.files.containsKey("ReadMe.smali"))
         val smaliFileCount = pkg.files.keys.count { it.endsWith(".smali") }
-        assertEquals("Must contain strictly 1 GUIDE.smali file", 1, smaliFileCount)
+        assertEquals("Must contain strictly 1 hook.smali file", 1, smaliFileCount)
 
         // ZERO XML check
         assertFalse("Must NOT contain layout XML", pkg.files.containsKey("res/layout/dialog_morsalin_custom.xml"))
@@ -123,13 +124,10 @@ class DialogMakerIntegrationTest {
         )
         val guide = GuideGenerator.generateSmaliGuide(config, dexResult)
 
-        assertTrue(guide.contains("REAL DALVIK DEX SMALI HOOK & INTEGRATION GUIDE"))
-        assertTrue(guide.contains("OUTPUT DIRECTORY STRUCTURE"))
-        assertTrue(guide.contains("CONFIGURATION SUMMARY"))
-        assertTrue(guide.contains("DEX BINARY VALIDATION"))
-        assertTrue(guide.contains("1-LINE SMALI HOOK"))
+        assertTrue(guide.contains("REAL DALVIK SMALI HOOK FOR ONCREATE"))
         assertTrue(guide.contains("invoke-static {p0}, Lcom/morsalin/dialog/MorsalinCustomDialog;->show(Landroid/content/Context;)V"))
-        assertTrue(guide.contains("DALVIK METHOD SIGNATURES IN classes.dex"))
+        assertTrue(guide.contains(GuideGenerator.STYLISH_BORDER))
+        assertTrue(guide.contains("ডেভলপার বাই মোরসালিন খান"))
     }
 
     @Test
@@ -165,8 +163,8 @@ class DialogMakerIntegrationTest {
         assertTrue("Notice must generate assets/notice_badge.png",
             noticeBundle.binaryAssets.containsKey("assets/notice_badge.png"))
 
-        // 5. Config JSON descriptor in all
-        assertTrue(simpleBundle.textAssets.containsKey("assets/dialog_config.json"))
+        // 5. Verify no unnecessary text/json files in assets
+        assertTrue(simpleBundle.textAssets.isEmpty())
 
         // 6. Custom Gallery Avatar Asset
         profile.hasCustomAvatar = true

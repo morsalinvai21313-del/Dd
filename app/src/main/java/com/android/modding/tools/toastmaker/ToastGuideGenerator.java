@@ -23,11 +23,6 @@ public class ToastGuideGenerator {
 
         sb.append("invoke-static {p0}, Lcom/morsalin/toast/MorsalinCustomToast;->show(Landroid/content/Context;)V\n\n");
 
-        if (inlineSmali != null && !inlineSmali.trim().isEmpty()) {
-            sb.append("# ALTERNATIVE IN-LINE SMALI HOOK:\n\n");
-            sb.append(inlineSmali.trim()).append("\n\n");
-        }
-
         sb.append(STYLISH_BORDER).append("\n");
         sb.append("# 🌸 لَا اِلَهَاِلّا اللهُمَحَمّدُرّসُوْলُالله(ﷺ)__🥰\n");
         sb.append("# -লা ইলাহা ইল্লাল্লাহু মুহাম্মাদর রসূল্লাহ\n");

@@ -530,10 +530,11 @@ public class GeneratedPackageExporter {
         }
 
         if (btnGuideOnly != null) {
-            btnGuideOnly.setText("📘 Download GUIDE.smali");
+            String guideLabel = pkg.guideFileName != null ? pkg.guideFileName : "hook.smali";
+            btnGuideOnly.setText("📜 Download " + guideLabel);
             btnGuideOnly.setOnClickListener(v -> {
                 dialog.dismiss();
-                String guideName = pkg.guideFileName != null ? pkg.guideFileName : "GUIDE.smali";
+                String guideName = pkg.guideFileName != null ? pkg.guideFileName : "hook.smali";
                 FileExporter.ExportResult res = saveSingleFileToDownloads(
                         context, "MorsalinXML/" + pkg.projectFolderName, guideName, "text/plain",
                         pkg.guideContent.getBytes(StandardCharsets.UTF_8));
@@ -619,10 +620,11 @@ public class GeneratedPackageExporter {
         }
 
         if (btnGuideOnly != null) {
-            btnGuideOnly.setText("📘 Share GUIDE.smali");
+            String guideLabel = pkg.guideFileName != null ? pkg.guideFileName : "hook.smali";
+            btnGuideOnly.setText("📜 Share " + guideLabel);
             btnGuideOnly.setOnClickListener(v -> {
                 dialog.dismiss();
-                String guideName = pkg.guideFileName != null ? pkg.guideFileName : "GUIDE.smali";
+                String guideName = pkg.guideFileName != null ? pkg.guideFileName : "hook.smali";
                 shareSingleTempFile(context, guideName, "text/plain",
                         pkg.guideContent.getBytes(StandardCharsets.UTF_8));
             });
@@ -693,7 +695,10 @@ public class GeneratedPackageExporter {
         int savedCount = 0;
         String baseFolder = "MorsalinXML/" + pkg.projectFolderName;
 
-        // 1. Save binary files (classes.dex, classes_rename.dex, assets/...)
+        cleanupLegacyFilesInFolder(context, baseFolder);
+        cleanupLegacyFilesInFolder(context, baseFolder + "/assets");
+
+        // 1. Save binary files (classes.dex, assets/...)
         for (Map.Entry<String, byte[]> bEntry : pkg.binaryFiles.entrySet()) {
             byte[] data = bEntry.getValue();
             if (data == null) continue;
@@ -712,7 +717,7 @@ public class GeneratedPackageExporter {
             }
         }
 
-        // 2. Save XML & GUIDE.txt files
+        // 2. Save hook.smali / resource files
         for (Map.Entry<String, String> entry : pkg.files.entrySet()) {
             String relPath = entry.getKey();
             String subDir = baseFolder;
@@ -732,9 +737,61 @@ public class GeneratedPackageExporter {
         }
         if (savedCount > 0) {
             return new FileExporter.ExportResult(true, "Downloads/" + baseFolder,
-                    "Saved classes.dex + XML + GUIDE.txt (" + savedCount + " files) to Downloads/" + baseFolder);
+                    "Saved " + savedCount + " file(s) to Downloads/" + baseFolder);
         }
         return new FileExporter.ExportResult(false, null, "Could not export files.");
+    }
+
+    private static void cleanupLegacyFilesInFolder(Context context, String subFolder) {
+        if (context == null || subFolder == null) return;
+        String[] legacyNames = {
+                "GUIDE.smali", "GUIDE.txt", "ReadMe.smali",
+                "toast_config.json", "toast_manifest.txt", "README_ASSETS.txt",
+                "dialog_config.json", "classes_rename.dex"
+        };
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                String relPath = Environment.DIRECTORY_DOWNLOADS + "/" + subFolder + "/";
+                for (String legacy : legacyNames) {
+                    try {
+                        context.getContentResolver().delete(
+                                MediaStore.Downloads.EXTERNAL_CONTENT_URI,
+                                MediaStore.MediaColumns.RELATIVE_PATH + "=? AND " + MediaStore.MediaColumns.DISPLAY_NAME + "=?",
+                                new String[]{relPath, legacy}
+                        );
+                    } catch (Throwable ignored) {}
+                }
+                try {
+                    context.getContentResolver().delete(
+                            MediaStore.Downloads.EXTERNAL_CONTENT_URI,
+                            MediaStore.MediaColumns.RELATIVE_PATH + "=? AND " + MediaStore.MediaColumns.DISPLAY_NAME + " LIKE ?",
+                            new String[]{relPath, "%_GUIDE.smali"}
+                    );
+                } catch (Throwable ignored) {}
+            }
+            File docsDir = context.getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS);
+            if (docsDir != null) {
+                File targetDir = new File(docsDir, subFolder);
+                if (targetDir.exists() && targetDir.isDirectory()) {
+                    File[] children = targetDir.listFiles();
+                    if (children != null) {
+                        for (File f : children) {
+                            String name = f.getName();
+                            if (name.endsWith("_GUIDE.smali")) {
+                                f.delete();
+                            } else {
+                                for (String legacy : legacyNames) {
+                                    if (legacy.equalsIgnoreCase(name)) {
+                                        f.delete();
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        } catch (Throwable ignored) {}
     }
 
     public static FileExporter.ExportResult saveSingleFileToDownloads(
@@ -745,11 +802,23 @@ public class GeneratedPackageExporter {
             byte[] bytes
     ) {
         try {
+            if ("hook.smali".equals(fileName) || "classes.dex".equals(fileName)) {
+                cleanupLegacyFilesInFolder(context, subFolder);
+            }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                String relPath = Environment.DIRECTORY_DOWNLOADS + "/" + subFolder;
+                try {
+                    context.getContentResolver().delete(
+                            MediaStore.Downloads.EXTERNAL_CONTENT_URI,
+                            MediaStore.MediaColumns.RELATIVE_PATH + "=? AND " + MediaStore.MediaColumns.DISPLAY_NAME + "=?",
+                            new String[]{relPath + "/", fileName}
+                    );
+                } catch (Throwable ignored) {}
+
                 ContentValues values = new ContentValues();
                 values.put(MediaStore.MediaColumns.DISPLAY_NAME, fileName);
                 values.put(MediaStore.MediaColumns.MIME_TYPE, mimeType);
-                values.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/" + subFolder);
+                values.put(MediaStore.MediaColumns.RELATIVE_PATH, relPath);
 
                 Uri uri = context.getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
                 if (uri != null) {

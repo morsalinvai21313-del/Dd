@@ -364,6 +364,10 @@ public class SimpleSmaliToastActivity extends AppCompatActivity {
         sb.append(":cond_0\n");
         sb.append("invoke-virtual {v2}, Landroid/widget/Toast;->show()V\n\n");
         sb.append(STYLISH_BORDER).append("\n");
+        sb.append("# 🌸 لَا اِلَهَاِلّا اللهُمَحَمّدُرّسُوْلُالله(ﷺ)__🥰\n");
+        sb.append("# -লা ইলাহা ইল্লাল্লাহু মুহাম্মাদর রসূল্লাহ\n");
+        sb.append("# ডেভলপার বাই মোরসালিন খান 🇧🇩\n");
+        sb.append(STYLISH_BORDER).append("\n");
 
         return sb.toString();
     }

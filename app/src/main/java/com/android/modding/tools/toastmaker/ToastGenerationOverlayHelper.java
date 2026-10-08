@@ -91,7 +91,7 @@ public class ToastGenerationOverlayHelper {
                 "Stage 2/5 • Generating Pure Java Bytecode & Dynamic Views...",
                 "Stage 3/5 • Compiling Dalvik classes.dex via D8 Engine...",
                 "Stage 4/5 • Verifying Adler32, SHA-1 Checksums & Magic Header...",
-                "Stage 5/5 • Generating GUIDE.smali & Packaging Zero-XML Bundle..."
+                "Stage 5/5 • Generating hook.smali & Packaging Zero-XML Bundle..."
         };
 
         final AtomicBoolean taskDone = new AtomicBoolean(false);
