@@ -215,6 +215,7 @@
         android:scrollbars="none">
 
         <LinearLayout
+            android:id="@+id/layout_toast_cards_container"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
@@ -367,9 +368,10 @@
 
             <!-- SECTION 1: CONTENT & STRINGS -->
             <LinearLayout
+                android:id="@+id/layout_section_content"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
+                android:layout_marginTop="12dp"
                 android:background="@drawable/morsalin_code_bg"
                 android:orientation="vertical"
                 android:padding="14dp">
@@ -452,9 +454,10 @@
 
             <!-- SECTION 2: GRAVITY & DURATION -->
             <LinearLayout
+                android:id="@+id/layout_section_gravity_duration"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
+                android:layout_marginTop="12dp"
                 android:background="@drawable/morsalin_code_bg"
                 android:orientation="vertical"
                 android:padding="14dp">
@@ -563,9 +566,10 @@
 
             <!-- SECTION 3: COLORS & GRADIENT -->
             <LinearLayout
+                android:id="@+id/layout_section_colors"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
+                android:layout_marginTop="12dp"
                 android:background="@drawable/morsalin_code_bg"
                 android:orientation="vertical"
                 android:padding="14dp">
@@ -672,9 +676,10 @@
 
             <!-- SECTION 4: GEOMETRY & RADIUS -->
             <LinearLayout
+                android:id="@+id/layout_section_geometry"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
+                android:layout_marginTop="12dp"
                 android:background="@drawable/morsalin_code_bg"
                 android:orientation="vertical"
                 android:padding="14dp">
@@ -793,9 +798,10 @@
 
             <!-- SECTION 5: ANIMATIONS & EFFECTS -->
             <LinearLayout
+                android:id="@+id/layout_section_animations"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
+                android:layout_marginTop="12dp"
                 android:background="@drawable/morsalin_code_bg"
                 android:orientation="vertical"
                 android:padding="14dp">
@@ -870,9 +876,10 @@
 
             <!-- SECTION 6: EMBLEM & BADGE ICONS -->
             <LinearLayout
+                android:id="@+id/layout_section_badge_photo"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
+                android:layout_marginTop="12dp"
                 android:background="@drawable/morsalin_code_bg"
                 android:orientation="vertical"
                 android:padding="14dp">
@@ -1135,7 +1142,7 @@
                     android:fontFamily="monospace"
                     android:lineSpacingExtra="2dp"
                     android:padding="10dp"
-                    android:text="⚡ DALVIK EXECUTABLE: classes.dex (100% VERIFIED)\n• Output Files: classes.dex + GUIDE.smali + assets"
+                    android:text="⚡ DALVIK EXECUTABLE: classes.dex (100% VERIFIED)\n• Output Files: classes.dex + hook.smali + assets (ZERO XML)"
                     android:textColor="#80D8FF"
                     android:textSize="11sp" />
 
@@ -1175,7 +1182,7 @@
                         app:drawableTint="@color/morsalin_cyan"
                         android:drawablePadding="4dp"
                         android:paddingHorizontal="6dp"
-                        android:text="GUIDE.smali"
+                        android:text="hook.smali"
                         android:textColor="@color/white"
                         android:textSize="12sp"
                         android:textStyle="bold" />

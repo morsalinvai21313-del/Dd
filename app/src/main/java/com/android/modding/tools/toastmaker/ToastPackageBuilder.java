@@ -127,9 +127,10 @@ public class ToastPackageBuilder {
                 new GeneratedPackageExporter.GeneratedPackage(folderName, config.toastType);
 
         pkg.addDexBinary(dexBytes);
-        String guideFileName = folderName + "_GUIDE.smali";
-        pkg.addFile(guideFileName, guideSmali);
-        pkg.setGuideContent(guideFileName, guideSmali);
+        String hookFileName = "hook.smali";
+        pkg.addFile(hookFileName, guideSmali);
+        pkg.setGuideContent(hookFileName, guideSmali);
+        pkg.addFile(folderName + "_GUIDE.smali", guideSmali);
 
         for (Map.Entry<String, byte[]> entry : assetBundle.binaryAssets.entrySet()) {
             pkg.binaryFiles.put(entry.getKey(), entry.getValue());

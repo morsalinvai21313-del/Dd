@@ -51,6 +51,7 @@ import com.android.modding.tools.helpers.MorsalinToast;
 import com.android.modding.tools.helpers.TransitionAnimationManager;
 import com.android.modding.tools.models.XmlProject;
 import com.android.modding.tools.toastmaker.ToastConfig;
+import com.android.modding.tools.toastmaker.ToastGuideGenerator;
 import com.android.modding.tools.toastmaker.ToastPackageBuilder;
 
 import java.nio.charset.StandardCharsets;
@@ -139,6 +140,7 @@ public abstract class BaseToastMakerActivity extends AppCompatActivity {
                             config.iconType = "CUSTOM_GALLERY";
                             config.iconEmoji = "";
                             updateIconButtons();
+                            updateGalleryImageUI();
                             updateLivePreviewBubble();
                             MorsalinToast.show(this, R.drawable.ic_about_dev, "Photo Selected", "Custom image loaded from gallery!");
                         }
@@ -155,6 +157,7 @@ public abstract class BaseToastMakerActivity extends AppCompatActivity {
     protected Button btnDownloadDex, btnDownloadGuide, btnDownloadZip, btnDownloadAllFiles;
     protected Button btnCopySmali, btnLivePreview, btnSaveHistory, btnShareSmali;
     protected ScrollView scrollView;
+    protected LinearLayout layoutToastCardsContainer;
 
     protected abstract ToastConfig getInitialConfig();
     protected abstract String getScreenTitle();
@@ -175,8 +178,63 @@ public abstract class BaseToastMakerActivity extends AppCompatActivity {
 
         initViews();
         setupPresets();
+        configureSections();
         updateUIFromConfig();
+        updateGalleryImageUI();
         updateLivePreviewBubble();
+    }
+
+    protected boolean showGalleryPickerSection() { return false; }
+    protected boolean showEmblemSection() { return false; }
+    protected boolean showTitleInput() { return false; }
+    protected boolean showAnimationSection() { return true; }
+    protected boolean showGradientSection() { return true; }
+    protected boolean showBase64Section() { return false; }
+
+    protected void moveCardAfter(View cardToMove, View targetCard) {
+        if (layoutToastCardsContainer != null && cardToMove != null && targetCard != null
+                && cardToMove.getParent() == layoutToastCardsContainer && targetCard.getParent() == layoutToastCardsContainer) {
+            layoutToastCardsContainer.removeView(cardToMove);
+            int idx = layoutToastCardsContainer.indexOfChild(targetCard);
+            layoutToastCardsContainer.addView(cardToMove, idx + 1);
+        }
+    }
+
+    protected void configureSections() {
+        layoutToastCardsContainer = findViewById(R.id.layout_toast_cards_container);
+        View secAnim = findViewById(R.id.layout_section_animations);
+        View secBadgePhoto = findViewById(R.id.layout_section_badge_photo);
+        View secColors = findViewById(R.id.layout_section_colors);
+        View secContent = findViewById(R.id.layout_section_content);
+
+        if (secAnim != null) secAnim.setVisibility(showAnimationSection() ? View.VISIBLE : View.GONE);
+        if (secBadgePhoto != null) secBadgePhoto.setVisibility((showGalleryPickerSection() || showEmblemSection()) ? View.VISIBLE : View.GONE);
+        if (btnPickGallery != null) btnPickGallery.setVisibility(showGalleryPickerSection() ? View.VISIBLE : View.GONE);
+        if (layoutGalleryImageInfo != null && !showGalleryPickerSection()) layoutGalleryImageInfo.setVisibility(View.GONE);
+
+        if (etToastTitle != null) {
+            etToastTitle.setVisibility(showTitleInput() ? View.VISIBLE : View.GONE);
+        }
+        if (cbBase64Mode != null) {
+            cbBase64Mode.setVisibility(showBase64Section() ? View.VISIBLE : View.GONE);
+            if (showBase64Section()) {
+                cbBase64Mode.setChecked(true);
+                config.isBase64 = true;
+                config.isBase64Encoded = true;
+            }
+        }
+
+        // Adaptive top-to-bottom card prioritization tailored to each specific maker:
+        if (showGalleryPickerSection() && secBadgePhoto != null && secContent != null) {
+            // For Image & Badge Toast: position Photo / Emblem Card right after Content
+            moveCardAfter(secBadgePhoto, secContent);
+        } else if (showAnimationSection() && !showGalleryPickerSection() && !showBase64Section() && secAnim != null && secContent != null) {
+            // For Animated Toast: position Animation Card right after Content
+            moveCardAfter(secAnim, secContent);
+        } else if (showGradientSection() && !showAnimationSection() && !showGalleryPickerSection() && !showBase64Section() && secColors != null && secContent != null) {
+            // For Colorful Toast: position Colors & Gradients right after Content
+            moveCardAfter(secColors, secContent);
+        }
     }
 
     private void initViews() {
@@ -411,6 +469,29 @@ public abstract class BaseToastMakerActivity extends AppCompatActivity {
         btnIconDiamond.setOnClickListener(v -> selectIcon("DIAMOND", "💎"));
         btnIconLightning.setOnClickListener(v -> selectIcon("LIGHTNING", "⚡"));
 
+        // Gallery Photo Buttons
+        btnPickGallery = findViewById(R.id.btn_pick_gallery);
+        btnRemoveGalleryPhoto = findViewById(R.id.btn_remove_gallery_photo);
+        layoutGalleryImageInfo = findViewById(R.id.layout_gallery_image_info);
+        ivGalleryThumbnail = findViewById(R.id.iv_gallery_thumbnail);
+        tvGalleryMeta = findViewById(R.id.tv_gallery_meta);
+
+        if (btnPickGallery != null) {
+            btnPickGallery.setOnClickListener(v -> galleryPickerLauncher.launch("image/*"));
+        }
+        if (btnRemoveGalleryPhoto != null) {
+            btnRemoveGalleryPhoto.setOnClickListener(v -> {
+                config.hasCustomImage = false;
+                config.customImageBytes = null;
+                config.iconType = "NONE";
+                config.iconEmoji = "";
+                updateIconButtons();
+                updateGalleryImageUI();
+                updateLivePreviewBubble();
+                MorsalinToast.show(this, R.drawable.ic_refresh, "Removed", "Custom photo removed.");
+            });
+        }
+
         // Compile Action
         btnCompilePackage = findViewById(R.id.btn_compile_package);
         btnCompilePackage.setOnClickListener(v -> compileToastPackage());
@@ -440,8 +521,29 @@ public abstract class BaseToastMakerActivity extends AppCompatActivity {
     protected void selectIcon(String iconType, String emoji) {
         config.iconType = iconType;
         config.iconEmoji = emoji;
+        config.hasCustomImage = false;
+        config.customImageBytes = null;
         updateIconButtons();
+        updateGalleryImageUI();
         updateLivePreviewBubble();
+    }
+
+    protected void updateGalleryImageUI() {
+        if (layoutGalleryImageInfo == null) return;
+        if (config.hasCustomImage && config.customImageBytes != null && config.customImageBytes.length > 0) {
+            layoutGalleryImageInfo.setVisibility(View.VISIBLE);
+            try {
+                Bitmap bmp = BitmapFactory.decodeByteArray(config.customImageBytes, 0, config.customImageBytes.length);
+                if (bmp != null) {
+                    if (ivGalleryThumbnail != null) ivGalleryThumbnail.setImageBitmap(bmp);
+                    if (tvGalleryMeta != null) {
+                        tvGalleryMeta.setText("Image: " + bmp.getWidth() + "x" + bmp.getHeight() + " px | Bundled in assets/toast_icon.png");
+                    }
+                }
+            } catch (Throwable ignored) {}
+        } else {
+            layoutGalleryImageInfo.setVisibility(View.GONE);
+        }
     }
 
     protected void updateIconButtons() {
@@ -548,9 +650,26 @@ public abstract class BaseToastMakerActivity extends AppCompatActivity {
         }
         layoutPreviewBubble.setBackground(gd);
 
-        // Icon
-        if (!"NONE".equals(config.iconType) && config.iconEmoji != null && !config.iconEmoji.isEmpty()) {
+        // Icon / Custom Gallery Image
+        if (config.hasCustomImage && config.customImageBytes != null && config.customImageBytes.length > 0) {
             layoutPreviewIconBox.setVisibility(View.VISIBLE);
+            tvPreviewIcon.setVisibility(View.GONE);
+            ivPreviewImage.setVisibility(View.VISIBLE);
+            try {
+                Bitmap bmp = BitmapFactory.decodeByteArray(config.customImageBytes, 0, config.customImageBytes.length);
+                if (bmp != null) {
+                    ivPreviewImage.setImageBitmap(bmp);
+                }
+            } catch (Throwable ignored) {}
+            GradientDrawable bgIcon = new GradientDrawable();
+            bgIcon.setShape(GradientDrawable.RECTANGLE);
+            bgIcon.setCornerRadius(8 * density);
+            bgIcon.setColor(Color.TRANSPARENT);
+            layoutPreviewIconBox.setBackground(bgIcon);
+        } else if (!"NONE".equals(config.iconType) && config.iconEmoji != null && !config.iconEmoji.isEmpty()) {
+            layoutPreviewIconBox.setVisibility(View.VISIBLE);
+            tvPreviewIcon.setVisibility(View.VISIBLE);
+            ivPreviewImage.setVisibility(View.GONE);
             tvPreviewIcon.setText(config.iconEmoji);
             GradientDrawable bgIcon = new GradientDrawable();
             bgIcon.setShape(GradientDrawable.OVAL);
@@ -654,8 +773,22 @@ public abstract class BaseToastMakerActivity extends AppCompatActivity {
         }
         root.setBackground(gd);
 
-        // Icon
-        if (!"NONE".equals(config.iconType) && config.iconEmoji != null && !config.iconEmoji.isEmpty()) {
+        // Icon or Custom Gallery Photo
+        if (config.hasCustomImage && config.customImageBytes != null && config.customImageBytes.length > 0) {
+            try {
+                Bitmap bmp = BitmapFactory.decodeByteArray(config.customImageBytes, 0, config.customImageBytes.length);
+                if (bmp != null) {
+                    ImageView iv = new ImageView(this);
+                    int boxSize = (int) (32 * density);
+                    LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(boxSize, boxSize);
+                    lp.setMargins(0, 0, (int) (10 * density), 0);
+                    iv.setLayoutParams(lp);
+                    iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
+                    iv.setImageBitmap(bmp);
+                    root.addView(iv);
+                }
+            } catch (Throwable ignored) {}
+        } else if (!"NONE".equals(config.iconType) && config.iconEmoji != null && !config.iconEmoji.isEmpty()) {
             LinearLayout iconBox = new LinearLayout(this);
             int boxSize = (int) (32 * density);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(boxSize, boxSize);
@@ -722,7 +855,7 @@ public abstract class BaseToastMakerActivity extends AppCompatActivity {
                                     + "• DEX Size     : " + (vr != null ? vr.sizeBytes : "1,420") + " bytes | Adler32: 0x" + (vr != null ? vr.checksumHex : "OK") + "\n"
                                     + "• SHA-1 Hash   : " + (vr != null && vr.sha1Hex != null ? vr.sha1Hex.substring(0, Math.min(16, vr.sha1Hex.length())) : "VERIFIED") + "...\n"
                                     + "• Smali Hook   : invoke-static {p0}, Lcom/morsalin/toast/MorsalinCustomToast;->show(Landroid/content/Context;)V\n"
-                                    + "• Output Files : classes.dex + " + folder + "_GUIDE.smali + assets (ZERO XML)";
+                                    + "• Output Files : classes.dex + hook.smali + assets (ZERO XML)";
                             if (tvDexReport != null) tvDexReport.setText(report);
 
                             if (layoutReadyPanel != null) {
@@ -735,7 +868,7 @@ public abstract class BaseToastMakerActivity extends AppCompatActivity {
                             }
 
                             MorsalinToast.show(this, R.drawable.ic_download, "Build Succeeded",
-                                    folder + " classes.dex and GUIDE.smali ready!");
+                                    folder + " classes.dex and hook.smali ready!");
                         } else {
                             String err = (lastBuildResult != null && lastBuildResult.errorMessage != null)
                                     ? lastBuildResult.errorMessage : "Compilation failed";
@@ -769,12 +902,12 @@ public abstract class BaseToastMakerActivity extends AppCompatActivity {
     protected void downloadGuide() {
         if (lastBuildResult != null && lastBuildResult.success && lastBuildResult.guideContent != null) {
             String folder = getExportFolderName();
-            String guideFile = folder + "_GUIDE.smali";
+            String hookFile = "hook.smali";
             FileExporter.ExportResult res = GeneratedPackageExporter.saveSingleFileToDownloads(
-                    this, "MorsalinXML/" + folder, guideFile, "text/plain", lastBuildResult.guideContent.getBytes());
+                    this, "MorsalinXML/" + folder, hookFile, "text/plain", lastBuildResult.guideContent.getBytes());
             MorsalinToast.show(this, R.drawable.ic_download,
-                    res.success ? guideFile + " Downloaded" : "Download Failed",
-                    res.success ? "Saved to Downloads/MorsalinXML/" + folder + "/" + guideFile : res.message);
+                    res.success ? hookFile + " Downloaded" : "Download Failed",
+                    res.success ? "Saved to Downloads/MorsalinXML/" + folder + "/" + hookFile : res.message);
         } else {
             MorsalinToast.show(this, R.drawable.ic_refresh, "Not Ready", "Please tap COMPILE first!");
         }
@@ -807,11 +940,15 @@ public abstract class BaseToastMakerActivity extends AppCompatActivity {
     }
 
     protected void copySmaliHook() {
-        String hook = "invoke-static {p0}, Lcom/morsalin/toast/MorsalinCustomToast;->show(Landroid/content/Context;)V";
+        String hook = ToastGuideGenerator.STYLISH_BORDER + "\n"
+                + "# HOOK CODE FOR onCreate(Landroid/os/Bundle;)V\n"
+                + ToastGuideGenerator.STYLISH_BORDER + "\n\n"
+                + "invoke-static {p0}, Lcom/morsalin/toast/MorsalinCustomToast;->show(Landroid/content/Context;)V\n\n"
+                + ToastGuideGenerator.STYLISH_BORDER;
         ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
         if (cm != null) {
             cm.setPrimaryClip(ClipData.newPlainText("Morsalin Toast Smali Hook", hook));
-            MorsalinToast.show(this, R.drawable.ic_content_copy, "Copied!", "1-Line Smali Hook copied to clipboard.");
+            MorsalinToast.show(this, R.drawable.ic_content_copy, "Copied!", "Smali Hook copied to clipboard.");
         }
     }
 
@@ -823,7 +960,11 @@ public abstract class BaseToastMakerActivity extends AppCompatActivity {
     }
 
     protected void shareSmaliHook() {
-        String hook = "invoke-static {p0}, Lcom/morsalin/toast/MorsalinCustomToast;->show(Landroid/content/Context;)V";
+        String hook = ToastGuideGenerator.STYLISH_BORDER + "\n"
+                + "# HOOK CODE FOR onCreate(Landroid/os/Bundle;)V\n"
+                + ToastGuideGenerator.STYLISH_BORDER + "\n\n"
+                + "invoke-static {p0}, Lcom/morsalin/toast/MorsalinCustomToast;->show(Landroid/content/Context;)V\n\n"
+                + ToastGuideGenerator.STYLISH_BORDER;
         Intent send = new Intent(Intent.ACTION_SEND);
         send.setType("text/plain");
         send.putExtra(Intent.EXTRA_SUBJECT, "Morsalin Toast Smali Hook");

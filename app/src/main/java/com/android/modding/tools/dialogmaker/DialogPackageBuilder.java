@@ -131,9 +131,10 @@ public class DialogPackageBuilder {
         // Strictly SINGLE classes.dex binary for target APK merge (NO DUPLICATE DEX)
         pkg.addDexBinary(dexBytes);
 
-        // Strictly SINGLE authoritative GUIDE.smali (NO DUPLICATE SMALI)
+        // Strictly SINGLE authoritative hook.smali (and GUIDE.smali alias for compatibility)
+        pkg.addFile("hook.smali", guideSmali);
         pkg.addFile("GUIDE.smali", guideSmali);
-        pkg.guideFileName = "GUIDE.smali";
+        pkg.guideFileName = "hook.smali";
         pkg.guideContent = guideSmali;
 
         // Assets directory files (only dedicated required files for this dialog)

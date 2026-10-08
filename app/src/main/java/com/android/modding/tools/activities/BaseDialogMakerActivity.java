@@ -1255,24 +1255,31 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
 
         // Responsive Action Buttons Layout
         LinearLayout layoutButtons = findViewById(R.id.layout_preview_buttons);
-        boolean isVertical = "VERTICAL".equalsIgnoreCase(config.btnOrientation)
-                || (config.buttonCount == 3 && config.widthPct < 80);
+        boolean isNarrow = config.widthPct < 84 || (config.buttonCount == 3 && config.widthPct < 90);
+        boolean isVertical = "VERTICAL".equalsIgnoreCase(config.btnOrientation) || isNarrow;
         if (layoutButtons != null) {
             layoutButtons.setOrientation(isVertical ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
         }
+
+        float responsiveSp = Math.max(10.5f, Math.min(13.5f, 12f * (config.widthPct / 92f)));
+        int btnHeightPx = DialogPreviewHelper.dpToPx(this, Math.max(34, Math.min(44, (int) (38 * (config.widthPct / 90f)))));
 
         // Buttons
         if (btnPrev1 != null) {
             btnPrev1.setVisibility((!config.isForceUpdate && config.buttonCount >= 2) ? View.VISIBLE : View.GONE);
             btnPrev1.setText(config.btn1Text);
+            btnPrev1.setSingleLine(true);
+            btnPrev1.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            btnPrev1.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, responsiveSp);
             btnPrev1.setTextColor(DialogPreviewHelper.parseColorSafe(config.btn1ColorHex, Color.WHITE));
             btnPrev1.setBackground(DialogPreviewHelper.buildButtonDrawable(config, config.btn1BgHex, config.btn1BorderHex, config.btn1BorderWidthDp, this));
+            btnPrev1.setPadding(DialogPreviewHelper.dpToPx(this, 6), 0, DialogPreviewHelper.dpToPx(this, 6), 0);
             if (isVertical) {
-                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, DialogPreviewHelper.dpToPx(this, 38));
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, btnHeightPx);
                 lp.bottomMargin = DialogPreviewHelper.dpToPx(this, 4);
                 btnPrev1.setLayoutParams(lp);
             } else {
-                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, DialogPreviewHelper.dpToPx(this, 40), 1f);
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, btnHeightPx, 1f);
                 lp.rightMargin = DialogPreviewHelper.dpToPx(this, 3);
                 btnPrev1.setLayoutParams(lp);
             }
@@ -1281,14 +1288,18 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
         if (btnPrev2 != null) {
             btnPrev2.setVisibility((!config.isForceUpdate && config.buttonCount == 3) ? View.VISIBLE : View.GONE);
             btnPrev2.setText(config.btn2Text);
+            btnPrev2.setSingleLine(true);
+            btnPrev2.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            btnPrev2.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, responsiveSp);
             btnPrev2.setTextColor(DialogPreviewHelper.parseColorSafe(config.btn2ColorHex, Color.WHITE));
             btnPrev2.setBackground(DialogPreviewHelper.buildButtonDrawable(config, config.btn2BgHex, config.btn2BorderHex, config.btn2BorderWidthDp, this));
+            btnPrev2.setPadding(DialogPreviewHelper.dpToPx(this, 6), 0, DialogPreviewHelper.dpToPx(this, 6), 0);
             if (isVertical) {
-                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, DialogPreviewHelper.dpToPx(this, 38));
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, btnHeightPx);
                 lp.bottomMargin = DialogPreviewHelper.dpToPx(this, 4);
                 btnPrev2.setLayoutParams(lp);
             } else {
-                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, DialogPreviewHelper.dpToPx(this, 40), 1f);
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, btnHeightPx, 1f);
                 lp.leftMargin = DialogPreviewHelper.dpToPx(this, 2);
                 lp.rightMargin = DialogPreviewHelper.dpToPx(this, 2);
                 btnPrev2.setLayoutParams(lp);
@@ -1300,18 +1311,22 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
             btnPrevConfirm.setText(forceMode
                     ? (config.btn3Text != null && !config.btn3Text.isEmpty() ? config.btn3Text : "UPDATE APP NOW")
                     : config.btn3Text);
+            btnPrevConfirm.setSingleLine(true);
+            btnPrevConfirm.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            btnPrevConfirm.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, responsiveSp);
             btnPrevConfirm.setBackground(DialogPreviewHelper.buildButtonDrawable(config,
                     forceMode ? (config.borderHex != null ? config.borderHex : "#FF1744") : config.btn3BgHex,
                     config.btn3BorderHex, config.btn3BorderWidthDp, this));
             btnPrevConfirm.setTextColor(DialogPreviewHelper.parseColorSafe(forceMode ? "#FFFFFF" : config.btn3ColorHex, Color.CYAN));
+            btnPrevConfirm.setPadding(DialogPreviewHelper.dpToPx(this, 6), 0, DialogPreviewHelper.dpToPx(this, 6), 0);
             if (forceMode || config.buttonCount == 1 || isVertical) {
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                        ViewGroup.LayoutParams.MATCH_PARENT, DialogPreviewHelper.dpToPx(this, forceMode ? 44 : 38));
+                        ViewGroup.LayoutParams.MATCH_PARENT, forceMode ? DialogPreviewHelper.dpToPx(this, 42) : btnHeightPx);
                 lp.leftMargin = 0;
                 lp.rightMargin = 0;
                 btnPrevConfirm.setLayoutParams(lp);
             } else {
-                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, DialogPreviewHelper.dpToPx(this, 40), 1f);
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, btnHeightPx, 1f);
                 lp.leftMargin = DialogPreviewHelper.dpToPx(this, 3);
                 btnPrevConfirm.setLayoutParams(lp);
             }
@@ -1338,7 +1353,7 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
         }
         Button btnDlGuide = findViewById(R.id.btn_download_guide);
         if (btnDlGuide != null) {
-            btnDlGuide.setText("📜 Download " + folder + "_GUIDE.smali");
+            btnDlGuide.setText("📜 Download hook.smali");
         }
         Button btnDlFolder = findViewById(R.id.btn_download_folder);
         if (btnDlFolder != null) {
@@ -1365,7 +1380,7 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
                                     + "• DEX Size    : " + vr.sizeBytes + " bytes | Adler32: 0x" + vr.checksumHex + "\n"
                                     + "• SHA-1 Hash  : " + vr.sha1Hex.substring(0, Math.min(16, vr.sha1Hex.length())) + "...\n"
                                     + "• Smali Hook  : invoke-static {p0}, Lcom/morsalin/dialog/MorsalinCustomDialog;->show(Landroid/content/Context;)V\n"
-                                    + "• Output Files: classes.dex + " + folder + "_GUIDE.smali + assets (ZERO XML)";
+                                    + "• Output Files: classes.dex + hook.smali + assets (ZERO XML)";
                             if (tvDexReport != null) tvDexReport.setText(report);
 
                             if (layoutReadyPanel != null) {
@@ -1378,7 +1393,7 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
                             }
                             refreshReadyButtonLabels();
                             MorsalinToast.show(this, R.drawable.ic_download, "Build Succeeded",
-                                    folder + " classes.dex and GUIDE.smali ready!");
+                                    folder + " classes.dex and hook.smali ready!");
                         } else {
                             String err = (lastBuildResult != null && lastBuildResult.errorMessage != null)
                                     ? lastBuildResult.errorMessage : "Unknown compilation error";
@@ -1407,7 +1422,7 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
     protected void downloadGuide() {
         if (lastBuildResult != null && lastBuildResult.success && lastBuildResult.guideContent != null) {
             String folder = getExportFolderName();
-            String guideFile = folder + "_GUIDE.smali";
+            String guideFile = "hook.smali";
             FileExporter.ExportResult res = GeneratedPackageExporter.saveSingleFileToDownloads(
                     this, "MorsalinXML/" + folder, guideFile, "text/plain", lastBuildResult.guideContent.getBytes());
             MorsalinToast.show(this, R.drawable.ic_download,

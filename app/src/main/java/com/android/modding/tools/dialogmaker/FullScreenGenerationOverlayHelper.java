@@ -106,7 +106,7 @@ public class FullScreenGenerationOverlayHelper {
                 "Stage 2/5 • Generating Pure Java Bytecode & Dynamic Listeners...",
                 "Stage 3/5 • Compiling Dalvik classes.dex via D8 Engine...",
                 "Stage 4/5 • Verifying Adler32, SHA-1 Checksums & Magic Header...",
-                "Stage 5/5 • Generating GUIDE.smali & Packaging Zero-XML Bundle..."
+                "Stage 5/5 • Generating hook.smali & Packaging Zero-XML Bundle..."
         };
 
         final AtomicBoolean buildFinished = new AtomicBoolean(false);
@@ -178,7 +178,7 @@ public class FullScreenGenerationOverlayHelper {
             if (tvPercentage != null) tvPercentage.setText("100%");
             if (progressBar != null) progressBar.setProgress(100);
             if (tvStatus != null) tvStatus.setText(stages[4]);
-            if (animView != null) animView.updateState(100, "✓ Complete: classes.dex & GUIDE.smali Ready!");
+            if (animView != null) animView.updateState(100, "✓ Complete: classes.dex & hook.smali Ready!");
 
             animFinished.set(true);
 
@@ -279,7 +279,7 @@ public class FullScreenGenerationOverlayHelper {
                 "Stage 2/5 • Generating Pure Java Bytecode & Dynamic Listeners...",
                 "Stage 3/5 • Compiling Dalvik classes.dex via D8 Engine...",
                 "Stage 4/5 • Verifying Adler32, SHA-1 Checksums & Magic Header...",
-                "Stage 5/5 • Generating GUIDE.smali & Bundling Audio Assets..."
+                "Stage 5/5 • Generating hook.smali & Bundling Audio Assets..."
         };
 
         final AtomicBoolean buildFinished = new AtomicBoolean(false);
@@ -351,7 +351,7 @@ public class FullScreenGenerationOverlayHelper {
             if (tvPercentage != null) tvPercentage.setText("100%");
             if (progressBar != null) progressBar.setProgress(100);
             if (tvStatus != null) tvStatus.setText(stages[4]);
-            if (animView != null) animView.updateState(100, "✓ Complete: classes.dex & GUIDE.smali Ready!");
+            if (animView != null) animView.updateState(100, "✓ Complete: classes.dex & hook.smali Ready!");
 
             animFinished.set(true);
 

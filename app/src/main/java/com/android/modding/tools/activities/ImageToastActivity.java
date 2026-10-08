@@ -16,7 +16,37 @@ public class ImageToastActivity extends BaseToastMakerActivity {
 
     @Override
     protected String getScreenTitle() {
-        return "Image / Badge Toast Maker";
+        return "Image & Badge Toast Maker";
+    }
+
+    @Override
+    protected boolean showGalleryPickerSection() {
+        return true;
+    }
+
+    @Override
+    protected boolean showEmblemSection() {
+        return true;
+    }
+
+    @Override
+    protected boolean showTitleInput() {
+        return true;
+    }
+
+    @Override
+    protected boolean showAnimationSection() {
+        return false;
+    }
+
+    @Override
+    protected boolean showBase64Section() {
+        return false;
+    }
+
+    @Override
+    protected boolean showGradientSection() {
+        return true;
     }
 
     @Override

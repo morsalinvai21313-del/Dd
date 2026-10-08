@@ -374,22 +374,36 @@ public class DialogPreviewHelper {
             root.addView(cb, cbLp);
         }
 
-        // 6. Buttons
+        // 6. Responsive Buttons
+        boolean isNarrow = config.widthPct < 84 || (config.buttonCount == 3 && config.widthPct < 90);
+        boolean isVertical = "VERTICAL".equalsIgnoreCase(config.btnOrientation) || isNarrow;
         LinearLayout btnRow = new LinearLayout(activity);
-        btnRow.setOrientation("VERTICAL".equalsIgnoreCase(config.btnOrientation) ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
+        btnRow.setOrientation(isVertical ? LinearLayout.VERTICAL : LinearLayout.HORIZONTAL);
         LinearLayout.LayoutParams lpRow = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lpRow.topMargin = dpToPx(activity, 14);
 
+        float responsiveSp = Math.max(10.5f, Math.min(13.5f, 12.5f * (config.widthPct / 92f)));
+        int btnHeightPx = dpToPx(activity, Math.max(36, Math.min(46, (int) (42 * (config.widthPct / 90f)))));
+
         if (!forceUpdateMode && config.buttonCount >= 2) {
             Button b1 = new Button(activity);
             b1.setText(config.btn1Text);
-            b1.setTextSize(config.btn1SizeSp > 0 ? config.btn1SizeSp : 12.5f);
+            b1.setSingleLine(true);
+            b1.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            b1.setTextSize(TypedValue.COMPLEX_UNIT_SP, responsiveSp);
             b1.setTextColor(parseColorSafe(config.btn1ColorHex, Color.WHITE));
             b1.setTypeface(resolveFontTypeface(config.btn1Font), Typeface.BOLD);
             b1.setBackground(buildButtonDrawable(config, config.btn1BgHex, config.btn1BorderHex, config.btn1BorderWidthDp, activity));
-            LinearLayout.LayoutParams lp1 = new LinearLayout.LayoutParams(0, dpToPx(activity, 44), 1f);
-            lp1.rightMargin = dpToPx(activity, 4);
+            b1.setPadding(dpToPx(activity, 8), 0, dpToPx(activity, 8), 0);
+            LinearLayout.LayoutParams lp1 = isVertical
+                    ? new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, btnHeightPx)
+                    : new LinearLayout.LayoutParams(0, btnHeightPx, 1f);
+            if (isVertical) {
+                lp1.bottomMargin = dpToPx(activity, 4);
+            } else {
+                lp1.rightMargin = dpToPx(activity, 3);
+            }
             b1.setOnClickListener(v -> handleAction(activity, config.btn1Action, config.btn1Url, config.btn1Text, dialog));
             btnRow.addView(b1, lp1);
         }
@@ -397,28 +411,41 @@ public class DialogPreviewHelper {
         if (!forceUpdateMode && config.buttonCount == 3) {
             Button b2 = new Button(activity);
             b2.setText(config.btn2Text);
-            b2.setTextSize(config.btn2SizeSp > 0 ? config.btn2SizeSp : 12.5f);
+            b2.setSingleLine(true);
+            b2.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            b2.setTextSize(TypedValue.COMPLEX_UNIT_SP, responsiveSp);
             b2.setTextColor(parseColorSafe(config.btn2ColorHex, Color.WHITE));
             b2.setTypeface(resolveFontTypeface(config.btn2Font), Typeface.BOLD);
             b2.setBackground(buildButtonDrawable(config, config.btn2BgHex, config.btn2BorderHex, config.btn2BorderWidthDp, activity));
-            LinearLayout.LayoutParams lp2 = new LinearLayout.LayoutParams(0, dpToPx(activity, 44), 1f);
-            lp2.leftMargin = dpToPx(activity, 2);
-            lp2.rightMargin = dpToPx(activity, 2);
+            b2.setPadding(dpToPx(activity, 8), 0, dpToPx(activity, 8), 0);
+            LinearLayout.LayoutParams lp2 = isVertical
+                    ? new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, btnHeightPx)
+                    : new LinearLayout.LayoutParams(0, btnHeightPx, 1f);
+            if (isVertical) {
+                lp2.bottomMargin = dpToPx(activity, 4);
+            } else {
+                lp2.leftMargin = dpToPx(activity, 2);
+                lp2.rightMargin = dpToPx(activity, 2);
+            }
             b2.setOnClickListener(v -> handleAction(activity, config.btn2Action, config.btn2Url, config.btn2Text, dialog));
             btnRow.addView(b2, lp2);
         }
 
         Button b3 = new Button(activity);
         b3.setText(forceUpdateMode ? (config.btn3Text != null && !config.btn3Text.isEmpty() ? config.btn3Text : "UPDATE APP NOW") : config.btn3Text);
-        b3.setTextSize(config.btn3SizeSp > 0 ? config.btn3SizeSp : 13f);
+        b3.setSingleLine(true);
+        b3.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        b3.setTextSize(TypedValue.COMPLEX_UNIT_SP, responsiveSp);
         b3.setTextColor(parseColorSafe(config.btn3ColorHex, Color.CYAN));
         b3.setTypeface(resolveFontTypeface(config.btn3Font), Typeface.BOLD);
         b3.setBackground(buildButtonDrawable(config, config.btn3BgHex, config.btn3BorderHex, config.btn3BorderWidthDp, activity));
-        LinearLayout.LayoutParams lp3 = new LinearLayout.LayoutParams(
-                forceUpdateMode ? ViewGroup.LayoutParams.MATCH_PARENT : 0,
-                dpToPx(activity, 44),
-                forceUpdateMode ? 0f : 1f);
-        if (!forceUpdateMode && config.buttonCount >= 2) lp3.leftMargin = dpToPx(activity, 4);
+        b3.setPadding(dpToPx(activity, 8), 0, dpToPx(activity, 8), 0);
+        LinearLayout.LayoutParams lp3 = (isVertical || forceUpdateMode || config.buttonCount == 1)
+                ? new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, btnHeightPx)
+                : new LinearLayout.LayoutParams(0, btnHeightPx, 1f);
+        if (!isVertical && !forceUpdateMode && config.buttonCount >= 2) {
+            lp3.leftMargin = dpToPx(activity, 3);
+        }
         b3.setOnClickListener(v -> handleAction(activity, config.btn3Action, config.btn3Url, config.btn3Text, dialog));
         btnRow.addView(b3, lp3);
 
@@ -432,6 +459,7 @@ public class DialogPreviewHelper {
 
         if (dialog.getWindow() != null) {
             dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+            dialog.getWindow().setWindowAnimations(0);
             if ("TOP".equalsIgnoreCase(config.dialogPosition)) {
                 dialog.getWindow().setGravity(Gravity.TOP | Gravity.CENTER_HORIZONTAL);
             } else if ("BOTTOM".equalsIgnoreCase(config.dialogPosition)) {
@@ -444,8 +472,17 @@ public class DialogPreviewHelper {
             dialog.getWindow().setLayout(w, ViewGroup.LayoutParams.WRAP_CONTENT);
         }
 
+        prepareInitialAnimState(root, config.openAnimMode, activity);
+
+        dialog.setOnShowListener(d -> root.post(() -> {
+            if (root.getWidth() > 0) {
+                root.setPivotX(root.getWidth() / 2f);
+                root.setPivotY(root.getHeight() / 2f);
+            }
+            playOpeningAnimation(root, config.openAnimMode, config.animDurationMs);
+        }));
+
         dialog.show();
-        playOpeningAnimation(root, config.openAnimMode, config.animDurationMs);
     }
 
     private static void handleAction(Activity activity, String action, String param, String label, Dialog dialog) {
@@ -485,93 +522,87 @@ public class DialogPreviewHelper {
         }
     }
 
+    public static void prepareInitialAnimState(View view, String mode, Context context) {
+        if (view == null) return;
+        try {
+            if ("Fade".equalsIgnoreCase(mode)) {
+                view.setAlpha(0.01f);
+            } else if ("Slide".equalsIgnoreCase(mode)) {
+                view.setAlpha(0.01f);
+                view.setTranslationY(dpToPx(context, 160));
+            } else if ("Bounce".equalsIgnoreCase(mode)) {
+                view.setAlpha(0.01f);
+                view.setScaleX(0.2f);
+                view.setScaleY(0.2f);
+            } else if ("Flip 3D".equalsIgnoreCase(mode)) {
+                view.setAlpha(0.01f);
+                view.setRotationY(80f);
+                view.setScaleX(0.4f);
+            } else if ("Cyber Glitch".equalsIgnoreCase(mode)) {
+                view.setAlpha(0.01f);
+                view.setTranslationX(-30f);
+            } else if ("Boomerang".equalsIgnoreCase(mode)) {
+                view.setAlpha(0.01f);
+                view.setRotation(-40f);
+                view.setScaleX(0.2f);
+                view.setScaleY(0.2f);
+            } else if ("Matrix Drop".equalsIgnoreCase(mode)) {
+                view.setAlpha(0.01f);
+                view.setTranslationY(-dpToPx(context, 200));
+            } else if ("Hologram".equalsIgnoreCase(mode)) {
+                view.setAlpha(0.01f);
+                view.setScaleY(0.7f);
+            } else if ("Origami".equalsIgnoreCase(mode)) {
+                view.setAlpha(0.01f);
+                view.setRotationX(80f);
+                view.setTranslationY(dpToPx(context, 80));
+            } else if ("Vortex".equalsIgnoreCase(mode)) {
+                view.setAlpha(0.01f);
+                view.setRotation(270f);
+                view.setScaleX(0.1f);
+                view.setScaleY(0.1f);
+            } else if ("Warp".equalsIgnoreCase(mode)) {
+                view.setAlpha(0.01f);
+                view.setScaleX(2.0f);
+                view.setScaleY(0.1f);
+            } else {
+                view.setAlpha(0.01f);
+                view.setScaleX(0.2f);
+                view.setScaleY(0.2f);
+            }
+        } catch (Throwable ignored) {}
+    }
+
     public static void playOpeningAnimation(View view, String mode, int durationMs) {
         if (view == null) return;
         int dur = Math.max(150, durationMs > 0 ? durationMs : 350);
-        if ("Fade".equalsIgnoreCase(mode)) {
-            ObjectAnimator oa = ObjectAnimator.ofFloat(view, View.ALPHA, 0.05f, 1f);
-            oa.setDuration(dur);
-            oa.start();
-        } else if ("Slide".equalsIgnoreCase(mode)) {
-            ObjectAnimator oa = ObjectAnimator.ofFloat(view, View.TRANSLATION_Y, 140f, 0f);
-            oa.setDuration(dur);
-            oa.setInterpolator(new OvershootInterpolator(1.2f));
-            oa.start();
-        } else if ("Bounce".equalsIgnoreCase(mode)) {
-            PropertyValuesHolder pvhX = PropertyValuesHolder.ofFloat(View.SCALE_X, 0.45f, 1.05f, 0.95f, 1f);
-            PropertyValuesHolder pvhY = PropertyValuesHolder.ofFloat(View.SCALE_Y, 0.45f, 1.05f, 0.95f, 1f);
-            ObjectAnimator oa = ObjectAnimator.ofPropertyValuesHolder(view, pvhX, pvhY);
-            oa.setDuration(dur);
-            oa.setInterpolator(new BounceInterpolator());
-            oa.start();
-        } else if ("Flip 3D".equalsIgnoreCase(mode)) {
-            PropertyValuesHolder pvhRot = PropertyValuesHolder.ofFloat(View.ROTATION_Y, 75f, 0f);
-            PropertyValuesHolder pvhScale = PropertyValuesHolder.ofFloat(View.SCALE_X, 0.6f, 1f);
-            PropertyValuesHolder pvhAlpha = PropertyValuesHolder.ofFloat(View.ALPHA, 0.2f, 1f);
-            ObjectAnimator oa = ObjectAnimator.ofPropertyValuesHolder(view, pvhRot, pvhScale, pvhAlpha);
-            oa.setDuration(dur);
-            oa.setInterpolator(new OvershootInterpolator(1.2f));
-            oa.start();
-        } else if ("Cyber Glitch".equalsIgnoreCase(mode)) {
-            PropertyValuesHolder pvhX = PropertyValuesHolder.ofFloat(View.TRANSLATION_X, 0f, -18f, 18f, -8f, 8f, 0f);
-            PropertyValuesHolder pvhA = PropertyValuesHolder.ofFloat(View.ALPHA, 0.1f, 0.9f, 0.4f, 1f);
-            PropertyValuesHolder pvhS = PropertyValuesHolder.ofFloat(View.SCALE_X, 0.7f, 1.05f, 1f);
-            ObjectAnimator oa = ObjectAnimator.ofPropertyValuesHolder(view, pvhX, pvhA, pvhS);
-            oa.setDuration(dur);
-            oa.start();
-        } else if ("Boomerang".equalsIgnoreCase(mode)) {
-            PropertyValuesHolder pvhR = PropertyValuesHolder.ofFloat(View.ROTATION, -30f, 12f, 0f);
-            PropertyValuesHolder pvhSx = PropertyValuesHolder.ofFloat(View.SCALE_X, 0.3f, 1.15f, 1f);
-            PropertyValuesHolder pvhSy = PropertyValuesHolder.ofFloat(View.SCALE_Y, 0.3f, 1.15f, 1f);
-            ObjectAnimator oa = ObjectAnimator.ofPropertyValuesHolder(view, pvhR, pvhSx, pvhSy);
-            oa.setDuration(dur);
-            oa.setInterpolator(new OvershootInterpolator(1.3f));
-            oa.start();
-        } else if ("Matrix Drop".equalsIgnoreCase(mode)) {
-            PropertyValuesHolder pvhY = PropertyValuesHolder.ofFloat(View.TRANSLATION_Y, -260f, 0f);
-            PropertyValuesHolder pvhA = PropertyValuesHolder.ofFloat(View.ALPHA, 0.1f, 1f);
-            ObjectAnimator oa = ObjectAnimator.ofPropertyValuesHolder(view, pvhY, pvhA);
-            oa.setDuration(dur);
-            oa.setInterpolator(new BounceInterpolator());
-            oa.start();
-        } else if ("Hologram".equalsIgnoreCase(mode)) {
-            PropertyValuesHolder pvhA = PropertyValuesHolder.ofFloat(View.ALPHA, 0.05f, 0.8f, 0.3f, 0.9f, 0.6f, 1f);
-            PropertyValuesHolder pvhS = PropertyValuesHolder.ofFloat(View.SCALE_Y, 0.85f, 1.04f, 1f);
-            ObjectAnimator oa = ObjectAnimator.ofPropertyValuesHolder(view, pvhA, pvhS);
-            oa.setDuration(dur);
-            oa.start();
-        } else if ("Origami".equalsIgnoreCase(mode)) {
-            PropertyValuesHolder pvhRot = PropertyValuesHolder.ofFloat(View.ROTATION_X, 75f, 0f);
-            PropertyValuesHolder pvhY = PropertyValuesHolder.ofFloat(View.TRANSLATION_Y, 90f, 0f);
-            ObjectAnimator oa = ObjectAnimator.ofPropertyValuesHolder(view, pvhRot, pvhY);
-            oa.setDuration(dur);
-            oa.setInterpolator(new OvershootInterpolator(1.2f));
-            oa.start();
-        } else if ("Vortex".equalsIgnoreCase(mode)) {
-            PropertyValuesHolder pvhRot = PropertyValuesHolder.ofFloat(View.ROTATION, 270f, 0f);
-            PropertyValuesHolder pvhS = PropertyValuesHolder.ofFloat(View.SCALE_X, 0.2f, 1f);
-            PropertyValuesHolder pvhSy = PropertyValuesHolder.ofFloat(View.SCALE_Y, 0.2f, 1f);
-            ObjectAnimator oa = ObjectAnimator.ofPropertyValuesHolder(view, pvhRot, pvhS, pvhSy);
-            oa.setDuration(dur);
-            oa.setInterpolator(new OvershootInterpolator(1.1f));
-            oa.start();
-        } else if ("Warp".equalsIgnoreCase(mode)) {
-            PropertyValuesHolder pvhSx = PropertyValuesHolder.ofFloat(View.SCALE_X, 2.2f, 1f);
-            PropertyValuesHolder pvhSy = PropertyValuesHolder.ofFloat(View.SCALE_Y, 0.15f, 1f);
-            PropertyValuesHolder pvhA = PropertyValuesHolder.ofFloat(View.ALPHA, 0.2f, 1f);
-            ObjectAnimator oa = ObjectAnimator.ofPropertyValuesHolder(view, pvhSx, pvhSy, pvhA);
-            oa.setDuration(dur);
-            oa.setInterpolator(new OvershootInterpolator(1.2f));
-            oa.start();
-        } else { // Zoom / Scale
-            PropertyValuesHolder pvhX = PropertyValuesHolder.ofFloat(View.SCALE_X, 0.35f, 1f);
-            PropertyValuesHolder pvhY = PropertyValuesHolder.ofFloat(View.SCALE_Y, 0.35f, 1f);
-            PropertyValuesHolder pvhA = PropertyValuesHolder.ofFloat(View.ALPHA, 0.2f, 1f);
-            ObjectAnimator oa = ObjectAnimator.ofPropertyValuesHolder(view, pvhX, pvhY, pvhA);
-            oa.setDuration(dur);
-            oa.setInterpolator(new OvershootInterpolator(1.3f));
-            oa.start();
-        }
+        try {
+            if ("Fade".equalsIgnoreCase(mode)) {
+                view.animate().alpha(1f).setDuration(dur).start();
+            } else if ("Slide".equalsIgnoreCase(mode)) {
+                view.animate().translationY(0f).alpha(1f).setDuration(dur).setInterpolator(new OvershootInterpolator(1.2f)).start();
+            } else if ("Bounce".equalsIgnoreCase(mode)) {
+                view.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(dur).setInterpolator(new BounceInterpolator()).start();
+            } else if ("Flip 3D".equalsIgnoreCase(mode)) {
+                view.animate().rotationY(0f).scaleX(1f).alpha(1f).setDuration(dur).setInterpolator(new OvershootInterpolator(1.2f)).start();
+            } else if ("Cyber Glitch".equalsIgnoreCase(mode)) {
+                view.animate().translationX(0f).scaleX(1f).alpha(1f).setDuration(dur).start();
+            } else if ("Boomerang".equalsIgnoreCase(mode)) {
+                view.animate().rotation(0f).scaleX(1f).scaleY(1f).alpha(1f).setDuration(dur).setInterpolator(new OvershootInterpolator(1.3f)).start();
+            } else if ("Matrix Drop".equalsIgnoreCase(mode)) {
+                view.animate().translationY(0f).alpha(1f).setDuration(dur).setInterpolator(new BounceInterpolator()).start();
+            } else if ("Hologram".equalsIgnoreCase(mode)) {
+                view.animate().scaleY(1f).alpha(1f).setDuration(dur).start();
+            } else if ("Origami".equalsIgnoreCase(mode)) {
+                view.animate().rotationX(0f).translationY(0f).alpha(1f).setDuration(dur).setInterpolator(new OvershootInterpolator(1.2f)).start();
+            } else if ("Vortex".equalsIgnoreCase(mode)) {
+                view.animate().rotation(0f).scaleX(1f).scaleY(1f).alpha(1f).setDuration(dur).setInterpolator(new OvershootInterpolator(1.1f)).start();
+            } else if ("Warp".equalsIgnoreCase(mode)) {
+                view.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(dur).setInterpolator(new OvershootInterpolator(1.2f)).start();
+            } else {
+                view.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(dur).setInterpolator(new OvershootInterpolator(1.3f)).start();
+            }
+        } catch (Throwable ignored) {}
     }
 
     public static void playOpeningAnimation(View view, String mode) {

@@ -20,6 +20,36 @@ public class Base64SmaliToastActivity extends BaseToastMakerActivity {
     }
 
     @Override
+    protected boolean showBase64Section() {
+        return true;
+    }
+
+    @Override
+    protected boolean showAnimationSection() {
+        return false;
+    }
+
+    @Override
+    protected boolean showGalleryPickerSection() {
+        return false;
+    }
+
+    @Override
+    protected boolean showEmblemSection() {
+        return false;
+    }
+
+    @Override
+    protected boolean showTitleInput() {
+        return false;
+    }
+
+    @Override
+    protected boolean showGradientSection() {
+        return true;
+    }
+
+    @Override
     protected void setupPresets() {
         if (tvPresetsCardTitle != null) {
             tvPresetsCardTitle.setText("🔒 BASE64 ENCRYPTED QUICK PRESETS");

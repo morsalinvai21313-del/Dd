@@ -20,6 +20,36 @@ public class AnimatedToastActivity extends BaseToastMakerActivity {
     }
 
     @Override
+    protected boolean showGalleryPickerSection() {
+        return false;
+    }
+
+    @Override
+    protected boolean showEmblemSection() {
+        return false;
+    }
+
+    @Override
+    protected boolean showTitleInput() {
+        return false;
+    }
+
+    @Override
+    protected boolean showAnimationSection() {
+        return true;
+    }
+
+    @Override
+    protected boolean showBase64Section() {
+        return false;
+    }
+
+    @Override
+    protected boolean showGradientSection() {
+        return true;
+    }
+
+    @Override
     protected void setupPresets() {
         if (tvPresetsCardTitle != null) {
             tvPresetsCardTitle.setText("🎬 DYNAMIC MOTION QUICK PRESETS");

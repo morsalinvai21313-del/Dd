@@ -48,11 +48,11 @@
         android:fontFamily="monospace"
         android:lineSpacingExtra="2dp"
         android:padding="10dp"
-        android:text="⚡ DALVIK EXECUTABLE: classes.dex (100% VERIFIED)\n• Output Files: classes.dex + GUIDE.smali + assets/"
+        android:text="⚡ DALVIK EXECUTABLE: classes.dex (100% VERIFIED)\n• Output Files: classes.dex + hook.smali + assets/"
         android:textColor="@color/morsalin_green"
         android:textSize="11.5sp" />
 
-    <!-- Download Row 1: DEX & GUIDE -->
+    <!-- Download Row 1: DEX & HOOK -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -92,7 +92,7 @@
             android:ellipsize="none"
             android:paddingHorizontal="6dp"
             android:singleLine="true"
-            android:text="GUIDE.smali"
+            android:text="hook.smali"
             android:textColor="@color/white"
             android:textSize="11.5sp"
             android:textStyle="bold" />
@@ -218,7 +218,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="6dp"
             android:layout_weight="1"
-            android:text="MT Manager Tip: Copy classes.dex into APK (rename to classes2.dex if classes.dex exists) and invoke via GUIDE.smali!"
+            android:text="MT Manager Tip: Copy classes.dex into APK (rename to classes2.dex if classes.dex exists) and invoke via hook.smali!"
             android:textColor="@color/morsalin_cyan"
             android:textSize="11sp" />
     </LinearLayout>
