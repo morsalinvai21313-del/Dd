@@ -51,11 +51,25 @@ public class MorsalinViewInflater extends AppCompatViewInflater {
         } catch (Exception ignored) {}
     }
 
+    public static void applyStylingAndTextColor(TextView tv) {
+        if (tv == null) return;
+        applyCustomFont(tv);
+        try {
+            if (LightingTextHelper.isCodeView(tv)) {
+                // Generated XML and code blocks are styled with vibrant green
+                tv.setTextColor(0xFF00FF88);
+            } else {
+                // All other UI text across the entire app is cleanly unified to white
+                tv.setTextColor(0xFFFFFFFF);
+            }
+        } catch (Exception ignored) {}
+    }
+
     @NonNull
     @Override
     protected AppCompatTextView createTextView(Context context, AttributeSet attrs) {
         AppCompatTextView view = super.createTextView(context, attrs);
-        applyCustomFont(view);
+        applyStylingAndTextColor(view);
         return view;
     }
 
@@ -63,7 +77,7 @@ public class MorsalinViewInflater extends AppCompatViewInflater {
     @Override
     protected AppCompatButton createButton(Context context, AttributeSet attrs) {
         AppCompatButton view = super.createButton(context, attrs);
-        applyCustomFont(view);
+        applyStylingAndTextColor(view);
         return view;
     }
 
@@ -71,7 +85,7 @@ public class MorsalinViewInflater extends AppCompatViewInflater {
     @Override
     protected AppCompatEditText createEditText(Context context, AttributeSet attrs) {
         AppCompatEditText view = super.createEditText(context, attrs);
-        applyCustomFont(view);
+        applyStylingAndTextColor(view);
         return view;
     }
 
@@ -79,7 +93,7 @@ public class MorsalinViewInflater extends AppCompatViewInflater {
     @Override
     protected AppCompatCheckBox createCheckBox(Context context, AttributeSet attrs) {
         AppCompatCheckBox view = super.createCheckBox(context, attrs);
-        applyCustomFont(view);
+        applyStylingAndTextColor(view);
         return view;
     }
 
@@ -87,7 +101,7 @@ public class MorsalinViewInflater extends AppCompatViewInflater {
     @Override
     protected AppCompatRadioButton createRadioButton(Context context, AttributeSet attrs) {
         AppCompatRadioButton view = super.createRadioButton(context, attrs);
-        applyCustomFont(view);
+        applyStylingAndTextColor(view);
         return view;
     }
 
@@ -95,7 +109,7 @@ public class MorsalinViewInflater extends AppCompatViewInflater {
     @Override
     protected AppCompatCheckedTextView createCheckedTextView(Context context, @Nullable AttributeSet attrs) {
         AppCompatCheckedTextView view = super.createCheckedTextView(context, attrs);
-        applyCustomFont(view);
+        applyStylingAndTextColor(view);
         return view;
     }
 }

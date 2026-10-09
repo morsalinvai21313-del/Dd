@@ -528,93 +528,76 @@ public class ClassToSmaliActivity extends AppCompatActivity {
         layoutSuccessCard.setVisibility(View.GONE);
         layoutErrorCard.setVisibility(View.GONE);
 
-        layoutPkgAnimPanel.setVisibility(View.VISIBLE);
-        layoutPkgAnimPanel.setAlpha(0f);
-        layoutPkgAnimPanel.animate().alpha(1f).setDuration(200).start();
+        // Display Full-Screen High-Tech Compilation Matrix front and center
+        com.android.modding.tools.dialogmaker.FullScreenGenerationOverlayHelper.showAndExecuteClassToSmali(
+                ClassToSmaliActivity.this,
+                selectedFileName,
+                progressListener -> {
+                    ClassToSmaliProcessor.ConversionResult result;
+                    try {
+                        String asText = new String(selectedClassBytes, StandardCharsets.UTF_8);
+                        boolean isSource = asText.contains("class ") || asText.contains("interface ") ||
+                                asText.contains("package ") || asText.contains("import ") ||
+                                asText.contains("public ") || asText.contains("void ") ||
+                                selectedFileName.endsWith(".java") || selectedFileName.endsWith(".txt");
 
-        // Configure the EXACT SAME ConversionAnimationView
-        viewPkgConversionAnim.loadSelectedFromPrefs();
-        viewPkgConversionAnim.setLanguages("JAVA", "SMALI");
-        tvPkgAnimBadge.setText("ENGINE: DALVIK / D8");
+                        if (isSource) {
+                            JavaToSmaliToolchain.CompilationResult comp = JavaToSmaliToolchain.compile(
+                                    ClassToSmaliActivity.this, asText, selectedFileName, progressListener);
 
-        viewPkgConversionAnim.updateState(10, "Initializing compilation workspace...");
-        tvPkgAnimStatus.setText("Initializing compilation workspace...");
-        viewPkgConversionAnim.startAnimationLoop();
+                            if (comp.success) {
+                                ClassToSmaliProcessor.ClassMetadata meta = new ClassToSmaliProcessor.ClassMetadata();
+                                meta.className = comp.packageName.isEmpty() ? comp.primaryClassName : comp.packageName.replace('.', '/') + "/" + comp.primaryClassName;
+                                meta.simpleName = comp.primaryClassName;
+                                meta.packageName = comp.packageName;
+                                meta.fieldsCount = comp.fieldsCount;
+                                meta.methodsCount = comp.methodsCount;
+                                meta.fileSizeBytes = selectedClassBytes.length;
+                                meta.sourceFile = comp.primaryClassName + ".java";
 
-        scrollMain.post(() -> scrollMain.smoothScrollTo(0, layoutPkgAnimPanel.getTop() - 20));
+                                result = ClassToSmaliProcessor.ConversionResult.success(comp.primarySmaliContent, meta);
+                                result.dexBytes = comp.dexBytes;
+                                result.allSmaliFiles = comp.allSmaliFiles;
+                                result.zipBytes = comp.zipBytes;
+                                result.roundTripValid = comp.roundTripValid;
+                            } else {
+                                result = ClassToSmaliProcessor.ConversionResult.failure(
+                                        comp.errorMessage != null && !comp.errorMessage.isEmpty() ? comp.errorMessage : "Compilation Failed",
+                                        comp.errorDetails != null ? comp.errorDetails : "Syntax or type resolution errors.",
+                                        null
+                                );
+                            }
+                        } else {
+                            // Binary .class or .dex file
+                            JavaToSmaliToolchain.CompilationResult comp = JavaToSmaliToolchain.convertBinary(
+                                    ClassToSmaliActivity.this, selectedClassBytes, selectedFileName, progressListener);
+                            if (comp.success) {
+                                ClassToSmaliProcessor.ClassMetadata meta = new ClassToSmaliProcessor.ClassMetadata();
+                                meta.className = comp.primaryClassName;
+                                meta.simpleName = comp.primaryClassName;
+                                meta.fieldsCount = comp.fieldsCount;
+                                meta.methodsCount = comp.methodsCount;
+                                meta.fileSizeBytes = selectedClassBytes.length;
 
-        JavaToSmaliToolchain.ProgressListener progressListener = (percent, stage) -> {
-            mainHandler.post(() -> {
-                viewPkgConversionAnim.updateState(percent, stage);
-                tvPkgAnimStatus.setText(stage);
-            });
-        };
-
-        // Execute real compilation pipeline in background thread
-        executor.execute(() -> {
-            ClassToSmaliProcessor.ConversionResult result;
-            try {
-                String asText = new String(selectedClassBytes, StandardCharsets.UTF_8);
-                boolean isSource = asText.contains("class ") || asText.contains("interface ") ||
-                        asText.contains("package ") || asText.contains("import ") ||
-                        asText.contains("public ") || asText.contains("void ") ||
-                        selectedFileName.endsWith(".java") || selectedFileName.endsWith(".txt");
-
-                if (isSource) {
-                    JavaToSmaliToolchain.CompilationResult comp = JavaToSmaliToolchain.compile(
-                            ClassToSmaliActivity.this, asText, selectedFileName, progressListener);
-
-                    if (comp.success) {
-                        ClassToSmaliProcessor.ClassMetadata meta = new ClassToSmaliProcessor.ClassMetadata();
-                        meta.className = comp.packageName.isEmpty() ? comp.primaryClassName : comp.packageName.replace('.', '/') + "/" + comp.primaryClassName;
-                        meta.simpleName = comp.primaryClassName;
-                        meta.packageName = comp.packageName;
-                        meta.fieldsCount = comp.fieldsCount;
-                        meta.methodsCount = comp.methodsCount;
-                        meta.fileSizeBytes = selectedClassBytes.length;
-                        meta.sourceFile = comp.primaryClassName + ".java";
-
-                        result = ClassToSmaliProcessor.ConversionResult.success(comp.primarySmaliContent, meta);
-                        result.dexBytes = comp.dexBytes;
-                        result.allSmaliFiles = comp.allSmaliFiles;
-                        result.zipBytes = comp.zipBytes;
-                        result.roundTripValid = comp.roundTripValid;
-                    } else {
+                                result = ClassToSmaliProcessor.ConversionResult.success(comp.primarySmaliContent, meta);
+                                result.dexBytes = comp.dexBytes;
+                                result.allSmaliFiles = comp.allSmaliFiles;
+                                result.zipBytes = comp.zipBytes;
+                                result.roundTripValid = comp.roundTripValid;
+                            } else {
+                                result = ClassToSmaliProcessor.convertClassToSmali(selectedClassBytes, selectedFileName);
+                            }
+                        }
+                    } catch (Exception e) {
                         result = ClassToSmaliProcessor.ConversionResult.failure(
-                                comp.errorMessage != null && !comp.errorMessage.isEmpty() ? comp.errorMessage : "Compilation Failed",
-                                comp.errorDetails != null ? comp.errorDetails : "Syntax or type resolution errors.",
-                                null
-                        );
+                                "Conversion Failed", "Processing exception: " + e.getMessage(), null);
                     }
-                } else {
-                    // Binary .class or .dex file
-                    JavaToSmaliToolchain.CompilationResult comp = JavaToSmaliToolchain.convertBinary(
-                            ClassToSmaliActivity.this, selectedClassBytes, selectedFileName, progressListener);
-                    if (comp.success) {
-                        ClassToSmaliProcessor.ClassMetadata meta = new ClassToSmaliProcessor.ClassMetadata();
-                        meta.className = comp.primaryClassName;
-                        meta.simpleName = comp.primaryClassName;
-                        meta.fieldsCount = comp.fieldsCount;
-                        meta.methodsCount = comp.methodsCount;
-                        meta.fileSizeBytes = selectedClassBytes.length;
-
-                        result = ClassToSmaliProcessor.ConversionResult.success(comp.primarySmaliContent, meta);
-                        result.dexBytes = comp.dexBytes;
-                        result.allSmaliFiles = comp.allSmaliFiles;
-                        result.zipBytes = comp.zipBytes;
-                        result.roundTripValid = comp.roundTripValid;
-                    } else {
-                        result = ClassToSmaliProcessor.convertClassToSmali(selectedClassBytes, selectedFileName);
-                    }
+                    return result;
+                },
+                result -> {
+                    onConversionFinished(result);
                 }
-            } catch (Exception e) {
-                result = ClassToSmaliProcessor.ConversionResult.failure(
-                        "Conversion Failed", "Processing exception: " + e.getMessage(), null);
-            }
-
-            final ClassToSmaliProcessor.ConversionResult finalResult = result;
-            mainHandler.post(() -> onConversionFinished(finalResult));
-        });
+        );
     }
 
     private void onConversionFinished(ClassToSmaliProcessor.ConversionResult result) {

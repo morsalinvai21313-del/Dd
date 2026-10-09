@@ -34,11 +34,6 @@ public class ToastPreviewHelper {
     public static void showSimplePreview(Activity activity, String message, boolean isLong, int position) {
         if (activity == null || activity.isFinishing()) return;
 
-        // Also trigger native Toast so user feels system feedback
-        try {
-            Toast.makeText(activity, message, isLong ? Toast.LENGTH_LONG : Toast.LENGTH_SHORT).show();
-        } catch (Exception ignored) {}
-
         int gravity;
         int yOffsetDp;
         if (position == 1) { // Center
@@ -70,10 +65,6 @@ public class ToastPreviewHelper {
 
     public static void showBase64Preview(Activity activity, String decodedPlaintext, String base64Hash, boolean isLong) {
         if (activity == null || activity.isFinishing()) return;
-
-        try {
-            Toast.makeText(activity, decodedPlaintext, isLong ? Toast.LENGTH_LONG : Toast.LENGTH_SHORT).show();
-        } catch (Exception ignored) {}
 
         LinearLayout layout = new LinearLayout(activity);
         layout.setOrientation(LinearLayout.VERTICAL);
@@ -195,8 +186,15 @@ public class ToastPreviewHelper {
     private static void displayOverlayView(Activity activity, View view, int gravity, int yOffsetDp,
                                           long displayDurationMs, int animType, int animDurationMs) {
         ViewGroup decorView = (ViewGroup) activity.getWindow().getDecorView();
+        if (decorView == null) return;
+
+        View existing = decorView.findViewWithTag("morsalin_preview_toast_overlay");
+        if (existing != null) {
+            try { decorView.removeView(existing); } catch (Throwable ignored) {}
+        }
 
         FrameLayout overlayContainer = new FrameLayout(activity);
+        overlayContainer.setTag("morsalin_preview_toast_overlay");
         overlayContainer.setClipChildren(false);
 
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(

@@ -77,7 +77,6 @@ public class GlobalTouchParticleManager {
             // Apply universal screen transitions, scroll transitions and typing text
             try {
                 TransitionAnimationManager.applyForward(activity);
-                UniversalMotionTransitionHelper.attach(activity);
                 MorsalinTypingTextHelper.applyUniversalTextAnimation(activity);
             } catch (Throwable ignored) {}
 
@@ -91,13 +90,17 @@ public class GlobalTouchParticleManager {
                         int action = event.getAction();
                         if (action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_POINTER_DOWN) {
                             int current = getSavedStyle(activity);
-                            overlay.setStyle(current);
                             if (current != TouchParticleOverlayView.STYLE_NONE) {
+                                overlay.setStyle(current);
                                 overlay.spawnBurst(event.getX(), event.getY());
                             }
-                            ButtonPressAnimationHelper.handleTouchDown(activity, event.getRawX(), event.getRawY());
+                            if (ButtonPressAnimationHelper.isEnabled(activity)) {
+                                ButtonPressAnimationHelper.handleTouchDown(activity, event.getRawX(), event.getRawY());
+                            }
                         } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
-                            ButtonPressAnimationHelper.handleTouchUp();
+                            if (ButtonPressAnimationHelper.isEnabled(activity)) {
+                                ButtonPressAnimationHelper.handleTouchUp();
+                            }
                         }
                     }
                     return super.dispatchTouchEvent(event);

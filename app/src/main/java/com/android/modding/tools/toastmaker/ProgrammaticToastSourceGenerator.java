@@ -188,21 +188,19 @@ public class ProgrammaticToastSourceGenerator {
         sb.append("        String finalMsg = (overrideMsg != null && !overrideMsg.trim().isEmpty())\n");
         sb.append("                ? overrideMsg : resolveMessage();\n\n");
 
-        sb.append("        // Native Toast fallback feedback\n");
-        sb.append("        try {\n");
-        sb.append("            Toast.makeText(context, finalMsg, Toast.LENGTH_SHORT).show();\n");
-        sb.append("        } catch (Throwable ignored) {}\n\n");
-
-        sb.append("        if (!(context instanceof Activity)) {\n");
-        sb.append("            return;\n");
-        sb.append("        }\n");
-        sb.append("        Activity act = (Activity) context;\n");
-        sb.append("        if (act.isFinishing()) return;\n\n");
-
-        sb.append("        final ViewGroup decorView = (ViewGroup) act.getWindow().getDecorView();\n");
-        sb.append("        final FrameLayout overlay = new FrameLayout(act);\n");
-        sb.append("        overlay.setClipChildren(false);\n");
-        sb.append("        overlay.setClipToPadding(false);\n\n");
+        sb.append("        if (context instanceof Activity) {\n");
+        sb.append("            Activity act = (Activity) context;\n");
+        sb.append("            if (act.isFinishing()) return;\n");
+        sb.append("            final ViewGroup decorView = (ViewGroup) act.getWindow().getDecorView();\n");
+        sb.append("            if (decorView == null) return;\n");
+        sb.append("            View existing = decorView.findViewWithTag(\"morsalin_custom_toast_overlay\");\n");
+        sb.append("            if (existing != null) {\n");
+        sb.append("                try { decorView.removeView(existing); } catch (Throwable ignored) {}\n");
+        sb.append("            }\n");
+        sb.append("            final FrameLayout overlay = new FrameLayout(act);\n");
+        sb.append("            overlay.setTag(\"morsalin_custom_toast_overlay\");\n");
+        sb.append("            overlay.setClipChildren(false);\n");
+        sb.append("            overlay.setClipToPadding(false);\n\n");
 
         sb.append("        // Construct View Tree Programmatically (ZERO XML)\n");
         sb.append("        LinearLayout bubble = new LinearLayout(act);\n");
@@ -314,6 +312,9 @@ public class ProgrammaticToastSourceGenerator {
         sb.append("                }\n");
         sb.append("            }\n");
         sb.append("        }, DISPLAY_DURATION_MS);\n");
+        sb.append("        } else {\n");
+        sb.append("            try { Toast.makeText(context, finalMsg, Toast.LENGTH_SHORT).show(); } catch (Throwable ignored) {}\n");
+        sb.append("        }\n");
         sb.append("    }\n\n");
 
         sb.append("    private static void applyEntranceAnimation(View view) {\n");

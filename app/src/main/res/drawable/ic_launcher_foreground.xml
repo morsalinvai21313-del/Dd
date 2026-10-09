@@ -3,6 +3,6 @@
     <item
         android:width="66dp"
         android:height="66dp"
-        android:drawable="@drawable/app_launcher_icon_1790416469050"
+        android:drawable="@drawable/morsalin_launcher_logo_1791545191775"
         android:gravity="center" />
 </layer-list>

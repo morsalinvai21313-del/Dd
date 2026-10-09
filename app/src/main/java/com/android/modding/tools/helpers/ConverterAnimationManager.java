@@ -39,6 +39,13 @@ public class ConverterAnimationManager {
     public static final int ENGINE_PHOENIX_INFERNO = 3;
     public static final int ENGINE_QUANTUM_COLLIDER = 4;
 
+    // Legacy Engine Aliases
+    public static final int ENGINE_JARVIS_HUD = ENGINE_CYBER_HEX_SHIELD;
+    public static final int ENGINE_MATRIX_RAIN = ENGINE_QUANTUM_COLLIDER;
+    public static final int ENGINE_ORBITAL_RADAR = ENGINE_CYBER_HEX_SHIELD;
+    public static final int ENGINE_HYPERSPACE_WARP = ENGINE_NEON_WARP_TUNNEL;
+    public static final int ENGINE_SYNTHWAVE_SPECTRUM = ENGINE_COSMIC_NEBULA;
+
     // Color Palettes
     public static final int PALETTE_SIGNATURE = 0;
     public static final int PALETTE_CYBER_NEON = 1;

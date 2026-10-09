@@ -27,9 +27,11 @@ public class MorsalinApp extends Application {
 
             @Override
             public void onActivityResumed(Activity activity) {
-                View content = activity.findViewById(android.R.id.content);
-                if (content != null) {
-                    content.post(() -> LightingTextHelper.applyToViewTree(content));
+                if (com.android.modding.tools.helpers.LightingTextAnimationManager.isEnabled(activity)) {
+                    View content = activity.findViewById(android.R.id.content);
+                    if (content != null) {
+                        content.post(() -> LightingTextHelper.applyToViewTree(content));
+                    }
                 }
             }
 

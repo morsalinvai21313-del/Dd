@@ -290,16 +290,17 @@ public class ButtonPressAnimationHelper {
         v.postDelayed(() -> applyPressUp(v, style), 100);
     }
 
+    private static final int[] TEMP_LOC = new int[2];
+
     private static View findClickableViewAt(ViewGroup parent, float x, float y) {
         if (parent == null) return null;
         for (int i = parent.getChildCount() - 1; i >= 0; i--) {
             View child = parent.getChildAt(i);
-            if (child.getVisibility() != View.VISIBLE) continue;
+            if (child == null || child.getVisibility() != View.VISIBLE) continue;
             if (child instanceof TouchParticleOverlayView) continue;
 
-            int[] loc = new int[2];
-            child.getLocationOnScreen(loc);
-            int l = loc[0], t = loc[1], r = l + child.getWidth(), b = t + child.getHeight();
+            child.getLocationOnScreen(TEMP_LOC);
+            int l = TEMP_LOC[0], t = TEMP_LOC[1], r = l + child.getWidth(), b = t + child.getHeight();
             if (x >= l && x <= r && y >= t && y <= b) {
                 if (child instanceof ViewGroup) {
                     View inner = findClickableViewAt((ViewGroup) child, x, y);

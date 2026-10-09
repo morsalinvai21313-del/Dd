@@ -66,6 +66,7 @@ public class LightingTextHelper {
             return;
         }
 
+        boolean anyEnabled = false;
         Iterator<Map.Entry<TextView, ViewState>> iterator = activeViews.entrySet().iterator();
         while (iterator.hasNext()) {
             Map.Entry<TextView, ViewState> entry = iterator.next();
@@ -84,11 +85,13 @@ public class LightingTextHelper {
             if (!LightingTextAnimationManager.isEnabled(tv.getContext())) {
                 if (tv.getPaint().getShader() != null) {
                     tv.getPaint().setShader(null);
+                    tv.setTextColor(0xFFFFFFFF);
                     tv.invalidate();
                 }
                 continue;
             }
 
+            anyEnabled = true;
             int w = tv.getWidth();
             if (w <= 0) continue;
 
@@ -106,15 +109,20 @@ public class LightingTextHelper {
                 tv.getPaint().setShader(state.shader);
             }
 
-            // Translate matrix smoothly at 60 FPS
+            // Translate matrix smoothly
             float gradW = Math.max(w * 1.8f, 200f);
             state.matrix.setTranslate(-currentProgress * gradW, 0);
             state.shader.setLocalMatrix(state.matrix);
             tv.invalidate();
         }
+
+        if (!anyEnabled && masterAnimator != null && masterAnimator.isRunning()) {
+            masterAnimator.cancel();
+        }
     }
 
     private static synchronized void rebuildAllShaders() {
+        boolean anyEnabled = false;
         for (Map.Entry<TextView, ViewState> entry : activeViews.entrySet()) {
             TextView tv = entry.getKey();
             ViewState state = entry.getValue();
@@ -122,12 +130,21 @@ public class LightingTextHelper {
                 state.shader = null;
                 if (!LightingTextAnimationManager.isEnabled(tv.getContext())) {
                     tv.getPaint().setShader(null);
+                    tv.setTextColor(0xFFFFFFFF);
                     tv.invalidate();
+                } else {
+                    anyEnabled = true;
                 }
             }
         }
-        if (masterAnimator != null && !masterAnimator.isRunning() && !activeViews.isEmpty()) {
-            masterAnimator.start();
+        if (anyEnabled) {
+            if (masterAnimator != null && !masterAnimator.isRunning() && !activeViews.isEmpty()) {
+                masterAnimator.start();
+            }
+        } else {
+            if (masterAnimator != null && masterAnimator.isRunning()) {
+                masterAnimator.cancel();
+            }
         }
     }
 
@@ -137,8 +154,15 @@ public class LightingTextHelper {
     public static void attach(TextView textView) {
         if (textView == null) return;
         if (isCodeView(textView)) {
-            // Strictly exclude code and ensure clean text rendering
+            // Strictly exclude code and ensure clean green text rendering
             textView.getPaint().setShader(null);
+            textView.setTextColor(0xFF00FF88);
+            return;
+        }
+
+        if (!LightingTextAnimationManager.isEnabled(textView.getContext())) {
+            textView.getPaint().setShader(null);
+            textView.setTextColor(0xFFFFFFFF);
             return;
         }
 
@@ -157,7 +181,8 @@ public class LightingTextHelper {
         textView.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
             @Override
             public void onViewAttachedToWindow(View v) {
-                if (masterAnimator != null && !masterAnimator.isRunning()) {
+                if (LightingTextAnimationManager.isEnabled(v.getContext())
+                        && masterAnimator != null && !masterAnimator.isRunning()) {
                     masterAnimator.start();
                 }
             }
@@ -174,7 +199,7 @@ public class LightingTextHelper {
      * to all TextViews & Buttons, strictly skipping code and XML generation views.
      */
     public static void applyToViewTree(View root) {
-        if (root == null) return;
+        if (root == null || !LightingTextAnimationManager.isEnabled(root.getContext())) return;
 
         // Skip code containers entirely
         if (isCodeContainer(root)) {

@@ -389,4 +389,116 @@ public class FullScreenGenerationOverlayHelper {
             }
         }, 400);
     }
+
+    public interface ClassToSmaliTask {
+        com.android.modding.tools.helpers.ClassToSmaliProcessor.ConversionResult execute(
+                com.android.modding.tools.generators.JavaToSmaliToolchain.ProgressListener listener);
+    }
+
+    public interface OnClassToSmaliCompleteListener {
+        void onComplete(com.android.modding.tools.helpers.ClassToSmaliProcessor.ConversionResult result);
+    }
+
+    public static void showAndExecuteClassToSmali(
+            Activity activity,
+            String sourceName,
+            ClassToSmaliTask task,
+            OnClassToSmaliCompleteListener listener
+    ) {
+        if (activity == null || activity.isFinishing()) return;
+
+        Dialog dialog = new Dialog(activity, android.R.style.Theme_Black_NoTitleBar_Fullscreen);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        dialog.setContentView(R.layout.dialog_fullscreen_generation);
+        dialog.setCancelable(false);
+
+        Window window = dialog.getWindow();
+        if (window != null) {
+            window.setBackgroundDrawable(new ColorDrawable(Color.argb(250, 3, 11, 18)));
+            window.setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT);
+            window.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN);
+        }
+
+        TextView tvBadge = dialog.findViewById(R.id.tv_gen_badge);
+        TextView tvTitle = dialog.findViewById(R.id.tv_gen_target_title);
+        TextView tvSubtitle = dialog.findViewById(R.id.tv_gen_subtitle);
+        ConversionAnimationView animView = dialog.findViewById(R.id.gen_anim_view);
+        TextView tvStageCounter = dialog.findViewById(R.id.tv_gen_stage_counter);
+        TextView tvPercentage = dialog.findViewById(R.id.tv_gen_percentage);
+        ProgressBar progressBar = dialog.findViewById(R.id.progress_bar_gen);
+        TextView tvStatus = dialog.findViewById(R.id.tv_gen_status);
+        View layoutSuccess = dialog.findViewById(R.id.layout_gen_success);
+        TextView tvSpecs = dialog.findViewById(R.id.tv_gen_specs);
+
+        String cleanTitle = sourceName != null && !sourceName.trim().isEmpty() ? sourceName : "Java to Smali";
+        if (tvBadge != null) {
+            tvBadge.setText("⚡ DALVIK / SMALI MATRIX ⚡");
+        }
+        if (tvTitle != null) {
+            tvTitle.setText("⚡ " + cleanTitle.toUpperCase());
+        }
+        if (tvSubtitle != null) {
+            tvSubtitle.setText("Compiling Java to Dalvik Bytecode • Baksmali Disassembler");
+        }
+
+        if (animView != null) {
+            animView.loadSelectedFromPrefs();
+            animView.setLanguages("JAVA", "SMALI");
+            animView.updateState(10, "Initializing compilation workspace...");
+            animView.startAnimationLoop();
+        }
+
+        dialog.show();
+
+        final com.android.modding.tools.helpers.ClassToSmaliProcessor.ConversionResult[] resultHolder =
+                new com.android.modding.tools.helpers.ClassToSmaliProcessor.ConversionResult[1];
+
+        com.android.modding.tools.generators.JavaToSmaliToolchain.ProgressListener progressListener = (percent, stage) -> {
+            MAIN_HANDLER.post(() -> {
+                if (!dialog.isShowing()) return;
+                if (tvPercentage != null) tvPercentage.setText(percent + "%");
+                if (progressBar != null) progressBar.setProgress(percent);
+                if (tvStatus != null) tvStatus.setText(stage);
+                if (animView != null) animView.updateState(percent, stage);
+                if (tvStageCounter != null) {
+                    int st = Math.min(5, Math.max(1, (percent / 20) + 1));
+                    tvStageCounter.setText("STAGE " + st + "/5");
+                }
+            });
+        };
+
+        new Thread(() -> {
+            try {
+                if (task != null) {
+                    resultHolder[0] = task.execute(progressListener);
+                }
+            } catch (Throwable t) {
+                resultHolder[0] = com.android.modding.tools.helpers.ClassToSmaliProcessor.ConversionResult.failure(
+                        "Conversion Failed", t.getMessage(), null);
+            }
+
+            MAIN_HANDLER.post(() -> {
+                if (tvPercentage != null) tvPercentage.setText("100%");
+                if (progressBar != null) progressBar.setProgress(100);
+                if (tvStatus != null) tvStatus.setText("✓ Compilation & Disassembly Finished!");
+                if (animView != null) animView.updateState(100, "Ready!");
+                if (layoutSuccess != null) {
+                    layoutSuccess.setVisibility(View.VISIBLE);
+                    layoutSuccess.setAlpha(0f);
+                    layoutSuccess.animate().alpha(1f).setDuration(200).start();
+                }
+
+                MAIN_HANDLER.postDelayed(() -> {
+                    try {
+                        if (animView != null) animView.stopAnimationLoop();
+                        if (dialog.isShowing()) dialog.dismiss();
+                    } catch (Throwable ignored) {}
+
+                    if (listener != null) {
+                        listener.onComplete(resultHolder[0]);
+                    }
+                }, 400);
+            });
+        }).start();
+    }
 }
