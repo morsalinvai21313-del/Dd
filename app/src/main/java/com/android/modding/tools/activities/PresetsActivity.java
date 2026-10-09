@@ -1,13 +1,5 @@
 package com.android.modding.tools.activities;
 
-import com.android.modding.tools.R;
-import com.android.modding.tools.models.*;
-import com.android.modding.tools.generators.*;
-import com.android.modding.tools.helpers.*;
-import com.android.modding.tools.dialogs.*;
-import com.android.modding.tools.activities.*;
-
-
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
@@ -28,6 +20,11 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.android.modding.tools.R;
+import com.android.modding.tools.helpers.GlobalTouchParticleManager;
+import com.android.modding.tools.helpers.MorsalinToast;
+import com.android.modding.tools.helpers.TransitionAnimationManager;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -36,24 +33,23 @@ public class PresetsActivity extends AppCompatActivity {
     public static class PresetItem {
         public final String title;
         public final String description;
-        public final Class<?> targetActivity;
-        public final int[] previewColors;
-        public final int previewBorder;
         public final String xmlCode;
+        public final Class<?> editorClass;
+        public final int[] gradientColors;
+        public final int strokeColor;
+        public final float cornerRadiusDp;
 
-        public PresetItem(String title, String description, Class<?> targetActivity,
-                          int[] previewColors, int previewBorder, String xmlCode) {
+        public PresetItem(String title, String description, String xmlCode, Class<?> editorClass,
+                          int[] gradientColors, int strokeColor, float cornerRadiusDp) {
             this.title = title;
             this.description = description;
-            this.targetActivity = targetActivity;
-            this.previewColors = previewColors;
-            this.previewBorder = previewBorder;
-            this.xmlCode = xmlCode;
+            this.xmlCode = xmlCode.trim();
+            this.editorClass = editorClass;
+            this.gradientColors = gradientColors;
+            this.strokeColor = strokeColor;
+            this.cornerRadiusDp = cornerRadiusDp;
         }
     }
-
-    private RecyclerView recyclerView;
-    private final List<PresetItem> presetList = new ArrayList<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -66,190 +62,138 @@ public class PresetsActivity extends AppCompatActivity {
             finish();
             TransitionAnimationManager.applyBackward(this);
         });
-        recyclerView = findViewById(R.id.recycler_presets);
+
+        RecyclerView recyclerView = findViewById(R.id.recycler_presets);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
 
-        initPresets();
-        recyclerView.setAdapter(new PresetsAdapter(presetList));
+        List<PresetItem> presets = buildPresetsList();
+        recyclerView.setAdapter(new PresetsAdapter(presets));
     }
 
-    @Override
-    public void onBackPressed() {
-        super.onBackPressed();
-        TransitionAnimationManager.applyBackward(this);
-    }
+    private List<PresetItem> buildPresetsList() {
+        List<PresetItem> list = new ArrayList<>();
 
-    private void initPresets() {
-        presetList.add(new PresetItem(
-                "App Profile Background (Default)",
-                "Solid #081A24 base with 8dp rounded corners and 1dp #00E5FF cyan border",
+        list.add(new PresetItem(
+                "Neon Cyan Glow",
+                "3D layered card with neon cyan border and dark contrast background",
+                "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n"
+                        + "<shape xmlns:android=\"http://schemas.android.com/apk/res/android\"\n"
+                        + "    android:shape=\"rectangle\">\n"
+                        + "    <gradient\n"
+                        + "        android:angle=\"45\"\n"
+                        + "        android:startColor=\"#0D1117\"\n"
+                        + "        android:endColor=\"#161B22\" />\n"
+                        + "    <corners android:radius=\"14dp\" />\n"
+                        + "    <stroke\n"
+                        + "        android:width=\"2dp\"\n"
+                        + "        android:color=\"#00E5FF\" />\n"
+                        + "</shape>",
                 NormalEditorActivity.class,
-                new int[]{Color.parseColor("#ff081a24"), Color.parseColor("#ff081a24")},
-                Color.parseColor("#ff00e5ff"),
-                "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n" +
-                "<shape xmlns:android=\"http://schemas.android.com/apk/res/android\" android:shape=\"rectangle\">\n" +
-                "    <solid android:color=\"#ff081a24\" />\n" +
-                "    <corners android:radius=\"8dp\" />\n" +
-                "    <stroke\n" +
-                "        android:width=\"1dp\"\n" +
-                "        android:color=\"#ff00e5ff\" />\n" +
-                "</shape>"
+                new int[]{Color.parseColor("#0D1117"), Color.parseColor("#161B22")},
+                Color.parseColor("#00E5FF"),
+                14f
         ));
 
-        presetList.add(new PresetItem(
-                "3D Cyber Button Selector (Default)",
-                "Full multi-state selector with pressed, checked, and normal 3D layered gradients",
-                ThreeDEditorActivity.class,
-                new int[]{Color.parseColor("#ff121817"), Color.parseColor("#66000000")},
-                Color.parseColor("#ff02ffff"),
-                "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n" +
-                "<selector xmlns:android=\"http://schemas.android.com/apk/res/android\">\n" +
-                "    <item android:state_pressed=\"true\">\n" +
-                "        <layer-list>\n" +
-                "            <item android:left=\"7dp\" android:top=\"3dp\" android:right=\"7dp\" android:bottom=\"15dp\">\n" +
-                "                <shape><gradient android:startColor=\"#41000000\" android:endColor=\"#41000000\" android:angle=\"90\" android:type=\"linear\" /><corners android:radius=\"4dp\" /></shape>\n" +
-                "            </item>\n" +
-                "            <item android:left=\"0dp\" android:top=\"0dp\" android:right=\"0dp\" android:bottom=\"4dp\">\n" +
-                "                <shape><gradient android:startColor=\"#ffffff00\" android:endColor=\"#ff000000\" android:angle=\"270\" android:type=\"linear\" android:centerColor=\"#ffff0000\" /><corners android:radius=\"4dp\" /><stroke android:width=\"1dp\" android:color=\"#ffff0000\" /></shape>\n" +
-                "            </item>\n" +
-                "        </layer-list>\n" +
-                "    </item>\n" +
-                "    <item android:state_checked=\"true\">\n" +
-                "        <layer-list>\n" +
-                "            <item android:left=\"7dp\" android:top=\"3dp\" android:right=\"7dp\" android:bottom=\"15dp\">\n" +
-                "                <shape><gradient android:startColor=\"#77ff7900\" android:endColor=\"#4541ffff\" android:angle=\"90\" android:type=\"linear\" /><corners android:radius=\"4dp\" /></shape>\n" +
-                "            </item>\n" +
-                "            <item android:left=\"0dp\" android:top=\"0dp\" android:right=\"0dp\" android:bottom=\"4dp\">\n" +
-                "                <shape><gradient android:startColor=\"#ff00ff00\" android:endColor=\"#ff3e0000\" android:angle=\"90\" android:type=\"linear\" /><corners android:radius=\"4dp\" /><stroke android:width=\"1dp\" android:color=\"#ff00ff00\" /></shape>\n" +
-                "            </item>\n" +
-                "        </layer-list>\n" +
-                "    </item>\n" +
-                "    <item>\n" +
-                "        <layer-list>\n" +
-                "            <item android:left=\"7dp\" android:top=\"3dp\" android:right=\"7dp\" android:bottom=\"15dp\">\n" +
-                "                <shape><gradient android:startColor=\"#13ffffff\" android:endColor=\"#13ffffff\" android:angle=\"90\" android:type=\"linear\" /><corners android:radius=\"4dp\" /></shape>\n" +
-                "            </item>\n" +
-                "            <item android:left=\"0dp\" android:top=\"0dp\" android:right=\"0dp\" android:bottom=\"4dp\">\n" +
-                "                <shape><gradient android:startColor=\"#97000000\" android:endColor=\"#ff121817\" android:angle=\"90\" android:type=\"linear\" /><corners android:radius=\"4dp\" /><stroke android:width=\"1dp\" android:color=\"#ff02ffff\" /></shape>\n" +
-                "            </item>\n" +
-                "        </layer-list>\n" +
-                "    </item>\n" +
-                "</selector>"
-        ));
-
-        presetList.add(new PresetItem(
-                "Neon Cyan Cyber Glow",
-                "High-tech futuristic cyan glow with deep dark emerald base",
-                ThreeDEditorActivity.class,
-                new int[]{Color.parseColor("#00FFFF"), Color.parseColor("#052219")},
-                Color.parseColor("#00FFFF"),
-                "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n" +
-                "<shape xmlns:android=\"http://schemas.android.com/apk/res/android\">\n" +
-                "    <gradient\n" +
-                "        android:type=\"linear\"\n" +
-                "        android:startColor=\"#00FFFF\"\n" +
-                "        android:endColor=\"#052219\"\n" +
-                "        android:angle=\"270\" />\n" +
-                "    <corners android:radius=\"8dp\" />\n" +
-                "    <stroke android:width=\"2dp\" android:color=\"#00FFFF\" />\n" +
-                "</shape>"
-        ));
-
-        presetList.add(new PresetItem(
-                "Neon Pink / Magenta Laser",
-                "Vibrant synthwave pink-to-purple gradient with electric glow",
+        list.add(new PresetItem(
+                "Cyber Gold Luxury",
+                "Metallic gold gradient with smooth rounded corners",
+                "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n"
+                        + "<shape xmlns:android=\"http://schemas.android.com/apk/res/android\"\n"
+                        + "    android:shape=\"rectangle\">\n"
+                        + "    <gradient\n"
+                        + "        android:angle=\"90\"\n"
+                        + "        android:startColor=\"#FFB300\"\n"
+                        + "        android:centerColor=\"#FFA000\"\n"
+                        + "        android:endColor=\"#FF6F00\"\n"
+                        + "        android:type=\"linear\" />\n"
+                        + "    <corners android:radius=\"12dp\" />\n"
+                        + "</shape>",
                 GradientEditorActivity.class,
-                new int[]{Color.parseColor("#FF007F"), Color.parseColor("#7928CA")},
-                Color.parseColor("#FF007F"),
-                "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n" +
-                "<shape xmlns:android=\"http://schemas.android.com/apk/res/android\">\n" +
-                "    <gradient\n" +
-                "        android:type=\"linear\"\n" +
-                "        android:startColor=\"#FF007F\"\n" +
-                "        android:endColor=\"#7928CA\"\n" +
-                "        android:angle=\"270\" />\n" +
-                "    <corners android:radius=\"12dp\" />\n" +
-                "    <stroke android:width=\"2dp\" android:color=\"#FF007F\" />\n" +
-                "</shape>"
+                new int[]{Color.parseColor("#FFB300"), Color.parseColor("#FFA000"), Color.parseColor("#FF6F00")},
+                Color.TRANSPARENT,
+                12f
         ));
 
-        presetList.add(new PresetItem(
-                "3D Layered Gaming Button",
-                "Multi-layer depth with bottom shadow inset and top glossy sheen",
-                ThreeDEditorActivity.class,
-                new int[]{Color.parseColor("#00E676"), Color.parseColor("#004D26")},
+        list.add(new PresetItem(
+                "Emerald Matrix Glow",
+                "Dark hacker themed card with vibrant emerald neon stroke",
+                "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n"
+                        + "<shape xmlns:android=\"http://schemas.android.com/apk/res/android\"\n"
+                        + "    android:shape=\"rectangle\">\n"
+                        + "    <gradient\n"
+                        + "        android:angle=\"135\"\n"
+                        + "        android:startColor=\"#051C14\"\n"
+                        + "        android:endColor=\"#0A3324\" />\n"
+                        + "    <corners android:radius=\"16dp\" />\n"
+                        + "    <stroke\n"
+                        + "        android:width=\"2dp\"\n"
+                        + "        android:color=\"#00E676\" />\n"
+                        + "</shape>",
+                NormalEditorActivity.class,
+                new int[]{Color.parseColor("#051C14"), Color.parseColor("#0A3324")},
                 Color.parseColor("#00E676"),
-                "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n" +
-                "<layer-list xmlns:android=\"http://schemas.android.com/apk/res/android\">\n" +
-                "    <item>\n" +
-                "        <shape android:shape=\"rectangle\">\n" +
-                "            <solid android:color=\"#00E676\" />\n" +
-                "            <corners android:radius=\"10dp\" />\n" +
-                "        </shape>\n" +
-                "    </item>\n" +
-                "    <item android:bottom=\"4dp\">\n" +
-                "        <shape android:shape=\"rectangle\">\n" +
-                "            <gradient\n" +
-                "                android:startColor=\"#00FF88\"\n" +
-                "                android:endColor=\"#004D26\"\n" +
-                "                android:angle=\"270\" />\n" +
-                "            <corners android:radius=\"10dp\" />\n" +
-                "        </shape>\n" +
-                "    </item>\n" +
-                "</layer-list>"
+                16f
         ));
 
-        presetList.add(new PresetItem(
-                "Dark Emerald Glass",
-                "Deep frosted glassmorphic card with subtle neon border",
-                NormalEditorActivity.class,
-                new int[]{Color.parseColor("#152C24"), Color.parseColor("#0A1C16")},
-                Color.parseColor("#00FFFF"),
-                "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n" +
-                "<shape xmlns:android=\"http://schemas.android.com/apk/res/android\">\n" +
-                "    <solid android:color=\"#B3122A22\" />\n" +
-                "    <stroke android:width=\"1dp\" android:color=\"#4D00FFFF\" />\n" +
-                "    <corners android:radius=\"16dp\" />\n" +
-                "</shape>"
-        ));
-
-        presetList.add(new PresetItem(
-                "Radial Holographic Core",
-                "Centered glowing radial gradient for circular badges and avatars",
+        list.add(new PresetItem(
+                "Deep Purple Cyberpunk",
+                "Vibrant violet and magenta gradient with smooth curvature",
+                "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n"
+                        + "<shape xmlns:android=\"http://schemas.android.com/apk/res/android\"\n"
+                        + "    android:shape=\"rectangle\">\n"
+                        + "    <gradient\n"
+                        + "        android:angle=\"45\"\n"
+                        + "        android:startColor=\"#7C4DFF\"\n"
+                        + "        android:endColor=\"#D500F9\"\n"
+                        + "        android:type=\"linear\" />\n"
+                        + "    <corners android:radius=\"20dp\" />\n"
+                        + "</shape>",
                 GradientEditorActivity.class,
-                new int[]{Color.parseColor("#00FFFF"), Color.parseColor("#020B08")},
-                Color.parseColor("#00FFFF"),
-                "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n" +
-                "<shape xmlns:android=\"http://schemas.android.com/apk/res/android\"\n" +
-                "    android:shape=\"oval\">\n" +
-                "    <gradient\n" +
-                "        android:type=\"radial\"\n" +
-                "        android:gradientRadius=\"40dp\"\n" +
-                "        android:startColor=\"#00FFFF\"\n" +
-                "        android:endColor=\"#020B08\"\n" +
-                "        android:centerX=\"0.50\"\n" +
-                "        android:centerY=\"0.50\" />\n" +
-                "    <stroke android:width=\"2dp\" android:color=\"#00FFFF\" />\n" +
-                "</shape>"
+                new int[]{Color.parseColor("#7C4DFF"), Color.parseColor("#D500F9")},
+                Color.TRANSPARENT,
+                20f
         ));
 
-        presetList.add(new PresetItem(
-                "Dashed Outline Focus Ring",
-                "Neon dashed outline ideal for accessibility focus states and drag targets",
+        list.add(new PresetItem(
+                "Crimson Alert",
+                "High-contrast fiery gradient with ruby outline for alert elements",
+                "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n"
+                        + "<shape xmlns:android=\"http://schemas.android.com/apk/res/android\"\n"
+                        + "    android:shape=\"rectangle\">\n"
+                        + "    <gradient\n"
+                        + "        android:angle=\"90\"\n"
+                        + "        android:startColor=\"#B71C1C\"\n"
+                        + "        android:endColor=\"#D50000\" />\n"
+                        + "    <corners android:radius=\"10dp\" />\n"
+                        + "    <stroke\n"
+                        + "        android:width=\"1.5dp\"\n"
+                        + "        android:color=\"#FF5252\" />\n"
+                        + "</shape>",
                 NormalEditorActivity.class,
-                new int[]{Color.parseColor("#020B08"), Color.parseColor("#020B08")},
-                Color.parseColor("#00FFFF"),
-                "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n" +
-                "<shape xmlns:android=\"http://schemas.android.com/apk/res/android\">\n" +
-                "    <solid android:color=\"#00000000\" />\n" +
-                "    <stroke\n" +
-                "        android:width=\"2dp\"\n" +
-                "        android:color=\"#00FFFF\"\n" +
-                "        android:dashWidth=\"8dp\"\n" +
-                "        android:dashGap=\"6dp\" />\n" +
-                "    <corners android:radius=\"10dp\" />\n" +
-                "</shape>"
+                new int[]{Color.parseColor("#B71C1C"), Color.parseColor("#D50000")},
+                Color.parseColor("#FF5252"),
+                10f
         ));
+
+        list.add(new PresetItem(
+                "Sunset Horizon",
+                "Vibrant coral to deep rose gradient banner style",
+                "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n"
+                        + "<shape xmlns:android=\"http://schemas.android.com/apk/res/android\"\n"
+                        + "    android:shape=\"rectangle\">\n"
+                        + "    <gradient\n"
+                        + "        android:angle=\"0\"\n"
+                        + "        android:startColor=\"#FF512F\"\n"
+                        + "        android:endColor=\"#DD2476\" />\n"
+                        + "    <corners android:radius=\"14dp\" />\n"
+                        + "</shape>",
+                GradientEditorActivity.class,
+                new int[]{Color.parseColor("#FF512F"), Color.parseColor("#DD2476")},
+                Color.TRANSPARENT,
+                14f
+        ));
+
+        return list;
     }
 
     private class PresetsAdapter extends RecyclerView.Adapter<PresetsAdapter.ViewHolder> {
@@ -262,8 +206,8 @@ public class PresetsActivity extends AppCompatActivity {
         @NonNull
         @Override
         public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-            View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_preset_card, parent, false);
-            return new ViewHolder(v);
+            View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_preset_card, parent, false);
+            return new ViewHolder(view);
         }
 
         @Override
@@ -272,30 +216,28 @@ public class PresetsActivity extends AppCompatActivity {
             holder.tvTitle.setText(item.title);
             holder.tvDesc.setText(item.description);
 
+            // Preview background
             GradientDrawable gd = new GradientDrawable();
-            if (item.previewColors.length > 1) {
-                gd.setColors(item.previewColors);
-                gd.setOrientation(GradientDrawable.Orientation.TOP_BOTTOM);
-            } else {
-                gd.setColor(item.previewColors[0]);
+            gd.setOrientation(GradientDrawable.Orientation.LEFT_RIGHT);
+            gd.setColors(item.gradientColors);
+            float density = getResources().getDisplayMetrics().density;
+            gd.setCornerRadius(item.cornerRadiusDp * density);
+            if (item.strokeColor != Color.TRANSPARENT) {
+                gd.setStroke((int) (2 * density), item.strokeColor);
             }
-            gd.setCornerRadius(LiveDrawableRenderer.dpToPx(PresetsActivity.this, 6));
-            gd.setStroke((int) LiveDrawableRenderer.dpToPx(PresetsActivity.this, 1), item.previewBorder);
-            holder.previewPreset.setBackground(gd);
+            holder.previewFrame.setBackground(gd);
 
             holder.btnLoad.setOnClickListener(v -> {
-                try {
-                    Intent intent = new Intent(PresetsActivity.this, item.targetActivity);
-                    intent.putExtra("EXTRA_IMPORTED_XML", item.xmlCode);
-                    startActivity(intent);
-                    TransitionAnimationManager.applyForward(PresetsActivity.this);
-                } catch (Exception ignored) {}
+                Intent intent = new Intent(PresetsActivity.this, item.editorClass);
+                intent.putExtra("EXTRA_IMPORTED_XML", item.xmlCode);
+                startActivity(intent);
+                TransitionAnimationManager.applyForward(PresetsActivity.this);
             });
 
             holder.btnCopy.setOnClickListener(v -> {
                 ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
                 cm.setPrimaryClip(ClipData.newPlainText("Preset XML", item.xmlCode));
-                Toast.makeText(PresetsActivity.this, "Copied preset XML to clipboard!", Toast.LENGTH_SHORT).show();
+                MorsalinToast.show(PresetsActivity.this, R.drawable.ic_content_copy, "Copied", item.title + " XML copied!");
             });
         }
 
@@ -305,15 +247,16 @@ public class PresetsActivity extends AppCompatActivity {
         }
 
         class ViewHolder extends RecyclerView.ViewHolder {
-            TextView tvTitle, tvDesc;
-            FrameLayout previewPreset;
+            TextView tvTitle, tvDesc, tvBtnLabel;
+            FrameLayout previewFrame;
             Button btnLoad, btnCopy;
 
-            public ViewHolder(@NonNull View itemView) {
+            ViewHolder(@NonNull View itemView) {
                 super(itemView);
                 tvTitle = itemView.findViewById(R.id.tv_preset_title);
                 tvDesc = itemView.findViewById(R.id.tv_preset_desc);
-                previewPreset = itemView.findViewById(R.id.preview_preset);
+                previewFrame = itemView.findViewById(R.id.preview_preset);
+                tvBtnLabel = itemView.findViewById(R.id.tv_preset_button_label);
                 btnLoad = itemView.findViewById(R.id.btn_load_preset);
                 btnCopy = itemView.findViewById(R.id.btn_copy_preset_xml);
             }

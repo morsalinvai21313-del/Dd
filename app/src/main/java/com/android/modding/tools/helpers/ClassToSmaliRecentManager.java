@@ -11,116 +11,95 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.UUID;
 
-/**
- * Dedicated Local Recent Exports Manager for Class → Smali Exporter.
- * Operates independently to preserve the existing global project history intact.
- */
 public class ClassToSmaliRecentManager {
 
-    private static final String PREF_NAME = "morsalin_class_smali_recents_prefs";
-    private static final String KEY_ITEMS = "key_class_smali_items";
-    private static final int MAX_ITEMS = 30;
+    private static final String PREF_NAME = "morsalin_class_to_smali_recents";
+    private static final String KEY_ITEMS = "recent_smali_items";
 
     public static class RecentSmaliItem {
         public String id;
         public String fileName;
         public String formattedSize;
-        public String timestamp;
         public String smaliContent;
         public String className;
+        public String timestamp;
 
-        public RecentSmaliItem(String id, String fileName, String formattedSize,
-                               String timestamp, String smaliContent, String className) {
+        public RecentSmaliItem(String id, String fileName, String formattedSize, String smaliContent, String className, String timestamp) {
             this.id = id;
             this.fileName = fileName;
             this.formattedSize = formattedSize;
-            this.timestamp = timestamp;
             this.smaliContent = smaliContent;
             this.className = className;
-        }
-
-        public JSONObject toJson() {
-            try {
-                JSONObject obj = new JSONObject();
-                obj.put("id", id);
-                obj.put("fileName", fileName);
-                obj.put("formattedSize", formattedSize);
-                obj.put("timestamp", timestamp);
-                obj.put("smaliContent", smaliContent);
-                obj.put("className", className);
-                return obj;
-            } catch (Exception e) {
-                return new JSONObject();
-            }
-        }
-
-        public static RecentSmaliItem fromJson(JSONObject obj) {
-            if (obj == null) return null;
-            return new RecentSmaliItem(
-                    obj.optString("id", String.valueOf(System.currentTimeMillis())),
-                    obj.optString("fileName", "Output.smali"),
-                    obj.optString("formattedSize", "0 KB"),
-                    obj.optString("timestamp", "Just now"),
-                    obj.optString("smaliContent", ""),
-                    obj.optString("className", "UnknownClass")
-            );
+            this.timestamp = timestamp;
         }
     }
 
-    public static void addRecent(Context context, String fileName, String formattedSize,
-                                 String smaliContent, String className) {
-        if (context == null || fileName == null || smaliContent == null) return;
+    public static void addRecent(Context context, String fileName, String formattedSize, String smaliContent, String className) {
+        String id = UUID.randomUUID().toString();
+        String timestamp = new SimpleDateFormat("MMM dd, yyyy HH:mm", Locale.getDefault()).format(new Date());
+        RecentSmaliItem item = new RecentSmaliItem(id, fileName, formattedSize, smaliContent, className, timestamp);
+
         List<RecentSmaliItem> list = getRecents(context);
-
-        String id = String.valueOf(System.currentTimeMillis());
-        String timeStr = new SimpleDateFormat("MMM dd, yyyy • hh:mm a", Locale.getDefault()).format(new Date());
-
-        // Remove if duplicate name already exists at top
-        list.removeIf(item -> fileName.equalsIgnoreCase(item.fileName));
-
-        list.add(0, new RecentSmaliItem(id, fileName, formattedSize, timeStr, smaliContent, className));
-
-        while (list.size() > MAX_ITEMS) {
-            list.remove(list.size() - 1);
+        list.add(0, item);
+        if (list.size() > 50) {
+            list = list.subList(0, 50);
         }
-
-        saveList(context, list);
+        saveRecents(context, list);
     }
 
     public static List<RecentSmaliItem> getRecents(Context context) {
         List<RecentSmaliItem> list = new ArrayList<>();
-        if (context == null) return list;
-
-        SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
-        String raw = sp.getString(KEY_ITEMS, "[]");
+        SharedPreferences prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+        String jsonStr = prefs.getString(KEY_ITEMS, "[]");
         try {
-            JSONArray arr = new JSONArray(raw);
-            for (int i = 0; i < arr.length(); i++) {
-                RecentSmaliItem item = RecentSmaliItem.fromJson(arr.getJSONObject(i));
-                if (item != null) {
-                    list.add(item);
-                }
+            JSONArray array = new JSONArray(jsonStr);
+            for (int i = 0; i < array.length(); i++) {
+                JSONObject obj = array.getJSONObject(i);
+                list.add(new RecentSmaliItem(
+                        obj.optString("id", ""),
+                        obj.optString("fileName", ""),
+                        obj.optString("formattedSize", ""),
+                        obj.optString("smaliContent", ""),
+                        obj.optString("className", ""),
+                        obj.optString("timestamp", "")
+                ));
             }
-        } catch (Exception ignored) {}
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
         return list;
     }
 
     public static void deleteRecent(Context context, String id) {
-        if (context == null || id == null) return;
         List<RecentSmaliItem> list = getRecents(context);
-        boolean changed = list.removeIf(item -> id.equals(item.id));
-        if (changed) {
-            saveList(context, list);
+        List<RecentSmaliItem> updated = new ArrayList<>();
+        for (RecentSmaliItem item : list) {
+            if (!item.id.equals(id)) {
+                updated.add(item);
+            }
         }
+        saveRecents(context, updated);
     }
 
-    private static void saveList(Context context, List<RecentSmaliItem> list) {
-        SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
-        JSONArray arr = new JSONArray();
-        for (RecentSmaliItem item : list) {
-            arr.put(item.toJson());
+    private static void saveRecents(Context context, List<RecentSmaliItem> list) {
+        JSONArray array = new JSONArray();
+        try {
+            for (RecentSmaliItem item : list) {
+                JSONObject obj = new JSONObject();
+                obj.put("id", item.id);
+                obj.put("fileName", item.fileName);
+                obj.put("formattedSize", item.formattedSize);
+                obj.put("smaliContent", item.smaliContent);
+                obj.put("className", item.className);
+                obj.put("timestamp", item.timestamp);
+                array.put(obj);
+            }
+            SharedPreferences prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+            prefs.edit().putString(KEY_ITEMS, array.toString()).apply();
+        } catch (Exception e) {
+            e.printStackTrace();
         }
-        sp.edit().putString(KEY_ITEMS, arr.toString()).apply();
     }
 }

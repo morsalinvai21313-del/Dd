@@ -10,6 +10,7 @@
     android:padding="14dp"
     android:visibility="gone">
 
+    <!-- Header Status Row -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -23,7 +24,7 @@
             android:fontFamily="@font/comic_neue"
             android:text="⚡ DALVIK EXECUTABLE READY"
             android:textColor="@color/morsalin_cyan"
-            android:textSize="14sp"
+            android:textSize="14.5sp"
             android:textStyle="bold" />
 
         <TextView
@@ -31,32 +32,49 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:background="@drawable/dialog_step_button_bg"
-            android:paddingHorizontal="8dp"
-            android:paddingVertical="3dp"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="4dp"
             android:text="100% VERIFIED"
             android:textColor="@color/morsalin_green"
-            android:textSize="10.5sp"
+            android:textSize="11sp"
             android:textStyle="bold" />
     </LinearLayout>
 
+    <!-- DEX Binary Specs Box -->
     <TextView
         android:id="@+id/tv_dex_report"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="10dp"
         android:background="#05121A"
         android:fontFamily="monospace"
-        android:lineSpacingExtra="2dp"
-        android:padding="10dp"
-        android:text="⚡ DALVIK EXECUTABLE: classes.dex (100% VERIFIED)\n• Output Files: classes.dex + hook.smali + assets/"
+        android:lineSpacingExtra="3dp"
+        android:padding="12dp"
+        android:text="⚡ DALVIK EXECUTABLE: classes.dex (VERIFIED)\n• Output Files: classes.dex + hook.smali (ZERO XML)\n• Clean MT Manager Drag &amp; Drop Ready"
         android:textColor="@color/morsalin_green"
         android:textSize="11.5sp" />
 
-    <!-- Download Row 1: DEX & HOOK -->
+    <!-- PRIMARY ACTION: Clean ZIP Package Download (Strictly Necessary Files Only) -->
+    <Button
+        android:id="@+id/btn_download_zip"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/morsalin_button_bg"
+        app:backgroundTint="@null"
+        android:drawableStart="@drawable/ic_download"
+        app:drawableTint="@color/morsalin_green"
+        android:drawablePadding="8dp"
+        android:text="📦 Download Clean ZIP (classes.dex + hook.smali)"
+        android:textColor="@color/morsalin_green"
+        android:textSize="12.5sp"
+        android:textStyle="bold" />
+
+    <!-- SECONDARY ACTIONS: Direct Single File Downloads -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
+        android:layout_marginTop="8dp"
         android:orientation="horizontal">
 
         <Button
@@ -69,13 +87,11 @@
             app:backgroundTint="@null"
             android:drawableStart="@drawable/ic_download"
             app:drawableTint="@color/morsalin_cyan"
-            android:drawablePadding="4dp"
-            android:ellipsize="none"
-            android:paddingHorizontal="6dp"
-            android:singleLine="true"
-            android:text="classes.dex"
+            android:drawablePadding="6dp"
+            android:paddingHorizontal="10dp"
+            android:text="⚡ classes.dex"
             android:textColor="@color/morsalin_cyan"
-            android:textSize="11.5sp"
+            android:textSize="12sp"
             android:textStyle="bold" />
 
         <Button
@@ -88,102 +104,76 @@
             app:backgroundTint="@null"
             android:drawableStart="@drawable/ic_code_convert"
             app:drawableTint="@color/white"
-            android:drawablePadding="4dp"
-            android:ellipsize="none"
-            android:paddingHorizontal="6dp"
-            android:singleLine="true"
-            android:text="hook.smali"
+            android:drawablePadding="6dp"
+            android:paddingHorizontal="10dp"
+            android:text="📜 hook.smali"
             android:textColor="@color/white"
-            android:textSize="11.5sp"
+            android:textSize="12sp"
             android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- Download Row 2: All Files & ZIP Package -->
+    <!-- UTILITY ROW: Copy, Test, Save, Share -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
+        android:layout_marginTop="8dp"
         android:orientation="horizontal">
 
         <Button
-            android:id="@+id/btn_download_all"
+            android:id="@+id/btn_copy_smali"
             android:layout_width="0dp"
-            android:layout_height="44dp"
-            android:layout_marginEnd="4dp"
-            android:layout_weight="1"
-            android:background="@drawable/morsalin_button_bg"
-            app:backgroundTint="@null"
-            android:drawableStart="@drawable/ic_download"
-            app:drawableTint="@color/white"
-            android:drawablePadding="4dp"
-            android:ellipsize="none"
-            android:paddingHorizontal="6dp"
-            android:singleLine="true"
-            android:text="ALL FILES"
-            android:textColor="@color/white"
-            android:textSize="11.5sp"
-            android:textStyle="bold" />
-
-        <Button
-            android:id="@+id/btn_download_zip"
-            android:layout_width="0dp"
-            android:layout_height="44dp"
-            android:layout_marginStart="4dp"
-            android:layout_weight="1"
-            android:background="@drawable/morsalin_button_bg"
-            app:backgroundTint="@null"
-            android:drawableStart="@drawable/ic_download"
-            app:drawableTint="@color/morsalin_green"
-            android:drawablePadding="4dp"
-            android:ellipsize="none"
-            android:paddingHorizontal="6dp"
-            android:singleLine="true"
-            android:text="ZIP PACKAGE"
-            android:textColor="@color/morsalin_green"
-            android:textSize="11.5sp"
-            android:textStyle="bold" />
-    </LinearLayout>
-
-    <!-- Row 3: Review, Save History & Share -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:orientation="horizontal">
-
-        <Button
-            android:id="@+id/btn_review_package"
-            android:layout_width="0dp"
-            android:layout_height="40dp"
+            android:layout_height="42dp"
             android:layout_marginEnd="3dp"
             android:layout_weight="1"
             android:background="@drawable/morsalin_button_bg"
             app:backgroundTint="@null"
-            android:text="REVIEW"
-            android:textColor="@color/morsalin_cyan"
-            android:textSize="11sp"
+            android:drawableStart="@drawable/ic_content_copy"
+            app:drawableTint="@color/morsalin_cyan"
+            android:drawablePadding="4dp"
+            android:paddingHorizontal="6dp"
+            android:text="COPY"
+            android:textColor="@color/white"
+            android:textSize="11.5sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btn_live_preview"
+            android:layout_width="0dp"
+            android:layout_height="42dp"
+            android:layout_marginHorizontal="2dp"
+            android:layout_weight="1"
+            android:background="@drawable/morsalin_button_bg"
+            app:backgroundTint="@null"
+            android:drawableStart="@drawable/ic_about_dev"
+            app:drawableTint="@color/morsalin_cyan"
+            android:drawablePadding="4dp"
+            android:paddingHorizontal="6dp"
+            android:text="TEST"
+            android:textColor="@color/white"
+            android:textSize="11.5sp"
             android:textStyle="bold" />
 
         <Button
             android:id="@+id/btn_save_history"
             android:layout_width="0dp"
-            android:layout_height="40dp"
-            android:layout_marginHorizontal="3dp"
+            android:layout_height="42dp"
+            android:layout_marginHorizontal="2dp"
             android:layout_weight="1"
             android:background="@drawable/morsalin_button_bg"
             app:backgroundTint="@null"
             android:drawableStart="@drawable/ic_save"
             app:drawableTint="@color/white"
             android:drawablePadding="4dp"
-            android:text="HISTORY"
+            android:paddingHorizontal="6dp"
+            android:text="SAVE"
             android:textColor="@color/white"
-            android:textSize="11sp"
+            android:textSize="11.5sp"
             android:textStyle="bold" />
 
         <Button
             android:id="@+id/btn_share_export"
             android:layout_width="0dp"
-            android:layout_height="40dp"
+            android:layout_height="42dp"
             android:layout_marginStart="3dp"
             android:layout_weight="1"
             android:background="@drawable/morsalin_button_bg"
@@ -191,36 +181,50 @@
             android:drawableStart="@drawable/ic_share"
             app:drawableTint="@color/morsalin_cyan"
             android:drawablePadding="4dp"
+            android:paddingHorizontal="6dp"
             android:text="SHARE"
             android:textColor="@color/morsalin_cyan"
-            android:textSize="11sp"
+            android:textSize="11.5sp"
             android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- MT Manager helper badge -->
+    <!-- Hidden compatibility buttons so any legacy bindings do not crash -->
+    <Button
+        android:id="@+id/btn_download_all"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:visibility="gone" />
+
+    <Button
+        android:id="@+id/btn_review_package"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:visibility="gone" />
+
+    <!-- Clean MT Manager Helper Tip -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="10dp"
         android:background="@drawable/dialog_step_button_bg"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:padding="8dp">
+        android:padding="10dp">
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="💡"
-            android:textSize="13sp" />
+            android:textSize="14sp" />
 
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="6dp"
+            android:layout_marginStart="8dp"
             android:layout_weight="1"
-            android:text="MT Manager Tip: Copy classes.dex into APK (rename to classes2.dex if classes.dex exists) and invoke via hook.smali!"
+            android:text="MT Manager Tip: Add classes.dex into APK (rename to classes2.dex or classes3.dex if existing) and call via hook.smali!"
             android:textColor="@color/morsalin_cyan"
-            android:textSize="11sp" />
+            android:textSize="11.5sp" />
     </LinearLayout>
 
 </LinearLayout>

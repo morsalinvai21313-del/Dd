@@ -40,11 +40,7 @@ public class DialogAssetGenerator {
         int primaryColor = parseColorSafe(config.borderHex, 0xFF00E5FF);
         int secondaryColor = parseColorSafe(config.bgHex, 0xFF0C2230);
 
-        boolean isProfile = DialogConfig.TYPE_PROFILE.equalsIgnoreCase(config.dialogType)
-                || (config.hasImage && "AVATAR".equalsIgnoreCase(config.imageKind));
-
-        // 1. Primary Image / Avatar / Icon Asset - ONLY include if needed by this dialog!
-        if (isProfile) {
+        if (DialogConfig.TYPE_PROFILE.equalsIgnoreCase(config.dialogType)) {
             String assetName = "morsalin_avatar.png";
             byte[] avatarBytes;
             if (config.hasCustomAvatar && config.customAvatarBytes != null && config.customAvatarBytes.length > 0) {
@@ -56,30 +52,30 @@ public class DialogAssetGenerator {
                 byte[] styledAvatar = applyAvatarBorderAndStyle(context, avatarBytes, config);
                 bundle.binaryAssets.put("assets/" + assetName, styledAvatar != null ? styledAvatar : avatarBytes);
             }
-        } else if (config.hasImage) {
-            String assetName = config.getPrimaryAssetFileName();
-            String iconToRender = (config.iconName != null && !config.iconName.isEmpty()) ? config.iconName : "SHIELD";
-            byte[] iconBytes = renderIconGraphic(iconToRender, primaryColor, secondaryColor, 200);
-            bundle.binaryAssets.put("assets/" + assetName, iconBytes);
-        }
-
-        // 2. Dedicated Badge Graphic Asset (ONLY if Notice / Profile Badge is active!)
-        if (config.hasNoticeBadge) {
-            String badgeName = config.getBadgeAssetFileName();
-            if (badgeName != null) {
-                int badgeBg = parseColorSafe(config.noticeBadgeBgHex, 0xFFFF1744);
-                String badgeTxt = (config.noticeBadgeText != null && !config.noticeBadgeText.isEmpty())
-                        ? config.noticeBadgeText : "NOTICE";
-                byte[] badgeBytes = renderBadgeGraphic(badgeTxt, badgeBg, 320, 64);
-                bundle.binaryAssets.put("assets/" + badgeName, badgeBytes);
+            byte[] badge = renderBadgeGraphic("PROFILE", primaryColor, 120, 40);
+            if (badge != null && badge.length > 0) {
+                bundle.binaryAssets.put("assets/profile_badge.png", badge);
             }
-        }
-
-        // 3. Comic Neue font asset (ONLY if custom typography selected)
-        if ("COMIC_NEUE".equalsIgnoreCase(config.titleFont) || "COMIC_NEUE".equalsIgnoreCase(config.messageFont)) {
-            byte[] fontBytes = loadFontAsset(context, "fonts/comic_neue.ttf");
-            if (fontBytes != null && fontBytes.length > 0) {
-                bundle.binaryAssets.put("assets/fonts/comic_neue.ttf", fontBytes);
+        } else if (DialogConfig.TYPE_NOTICE.equalsIgnoreCase(config.dialogType)) {
+            byte[] iconBytes = renderIconGraphic("BELL", primaryColor, secondaryColor, 96);
+            if (iconBytes != null && iconBytes.length > 0) {
+                bundle.binaryAssets.put("assets/notice_alert_icon.png", iconBytes);
+            }
+            byte[] badge = renderBadgeGraphic("NOTICE", primaryColor, 120, 40);
+            if (badge != null && badge.length > 0) {
+                bundle.binaryAssets.put("assets/notice_badge.png", badge);
+            }
+        } else if (DialogConfig.TYPE_COLORFUL.equalsIgnoreCase(config.dialogType)) {
+            byte[] iconBytes = renderIconGraphic("STAR", primaryColor, secondaryColor, 96);
+            if (iconBytes != null && iconBytes.length > 0) {
+                bundle.binaryAssets.put("assets/neon_dialog_icon.png", iconBytes);
+            }
+        } else {
+            // Simple Smali, Custom, and default dialogs
+            String iconKind = (config.iconName != null && !config.iconName.isEmpty()) ? config.iconName : "SHIELD";
+            byte[] iconBytes = renderIconGraphic(iconKind, primaryColor, secondaryColor, 96);
+            if (iconBytes != null && iconBytes.length > 0) {
+                bundle.binaryAssets.put("assets/dialog_icon.png", iconBytes);
             }
         }
 

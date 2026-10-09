@@ -547,7 +547,9 @@ public class GeneratedPackageExporter {
             btnSmaliClass.setText("📋 Copy Smali Hook");
             btnSmaliClass.setOnClickListener(v -> {
                 dialog.dismiss();
-                String hook = "invoke-static {p0}, Lcom/morsalin/dialog/MorsalinCustomDialog;->show(Landroid/content/Context;)V";
+                String hook = (pkg.toolTitle != null && pkg.toolTitle.toLowerCase(Locale.US).contains("toast"))
+                        ? "invoke-static {p0}, Lcom/morsalin/toast/MorsalinCustomToast;->show(Landroid/content/Context;)V"
+                        : "invoke-static {p0}, Lcom/morsalin/dialog/MorsalinCustomDialog;->show(Landroid/content/Context;)V";
                 android.content.ClipboardManager cb = (android.content.ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
                 if (cb != null) {
                     cb.setPrimaryClip(android.content.ClipData.newPlainText("Smali Hook", hook));
@@ -634,7 +636,9 @@ public class GeneratedPackageExporter {
             btnSmaliClass.setText("📋 Copy Smali Hook");
             btnSmaliClass.setOnClickListener(v -> {
                 dialog.dismiss();
-                String hook = "invoke-static {p0}, Lcom/morsalin/dialog/MorsalinCustomDialog;->show(Landroid/content/Context;)V";
+                String hook = (pkg.toolTitle != null && pkg.toolTitle.toLowerCase(Locale.US).contains("toast"))
+                        ? "invoke-static {p0}, Lcom/morsalin/toast/MorsalinCustomToast;->show(Landroid/content/Context;)V"
+                        : "invoke-static {p0}, Lcom/morsalin/dialog/MorsalinCustomDialog;->show(Landroid/content/Context;)V";
                 android.content.ClipboardManager cb = (android.content.ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
                 if (cb != null) {
                     cb.setPrimaryClip(android.content.ClipData.newPlainText("Smali Hook", hook));
@@ -655,24 +659,40 @@ public class GeneratedPackageExporter {
         dialog.show();
     }
 
+    public static boolean isUnnecessaryFile(String name) {
+        if (name == null || name.trim().isEmpty()) return true;
+        String lower = name.toLowerCase(Locale.US);
+        if (lower.endsWith(".tmp") || lower.endsWith(".bak") || lower.endsWith(".log")) return true;
+        if (lower.contains("toast_config.json") || lower.contains("dialog_config.json")) return true;
+        if (lower.contains("toast_manifest.txt") || lower.contains("readme_assets.txt")) return true;
+        if (lower.contains("classes_rename.dex")) return true;
+        if (lower.equals("readme.txt") || lower.equals("readme.smali")) return true;
+        return false;
+    }
+
     public static byte[] buildZipBytes(GeneratedPackage pkg) throws Exception {
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
         try (ZipOutputStream zos = new ZipOutputStream(baos)) {
-            // 1. Write binary files (classes.dex) first!
+            // 1. Write binary files (classes.dex, assets/...) directly into ZIP
             for (Map.Entry<String, byte[]> bEntry : pkg.binaryFiles.entrySet()) {
                 byte[] data = bEntry.getValue();
-                if (data == null) continue;
-                ZipEntry zipEntry = new ZipEntry(pkg.projectFolderName + "/" + bEntry.getKey());
+                if (data == null || data.length == 0) continue;
+                String key = bEntry.getKey();
+                if (isUnnecessaryFile(key)) continue;
+                ZipEntry zipEntry = new ZipEntry(key);
                 zos.putNextEntry(zipEntry);
                 zos.write(data);
                 zos.closeEntry();
             }
-            // 2. Write text/XML/Guide files
+            // 2. Write smali guide / hook files directly into ZIP
             for (Map.Entry<String, String> entry : pkg.files.entrySet()) {
-                String entryPath = pkg.projectFolderName + "/" + entry.getKey();
-                ZipEntry zipEntry = new ZipEntry(entryPath);
+                String key = entry.getKey();
+                if (isUnnecessaryFile(key)) continue;
+                String content = entry.getValue();
+                if (content == null || content.trim().isEmpty()) continue;
+                ZipEntry zipEntry = new ZipEntry(key);
                 zos.putNextEntry(zipEntry);
-                byte[] data = (entry.getValue() != null ? entry.getValue() : "").getBytes(StandardCharsets.UTF_8);
+                byte[] data = content.getBytes(StandardCharsets.UTF_8);
                 zos.write(data);
                 zos.closeEntry();
             }
@@ -701,8 +721,9 @@ public class GeneratedPackageExporter {
         // 1. Save binary files (classes.dex, assets/...)
         for (Map.Entry<String, byte[]> bEntry : pkg.binaryFiles.entrySet()) {
             byte[] data = bEntry.getValue();
-            if (data == null) continue;
+            if (data == null || data.length == 0) continue;
             String relPath = bEntry.getKey();
+            if (isUnnecessaryFile(relPath)) continue;
             String subDir = baseFolder;
             String fileName = relPath;
             if (relPath.contains("/")) {
@@ -720,6 +741,9 @@ public class GeneratedPackageExporter {
         // 2. Save hook.smali / resource files
         for (Map.Entry<String, String> entry : pkg.files.entrySet()) {
             String relPath = entry.getKey();
+            if (isUnnecessaryFile(relPath)) continue;
+            String content = entry.getValue();
+            if (content == null || content.trim().isEmpty()) continue;
             String subDir = baseFolder;
             String fileName = relPath;
             if (relPath.contains("/")) {
@@ -730,7 +754,7 @@ public class GeneratedPackageExporter {
             String mime = fileName.endsWith(".xml") ? "application/xml" : "text/plain";
             FileExporter.ExportResult res = saveSingleFileToDownloads(
                     context, subDir, fileName, mime,
-                    (entry.getValue() != null ? entry.getValue() : "").getBytes(StandardCharsets.UTF_8));
+                    content.getBytes(StandardCharsets.UTF_8));
             if (res.success) {
                 savedCount++;
             }

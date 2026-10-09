@@ -508,14 +508,14 @@ public abstract class BaseToastMakerActivity extends AppCompatActivity {
         btnSaveHistory = findViewById(R.id.btn_save_history);
         btnShareSmali = findViewById(R.id.btn_share_smali);
 
-        btnDownloadDex.setOnClickListener(v -> downloadDex());
-        btnDownloadGuide.setOnClickListener(v -> downloadGuide());
-        btnDownloadZip.setOnClickListener(v -> downloadAllZip());
-        btnDownloadAllFiles.setOnClickListener(v -> downloadAllFiles());
-        btnCopySmali.setOnClickListener(v -> copySmaliHook());
-        btnLivePreview.setOnClickListener(v -> testToastPopup());
-        btnSaveHistory.setOnClickListener(v -> saveToHistory());
-        btnShareSmali.setOnClickListener(v -> shareSmaliHook());
+        if (btnDownloadDex != null) btnDownloadDex.setOnClickListener(v -> downloadDex());
+        if (btnDownloadGuide != null) btnDownloadGuide.setOnClickListener(v -> downloadGuide());
+        if (btnDownloadZip != null) btnDownloadZip.setOnClickListener(v -> downloadAllZip());
+        if (btnDownloadAllFiles != null) btnDownloadAllFiles.setOnClickListener(v -> downloadAllFiles());
+        if (btnCopySmali != null) btnCopySmali.setOnClickListener(v -> copySmaliHook());
+        if (btnLivePreview != null) btnLivePreview.setOnClickListener(v -> testToastPopup());
+        if (btnSaveHistory != null) btnSaveHistory.setOnClickListener(v -> saveToHistory());
+        if (btnShareSmali != null) btnShareSmali.setOnClickListener(v -> shareSmaliHook());
     }
 
     protected void selectIcon(String iconType, String emoji) {

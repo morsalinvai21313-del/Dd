@@ -1342,22 +1342,21 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
     }
 
     protected void refreshReadyButtonLabels() {
-        String folder = getExportFolderName();
         Button btnDlAll = findViewById(R.id.btn_download_all);
         if (btnDlAll != null) {
-            btnDlAll.setText("📦 Download " + folder + ".zip");
+            btnDlAll.setText("📦 Download Clean ZIP (classes.dex + hook.smali)");
         }
         Button btnDlDex = findViewById(R.id.btn_download_dex);
         if (btnDlDex != null) {
-            btnDlDex.setText("⚡ Download " + folder + "_classes.dex");
+            btnDlDex.setText("⚡ classes.dex");
         }
         Button btnDlGuide = findViewById(R.id.btn_download_guide);
         if (btnDlGuide != null) {
-            btnDlGuide.setText("📜 Download hook.smali");
+            btnDlGuide.setText("📜 hook.smali");
         }
         Button btnDlFolder = findViewById(R.id.btn_download_folder);
         if (btnDlFolder != null) {
-            btnDlFolder.setText("📥 Save " + folder + " Files");
+            btnDlFolder.setText("📥 Save Clean Files");
         }
     }
 

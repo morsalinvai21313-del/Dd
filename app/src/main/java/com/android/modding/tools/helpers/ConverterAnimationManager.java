@@ -11,9 +11,10 @@ import java.util.List;
 import java.util.Random;
 
 /**
- * Universal Conversion Visual Animation Manager.
- * Manages 17 built-in Hacking & Cinematic Visual Animations for any conversion
- * workflow across the app, plus user-created custom visual animations and shuffle modes.
+ * Universal Conversion & Loading Visual Animation Manager.
+ * Features 5 completely new, distinct, high-tech procedural visual animations
+ * for generation, compiling and conversion workflows across the app,
+ * plus user-created custom animations and shuffle modes.
  */
 public class ConverterAnimationManager {
 
@@ -31,24 +32,12 @@ public class ConverterAnimationManager {
     public static final String CAT_CINEMATIC = "CINEMATIC";
     public static final String CAT_CUSTOM = "CUSTOM";
 
-    // 17 Visual Engine IDs (0 to 16)
-    public static final int ENGINE_QUANTUM_REACTOR = 0;
-    public static final int ENGINE_MATRIX_RAIN = 1;
-    public static final int ENGINE_NEURAL_SYNAPSE = 2;
-    public static final int ENGINE_REDTEAM_EXPLOIT = 3;
-    public static final int ENGINE_BLACKHOLE_SINGULARITY = 4;
-    public static final int ENGINE_CYBERPUNK_GLITCH = 5;
-    public static final int ENGINE_DNA_HELIX = 6;
-    public static final int ENGINE_TESLA_LIGHTNING = 7;
-    public static final int ENGINE_ORBITAL_RADAR = 8;
-    public static final int ENGINE_4D_TESSERACT = 9;
-    public static final int ENGINE_HYPERSPACE_WARP = 10;
-    public static final int ENGINE_SAMURAI_KATANA = 11;
-    public static final int ENGINE_MYSTIC_MANDALA = 12;
-    public static final int ENGINE_JARVIS_HUD = 13;
-    public static final int ENGINE_SUPERNOVA_PULSAR = 14;
-    public static final int ENGINE_SYNTHWAVE_SPECTRUM = 15;
-    public static final int ENGINE_CRYSTAL_PRISM = 16;
+    // 5 Brand-New Visual Engine IDs (0 to 4)
+    public static final int ENGINE_COSMIC_NEBULA = 0;
+    public static final int ENGINE_CYBER_HEX_SHIELD = 1;
+    public static final int ENGINE_NEON_WARP_TUNNEL = 2;
+    public static final int ENGINE_PHOENIX_INFERNO = 3;
+    public static final int ENGINE_QUANTUM_COLLIDER = 4;
 
     // Color Palettes
     public static final int PALETTE_SIGNATURE = 0;
@@ -90,205 +79,61 @@ public class ConverterAnimationManager {
 
     static {
         BUILTIN_LIST.add(new ConverterAnimItem(
-                "conv_quantum_reactor",
-                "1. Quantum Core Reactor",
-                "Dual live-scanning holographic terminals, curved Bezier streams & counter-rotating plasma core",
+                "conv_cosmic_nebula",
+                "1. Cosmic Nebula & Pulsar Vortex",
+                "Galactic spiral nebula arms, rotating cosmic dust, pulsing stellar event horizon & orbit stars",
                 CAT_CINEMATIC,
-                "⚡ QUANTUM CORE CONVERSION ENGINE ⚡",
-                ENGINE_QUANTUM_REACTOR,
+                "🌌 COSMIC NEBULA & PULSAR VORTEX 🌌",
+                ENGINE_COSMIC_NEBULA,
                 PALETTE_SIGNATURE,
-                false,
+                true,
                 false
         ));
 
         BUILTIN_LIST.add(new ConverterAnimItem(
-                "conv_matrix_rain",
-                "2. Matrix Digital Breach (Hacker Rain)",
-                "Cascading green phosphor digital code rain, [ROOT@SYSTEM]# hacker consoles & decryption shield",
+                "conv_cyber_hex_shield",
+                "2. Cyber Hologram Hex-Shield",
+                "3D honeycomb hexagonal forcefield, 360° radar sweep, holographic telemetry reticles & neon node pulses",
                 CAT_HACKING,
-                "💻 MATRIX DIGITAL BREACH ENGINE 💻",
-                ENGINE_MATRIX_RAIN,
-                PALETTE_SIGNATURE,
-                true,
-                false
-        ));
-
-        BUILTIN_LIST.add(new ConverterAnimItem(
-                "conv_neural_synapse",
-                "3. AI Neural Synapse Cortex",
-                "4-layer 3D neural network brain mesh firing high-speed electric axon pulses across data nodes",
-                CAT_CINEMATIC,
-                "🧠 NEURAL SYNAPSE CORTEX ENGINE 🧠",
-                ENGINE_NEURAL_SYNAPSE,
-                PALETTE_SIGNATURE,
+                "🛡️ CYBER HOLOGRAM HEX-SHIELD 🛡️",
+                ENGINE_CYBER_HEX_SHIELD,
+                PALETTE_CYBER_NEON,
                 false,
                 false
         ));
 
         BUILTIN_LIST.add(new ConverterAnimItem(
-                "conv_redteam_exploit",
-                "4. Red-Team Rootkit Exploit (DarkNet CLI)",
-                "Live scrolling 0x7FFF hex memory dump, brute-force cipher vault tumblers & tactical exploit HUD",
+                "conv_neon_warp_tunnel",
+                "3. Neon Vortex Hyperspace Tunnel",
+                "Hypnotic 3D perspective warp tunnel, expanding concentric polygons, light-speed lasers & chromatic warp core",
+                CAT_CINEMATIC,
+                "🚀 NEON VORTEX HYPERSPACE TUNNEL 🚀",
+                ENGINE_NEON_WARP_TUNNEL,
+                PALETTE_QUANTUM_VIOLET,
+                true,
+                false
+        ));
+
+        BUILTIN_LIST.add(new ConverterAnimItem(
+                "conv_phoenix_inferno",
+                "4. Dragon Fire & Phoenix Inferno",
+                "Double-helix rising flame tornado, upward convection embers, molten magma sun core & solar shockwave flares",
+                CAT_CINEMATIC,
+                "🔥 DRAGON FIRE & PHOENIX INFERNO 🔥",
+                ENGINE_PHOENIX_INFERNO,
+                PALETTE_SOLAR_GOLD,
+                true,
+                false
+        ));
+
+        BUILTIN_LIST.add(new ConverterAnimItem(
+                "conv_quantum_collider",
+                "5. Quantum Particle Collider",
+                "Counter-rotating synchrotron magnetic rings, relativistic particle beam collisions, tachyon flash bursts & Lorentz flux arcs",
                 CAT_HACKING,
-                "🔓 RED-TEAM ROOTKIT INJECTOR 🔓",
-                ENGINE_REDTEAM_EXPLOIT,
-                PALETTE_SIGNATURE,
-                true,
-                false
-        ));
-
-        BUILTIN_LIST.add(new ConverterAnimItem(
-                "conv_blackhole_singularity",
-                "5. Gargantua Singularity Vortex",
-                "Relativistic gravitational accretion disk pulling source streams into the event horizon with plasma jets",
-                CAT_CINEMATIC,
-                "🌌 GARGANTUA SINGULARITY VORTEX 🌌",
-                ENGINE_BLACKHOLE_SINGULARITY,
-                PALETTE_SIGNATURE,
-                true,
-                false
-        ));
-
-        BUILTIN_LIST.add(new ConverterAnimItem(
-                "conv_cyberpunk_glitch",
-                "6. Night City Cyberdeck Glitch",
-                "Chromatic aberration RGB glitch bars, BD E9 1C 55 breach protocol matrix & tactical yellow/cyan HUD",
-                CAT_HACKING,
-                "👾 CYBERDECK BREACH PROTOCOL v4.02 👾",
-                ENGINE_CYBERPUNK_GLITCH,
-                PALETTE_SIGNATURE,
-                true,
-                false
-        ));
-
-        BUILTIN_LIST.add(new ConverterAnimItem(
-                "conv_dna_helix",
-                "7. Bio-Digital DNA Double Helix",
-                "3D rotating intertwined DNA double-helix strand with nucleotide data rungs & laser splice beam",
-                CAT_CINEMATIC,
-                "🧬 BIO-DIGITAL DNA HELIX SPLICER 🧬",
-                ENGINE_DNA_HELIX,
-                PALETTE_SIGNATURE,
-                false,
-                false
-        ));
-
-        BUILTIN_LIST.add(new ConverterAnimItem(
-                "conv_tesla_lightning",
-                "8. High-Voltage Tesla Arc Storm",
-                "Procedural multi-branched fractal lightning bolts arcing between terminals & a central plasma globe",
-                CAT_CINEMATIC,
-                "⚡ HIGH-VOLTAGE TESLA PLASMA ENGINE ⚡",
-                ENGINE_TESLA_LIGHTNING,
-                PALETTE_SIGNATURE,
-                true,
-                false
-        ));
-
-        BUILTIN_LIST.add(new ConverterAnimItem(
-                "conv_orbital_radar",
-                "9. Orbital Satellite & Tactical Radar",
-                "360° phosphor radar sweep with target lock-on reticles, orbital ion cannon & waveform oscilloscopes",
-                CAT_HACKING,
-                "🛰️ ORBITAL TACTICAL RADAR UPLINK 🛰️",
-                ENGINE_ORBITAL_RADAR,
-                PALETTE_SIGNATURE,
-                false,
-                false
-        ));
-
-        BUILTIN_LIST.add(new ConverterAnimItem(
-                "conv_4d_tesseract",
-                "10. 4D Hypercube Tesseract",
-                "Real-time 3D/4D rotating wireframe Tesseract projection with laser planes & orbital data rings",
-                CAT_CINEMATIC,
-                "🧊 4D HYPERCUBE TESSERACT PROJECTOR 🧊",
-                ENGINE_4D_TESSERACT,
-                PALETTE_SIGNATURE,
-                false,
-                false
-        ));
-
-        BUILTIN_LIST.add(new ConverterAnimItem(
-                "conv_hyperspace_warp",
-                "11. Hyperspace Warp Tunnel",
-                "3D radial starfield & neon light-streaks flying through expanding octagonal quantum warp gates",
-                CAT_CINEMATIC,
-                "🚀 HYPERSPACE QUANTUM WARP TUNNEL 🚀",
-                ENGINE_HYPERSPACE_WARP,
-                PALETTE_SIGNATURE,
-                true,
-                false
-        ));
-
-        BUILTIN_LIST.add(new ConverterAnimItem(
-                "conv_samurai_katana",
-                "12. Cyber Ronin Katana Matrix",
-                "High-velocity crisscrossing neon katana laser slashes crystallizing data blocks into glowing shards",
-                CAT_HACKING,
-                "⚔️ CYBER RONIN KATANA BLADE ENGINE ⚔️",
-                ENGINE_SAMURAI_KATANA,
-                PALETTE_SIGNATURE,
-                true,
-                false
-        ));
-
-        BUILTIN_LIST.add(new ConverterAnimItem(
-                "conv_mystic_mandala",
-                "13. Mystic Eldritch Mandala Portal",
-                "Rotating fiery golden sacred-geometry magic circles, inscribed hexagrams & glowing portal embers",
-                CAT_CINEMATIC,
-                "🔮 MYSTIC ELDRITCH MANDALA PORTAL 🔮",
-                ENGINE_MYSTIC_MANDALA,
-                PALETTE_SIGNATURE,
-                true,
-                false
-        ));
-
-        BUILTIN_LIST.add(new ConverterAnimItem(
-                "conv_jarvis_hud",
-                "14. Holographic Mech Armor OS HUD",
-                "Multi-layer arc-reactor telemetry gauges, rotating iris blades & 3D holographic HUD callouts",
-                CAT_CINEMATIC,
-                "🤖 HOLOGRAPHIC MECH ARMOR OS HUD 🤖",
-                ENGINE_JARVIS_HUD,
-                PALETTE_SIGNATURE,
-                false,
-                false
-        ));
-
-        BUILTIN_LIST.add(new ConverterAnimItem(
-                "conv_supernova_pulsar",
-                "15. Cosmic Supernova Pulsar",
-                "Blazing stellar corona with solar plasma loops, twin sweeping pulsar gamma-ray beams & nebula waves",
-                CAT_CINEMATIC,
-                "☀️ COSMIC SUPERNOVA PULSAR CORE ☀️",
-                ENGINE_SUPERNOVA_PULSAR,
-                PALETTE_SIGNATURE,
-                true,
-                false
-        ));
-
-        BUILTIN_LIST.add(new ConverterAnimItem(
-                "conv_synthwave_spectrum",
-                "16. Synthwave Liquid Audio Spectrum",
-                "Mirrored 28-band neon equalizer bars, flowing harmonic sine ribbons & retro-futuristic cyber sun",
-                CAT_CINEMATIC,
-                "🌊 SYNTHWAVE LIQUID SPECTRUM ENGINE 🌊",
-                ENGINE_SYNTHWAVE_SPECTRUM,
-                PALETTE_SIGNATURE,
-                false,
-                false
-        ));
-
-        BUILTIN_LIST.add(new ConverterAnimItem(
-                "conv_crystal_prism",
-                "17. Quantum Crystal Prism Refraction",
-                "Rotating 3D optical glass prism splitting a white-hot laser beam into a 7-band rainbow neon spectrum",
-                CAT_CINEMATIC,
-                "💎 QUANTUM CRYSTAL PRISM OPTICS 💎",
-                ENGINE_CRYSTAL_PRISM,
-                PALETTE_SIGNATURE,
+                "⚛️ QUANTUM SUBATOMIC COLLIDER ⚛️",
+                ENGINE_QUANTUM_COLLIDER,
+                PALETTE_MATRIX_GREEN,
                 true,
                 false
         ));
@@ -316,8 +161,8 @@ public class ConverterAnimationManager {
             for (int i = 0; i < arr.length(); i++) {
                 JSONObject obj = arr.getJSONObject(i);
                 String id = obj.optString("id", "custom_conv_" + i);
-                String name = obj.optString("name", "Custom Cyber FX");
-                int engine = obj.optInt("engineType", ENGINE_MATRIX_RAIN);
+                String name = obj.optString("name", "Custom Visual FX");
+                int engine = obj.optInt("engineType", ENGINE_COSMIC_NEBULA);
                 int palette = obj.optInt("paletteType", PALETTE_CYBER_NEON);
                 boolean overdrive = obj.optBoolean("overdrive", true);
                 String engineLabel = getEngineShortName(engine);
@@ -378,7 +223,7 @@ public class ConverterAnimationManager {
             }
             SharedPreferences.Editor editor = sp.edit().putString(KEY_CUSTOM_CONV_ANIMS, updated.toString());
             if (customId.equals(sp.getString(KEY_SELECTED_CONV_ANIM, ""))) {
-                editor.putString(KEY_SELECTED_CONV_ANIM, "conv_quantum_reactor");
+                editor.putString(KEY_SELECTED_CONV_ANIM, "conv_cosmic_nebula");
             }
             editor.apply();
         } catch (Exception ignored) {}
@@ -387,7 +232,7 @@ public class ConverterAnimationManager {
     public static ConverterAnimItem getSelectedAnimation(Context context) {
         if (context == null) return BUILTIN_LIST.get(0);
         SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
-        String id = sp.getString(KEY_SELECTED_CONV_ANIM, "conv_quantum_reactor");
+        String id = sp.getString(KEY_SELECTED_CONV_ANIM, "conv_cosmic_nebula");
         for (ConverterAnimItem item : getAllAnimations(context)) {
             if (item.id.equals(id)) {
                 return item;
@@ -444,31 +289,19 @@ public class ConverterAnimationManager {
         if (context == null) return;
         SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
         sp.edit()
-                .putString(KEY_SELECTED_CONV_ANIM, "conv_quantum_reactor")
+                .putString(KEY_SELECTED_CONV_ANIM, "conv_cosmic_nebula")
                 .putInt(KEY_CONV_SHUFFLE_MODE, SHUFFLE_OFF)
                 .apply();
     }
 
     public static String getEngineShortName(int engineType) {
         switch (engineType) {
-            case ENGINE_QUANTUM_REACTOR: return "Quantum Reactor";
-            case ENGINE_MATRIX_RAIN: return "Matrix Breach Rain";
-            case ENGINE_NEURAL_SYNAPSE: return "AI Neural Cortex";
-            case ENGINE_REDTEAM_EXPLOIT: return "Red-Team Rootkit CLI";
-            case ENGINE_BLACKHOLE_SINGULARITY: return "Gargantua Singularity";
-            case ENGINE_CYBERPUNK_GLITCH: return "Cyberdeck RGB Glitch";
-            case ENGINE_DNA_HELIX: return "3D DNA Double Helix";
-            case ENGINE_TESLA_LIGHTNING: return "Tesla Plasma Lightning";
-            case ENGINE_ORBITAL_RADAR: return "Orbital Radar HUD";
-            case ENGINE_4D_TESSERACT: return "4D Hypercube Tesseract";
-            case ENGINE_HYPERSPACE_WARP: return "Hyperspace Warp Gate";
-            case ENGINE_SAMURAI_KATANA: return "Cyber Ronin Katana";
-            case ENGINE_MYSTIC_MANDALA: return "Mystic Eldritch Mandala";
-            case ENGINE_JARVIS_HUD: return "Mech Armor OS HUD";
-            case ENGINE_SUPERNOVA_PULSAR: return "Cosmic Supernova Pulsar";
-            case ENGINE_SYNTHWAVE_SPECTRUM: return "Synthwave Audio Spectrum";
-            case ENGINE_CRYSTAL_PRISM: return "Quantum Crystal Prism";
-            default: return "Quantum Reactor";
+            case ENGINE_COSMIC_NEBULA: return "Cosmic Nebula Vortex";
+            case ENGINE_CYBER_HEX_SHIELD: return "Cyber Hex-Shield HUD";
+            case ENGINE_NEON_WARP_TUNNEL: return "Neon Hyperspace Warp";
+            case ENGINE_PHOENIX_INFERNO: return "Phoenix Inferno Aura";
+            case ENGINE_QUANTUM_COLLIDER: return "Quantum Particle Collider";
+            default: return "Cosmic Nebula Vortex";
         }
     }
 
