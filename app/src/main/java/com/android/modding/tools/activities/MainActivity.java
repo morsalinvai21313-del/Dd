@@ -69,7 +69,14 @@ public class MainActivity extends AppCompatActivity {
         super.onResume();
         com.android.modding.tools.helpers.GlobalTouchParticleManager.refreshAll(this);
         if (tvMainAppTitle != null) {
-            AmbientGlowAnimationHelper.attachPulseToView(tvMainAppTitle, this);
+            if (AmbientGlowAnimationHelper.isEnabled(this)) {
+                AmbientGlowAnimationHelper.attachPulseToView(tvMainAppTitle, this);
+            } else {
+                tvMainAppTitle.animate().cancel();
+                tvMainAppTitle.setAlpha(1f);
+                tvMainAppTitle.setScaleX(1f);
+                tvMainAppTitle.setScaleY(1f);
+            }
         }
         com.android.modding.tools.helpers.SocialButtonAnimationHelper.bindSocialButtons(
                 findViewById(android.R.id.content), this);
@@ -147,14 +154,6 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void launchWithAnimation(View triggerView, Intent intent) {
-        if (triggerView != null && ButtonPressAnimationHelper.isEnabled(this)) {
-            triggerView.animate()
-                    .scaleX(0.95f)
-                    .scaleY(0.95f)
-                    .setDuration(60)
-                    .withEndAction(() -> triggerView.animate().scaleX(1.0f).scaleY(1.0f).setDuration(60).start())
-                    .start();
-        }
         startActivity(intent);
         TransitionAnimationManager.applyForward(MainActivity.this);
     }

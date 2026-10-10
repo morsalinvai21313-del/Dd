@@ -108,8 +108,8 @@ public class TouchParticleOverlayView extends View {
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path path = new Path();
     private final Random random = new Random();
-    private int currentStyle = STYLE_GOLDEN_STARS;
-    private int ambientStyle = AmbientBackgroundAnimationManager.STYLE_CYBER_STARFIELD;
+    private int currentStyle = STYLE_NONE;
+    private int ambientStyle = AmbientBackgroundAnimationManager.STYLE_NONE;
 
     private static class AmbientParticle {
         float x, y;
@@ -135,13 +135,21 @@ public class TouchParticleOverlayView extends View {
     }
 
     private void init() {
-        setWillNotDraw(false);
         paint.setStyle(Paint.Style.FILL);
+        currentStyle = GlobalTouchParticleManager.getSavedStyle(getContext());
         ambientStyle = AmbientBackgroundAnimationManager.getSavedStyle(getContext());
+        updateWillNotDraw();
+    }
+
+    private void updateWillNotDraw() {
+        boolean active = (currentStyle != STYLE_NONE && !particles.isEmpty())
+                || (ambientStyle != AmbientBackgroundAnimationManager.STYLE_NONE);
+        setWillNotDraw(!active);
     }
 
     public void setStyle(int style) {
         this.currentStyle = Math.max(0, Math.min(style, STYLE_NAMES.length - 1));
+        updateWillNotDraw();
     }
 
     public int getStyle() {
@@ -153,8 +161,9 @@ public class TouchParticleOverlayView extends View {
         ambientParticles.clear();
         if (getWidth() > 0 && getHeight() > 0 && ambientStyle != AmbientBackgroundAnimationManager.STYLE_NONE) {
             initAmbientParticles(getWidth(), getHeight());
+            postInvalidateOnAnimation();
         }
-        postInvalidateOnAnimation();
+        updateWillNotDraw();
     }
 
     public int getAmbientStyle() {
@@ -180,7 +189,7 @@ public class TouchParticleOverlayView extends View {
     private void initAmbientParticles(int width, int height) {
         ambientParticles.clear();
         int density = AmbientBackgroundAnimationManager.getSavedDensity(getContext());
-        int count = (density == 1) ? 18 : (density == 3 ? 55 : 34);
+        int count = (density == 1) ? 8 : (density == 3 ? 18 : 12);
         for (int i = 0; i < count; i++) {
             AmbientParticle ap = new AmbientParticle();
             resetAmbientParticle(ap, width, height, true);
@@ -330,10 +339,10 @@ public class TouchParticleOverlayView extends View {
      */
     public void spawnBurst(float x, float y) {
         if (currentStyle == STYLE_NONE) return;
+        setWillNotDraw(false);
 
         int intensity = GlobalTouchParticleManager.getSavedIntensity(getContext());
-        int count = (intensity == 1) ? (20 + random.nextInt(8))
-                : (intensity == 3 ? (68 + random.nextInt(18)) : (45 + random.nextInt(15)));
+        int count = (intensity == 1) ? 8 : (intensity == 3 ? 20 : 12);
         long now = SystemClock.uptimeMillis();
 
         for (int i = 0; i < count; i++) {
@@ -341,12 +350,12 @@ public class TouchParticleOverlayView extends View {
             p.x = x;
             p.y = y;
             p.birthTime = now;
-            p.lifeMs = 380 + random.nextInt(320);
+            p.lifeMs = 220 + random.nextInt(140);
             p.rotation = random.nextFloat() * 360f;
             p.rotSpeed = (random.nextFloat() - 0.5f) * 16f;
 
             double angle = random.nextDouble() * 2.0 * Math.PI;
-            float speed = 2.5f + random.nextFloat() * 10f;
+            float speed = 2.5f + random.nextFloat() * 7f;
             p.vx = (float) (Math.cos(angle) * speed);
             p.vy = (float) (Math.sin(angle) * speed);
 
@@ -684,6 +693,8 @@ public class TouchParticleOverlayView extends View {
         // Continue rendering loop if ambient particles or touch burst active
         if ((ambientStyle != AmbientBackgroundAnimationManager.STYLE_NONE) || !particles.isEmpty()) {
             postInvalidateOnAnimation();
+        } else {
+            updateWillNotDraw();
         }
     }
 

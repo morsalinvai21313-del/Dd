@@ -63,9 +63,9 @@ public class ButtonPressAnimationHelper {
 
     public static int getSavedStyle(Context context) {
         if (cachedStyle >= 0) return cachedStyle;
-        if (context == null) return STYLE_SPRING_BOUNCE;
+        if (context == null) return STYLE_OFF;
         SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
-        cachedStyle = sp.getInt(KEY_BUTTON_PRESS_STYLE, STYLE_SPRING_BOUNCE);
+        cachedStyle = sp.getInt(KEY_BUTTON_PRESS_STYLE, STYLE_OFF);
         return cachedStyle;
     }
 
@@ -328,6 +328,7 @@ public class ButtonPressAnimationHelper {
 
     public static void attachToHierarchy(View root) {
         if (root == null) return;
+        if (root.getContext() == null || !isEnabled(root.getContext())) return;
         if (root instanceof android.widget.Button
                 || (root.isClickable() && !(root instanceof android.widget.ScrollView)
                 && !(root instanceof android.widget.EditText)

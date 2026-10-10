@@ -246,20 +246,22 @@ public class SettingsActivity extends AppCompatActivity {
         });
 
         findViewById(R.id.card_menu_reset_defaults).setOnClickListener(v -> {
-            TransitionAnimationManager.setSelectedAnimation(this, "anim_slide_horizontal");
+            TransitionAnimationManager.setSelectedAnimation(this, TransitionAnimationManager.ANIM_NONE);
+            TransitionAnimationManager.setTransitionsEnabled(this, false);
             TransitionAnimationManager.setShuffleMode(this, TransitionAnimationManager.SHUFFLE_OFF);
             ConverterAnimationManager.resetToDefault(this);
-            GlobalTouchParticleManager.setSavedStyle(this, TouchParticleOverlayView.STYLE_GOLDEN_STARS);
+            GlobalTouchParticleManager.setSavedStyle(this, TouchParticleOverlayView.STYLE_NONE);
+            AnimatedDividerManager.setEnabled(this, false);
             AnimatedDividerManager.setSavedStyle(this, AnimatedDividerManager.STYLE_LIGHT_SWEEP_LTR);
             LightingTextAnimationManager.setSavedStyle(this, LightingTextAnimationManager.STYLE_CYBER_NEON);
             LightingTextAnimationManager.setEnabled(this, false);
-            ButtonPressAnimationHelper.setSavedStyle(this, ButtonPressAnimationHelper.STYLE_SPRING_BOUNCE);
-            SocialButtonAnimationHelper.setSavedStyle(this, SocialButtonAnimationHelper.STYLE_SPIN_BOUNCE);
-            SocialButtonAnimationHelper.setSavedDuration(this, 260);
-            AmbientBackgroundAnimationManager.setSavedStyle(this, AmbientBackgroundAnimationManager.STYLE_CYBER_STARFIELD);
-            AmbientGlowAnimationHelper.setSavedStyle(this, AmbientGlowAnimationHelper.STYLE_CYBER_NEON);
-            StaggeredEntranceAnimationHelper.setSavedStyle(this, StaggeredEntranceAnimationHelper.STYLE_CASCADE_SLIDE);
-            MorsalinTypingTextHelper.setTypingEnabled(this, true);
+            ButtonPressAnimationHelper.setSavedStyle(this, ButtonPressAnimationHelper.STYLE_OFF);
+            SocialButtonAnimationHelper.setSavedStyle(this, SocialButtonAnimationHelper.STYLE_OFF);
+            SocialButtonAnimationHelper.setSavedDuration(this, 120);
+            AmbientBackgroundAnimationManager.setSavedStyle(this, AmbientBackgroundAnimationManager.STYLE_NONE);
+            AmbientGlowAnimationHelper.setSavedStyle(this, AmbientGlowAnimationHelper.STYLE_OFF);
+            StaggeredEntranceAnimationHelper.setSavedStyle(this, StaggeredEntranceAnimationHelper.STYLE_OFF);
+            MorsalinTypingTextHelper.setTypingEnabled(this, false);
             GlobalTouchParticleManager.refreshAll(this);
 
             SharedPreferences sp = getSharedPreferences(PREF_SETTINGS, MODE_PRIVATE);
@@ -801,17 +803,24 @@ public class SettingsActivity extends AppCompatActivity {
         // Touch particle status
         int particleStyle = GlobalTouchParticleManager.getSavedStyle(this);
         if (tvMenuTouchParticles != null) {
-            String pName = (particleStyle >= 0 && particleStyle < TouchParticleOverlayView.STYLE_NAMES.length)
-                    ? TouchParticleOverlayView.STYLE_NAMES[particleStyle].split(" ")[0]
-                    : "Active";
-            tvMenuTouchParticles.setText(pName + " ›");
+            String pName = (particleStyle == TouchParticleOverlayView.STYLE_NONE)
+                    ? "OFF ›"
+                    : ((particleStyle >= 0 && particleStyle < TouchParticleOverlayView.STYLE_NAMES.length)
+                    ? TouchParticleOverlayView.STYLE_NAMES[particleStyle].split(" ")[0] + " ›"
+                    : "Active ›");
+            tvMenuTouchParticles.setText(pName);
         }
 
         // Button Divider Animation status
         if (tvMenuDividerAnim != null) {
-            int dividerStyle = AnimatedDividerManager.getSavedStyle(this);
-            String dName = AnimatedDividerManager.getStyleShortName(dividerStyle);
-            tvMenuDividerAnim.setText(dName + " ›");
+            boolean en = AnimatedDividerManager.isEnabled(this);
+            if (!en) {
+                tvMenuDividerAnim.setText("OFF ›");
+            } else {
+                int dividerStyle = AnimatedDividerManager.getSavedStyle(this);
+                String dName = AnimatedDividerManager.getStyleShortName(dividerStyle);
+                tvMenuDividerAnim.setText(dName + " ›");
+            }
         }
 
         // Lighting Text Animation status

@@ -56,9 +56,9 @@ public class SocialButtonAnimationHelper {
     };
 
     public static int getSavedStyle(Context context) {
-        if (context == null) return STYLE_SPIN_BOUNCE;
+        if (context == null) return STYLE_OFF;
         SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
-        return sp.getInt(KEY_ICON_ANIM_STYLE, STYLE_SPIN_BOUNCE);
+        return sp.getInt(KEY_ICON_ANIM_STYLE, STYLE_OFF);
     }
 
     public static void setSavedStyle(Context context, int style) {
@@ -218,7 +218,10 @@ public class SocialButtonAnimationHelper {
     }
 
     public static void animateAndOpen(View v, String url, Context context) {
-        playIconAnimation(v, context, () -> openUrl(url, context));
+        openUrl(url, context);
+        if (v != null && isEnabled(context)) {
+            playIconAnimation(v, context, null);
+        }
     }
 
     private static void openUrl(String url, Context context) {

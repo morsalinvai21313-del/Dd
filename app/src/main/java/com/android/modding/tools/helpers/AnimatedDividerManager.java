@@ -111,9 +111,9 @@ public class AnimatedDividerManager {
     }
 
     public static boolean isEnabled(Context context) {
-        if (context == null) return true;
+        if (context == null) return false;
         SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
-        return sp.getBoolean(KEY_DIVIDER_ENABLED, true);
+        return sp.getBoolean(KEY_DIVIDER_ENABLED, false);
     }
 
     public static void setEnabled(Context context, boolean enabled) {

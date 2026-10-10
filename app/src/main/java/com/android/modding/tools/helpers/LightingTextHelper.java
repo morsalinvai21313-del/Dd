@@ -152,6 +152,18 @@ public class LightingTextHelper {
         }
     }
 
+    public static synchronized void pause() {
+        if (masterAnimator != null && masterAnimator.isRunning()) {
+            masterAnimator.cancel();
+        }
+    }
+
+    public static synchronized void resume() {
+        if (masterAnimator != null && !masterAnimator.isRunning() && !activeViews.isEmpty()) {
+            masterAnimator.start();
+        }
+    }
+
     /**
      * Attaches lighting animation to a specific TextView, unless it's identified as a code view.
      */

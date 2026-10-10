@@ -530,22 +530,38 @@ public class TransitionAnimationManager {
     }
 
     public static void applyForward(Activity activity) {
-        if (activity == null || !isTransitionsEnabled(activity)) return;
+        if (activity == null) return;
+        if (!isTransitionsEnabled(activity)) {
+            activity.overridePendingTransition(0, 0);
+            return;
+        }
         try {
             AnimItem item = resolveActiveTransition(activity);
             if (item != null && !ANIM_NONE.equals(item.id) && item.enterAnim != 0 && item.exitAnim != 0) {
                 activity.overridePendingTransition(item.enterAnim, item.exitAnim);
+            } else {
+                activity.overridePendingTransition(0, 0);
             }
-        } catch (Exception ignored) {}
+        } catch (Exception ignored) {
+            activity.overridePendingTransition(0, 0);
+        }
     }
 
     public static void applyBackward(Activity activity) {
-        if (activity == null || !isTransitionsEnabled(activity)) return;
+        if (activity == null) return;
+        if (!isTransitionsEnabled(activity)) {
+            activity.overridePendingTransition(0, 0);
+            return;
+        }
         try {
             AnimItem item = resolveActiveTransition(activity);
             if (item != null && !ANIM_NONE.equals(item.id) && item.popEnterAnim != 0 && item.popExitAnim != 0) {
                 activity.overridePendingTransition(item.popEnterAnim, item.popExitAnim);
+            } else {
+                activity.overridePendingTransition(0, 0);
             }
-        } catch (Exception ignored) {}
+        } catch (Exception ignored) {
+            activity.overridePendingTransition(0, 0);
+        }
     }
 }

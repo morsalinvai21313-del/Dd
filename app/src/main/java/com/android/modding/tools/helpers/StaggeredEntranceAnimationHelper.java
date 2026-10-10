@@ -78,7 +78,7 @@ public class StaggeredEntranceAnimationHelper {
     public static int getSavedStyle(Context context) {
         if (cachedStyle >= 0) return cachedStyle;
         SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
-        cachedStyle = sp.getInt(KEY_STAGGERED_STYLE, STYLE_CASCADE_SLIDE);
+        cachedStyle = sp.getInt(KEY_STAGGERED_STYLE, STYLE_OFF);
         return cachedStyle;
     }
 
@@ -137,17 +137,17 @@ public class StaggeredEntranceAnimationHelper {
             final View child = container.getChildAt(i);
             if (child == null || child.getVisibility() != View.VISIBLE) continue;
 
-            child.setAlpha(0f);
-            long delay = Math.min((long) i * delayMs, 500L);
+            child.setAlpha(0.92f);
+            long delay = Math.min((long) i * 12L, 60L);
 
             switch (style) {
                 case STYLE_CASCADE_SLIDE:
-                    child.setTranslationY(45f);
+                    child.setTranslationY(20f);
                     child.animate()
                             .alpha(1f)
                             .translationY(0f)
                             .setStartDelay(delay)
-                            .setDuration(260)
+                            .setDuration(120)
                             .setInterpolator(new DecelerateInterpolator())
                             .start();
                     break;
