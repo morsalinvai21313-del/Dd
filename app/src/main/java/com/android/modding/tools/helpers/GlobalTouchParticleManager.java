@@ -129,6 +129,23 @@ public class GlobalTouchParticleManager {
                 TransitionAnimationManager.applyForward(activity);
             } catch (Throwable ignored) {}
 
+            // Wire global Button & Card Press Physics and Staggered Entrance across all screens automatically
+            decor.post(() -> {
+                try {
+                    android.view.View contentRoot = activity.findViewById(android.R.id.content);
+                    if (contentRoot != null) {
+                        ButtonPressAnimationHelper.attachToHierarchy(contentRoot);
+                        String cls = activity.getClass().getSimpleName();
+                        if (!"MainActivity".equals(cls) && !"SettingsActivity".equals(cls)) {
+                            ViewGroup scrollInner = findFirstScrollInnerGroup(contentRoot);
+                            if (scrollInner != null) {
+                                StaggeredEntranceAnimationHelper.animateContainer(scrollInner, activity);
+                            }
+                        }
+                    }
+                } catch (Throwable ignored) {}
+            });
+
             // Wrap window callback to spawn particles with zero touch delay
             final Window window = activity.getWindow();
             final Window.Callback originalCallback = window.getCallback();
@@ -156,11 +173,29 @@ public class GlobalTouchParticleManager {
         }
     }
 
+    private static ViewGroup findFirstScrollInnerGroup(android.view.View v) {
+        if (v instanceof android.widget.ScrollView) {
+            android.widget.ScrollView sv = (android.widget.ScrollView) v;
+            if (sv.getChildCount() > 0 && sv.getChildAt(0) instanceof ViewGroup) {
+                return (ViewGroup) sv.getChildAt(0);
+            }
+        }
+        if (v instanceof ViewGroup) {
+            ViewGroup vg = (ViewGroup) v;
+            for (int i = 0; i < vg.getChildCount(); i++) {
+                ViewGroup found = findFirstScrollInnerGroup(vg.getChildAt(i));
+                if (found != null) return found;
+            }
+        }
+        return null;
+    }
+
     public static void refreshAll(Activity activity) {
         TouchParticleOverlayView overlay = getOverlay(activity);
         if (overlay != null) {
             overlay.setStyle(getSavedStyle(activity));
             overlay.setAmbientStyle(AmbientBackgroundAnimationManager.getSavedStyle(activity));
+            overlay.reinitAmbientParticles();
         }
     }
 }

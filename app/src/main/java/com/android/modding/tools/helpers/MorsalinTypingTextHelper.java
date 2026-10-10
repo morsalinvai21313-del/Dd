@@ -867,9 +867,13 @@ public class MorsalinTypingTextHelper {
         int count = Math.min(targets.size(), 50);
         for (int i = 0; i < count; i++) {
             final TextView tv = targets.get(i);
+            if (tv.getTag(R.id.tag_typing_runnable) != null || tv.getTag(R.id.tag_typing_animator) != null) {
+                continue;
+            }
+            Object savedOrig = tv.getTag(R.id.tag_typing_original_text);
             CharSequence cs = tv.getText();
-            if (cs == null) continue;
-            final String original = cs.toString();
+            if (cs == null && savedOrig == null) continue;
+            final String original = (savedOrig instanceof String) ? (String) savedOrig : cs.toString();
             final long delay = (i % 6) * 110L;
             MAIN_HANDLER.postDelayed(() -> {
                 if (tv.isAttachedToWindow() && tv.getVisibility() == View.VISIBLE) {

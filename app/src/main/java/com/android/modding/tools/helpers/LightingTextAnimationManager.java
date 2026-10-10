@@ -151,6 +151,7 @@ public class LightingTextAnimationManager {
         int clamped = Math.max(600, Math.min(4500, speedMs));
         SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
         sp.edit().putInt(KEY_LIGHTING_SPEED, clamped).apply();
+        notifyListeners(getSavedStyle(context), isEnabled(context));
     }
 
     public static int[] getColorsForStyle(int style) {

@@ -114,21 +114,50 @@ public class AmbientGlowAnimationHelper {
         return d + " ms (Cosmic Slow)";
     }
 
+    public static int getAccentColorForStyle(int style) {
+        switch (style) {
+            case STYLE_CYBER_NEON: return 0xFF00E5FF;
+            case STYLE_MATRIX_PULSE: return 0xFF00FF66;
+            case STYLE_SOLAR_GOLD: return 0xFFFFD600;
+            case STYLE_HOLO_AURORA: return 0xFF69F0AE;
+            case STYLE_VIOLET_PLASMA: return 0xFFD500F9;
+            case STYLE_CRIMSON_PHOENIX: return 0xFFFF1744;
+            case STYLE_ARCTIC_DIAMOND: return 0xFF80D8FF;
+            case STYLE_SYNTHWAVE_SUNSET: return 0xFFFF4081;
+            case STYLE_TOXIC_CYBER: return 0xFF76FF03;
+            case STYLE_CELESTIAL_STARLIGHT: return 0xFFFFF59D;
+            default: return 0xFFFFFFFF;
+        }
+    }
+
     public static ValueAnimator attachPulseToView(final View view, Context context) {
         if (view == null || context == null) return null;
+        Object oldObj = view.getTag(com.android.modding.tools.R.id.card_glow_preview_box);
+        if (oldObj instanceof ValueAnimator) {
+            ((ValueAnimator) oldObj).cancel();
+        }
         int style = getSavedStyle(context);
-        if (style == STYLE_OFF) return null;
+        if (style == STYLE_OFF) {
+            view.setAlpha(1.0f);
+            view.setScaleX(1.0f);
+            view.setScaleY(1.0f);
+            return null;
+        }
 
         view.animate().cancel();
-        ValueAnimator animator = ValueAnimator.ofFloat(0.86f, 1.0f);
+        ValueAnimator animator = ValueAnimator.ofFloat(0f, 1f);
         animator.setDuration(getSavedDuration(context));
         animator.setRepeatCount(ValueAnimator.INFINITE);
         animator.setRepeatMode(ValueAnimator.REVERSE);
         animator.setInterpolator(new AccelerateDecelerateInterpolator());
         animator.addUpdateListener(animation -> {
-            float val = (Float) animation.getAnimatedValue();
-            view.setAlpha(val);
+            float frac = (Float) animation.getAnimatedValue();
+            view.setAlpha(0.82f + 0.18f * frac);
+            float sc = 0.985f + 0.025f * frac;
+            view.setScaleX(sc);
+            view.setScaleY(sc);
         });
+        view.setTag(com.android.modding.tools.R.id.card_glow_preview_box, animator);
         animator.start();
         return animator;
     }

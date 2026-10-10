@@ -120,4 +120,16 @@ public class AmbientBackgroundAnimationManager {
             default: return "Normal Speed (1.0x)";
         }
     }
+
+    public static int getSavedDensity(Context context) {
+        return getSavedSpeed(context);
+    }
+
+    public static void setSavedDensity(Context context, int density) {
+        setSavedSpeed(context, density);
+    }
+
+    public static String getDensityLabel(Context context) {
+        return getSpeedLabel(context);
+    }
 }

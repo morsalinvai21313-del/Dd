@@ -65,6 +65,30 @@ public class TouchParticleOverlayView extends View {
             "Dragon Energy Blast"
     };
 
+    public static final String[] STYLE_DESCRIPTIONS = {
+            "Standard touch without particle effects",
+            "Luminous golden stars bursting on tap",
+            "Glowing neon cyan & magenta energy spheres",
+            "Magical shimmering fairy dust trail",
+            "Warm rising fire sparks and glowing embers",
+            "Floating romantic hearts with gentle drift",
+            "Colorful translucent rainbow bubble pop",
+            "High-voltage electric cyan lightning sparks",
+            "Swirling cosmic galaxy stardust burst",
+            "Refreshing aqua water droplets splash",
+            "Prismatic diamond crystal shard reflection",
+            "Digital green Matrix code rain droplets",
+            "Delicate pink sakura cherry blossom petals",
+            "Crisp arctic frozen ice crystal shards",
+            "Explosive starlight supernova flare",
+            "High-speed neon laser beam streaks",
+            "Fiery crimson & gold phoenix vortex",
+            "Expanding quantum portal energy rings",
+            "Sparkling diamond starlight shimmer",
+            "Cyberpunk glitching electric arcs",
+            "Mythic dragon aura energy blast"
+    };
+
     private static class Particle {
         float x, y;
         float vx, vy;
@@ -146,9 +170,17 @@ public class TouchParticleOverlayView extends View {
         }
     }
 
+    public void reinitAmbientParticles() {
+        if (getWidth() > 0 && getHeight() > 0 && ambientStyle != AmbientBackgroundAnimationManager.STYLE_NONE) {
+            initAmbientParticles(getWidth(), getHeight());
+            postInvalidateOnAnimation();
+        }
+    }
+
     private void initAmbientParticles(int width, int height) {
         ambientParticles.clear();
-        int count = 34;
+        int density = AmbientBackgroundAnimationManager.getSavedDensity(getContext());
+        int count = (density == 1) ? 18 : (density == 3 ? 55 : 34);
         for (int i = 0; i < count; i++) {
             AmbientParticle ap = new AmbientParticle();
             resetAmbientParticle(ap, width, height, true);
@@ -299,8 +331,9 @@ public class TouchParticleOverlayView extends View {
     public void spawnBurst(float x, float y) {
         if (currentStyle == STYLE_NONE) return;
 
-        // Denser particle count: 52 to 74 particles per touch tap
-        int count = 52 + random.nextInt(23);
+        int intensity = GlobalTouchParticleManager.getSavedIntensity(getContext());
+        int count = (intensity == 1) ? (20 + random.nextInt(8))
+                : (intensity == 3 ? (68 + random.nextInt(18)) : (45 + random.nextInt(15)));
         long now = SystemClock.uptimeMillis();
 
         for (int i = 0; i < count; i++) {

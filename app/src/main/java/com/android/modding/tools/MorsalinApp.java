@@ -27,11 +27,15 @@ public class MorsalinApp extends Application {
 
             @Override
             public void onActivityResumed(Activity activity) {
+                com.android.modding.tools.helpers.GlobalTouchParticleManager.refreshAll(activity);
                 if (com.android.modding.tools.helpers.LightingTextAnimationManager.isEnabled(activity)) {
                     View content = activity.findViewById(android.R.id.content);
                     if (content != null) {
                         content.post(() -> LightingTextHelper.applyToViewTree(content));
                     }
+                }
+                if (com.android.modding.tools.helpers.MorsalinTypingTextHelper.isTypingEnabled(activity)) {
+                    com.android.modding.tools.helpers.MorsalinTypingTextHelper.applyUniversalTextAnimation(activity);
                 }
             }
 

@@ -134,6 +134,7 @@ public class AnimatedDividerManager {
         int clamped = Math.max(500, Math.min(4000, speedMs));
         SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
         sp.edit().putInt(KEY_DIVIDER_SPEED, clamped).apply();
+        notifyListeners(getSavedStyle(context));
     }
 
     public static String getStyleName(int style) {

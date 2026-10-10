@@ -67,6 +67,12 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        com.android.modding.tools.helpers.GlobalTouchParticleManager.refreshAll(this);
+        if (tvMainAppTitle != null) {
+            AmbientGlowAnimationHelper.attachPulseToView(tvMainAppTitle, this);
+        }
+        com.android.modding.tools.helpers.SocialButtonAnimationHelper.bindSocialButtons(
+                findViewById(android.R.id.content), this);
         if (MorsalinTypingTextHelper.isTypingEnabled(this)) {
             playHeaderTypingAnimation();
         } else if (tvMainAppTitle != null) {
@@ -137,31 +143,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void animateAndOpenUrl(View v, String url) {
-        if (v != null) {
-            v.animate()
-                    .rotationBy(25f)
-                    .scaleX(0.88f)
-                    .scaleY(0.88f)
-                    .setDuration(120)
-                    .withEndAction(() -> {
-                        v.animate()
-                                .rotation(0f)
-                                .scaleX(1.0f)
-                                .scaleY(1.0f)
-                                .setDuration(160)
-                                .start();
-                        try {
-                            Intent intent = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url));
-                            startActivity(intent);
-                        } catch (Exception ignored) {}
-                    })
-                    .start();
-        } else {
-            try {
-                Intent intent = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url));
-                startActivity(intent);
-            } catch (Exception ignored) {}
-        }
+        SocialButtonAnimationHelper.animateAndOpen(v, url, this);
     }
 
     private void launchWithAnimation(View triggerView, Intent intent) {

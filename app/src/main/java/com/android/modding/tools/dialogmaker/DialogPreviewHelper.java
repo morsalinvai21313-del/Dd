@@ -525,11 +525,39 @@ public class DialogPreviewHelper {
     public static void prepareInitialAnimState(View view, String mode, Context context) {
         if (view == null) return;
         try {
-            if ("Fade".equalsIgnoreCase(mode)) {
+            view.setAlpha(1f);
+            view.setTranslationX(0f);
+            view.setTranslationY(0f);
+            view.setScaleX(1f);
+            view.setScaleY(1f);
+            view.setRotation(0f);
+            view.setRotationX(0f);
+            view.setRotationY(0f);
+
+            if ("None".equalsIgnoreCase(mode)) {
+                return;
+            } else if ("Fade".equalsIgnoreCase(mode)) {
                 view.setAlpha(0.01f);
-            } else if ("Slide".equalsIgnoreCase(mode)) {
+            } else if ("Slide".equalsIgnoreCase(mode) || "Slide Up + Alpha".equalsIgnoreCase(mode)) {
                 view.setAlpha(0.01f);
                 view.setTranslationY(dpToPx(context, 160));
+            } else if ("Slide Down + Alpha".equalsIgnoreCase(mode)) {
+                view.setAlpha(0.01f);
+                view.setTranslationY(-dpToPx(context, 160));
+            } else if ("Slide Left + Alpha".equalsIgnoreCase(mode)) {
+                view.setAlpha(0.01f);
+                view.setTranslationX(dpToPx(context, 180));
+            } else if ("Slide Right + Alpha".equalsIgnoreCase(mode)) {
+                view.setAlpha(0.01f);
+                view.setTranslationX(-dpToPx(context, 180));
+            } else if ("Scale + Fade In".equalsIgnoreCase(mode)) {
+                view.setAlpha(0.01f);
+                view.setScaleX(0.75f);
+                view.setScaleY(0.75f);
+            } else if ("Overshoot Snap".equalsIgnoreCase(mode)) {
+                view.setAlpha(0.01f);
+                view.setScaleX(0.45f);
+                view.setScaleY(0.45f);
             } else if ("Bounce".equalsIgnoreCase(mode)) {
                 view.setAlpha(0.01f);
                 view.setScaleX(0.2f);
@@ -577,10 +605,23 @@ public class DialogPreviewHelper {
         if (view == null) return;
         int dur = Math.max(150, durationMs > 0 ? durationMs : 350);
         try {
-            if ("Fade".equalsIgnoreCase(mode)) {
+            view.animate().cancel();
+            prepareInitialAnimState(view, mode, view.getContext());
+            if ("None".equalsIgnoreCase(mode)) {
+                view.setAlpha(1f);
+                return;
+            } else if ("Fade".equalsIgnoreCase(mode)) {
                 view.animate().alpha(1f).setDuration(dur).start();
-            } else if ("Slide".equalsIgnoreCase(mode)) {
+            } else if ("Slide".equalsIgnoreCase(mode) || "Slide Up + Alpha".equalsIgnoreCase(mode)) {
                 view.animate().translationY(0f).alpha(1f).setDuration(dur).setInterpolator(new OvershootInterpolator(1.2f)).start();
+            } else if ("Slide Down + Alpha".equalsIgnoreCase(mode)) {
+                view.animate().translationY(0f).alpha(1f).setDuration(dur).setInterpolator(new OvershootInterpolator(1.2f)).start();
+            } else if ("Slide Left + Alpha".equalsIgnoreCase(mode) || "Slide Right + Alpha".equalsIgnoreCase(mode)) {
+                view.animate().translationX(0f).alpha(1f).setDuration(dur).setInterpolator(new OvershootInterpolator(1.15f)).start();
+            } else if ("Scale + Fade In".equalsIgnoreCase(mode)) {
+                view.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(dur).setInterpolator(new OvershootInterpolator(1.1f)).start();
+            } else if ("Overshoot Snap".equalsIgnoreCase(mode)) {
+                view.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(dur).setInterpolator(new OvershootInterpolator(2.1f)).start();
             } else if ("Bounce".equalsIgnoreCase(mode)) {
                 view.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(dur).setInterpolator(new BounceInterpolator()).start();
             } else if ("Flip 3D".equalsIgnoreCase(mode)) {

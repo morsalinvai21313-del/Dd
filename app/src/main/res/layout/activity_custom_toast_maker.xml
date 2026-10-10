@@ -806,20 +806,47 @@
                 android:orientation="vertical"
                 android:padding="14dp">
 
-                <TextView
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/comic_neue"
-                    android:text="5. ENTRANCE ANIMATION &amp; AUDIO"
-                    android:textColor="@color/morsalin_cyan"
-                    android:textSize="14sp"
-                    android:textStyle="bold" />
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/comic_neue"
+                            android:text="5. ENTRANCE ANIMATION &amp; AUDIO"
+                            android:textColor="@color/morsalin_cyan"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Morsalin XML Creator • Popup Physics Control"
+                            android:textColor="#80D8FF"
+                            android:textSize="10.5sp" />
+                    </LinearLayout>
+
+                    <androidx.appcompat.widget.SwitchCompat
+                        android:id="@+id/switch_toast_anim_master"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:checked="true" />
+                </LinearLayout>
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="Animation Physics Mode:"
+                    android:text="Animation Style &amp; Physics Mode (Tap Center to Browse All):"
                     android:textColor="#B0BEC5"
                     android:textSize="11.5sp" />
 
@@ -846,10 +873,12 @@
                         android:layout_marginHorizontal="6dp"
                         android:layout_weight="1"
                         android:background="@drawable/dialog_neon_card_bg"
+                        android:clickable="true"
+                        android:focusable="true"
                         android:gravity="center"
-                        android:text="Bounce (Physics Overshoot)"
+                        android:text="Bounce (Physics Overshoot) ▾"
                         android:textColor="@color/morsalin_cyan"
-                        android:textSize="12.5sp"
+                        android:textSize="12sp"
                         android:textStyle="bold" />
 
                     <Button
@@ -860,6 +889,75 @@
                         app:backgroundTint="@null"
                         android:text="▶"
                         android:textColor="@color/white" />
+                </LinearLayout>
+
+                <!-- Duration & Speed Control Bar -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/dialog_neon_card_bg"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="6dp">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="⏱️ Animation Duration:"
+                        android:textColor="#E0F7FA"
+                        android:textSize="11.5sp"
+                        android:textStyle="bold" />
+
+                    <Button
+                        android:id="@+id/btn_toast_dur_minus"
+                        android:layout_width="32dp"
+                        android:layout_height="30dp"
+                        android:background="@drawable/dialog_step_button_bg"
+                        app:backgroundTint="@null"
+                        android:padding="0dp"
+                        android:text="-"
+                        android:textColor="@color/white"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tv_toast_dur_val"
+                        android:layout_width="64dp"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:text="650 ms"
+                        android:textColor="@color/morsalin_cyan"
+                        android:textSize="11.5sp"
+                        android:textStyle="bold" />
+
+                    <Button
+                        android:id="@+id/btn_toast_dur_plus"
+                        android:layout_width="32dp"
+                        android:layout_height="30dp"
+                        android:background="@drawable/dialog_step_button_bg"
+                        app:backgroundTint="@null"
+                        android:padding="0dp"
+                        android:text="+"
+                        android:textColor="@color/white"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+
+                    <Button
+                        android:id="@+id/btn_test_toast_anim"
+                        android:layout_width="wrap_content"
+                        android:layout_height="30dp"
+                        android:layout_marginStart="8dp"
+                        android:background="@drawable/morsalin_button_bg"
+                        app:backgroundTint="@null"
+                        android:paddingHorizontal="10dp"
+                        android:text="▶ Test"
+                        android:textAllCaps="false"
+                        android:textColor="#69F0AE"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
                 </LinearLayout>
 
                 <!-- Audio Chime Asset Checkbox -->

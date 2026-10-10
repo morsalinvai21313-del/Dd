@@ -342,13 +342,19 @@ public class ConversionAnimationView extends View {
 
     public void startAnimationLoop() {
         stopAnimationLoop();
+        if (!ConverterAnimationManager.isConversionAnimEnabled(getContext())) {
+            invalidate();
+            return;
+        }
+        float speedMult = ConverterAnimationManager.getSavedSpeedMultiplier(getContext());
         loopAnimator = ValueAnimator.ofFloat(0f, 1f);
-        loopAnimator.setDuration(1800);
+        loopAnimator.setDuration((long) (1800 / Math.max(0.25f, speedMult)));
         loopAnimator.setRepeatCount(ValueAnimator.INFINITE);
         loopAnimator.setInterpolator(new LinearInterpolator());
         loopAnimator.addUpdateListener(animation -> {
+            float mult = ConverterAnimationManager.getSavedSpeedMultiplier(getContext());
             animPhase = (float) animation.getAnimatedValue();
-            continuousTime += 0.032f;
+            continuousTime += 0.032f * mult;
             advancePhysics();
             invalidate();
         });

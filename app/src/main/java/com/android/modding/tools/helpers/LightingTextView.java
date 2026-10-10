@@ -41,7 +41,7 @@ public class LightingTextView extends AppCompatTextView implements LightingTextA
 
     private void init() {
         animator = ValueAnimator.ofFloat(0f, 1f);
-        animator.setDuration(2400);
+        animator.setDuration(LightingTextAnimationManager.getSavedSpeed(getContext()));
         animator.setRepeatCount(ValueAnimator.INFINITE);
         animator.setInterpolator(new LinearInterpolator());
         animator.addUpdateListener(animation -> {
@@ -50,8 +50,19 @@ public class LightingTextView extends AppCompatTextView implements LightingTextA
         });
     }
 
+    public void refreshSpeed() {
+        if (animator != null) {
+            long spd = LightingTextAnimationManager.getSavedSpeed(getContext());
+            if (animator.getDuration() != spd) {
+                animator.setDuration(spd);
+            }
+        }
+        invalidate();
+    }
+
     public void setPreviewStyle(int style) {
         this.previewStyle = style;
+        refreshSpeed();
         rebuildShader();
         invalidate();
     }
@@ -99,12 +110,13 @@ public class LightingTextView extends AppCompatTextView implements LightingTextA
 
     @Override
     public void onLightingStyleChanged(int newStyle, boolean isEnabled) {
-        if (previewStyle == -1) {
-            post(() -> {
+        post(() -> {
+            refreshSpeed();
+            if (previewStyle == -1) {
                 rebuildShader();
-                invalidate();
-            });
-        }
+            }
+            invalidate();
+        });
     }
 
     @Override

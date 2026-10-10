@@ -248,10 +248,37 @@ public class ConverterAnimationManager {
         return BUILTIN_LIST.get(0);
     }
 
+    public static boolean isConversionAnimEnabled(Context context) {
+        if (context == null) return true;
+        SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+        return sp.getBoolean("conv_anim_master_enabled", true);
+    }
+
+    public static void setConversionAnimEnabled(Context context, boolean enabled) {
+        if (context == null) return;
+        SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+        sp.edit().putBoolean("conv_anim_master_enabled", enabled).apply();
+    }
+
+    public static float getSavedSpeedMultiplier(Context context) {
+        if (context == null) return 1.0f;
+        SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+        return sp.getFloat("conv_anim_speed_mult", 1.0f);
+    }
+
+    public static void setSavedSpeedMultiplier(Context context, float speedMult) {
+        if (context == null) return;
+        SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+        sp.edit().putFloat("conv_anim_speed_mult", speedMult).apply();
+    }
+
     public static void setSelectedAnimation(Context context, String animId) {
         if (context == null) return;
         SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
-        sp.edit().putString(KEY_SELECTED_CONV_ANIM, animId).apply();
+        sp.edit()
+                .putString(KEY_SELECTED_CONV_ANIM, animId)
+                .putBoolean("conv_anim_master_enabled", true)
+                .apply();
     }
 
     public static int getShuffleMode(Context context) {

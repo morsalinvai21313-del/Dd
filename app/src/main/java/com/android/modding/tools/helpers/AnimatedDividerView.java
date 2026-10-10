@@ -160,17 +160,26 @@ public class AnimatedDividerView extends View implements AnimatedDividerManager.
                 duration = 2200;
                 break;
         }
+        int spdMs = AnimatedDividerManager.getSavedSpeed(getContext());
+        if (spdMs > 100) {
+            duration = Math.max(350L, (long) (duration * (spdMs / 1500f)));
+        }
         if (animator.getDuration() != duration) {
             animator.setDuration(duration);
         }
     }
 
+    public void refreshSpeed() {
+        adjustAnimatorDurationForStyle(getActiveStyle());
+        updateAnimationState();
+        invalidate();
+    }
+
     @Override
     public void onDividerStyleChanged(int newStyle) {
-        if (previewStyle == -1) {
-            adjustAnimatorDurationForStyle(newStyle);
-            postInvalidate();
-        }
+        adjustAnimatorDurationForStyle(getActiveStyle());
+        updateAnimationState();
+        postInvalidate();
     }
 
     @Override
@@ -179,9 +188,7 @@ public class AnimatedDividerView extends View implements AnimatedDividerManager.
         isAttached = true;
         AnimatedDividerManager.registerListener(this);
         adjustAnimatorDurationForStyle(getActiveStyle());
-        if (getVisibility() == VISIBLE && getWindowVisibility() == VISIBLE) {
-            startAnimation();
-        }
+        updateAnimationState();
     }
 
     @Override
@@ -205,7 +212,8 @@ public class AnimatedDividerView extends View implements AnimatedDividerManager.
     }
 
     private void updateAnimationState() {
-        if (isAttached && getVisibility() == VISIBLE && getWindowVisibility() == VISIBLE) {
+        boolean masterEnabled = (previewStyle != -1) || AnimatedDividerManager.isEnabled(getContext());
+        if (isAttached && masterEnabled && getVisibility() == VISIBLE && getWindowVisibility() == VISIBLE) {
             startAnimation();
         } else {
             stopAnimation();
@@ -232,6 +240,10 @@ public class AnimatedDividerView extends View implements AnimatedDividerManager.
         if (w <= 0 || h <= 0) return;
 
         float centerY = h / 2f;
+        if (previewStyle == -1 && !AnimatedDividerManager.isEnabled(getContext())) {
+            canvas.drawLine(0, centerY, w, centerY, baseRailPaint);
+            return;
+        }
         int style = getActiveStyle();
 
         switch (style) {

@@ -447,7 +447,13 @@ public class TransitionAnimationManager {
 
     public static void setSelectedAnimation(Context context, String animId) {
         SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
-        sp.edit().putString(KEY_SELECTED_ANIM, animId).apply();
+        SharedPreferences.Editor ed = sp.edit()
+                .putString(KEY_SELECTED_ANIM, animId)
+                .putBoolean("transitions_master_enabled", !ANIM_NONE.equals(animId));
+        if (!ANIM_NONE.equals(animId)) {
+            ed.putString("last_active_transition_id", animId);
+        }
+        ed.apply();
     }
 
     private static AnimItem resolveActiveTransition(Context context) {
@@ -469,8 +475,62 @@ public class TransitionAnimationManager {
         return getSelectedAnimation(context);
     }
 
+    public static boolean isTransitionsEnabled(Context context) {
+        if (context == null) return false;
+        SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+        if (sp.contains("transitions_master_enabled")) {
+            return sp.getBoolean("transitions_master_enabled", true) && !ANIM_NONE.equals(getSelectedAnimation(context).id);
+        }
+        return !ANIM_NONE.equals(getSelectedAnimation(context).id) || getShuffleMode(context) != SHUFFLE_OFF;
+    }
+
+    public static void setTransitionsEnabled(Context context, boolean enabled) {
+        if (context == null) return;
+        SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+        SharedPreferences.Editor ed = sp.edit().putBoolean("transitions_master_enabled", enabled);
+        if (!enabled) {
+            String cur = sp.getString(KEY_SELECTED_ANIM, ANIM_NONE);
+            if (!ANIM_NONE.equals(cur)) {
+                ed.putString("last_active_transition_id", cur);
+            }
+            ed.putString(KEY_SELECTED_ANIM, ANIM_NONE);
+            ed.putInt(KEY_SHUFFLE_MODE, SHUFFLE_OFF);
+        } else {
+            String cur = sp.getString(KEY_SELECTED_ANIM, ANIM_NONE);
+            if (ANIM_NONE.equals(cur)) {
+                String last = sp.getString("last_active_transition_id", "anim_slide_horizontal");
+                ed.putString(KEY_SELECTED_ANIM, ANIM_NONE.equals(last) ? "anim_slide_horizontal" : last);
+            }
+        }
+        ed.apply();
+    }
+
+    public static void playLivePreview(Context context, AnimItem item, android.view.View screenA, android.view.View screenB, android.widget.TextView labelB) {
+        if (context == null || screenA == null || screenB == null) return;
+        screenA.clearAnimation();
+        screenB.clearAnimation();
+        if (item == null || ANIM_NONE.equals(item.id) || !isTransitionsEnabled(context)) {
+            if (labelB != null) labelB.setText("🚫 Instant Transition (Disabled)");
+            screenB.setAlpha(1f);
+            return;
+        }
+        if (labelB != null) {
+            labelB.setText("✨ " + stripNumberPrefix(item.name));
+        }
+        try {
+            if (item.exitAnim != 0) {
+                android.view.animation.Animation exitAnim = android.view.animation.AnimationUtils.loadAnimation(context, item.exitAnim);
+                screenA.startAnimation(exitAnim);
+            }
+            if (item.enterAnim != 0) {
+                android.view.animation.Animation enterAnim = android.view.animation.AnimationUtils.loadAnimation(context, item.enterAnim);
+                screenB.startAnimation(enterAnim);
+            }
+        } catch (Exception ignored) {}
+    }
+
     public static void applyForward(Activity activity) {
-        if (activity == null) return;
+        if (activity == null || !isTransitionsEnabled(activity)) return;
         try {
             AnimItem item = resolveActiveTransition(activity);
             if (item != null && !ANIM_NONE.equals(item.id) && item.enterAnim != 0 && item.exitAnim != 0) {
@@ -480,7 +540,7 @@ public class TransitionAnimationManager {
     }
 
     public static void applyBackward(Activity activity) {
-        if (activity == null) return;
+        if (activity == null || !isTransitionsEnabled(activity)) return;
         try {
             AnimItem item = resolveActiveTransition(activity);
             if (item != null && !ANIM_NONE.equals(item.id) && item.popEnterAnim != 0 && item.popExitAnim != 0) {

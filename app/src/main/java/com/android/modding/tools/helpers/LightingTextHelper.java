@@ -92,6 +92,10 @@ public class LightingTextHelper {
             }
 
             anyEnabled = true;
+            long spd = LightingTextAnimationManager.getSavedSpeed(tv.getContext());
+            if (masterAnimator != null && masterAnimator.getDuration() != spd) {
+                masterAnimator.setDuration(spd);
+            }
             int w = tv.getWidth();
             if (w <= 0) continue;
 

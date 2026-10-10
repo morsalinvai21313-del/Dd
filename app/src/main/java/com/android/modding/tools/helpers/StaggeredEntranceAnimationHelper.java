@@ -25,18 +25,30 @@ public class StaggeredEntranceAnimationHelper {
     public static final int STYLE_MATRIX_DROP = 7;
     public static final int STYLE_WARP_ZOOM = 8;
     public static final int STYLE_DIAGONAL_SLIDE = 9;
+    public static final int STYLE_SLIDE_LEFT_ALPHA = 10;
+    public static final int STYLE_SLIDE_RIGHT_ALPHA = 11;
+    public static final int STYLE_SCALE_FADE_IN = 12;
+    public static final int STYLE_OVERSHOOT_SNAP = 13;
+    public static final int STYLE_ANTICIPATE_LAUNCH = 14;
+    public static final int STYLE_ICON_CARD_FADE = 15;
 
     public static final String[] STYLE_NAMES = {
             "Disabled (Instant)",
             "Smooth Cascade Slide-Up",
             "Pop & Elastic Scale",
-            "Horizontal Drift",
+            "Horizontal Alternating Drift",
             "3D Flip Cascade",
             "Spiral Swirl Unfurl",
             "Shutter Wave Unfold",
             "Matrix Quantum Drop",
             "Hyperspace Warp Zoom",
-            "Diagonal Neon Slide"
+            "Diagonal Neon Slide",
+            "Slide Left + Alpha (Reference)",
+            "Slide Right + Alpha (Reference)",
+            "Scale + Fade In (Reference)",
+            "Overshoot Elastic Snap (Reference)",
+            "Anticipate & Launch (Reference)",
+            "Icon & Card Smooth Fade (Reference)"
     };
 
     public static final String[] STYLE_DESCRIPTIONS = {
@@ -49,7 +61,13 @@ public class StaggeredEntranceAnimationHelper {
             "Cards expand vertically like a camera shutter",
             "High-energy drop-in from top with snappy bounce",
             "Zoom in from deep background with cosmic momentum",
-            "Sleek diagonal glide from bottom corner"
+            "Sleek diagonal glide from bottom corner",
+            "Slides in from right to left with smooth alpha fade",
+            "Slides in from left to right with smooth alpha fade",
+            "Simultaneous center scale-up and alpha fade-in",
+            "Dynamic overshoot physics that snaps into place",
+            "Pulls back slightly before launching forward",
+            "Pure sequential alpha fade for cards and icons"
     };
 
     public static final String KEY_STAGGERED_DELAY = "key_staggered_entrance_delay";
@@ -230,6 +248,80 @@ public class StaggeredEntranceAnimationHelper {
                             .translationY(0f)
                             .setStartDelay(delay)
                             .setDuration(280)
+                            .setInterpolator(new DecelerateInterpolator())
+                            .start();
+                    break;
+
+                case STYLE_SLIDE_LEFT_ALPHA:
+                    child.setTranslationX(85f);
+                    child.animate()
+                            .alpha(1f)
+                            .translationX(0f)
+                            .setStartDelay(delay)
+                            .setDuration(280)
+                            .setInterpolator(new DecelerateInterpolator())
+                            .start();
+                    break;
+
+                case STYLE_SLIDE_RIGHT_ALPHA:
+                    child.setTranslationX(-85f);
+                    child.animate()
+                            .alpha(1f)
+                            .translationX(0f)
+                            .setStartDelay(delay)
+                            .setDuration(280)
+                            .setInterpolator(new DecelerateInterpolator())
+                            .start();
+                    break;
+
+                case STYLE_SCALE_FADE_IN:
+                    child.setScaleX(0.65f);
+                    child.setScaleY(0.65f);
+                    child.animate()
+                            .alpha(1f)
+                            .scaleX(1.0f)
+                            .scaleY(1.0f)
+                            .setStartDelay(delay)
+                            .setDuration(270)
+                            .setInterpolator(new DecelerateInterpolator())
+                            .start();
+                    break;
+
+                case STYLE_OVERSHOOT_SNAP:
+                    child.setTranslationY(50f);
+                    child.setScaleX(0.82f);
+                    child.setScaleY(0.82f);
+                    child.animate()
+                            .alpha(1f)
+                            .translationY(0f)
+                            .scaleX(1.0f)
+                            .scaleY(1.0f)
+                            .setStartDelay(delay)
+                            .setDuration(340)
+                            .setInterpolator(new OvershootInterpolator(2.3f))
+                            .start();
+                    break;
+
+                case STYLE_ANTICIPATE_LAUNCH:
+                    child.setTranslationY(-28f);
+                    child.setScaleX(0.90f);
+                    child.setScaleY(0.90f);
+                    child.animate()
+                            .alpha(1f)
+                            .translationY(0f)
+                            .scaleX(1.0f)
+                            .scaleY(1.0f)
+                            .setStartDelay(delay)
+                            .setDuration(330)
+                            .setInterpolator(new android.view.animation.AnticipateOvershootInterpolator(1.8f))
+                            .start();
+                    break;
+
+                case STYLE_ICON_CARD_FADE:
+                    child.animate()
+                            .alpha(1f)
+                            .setStartDelay(delay)
+                            .setDuration(310)
                             .setInterpolator(new DecelerateInterpolator())
                             .start();
                     break;

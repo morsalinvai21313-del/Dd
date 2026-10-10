@@ -175,11 +175,35 @@ public class MorsalinDialogHelper {
 
         com.android.modding.tools.helpers.LightingTextView previewText = dialog.findViewById(R.id.preview_lighting_text);
         androidx.appcompat.widget.SwitchCompat switchToggle = dialog.findViewById(R.id.switch_lighting_text_toggle);
+        TextView btnSpeedMinus = dialog.findViewById(R.id.btn_lighting_speed_minus);
+        TextView btnSpeedPlus = dialog.findViewById(R.id.btn_lighting_speed_plus);
+        TextView tvSpeedVal = dialog.findViewById(R.id.tv_lighting_speed_val);
         LinearLayout layoutItems = dialog.findViewById(R.id.layout_lighting_text_items);
         Button btnClose = dialog.findViewById(R.id.btn_close_lighting_text_dialog);
 
         boolean isEnabled = com.android.modding.tools.helpers.LightingTextAnimationManager.isEnabled(context);
-        int currentSelected = com.android.modding.tools.helpers.LightingTextAnimationManager.getSavedStyle(context);
+
+        if (tvSpeedVal != null) {
+            tvSpeedVal.setText(com.android.modding.tools.helpers.LightingTextAnimationManager.getSavedSpeed(context) + " ms");
+        }
+        if (btnSpeedMinus != null) {
+            btnSpeedMinus.setOnClickListener(v -> {
+                int next = Math.max(600, com.android.modding.tools.helpers.LightingTextAnimationManager.getSavedSpeed(context) - 200);
+                com.android.modding.tools.helpers.LightingTextAnimationManager.setSavedSpeed(context, next);
+                if (tvSpeedVal != null) tvSpeedVal.setText(next + " ms");
+                if (previewText != null) previewText.refreshSpeed();
+            });
+        }
+        if (btnSpeedPlus != null) {
+            btnSpeedPlus.setOnClickListener(v -> {
+                int next = Math.min(4500, com.android.modding.tools.helpers.LightingTextAnimationManager.getSavedSpeed(context) + 200);
+                com.android.modding.tools.helpers.LightingTextAnimationManager.setSavedSpeed(context, next);
+                if (tvSpeedVal != null) tvSpeedVal.setText(next + " ms");
+                if (previewText != null) previewText.refreshSpeed();
+            });
+        }
+
+        final Runnable[] rebuildListRef = new Runnable[1];
 
         if (switchToggle != null) {
             switchToggle.setChecked(isEnabled);
@@ -188,13 +212,15 @@ public class MorsalinDialogHelper {
                 if (previewText != null) {
                     previewText.setPreviewStyle(checked ? com.android.modding.tools.helpers.LightingTextAnimationManager.getSavedStyle(context) : -1);
                 }
+                if (rebuildListRef[0] != null) rebuildListRef[0].run();
+                if (onDismissCallback != null) onDismissCallback.run();
                 showToast(context, R.drawable.ic_code_convert,
                         "Lighting Text Effect", checked ? "Lighting Text: Enabled" : "Lighting Text: Disabled");
             });
         }
 
         if (previewText != null) {
-            previewText.setPreviewStyle(isEnabled ? currentSelected : -1);
+            previewText.setPreviewStyle(isEnabled ? com.android.modding.tools.helpers.LightingTextAnimationManager.getSavedStyle(context) : -1);
         }
 
         float density = context.getResources().getDisplayMetrics().density;
@@ -203,68 +229,93 @@ public class MorsalinDialogHelper {
         int dp11 = (int) (11 * density);
         int dp14 = (int) (14 * density);
 
-        for (int i = 0; i < com.android.modding.tools.helpers.LightingTextAnimationManager.TOTAL_STYLES; i++) {
-            final int styleIdx = i;
-            String styleName = com.android.modding.tools.helpers.LightingTextAnimationManager.getStyleName(i);
-            boolean isSelected = (styleIdx == currentSelected);
+        rebuildListRef[0] = () -> {
+            if (layoutItems == null) return;
+            layoutItems.removeAllViews();
+            int currentSelected = com.android.modding.tools.helpers.LightingTextAnimationManager.getSavedStyle(context);
+            boolean masterOn = com.android.modding.tools.helpers.LightingTextAnimationManager.isEnabled(context);
 
-            LinearLayout card = new LinearLayout(context);
-            card.setOrientation(LinearLayout.HORIZONTAL);
-            card.setGravity(android.view.Gravity.CENTER_VERTICAL);
-            card.setBackgroundResource(R.drawable.morsalin_button_bg);
-            card.setClickable(true);
-            card.setFocusable(true);
-            card.setPadding(dp14, dp10, dp14, dp10);
+            for (int i = 0; i < com.android.modding.tools.helpers.LightingTextAnimationManager.TOTAL_STYLES; i++) {
+                final int styleIdx = i;
+                String styleName = com.android.modding.tools.helpers.LightingTextAnimationManager.getStyleName(i);
+                String styleDesc = com.android.modding.tools.helpers.LightingTextAnimationManager.getStyleDescription(i);
+                boolean isSelected = masterOn && (styleIdx == currentSelected);
 
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-            lp.setMargins(0, 0, 0, dp6);
-            card.setLayoutParams(lp);
+                LinearLayout card = new LinearLayout(context);
+                card.setOrientation(LinearLayout.HORIZONTAL);
+                card.setGravity(android.view.Gravity.CENTER_VERTICAL);
+                card.setBackgroundResource(R.drawable.morsalin_button_bg);
+                card.setClickable(true);
+                card.setFocusable(true);
+                card.setPadding(dp14, dp10, dp14, dp10);
 
-            int[] colors = com.android.modding.tools.helpers.LightingTextAnimationManager.getColorsForStyle(styleIdx);
-            for (int k = 0; k < Math.min(3, colors.length); k++) {
-                View dot = new View(context);
-                android.graphics.drawable.GradientDrawable dotDrawable = new android.graphics.drawable.GradientDrawable();
-                dotDrawable.setShape(android.graphics.drawable.GradientDrawable.OVAL);
-                dotDrawable.setColor(colors[k]);
-                dot.setBackground(dotDrawable);
-                LinearLayout.LayoutParams dotLp = new LinearLayout.LayoutParams(dp11, dp11);
-                dotLp.setMargins(0, 0, (int)(5 * density), 0);
-                dot.setLayoutParams(dotLp);
-                card.addView(dot);
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                lp.setMargins(0, 0, 0, dp6);
+                card.setLayoutParams(lp);
+
+                int[] colors = com.android.modding.tools.helpers.LightingTextAnimationManager.getColorsForStyle(styleIdx);
+                for (int k = 0; k < Math.min(3, colors.length); k++) {
+                    View dot = new View(context);
+                    android.graphics.drawable.GradientDrawable dotDrawable = new android.graphics.drawable.GradientDrawable();
+                    dotDrawable.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+                    dotDrawable.setColor(colors[k]);
+                    dot.setBackground(dotDrawable);
+                    LinearLayout.LayoutParams dotLp = new LinearLayout.LayoutParams(dp11, dp11);
+                    dotLp.setMargins(0, 0, (int)(5 * density), 0);
+                    dot.setLayoutParams(dotLp);
+                    card.addView(dot);
+                }
+
+                LinearLayout textCol = new LinearLayout(context);
+                textCol.setOrientation(LinearLayout.VERTICAL);
+                LinearLayout.LayoutParams colLp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+                colLp.setMargins((int)(4 * density), 0, (int)(6 * density), 0);
+                textCol.setLayoutParams(colLp);
+
+                TextView tv = new TextView(context);
+                tv.setText(styleName);
+                tv.setTextSize(13f);
+                tv.setTextColor(isSelected ? Color.parseColor("#00E5FF") : Color.WHITE);
+                tv.setTypeface(null, android.graphics.Typeface.BOLD);
+                textCol.addView(tv);
+
+                if (styleDesc != null && !styleDesc.isEmpty()) {
+                    TextView tvDesc = new TextView(context);
+                    tvDesc.setText(styleDesc);
+                    tvDesc.setTextSize(10.5f);
+                    tvDesc.setTextColor(Color.parseColor("#CCFFFFFF"));
+                    textCol.addView(tvDesc);
+                }
+
+                card.addView(textCol);
+
+                TextView tvBadge = new TextView(context);
+                tvBadge.setText(isSelected ? "✓ ACTIVE" : "SELECT");
+                tvBadge.setTextSize(10.5f);
+                tvBadge.setTypeface(null, android.graphics.Typeface.BOLD);
+                tvBadge.setTextColor(isSelected ? Color.parseColor("#00E5FF") : Color.WHITE);
+                tvBadge.setBackgroundResource(R.drawable.dialog_step_button_bg);
+                tvBadge.setPadding(dp10, (int)(3 * density), dp10, (int)(3 * density));
+                card.addView(tvBadge);
+
+                card.setOnClickListener(v -> {
+                    com.android.modding.tools.helpers.LightingTextAnimationManager.setSavedStyle(context, styleIdx);
+                    com.android.modding.tools.helpers.LightingTextAnimationManager.setEnabled(context, true);
+                    if (switchToggle != null && !switchToggle.isChecked()) {
+                        switchToggle.setChecked(true);
+                    }
+                    if (previewText != null) previewText.setPreviewStyle(styleIdx);
+                    if (rebuildListRef[0] != null) rebuildListRef[0].run();
+                    if (onDismissCallback != null) onDismissCallback.run();
+                    showToast(context, R.drawable.ic_code_convert,
+                            "Lighting Text Style Applied", styleName);
+                });
+
+                layoutItems.addView(card);
             }
-
-            TextView tv = new TextView(context);
-            tv.setText(styleName);
-            tv.setTextSize(13.5f);
-            tv.setTextColor(Color.WHITE);
-            tv.setTypeface(null, isSelected ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
-            LinearLayout.LayoutParams tvLp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
-            tv.setLayoutParams(tvLp);
-            card.addView(tv);
-
-            TextView tvBadge = new TextView(context);
-            tvBadge.setText(isSelected ? "✓ ACTIVE" : "SELECT");
-            tvBadge.setTextSize(11f);
-            tvBadge.setTypeface(null, android.graphics.Typeface.BOLD);
-            tvBadge.setTextColor(isSelected ? Color.parseColor("#00E5FF") : Color.WHITE);
-            tvBadge.setBackgroundResource(R.drawable.dialog_step_button_bg);
-            tvBadge.setPadding(dp10, (int)(3 * density), dp10, (int)(3 * density));
-            card.addView(tvBadge);
-
-            card.setOnClickListener(v -> {
-                com.android.modding.tools.helpers.LightingTextAnimationManager.setSavedStyle(context, styleIdx);
-                com.android.modding.tools.helpers.LightingTextAnimationManager.setEnabled(context, true);
-                if (switchToggle != null) switchToggle.setChecked(true);
-                if (previewText != null) previewText.setPreviewStyle(styleIdx);
-                dialog.dismiss();
-                if (onDismissCallback != null) onDismissCallback.run();
-                showToast(context, R.drawable.ic_code_convert,
-                        "Lighting Text Style Applied", styleName);
-            });
-
-            layoutItems.addView(card);
-        }
+        };
+        rebuildListRef[0].run();
 
         if (btnClose != null) {
             btnClose.setOnClickListener(v -> {

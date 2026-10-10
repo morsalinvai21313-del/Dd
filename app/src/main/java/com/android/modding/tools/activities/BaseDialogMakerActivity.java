@@ -50,9 +50,13 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
 
     protected static final String[] ANIM_MODES = {
             "Zoom", "Bounce", "Fade", "Slide", "Flip 3D",
+            "Slide Left + Alpha", "Slide Right + Alpha", "Slide Up + Alpha", "Slide Down + Alpha",
+            "Scale + Fade In", "Overshoot Snap",
             "Cyber Glitch", "Boomerang", "Matrix Drop", "Hologram",
-            "Origami", "Vortex", "Warp"
+            "Origami", "Vortex", "Warp", "None"
     };
+    private static final String DIALOG_ANIM_PREFS = "morsalin_dialog_anim_prefs";
+    private String lastActiveDialogAnim = "Zoom";
     protected static final String[] ICON_NAMES = {"SHIELD", "CODE", "SAVE", "REFRESH", "NONE"};
     protected static final String[] FONT_NAMES = {"DEFAULT", "MONOSPACE", "SANS_SERIF", "SERIF", "COMIC_NEUE"};
     protected static final String[] ALIGN_NAMES = {"CENTER", "LEFT", "RIGHT"};
@@ -134,6 +138,8 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
     protected EditText etDontShowText;
 
     protected Button btnAnimOpen, btnAnimDuration;
+    protected Button btnDialogDurMinus, btnDialogDurPlus;
+    protected androidx.appcompat.widget.SwitchCompat switchDialogAnimMaster;
 
     // Build & Export Panels
     protected ScrollView scrollView;
@@ -181,6 +187,7 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
         GlobalTouchParticleManager.attach(this);
         historyManager = new HistoryManager(this);
         config = getInitialConfig();
+        loadSavedDialogAnimSettings();
 
         initViews();
         updateInputsFromConfig();
@@ -852,24 +859,80 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
             });
         }
 
-        // Section 7: Animation
+        // Section 7: Animation (Morsalin XML Creator Reference Style)
+        switchDialogAnimMaster = findViewById(R.id.switch_dialog_anim_master);
         btnAnimOpen = findViewById(R.id.btn_anim_open);
+        btnAnimDuration = findViewById(R.id.btn_anim_duration);
+        btnDialogDurMinus = findViewById(R.id.btn_dialog_dur_minus);
+        btnDialogDurPlus = findViewById(R.id.btn_dialog_dur_plus);
+
+        if (switchDialogAnimMaster != null) {
+            switchDialogAnimMaster.setChecked(!"None".equalsIgnoreCase(config.openAnimMode));
+            switchDialogAnimMaster.setOnCheckedChangeListener((buttonView, isChecked) -> {
+                if (isChecked) {
+                    if ("None".equalsIgnoreCase(config.openAnimMode)) {
+                        config.openAnimMode = (lastActiveDialogAnim != null && !"None".equalsIgnoreCase(lastActiveDialogAnim))
+                                ? lastActiveDialogAnim : "Zoom";
+                    }
+                    syncDialogAnimIdx();
+                    saveDialogAnimSettings();
+                    updateDialogAnimControlsUI();
+                    DialogPreviewHelper.playOpeningAnimation(cardPreview, config.openAnimMode, config.animDurationMs);
+                } else {
+                    if (!"None".equalsIgnoreCase(config.openAnimMode)) {
+                        lastActiveDialogAnim = config.openAnimMode;
+                    }
+                    config.openAnimMode = "None";
+                    syncDialogAnimIdx();
+                    saveDialogAnimSettings();
+                    updateDialogAnimControlsUI();
+                }
+            });
+        }
+
         if (btnAnimOpen != null) {
-            btnAnimOpen.setOnClickListener(v -> {
+            btnAnimOpen.setOnClickListener(v -> showDialogAnimStylePickerDialog());
+            btnAnimOpen.setOnLongClickListener(v -> {
                 animIdx = (animIdx + 1) % ANIM_MODES.length;
                 config.openAnimMode = ANIM_MODES[animIdx];
-                btnAnimOpen.setText("Enter: " + config.openAnimMode);
+                if (!"None".equalsIgnoreCase(config.openAnimMode)) {
+                    lastActiveDialogAnim = config.openAnimMode;
+                }
+                saveDialogAnimSettings();
+                updateDialogAnimControlsUI();
+                DialogPreviewHelper.playOpeningAnimation(cardPreview, config.openAnimMode, config.animDurationMs);
+                return true;
+            });
+        }
+
+        if (btnDialogDurMinus != null) {
+            btnDialogDurMinus.setOnClickListener(v -> {
+                config.animDurationMs = Math.max(150, config.animDurationMs - 50);
+                saveDialogAnimSettings();
+                updateDialogAnimControlsUI();
                 DialogPreviewHelper.playOpeningAnimation(cardPreview, config.openAnimMode, config.animDurationMs);
             });
         }
 
-        btnAnimDuration = findViewById(R.id.btn_anim_duration);
+        if (btnDialogDurPlus != null) {
+            btnDialogDurPlus.setOnClickListener(v -> {
+                config.animDurationMs = Math.min(1500, config.animDurationMs + 50);
+                saveDialogAnimSettings();
+                updateDialogAnimControlsUI();
+                DialogPreviewHelper.playOpeningAnimation(cardPreview, config.openAnimMode, config.animDurationMs);
+            });
+        }
+
         if (btnAnimDuration != null) {
             btnAnimDuration.setOnClickListener(v -> {
-                if (config.animDurationMs == 350) config.animDurationMs = 500;
+                if (config.animDurationMs < 350) config.animDurationMs = 350;
+                else if (config.animDurationMs == 350) config.animDurationMs = 500;
                 else if (config.animDurationMs == 500) config.animDurationMs = 700;
-                else config.animDurationMs = 350;
-                btnAnimDuration.setText("Duration: " + config.animDurationMs + "ms");
+                else if (config.animDurationMs == 700) config.animDurationMs = 1000;
+                else config.animDurationMs = 250;
+                saveDialogAnimSettings();
+                updateDialogAnimControlsUI();
+                DialogPreviewHelper.playOpeningAnimation(cardPreview, config.openAnimMode, config.animDurationMs);
             });
         }
 
@@ -877,7 +940,8 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
         if (btnTestAnimPreview != null) {
             btnTestAnimPreview.setOnClickListener(v -> {
                 DialogPreviewHelper.playOpeningAnimation(cardPreview, config.openAnimMode, config.animDurationMs);
-                MorsalinToast.show(this, R.drawable.ic_about_dev, "Animation Preview", "Testing: " + config.openAnimMode);
+                MorsalinToast.show(this, R.drawable.ic_about_dev, "Animation Preview",
+                        "Testing: " + config.openAnimMode + " (" + config.animDurationMs + "ms)");
             });
         }
 
@@ -1113,8 +1177,76 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
         if (etBtnConfirmText != null) etBtnConfirmText.setText(config.btn3Text);
         if (etBtnConfirmUrl != null) etBtnConfirmUrl.setText(config.btn3Url);
 
-        if (btnAnimOpen != null) btnAnimOpen.setText("Enter: " + config.openAnimMode);
-        if (btnAnimDuration != null) btnAnimDuration.setText("Duration: " + config.animDurationMs + "ms");
+        syncDialogAnimIdx();
+        updateDialogAnimControlsUI();
+    }
+
+    private void syncDialogAnimIdx() {
+        for (int i = 0; i < ANIM_MODES.length; i++) {
+            if (ANIM_MODES[i].equalsIgnoreCase(config.openAnimMode)) {
+                animIdx = i;
+                break;
+            }
+        }
+    }
+
+    private void updateDialogAnimControlsUI() {
+        boolean isAnimEnabled = !"None".equalsIgnoreCase(config.openAnimMode);
+        if (switchDialogAnimMaster != null && switchDialogAnimMaster.isChecked() != isAnimEnabled) {
+            switchDialogAnimMaster.setChecked(isAnimEnabled);
+        }
+        if (btnAnimOpen != null) {
+            btnAnimOpen.setText("Enter: " + config.openAnimMode + " ▾");
+            btnAnimOpen.setTextColor(isAnimEnabled ? Color.parseColor("#00E5FF") : Color.parseColor("#FF6E6E"));
+        }
+        if (btnAnimDuration != null) {
+            btnAnimDuration.setText(config.animDurationMs + "ms");
+        }
+    }
+
+    private void showDialogAnimStylePickerDialog() {
+        syncDialogAnimIdx();
+        new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle("✨ Select Dialog Entrance Animation")
+                .setSingleChoiceItems(ANIM_MODES, animIdx, (dialog, which) -> {
+                    animIdx = which;
+                    config.openAnimMode = ANIM_MODES[which];
+                    if (!"None".equalsIgnoreCase(config.openAnimMode)) {
+                        lastActiveDialogAnim = config.openAnimMode;
+                    }
+                    saveDialogAnimSettings();
+                    updateDialogAnimControlsUI();
+                    DialogPreviewHelper.playOpeningAnimation(cardPreview, config.openAnimMode, config.animDurationMs);
+                    dialog.dismiss();
+                })
+                .setNegativeButton("Close", null)
+                .show();
+    }
+
+    private void loadSavedDialogAnimSettings() {
+        try {
+            android.content.SharedPreferences prefs = getSharedPreferences(DIALOG_ANIM_PREFS, MODE_PRIVATE);
+            if (prefs.contains("open_anim_mode")) {
+                config.openAnimMode = prefs.getString("open_anim_mode", config.openAnimMode);
+            }
+            if (prefs.contains("anim_duration_ms")) {
+                config.animDurationMs = prefs.getInt("anim_duration_ms", config.animDurationMs);
+            }
+            lastActiveDialogAnim = prefs.getString("last_active_anim",
+                    !"None".equalsIgnoreCase(config.openAnimMode) ? config.openAnimMode : "Zoom");
+            syncDialogAnimIdx();
+        } catch (Throwable ignored) {}
+    }
+
+    private void saveDialogAnimSettings() {
+        try {
+            getSharedPreferences(DIALOG_ANIM_PREFS, MODE_PRIVATE)
+                    .edit()
+                    .putString("open_anim_mode", config.openAnimMode)
+                    .putInt("anim_duration_ms", config.animDurationMs)
+                    .putString("last_active_anim", lastActiveDialogAnim)
+                    .apply();
+        } catch (Throwable ignored) {}
     }
 
     protected void refreshPreview() {

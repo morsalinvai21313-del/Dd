@@ -66,15 +66,47 @@ public abstract class BaseToastMakerActivity extends AppCompatActivity {
 
     protected static final String[] ANIM_MODES = {
             "Bounce", "Zoom", "Fade", "Slide", "Flip 3D",
+            "Slide Left + Alpha", "Slide Right + Alpha", "Slide Up + Alpha", "Slide Down + Alpha",
+            "Scale + Fade In", "Overshoot Snap", "Anticipate Launch", "Icon & Card Fade",
             "Cyber Glitch", "Boomerang", "Matrix Drop", "Hologram",
             "Origami", "Vortex", "Warp"
     };
+
+    protected static final String[] ANIM_DESCRIPTIONS = {
+            "Physics overshoot elastic drop bounce",
+            "Center 10% scale zoom-in with overshoot",
+            "Smooth crossfade opacity entrance",
+            "Vertical slide-up with smooth deceleration",
+            "3D perspective Y-axis card rotation",
+            "Reference XML: Slide in from left (-100%X to 0) + Alpha fade",
+            "Reference XML: Slide in from right (+100%X to 0) + Alpha fade",
+            "Reference XML: Slide up from bottom (+100%Y to 0) + Alpha fade",
+            "Reference XML: Slide down from top (-100%Y to 0) + Alpha fade",
+            "Reference XML: Scale 80% → 100% with smooth Alpha fade-in",
+            "Reference XML: Overshoot interpolator elastic pop entrance",
+            "Reference XML: Anticipate pull-back before forward launch",
+            "Reference XML: Crisp icon & card alpha fade-in (1500ms curve)",
+            "Cyberpunk rapid horizontal jitter & opacity flash",
+            "curving boomerang trajectory with spin snap",
+            "Digital matrix top-down cascade drop",
+            "Holographic vertical beam expansion",
+            "Unfolding X-axis origami paper flip",
+            "Spiral vortex rotation + scale zoom",
+            "Hyper-speed stretch warp arrival"
+    };
+
+    private static final String PREF_TOAST_ANIM = "morsalin_toast_anim_prefs";
+    private static final String KEY_TOAST_ANIM_ENABLED = "toast_anim_enabled";
+    private static final String KEY_TOAST_ANIM_MODE = "toast_anim_mode";
+    private static final String KEY_TOAST_ANIM_DURATION = "toast_anim_duration_ms";
 
     protected ToastConfig config;
     protected ToastPackageBuilder.BuildResult lastBuildResult;
     protected HistoryManager historyManager;
 
     private int animModeIdx = 0;
+    private boolean toastAnimEnabled = true;
+    private int toastAnimDurationMs = 650;
 
     // Views
     protected TextView tvScreenTitle;
@@ -108,8 +140,11 @@ public abstract class BaseToastMakerActivity extends AppCompatActivity {
     protected TextView tvRadiusVal, tvBorderVal, tvPaddingVal;
 
     // Animation & Sound
+    protected androidx.appcompat.widget.SwitchCompat switchToastAnimMaster;
     protected TextView tvAnimModeDisplay;
     protected Button btnAnimModePrev, btnAnimModeNext;
+    protected Button btnToastDurMinus, btnToastDurPlus, btnTestToastAnim;
+    protected TextView tvToastDurVal;
     protected CheckBox cbSoundEffect;
 
     // Icons & Gallery Photo
@@ -429,24 +464,91 @@ public abstract class BaseToastMakerActivity extends AppCompatActivity {
         });
 
         // Animation Physics & Sound
+        switchToastAnimMaster = findViewById(R.id.switch_toast_anim_master);
         tvAnimModeDisplay = findViewById(R.id.tv_anim_mode_display);
         btnAnimModePrev = findViewById(R.id.btn_anim_mode_prev);
         btnAnimModeNext = findViewById(R.id.btn_anim_mode_next);
+        btnToastDurMinus = findViewById(R.id.btn_toast_dur_minus);
+        btnToastDurPlus = findViewById(R.id.btn_toast_dur_plus);
+        btnTestToastAnim = findViewById(R.id.btn_test_toast_anim);
+        tvToastDurVal = findViewById(R.id.tv_toast_dur_val);
         cbSoundEffect = findViewById(R.id.cb_sound_effect);
 
+        android.content.SharedPreferences animPrefs = getSharedPreferences(PREF_TOAST_ANIM, MODE_PRIVATE);
+        toastAnimEnabled = animPrefs.getBoolean(KEY_TOAST_ANIM_ENABLED, true);
+        toastAnimDurationMs = animPrefs.getInt(KEY_TOAST_ANIM_DURATION, 650);
+        String savedMode = animPrefs.getString(KEY_TOAST_ANIM_MODE, null);
+        if (savedMode != null && !savedMode.isEmpty()) {
+            config.animMode = savedMode;
+        }
+
+        if (switchToastAnimMaster != null) {
+            switchToastAnimMaster.setChecked(toastAnimEnabled);
+            switchToastAnimMaster.setOnCheckedChangeListener((btn, checked) -> {
+                toastAnimEnabled = checked;
+                animPrefs.edit().putBoolean(KEY_TOAST_ANIM_ENABLED, checked).apply();
+                if (!checked) {
+                    config.animMode = "None";
+                    tvAnimModeDisplay.setText("OFF (No Animation) ▾");
+                } else {
+                    config.animMode = ANIM_MODES[animModeIdx];
+                    tvAnimModeDisplay.setText(config.animMode + " ▾");
+                    playPreviewAnimation();
+                }
+            });
+        }
+
+        if (tvToastDurVal != null) {
+            tvToastDurVal.setText(toastAnimDurationMs + " ms");
+        }
+        if (btnToastDurMinus != null) {
+            btnToastDurMinus.setOnClickListener(v -> {
+                toastAnimDurationMs = Math.max(150, toastAnimDurationMs - 100);
+                animPrefs.edit().putInt(KEY_TOAST_ANIM_DURATION, toastAnimDurationMs).apply();
+                if (tvToastDurVal != null) tvToastDurVal.setText(toastAnimDurationMs + " ms");
+                playPreviewAnimation();
+            });
+        }
+        if (btnToastDurPlus != null) {
+            btnToastDurPlus.setOnClickListener(v -> {
+                toastAnimDurationMs = Math.min(2500, toastAnimDurationMs + 100);
+                animPrefs.edit().putInt(KEY_TOAST_ANIM_DURATION, toastAnimDurationMs).apply();
+                if (tvToastDurVal != null) tvToastDurVal.setText(toastAnimDurationMs + " ms");
+                playPreviewAnimation();
+            });
+        }
+        if (btnTestToastAnim != null) {
+            btnTestToastAnim.setOnClickListener(v -> {
+                if (!toastAnimEnabled && switchToastAnimMaster != null) {
+                    switchToastAnimMaster.setChecked(true);
+                }
+                playPreviewAnimation();
+            });
+        }
+
         btnAnimModePrev.setOnClickListener(v -> {
+            if (!toastAnimEnabled && switchToastAnimMaster != null) {
+                switchToastAnimMaster.setChecked(true);
+            }
             animModeIdx = (animModeIdx - 1 + ANIM_MODES.length) % ANIM_MODES.length;
             config.animMode = ANIM_MODES[animModeIdx];
-            tvAnimModeDisplay.setText(config.animMode);
+            animPrefs.edit().putString(KEY_TOAST_ANIM_MODE, config.animMode).apply();
+            tvAnimModeDisplay.setText(config.animMode + " ▾");
             playPreviewAnimation();
         });
 
         btnAnimModeNext.setOnClickListener(v -> {
+            if (!toastAnimEnabled && switchToastAnimMaster != null) {
+                switchToastAnimMaster.setChecked(true);
+            }
             animModeIdx = (animModeIdx + 1) % ANIM_MODES.length;
             config.animMode = ANIM_MODES[animModeIdx];
-            tvAnimModeDisplay.setText(config.animMode);
+            animPrefs.edit().putString(KEY_TOAST_ANIM_MODE, config.animMode).apply();
+            tvAnimModeDisplay.setText(config.animMode + " ▾");
             playPreviewAnimation();
         });
+
+        tvAnimModeDisplay.setOnClickListener(v -> showToastAnimationPickerDialog());
 
         cbSoundEffect.setOnCheckedChangeListener((btn, isChecked) -> config.hasSoundEffect = isChecked);
 
@@ -608,12 +710,16 @@ public abstract class BaseToastMakerActivity extends AppCompatActivity {
         btnGradientToggle.setText(config.isGradient ? "Gradient: ON" : "Gradient: OFF");
         btnGradientToggle.setBackgroundResource(config.isGradient ? R.drawable.morsalin_button_bg : R.drawable.dialog_step_button_bg);
 
-        tvAnimModeDisplay.setText(config.animMode);
         for (int i = 0; i < ANIM_MODES.length; i++) {
             if (ANIM_MODES[i].equalsIgnoreCase(config.animMode)) {
                 animModeIdx = i;
                 break;
             }
+        }
+        if (!toastAnimEnabled || "None".equalsIgnoreCase(config.animMode)) {
+            tvAnimModeDisplay.setText("OFF (No Animation) ▾");
+        } else {
+            tvAnimModeDisplay.setText(config.animMode + " ▾");
         }
 
         updateGravityButtons();
@@ -699,47 +805,307 @@ public abstract class BaseToastMakerActivity extends AppCompatActivity {
 
     protected void playPreviewAnimation() {
         if (layoutPreviewBubble == null) return;
+        layoutPreviewBubble.animate().cancel();
         layoutPreviewBubble.setScaleX(1f);
         layoutPreviewBubble.setScaleY(1f);
         layoutPreviewBubble.setAlpha(1f);
+        layoutPreviewBubble.setTranslationX(0f);
         layoutPreviewBubble.setTranslationY(0f);
+        layoutPreviewBubble.setRotation(0f);
+        layoutPreviewBubble.setRotationX(0f);
         layoutPreviewBubble.setRotationY(0f);
 
-        String mode = config.animMode;
+        if (!toastAnimEnabled || "None".equalsIgnoreCase(config.animMode)) {
+            return;
+        }
+
+        String mode = config.animMode != null ? config.animMode : "Bounce";
+        long dur = Math.max(150L, toastAnimDurationMs);
+
         if ("Bounce".equalsIgnoreCase(mode)) {
             layoutPreviewBubble.setScaleX(0.4f);
             layoutPreviewBubble.setScaleY(0.4f);
             layoutPreviewBubble.animate()
                     .scaleX(1f).scaleY(1f)
                     .setInterpolator(new BounceInterpolator())
-                    .setDuration(600).start();
-        } else if ("Zoom".equalsIgnoreCase(mode)) {
-            layoutPreviewBubble.setScaleX(0.1f);
-            layoutPreviewBubble.setScaleY(0.1f);
+                    .setDuration(dur).start();
+        } else if ("Zoom".equalsIgnoreCase(mode) || "Overshoot Snap".equalsIgnoreCase(mode)) {
+            layoutPreviewBubble.setScaleX(0.15f);
+            layoutPreviewBubble.setScaleY(0.15f);
             layoutPreviewBubble.setAlpha(0f);
             layoutPreviewBubble.animate()
                     .scaleX(1f).scaleY(1f).alpha(1f)
-                    .setInterpolator(new OvershootInterpolator(2.0f))
-                    .setDuration(450).start();
-        } else if ("Slide".equalsIgnoreCase(mode)) {
-            layoutPreviewBubble.setTranslationY(80f);
+                    .setInterpolator(new OvershootInterpolator(2.2f))
+                    .setDuration(dur).start();
+        } else if ("Slide".equalsIgnoreCase(mode) || "Slide Up + Alpha".equalsIgnoreCase(mode)) {
+            layoutPreviewBubble.setTranslationY(95f);
             layoutPreviewBubble.setAlpha(0f);
             layoutPreviewBubble.animate()
                     .translationY(0f).alpha(1f)
                     .setInterpolator(new AccelerateDecelerateInterpolator())
-                    .setDuration(400).start();
-        } else if ("Flip 3D".equalsIgnoreCase(mode)) {
-            layoutPreviewBubble.setRotationY(90f);
+                    .setDuration(dur).start();
+        } else if ("Slide Down + Alpha".equalsIgnoreCase(mode) || "Matrix Drop".equalsIgnoreCase(mode)) {
+            layoutPreviewBubble.setTranslationY(-95f);
+            layoutPreviewBubble.setAlpha(0f);
             layoutPreviewBubble.animate()
-                    .rotationY(0f)
-                    .setDuration(500).start();
-        } else {
-            // Fade / Cyber Glitch default
+                    .translationY(0f).alpha(1f)
+                    .setInterpolator(new android.view.animation.DecelerateInterpolator(1.6f))
+                    .setDuration(dur).start();
+        } else if ("Slide Left + Alpha".equalsIgnoreCase(mode)) {
+            layoutPreviewBubble.setTranslationX(-160f);
+            layoutPreviewBubble.setAlpha(0f);
+            layoutPreviewBubble.animate()
+                    .translationX(0f).alpha(1f)
+                    .setInterpolator(new AccelerateDecelerateInterpolator())
+                    .setDuration(dur).start();
+        } else if ("Slide Right + Alpha".equalsIgnoreCase(mode)) {
+            layoutPreviewBubble.setTranslationX(160f);
+            layoutPreviewBubble.setAlpha(0f);
+            layoutPreviewBubble.animate()
+                    .translationX(0f).alpha(1f)
+                    .setInterpolator(new AccelerateDecelerateInterpolator())
+                    .setDuration(dur).start();
+        } else if ("Scale + Fade In".equalsIgnoreCase(mode)) {
+            layoutPreviewBubble.setScaleX(0.8f);
+            layoutPreviewBubble.setScaleY(0.8f);
+            layoutPreviewBubble.setAlpha(0f);
+            layoutPreviewBubble.animate()
+                    .scaleX(1f).scaleY(1f).alpha(1f)
+                    .setInterpolator(new AccelerateDecelerateInterpolator())
+                    .setDuration(dur).start();
+        } else if ("Anticipate Launch".equalsIgnoreCase(mode)) {
+            layoutPreviewBubble.setScaleX(0.65f);
+            layoutPreviewBubble.setScaleY(0.65f);
+            layoutPreviewBubble.setTranslationY(60f);
+            layoutPreviewBubble.setAlpha(0f);
+            layoutPreviewBubble.animate()
+                    .scaleX(1f).scaleY(1f).translationY(0f).alpha(1f)
+                    .setInterpolator(new android.view.animation.AnticipateOvershootInterpolator(1.8f))
+                    .setDuration(dur).start();
+        } else if ("Icon & Card Fade".equalsIgnoreCase(mode) || "Fade".equalsIgnoreCase(mode)) {
             layoutPreviewBubble.setAlpha(0f);
             layoutPreviewBubble.animate()
                     .alpha(1f)
-                    .setDuration(350).start();
+                    .setInterpolator(new AccelerateDecelerateInterpolator())
+                    .setDuration(dur).start();
+        } else if ("Flip 3D".equalsIgnoreCase(mode)) {
+            layoutPreviewBubble.setRotationY(90f);
+            layoutPreviewBubble.setAlpha(0f);
+            layoutPreviewBubble.animate()
+                    .rotationY(0f).alpha(1f)
+                    .setDuration(dur).start();
+        } else if ("Origami".equalsIgnoreCase(mode)) {
+            layoutPreviewBubble.setRotationX(-85f);
+            layoutPreviewBubble.setAlpha(0f);
+            layoutPreviewBubble.animate()
+                    .rotationX(0f).alpha(1f)
+                    .setInterpolator(new OvershootInterpolator(1.4f))
+                    .setDuration(dur).start();
+        } else if ("Vortex".equalsIgnoreCase(mode) || "Boomerang".equalsIgnoreCase(mode)) {
+            layoutPreviewBubble.setRotation(-180f);
+            layoutPreviewBubble.setScaleX(0.2f);
+            layoutPreviewBubble.setScaleY(0.2f);
+            layoutPreviewBubble.setAlpha(0f);
+            layoutPreviewBubble.animate()
+                    .rotation(0f).scaleX(1f).scaleY(1f).alpha(1f)
+                    .setInterpolator(new OvershootInterpolator(1.5f))
+                    .setDuration(dur).start();
+        } else if ("Hologram".equalsIgnoreCase(mode) || "Warp".equalsIgnoreCase(mode)) {
+            layoutPreviewBubble.setScaleX(1.6f);
+            layoutPreviewBubble.setScaleY(0.1f);
+            layoutPreviewBubble.setAlpha(0f);
+            layoutPreviewBubble.animate()
+                    .scaleX(1f).scaleY(1f).alpha(1f)
+                    .setInterpolator(new OvershootInterpolator(1.6f))
+                    .setDuration(dur).start();
+        } else {
+            // Cyber Glitch default
+            layoutPreviewBubble.setTranslationX(-35f);
+            layoutPreviewBubble.setAlpha(0.15f);
+            layoutPreviewBubble.animate()
+                    .translationX(0f).alpha(1f)
+                    .setInterpolator(new BounceInterpolator())
+                    .setDuration(dur).start();
         }
+    }
+
+    private void showToastAnimationPickerDialog() {
+        android.app.Dialog dialog = new android.app.Dialog(this, R.style.Theme_MyApplication_Dialog);
+        dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
+        dialog.setContentView(R.layout.dialog_ambient_glow_anim);
+
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
+            int w = (int) (getResources().getDisplayMetrics().widthPixels * 0.93);
+            dialog.getWindow().setLayout(w, android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+        }
+
+        Button btnMasterToggle = dialog.findViewById(R.id.btn_ambient_glow_master_toggle);
+        TextView btnDurMinus = dialog.findViewById(R.id.btn_glow_rhythm_minus);
+        TextView btnDurPlus = dialog.findViewById(R.id.btn_glow_rhythm_plus);
+        TextView tvDurVal = dialog.findViewById(R.id.tv_glow_rhythm_val);
+        View cardPreview = dialog.findViewById(R.id.card_glow_preview_box);
+        TextView tvPreviewBadge = dialog.findViewById(R.id.tv_glow_preview_label);
+        LinearLayout layoutItems = dialog.findViewById(R.id.layout_ambient_glow_items);
+        Button btnClose = dialog.findViewById(R.id.btn_close_ambient_glow_dialog);
+
+        android.content.SharedPreferences animPrefs = getSharedPreferences(PREF_TOAST_ANIM, MODE_PRIVATE);
+
+        final Runnable updateMasterToggleBtn = () -> {
+            if (btnMasterToggle != null) {
+                btnMasterToggle.setText(toastAnimEnabled ? "⚡ Toast Animation: ON" : "💤 Toast Animation: OFF");
+                btnMasterToggle.setTextColor(toastAnimEnabled ? Color.parseColor("#00E5FF") : Color.parseColor("#FF6E6E"));
+            }
+        };
+        updateMasterToggleBtn.run();
+
+        final Runnable triggerDialogPreview = () -> {
+            if (cardPreview == null) return;
+            cardPreview.animate().cancel();
+            cardPreview.setScaleX(1f);
+            cardPreview.setScaleY(1f);
+            cardPreview.setAlpha(1f);
+            cardPreview.setTranslationX(0f);
+            cardPreview.setTranslationY(0f);
+            cardPreview.setRotation(0f);
+            cardPreview.setRotationX(0f);
+            cardPreview.setRotationY(0f);
+            if (tvPreviewBadge != null) {
+                tvPreviewBadge.setText(toastAnimEnabled
+                        ? ("▶ " + config.animMode + " (" + toastAnimDurationMs + " ms)")
+                        : "OFF (No Animation)");
+            }
+            if (!toastAnimEnabled) return;
+            cardPreview.setScaleX(0.75f);
+            cardPreview.setScaleY(0.75f);
+            cardPreview.setAlpha(0.15f);
+            cardPreview.animate()
+                .scaleX(1f).scaleY(1f).alpha(1f)
+                .setDuration(Math.max(150L, toastAnimDurationMs))
+                .setInterpolator(new OvershootInterpolator(1.8f))
+                .start();
+            playPreviewAnimation();
+        };
+
+        if (tvDurVal != null) {
+            tvDurVal.setText(toastAnimDurationMs + " ms");
+        }
+        if (btnDurMinus != null) {
+            btnDurMinus.setOnClickListener(v -> {
+                toastAnimDurationMs = Math.max(150, toastAnimDurationMs - 100);
+                animPrefs.edit().putInt(KEY_TOAST_ANIM_DURATION, toastAnimDurationMs).apply();
+                if (tvDurVal != null) tvDurVal.setText(toastAnimDurationMs + " ms");
+                if (tvToastDurVal != null) tvToastDurVal.setText(toastAnimDurationMs + " ms");
+                triggerDialogPreview.run();
+            });
+        }
+        if (btnDurPlus != null) {
+            btnDurPlus.setOnClickListener(v -> {
+                toastAnimDurationMs = Math.min(2500, toastAnimDurationMs + 100);
+                animPrefs.edit().putInt(KEY_TOAST_ANIM_DURATION, toastAnimDurationMs).apply();
+                if (tvDurVal != null) tvDurVal.setText(toastAnimDurationMs + " ms");
+                if (tvToastDurVal != null) tvToastDurVal.setText(toastAnimDurationMs + " ms");
+                triggerDialogPreview.run();
+            });
+        }
+        if (cardPreview != null) {
+            cardPreview.setOnClickListener(v -> triggerDialogPreview.run());
+        }
+
+        final Runnable[] rebuildListRef = new Runnable[1];
+        if (btnMasterToggle != null) {
+            btnMasterToggle.setOnClickListener(v -> {
+                toastAnimEnabled = !toastAnimEnabled;
+                animPrefs.edit().putBoolean(KEY_TOAST_ANIM_ENABLED, toastAnimEnabled).apply();
+                updateMasterToggleBtn.run();
+                if (switchToastAnimMaster != null && switchToastAnimMaster.isChecked() != toastAnimEnabled) {
+                    switchToastAnimMaster.setChecked(toastAnimEnabled);
+                }
+                if (rebuildListRef[0] != null) rebuildListRef[0].run();
+                triggerDialogPreview.run();
+            });
+        }
+
+        final float density = getResources().getDisplayMetrics().density;
+        rebuildListRef[0] = () -> {
+            if (layoutItems == null) return;
+            layoutItems.removeAllViews();
+            for (int i = 0; i < ANIM_MODES.length; i++) {
+                final int idx = i;
+                final String modeName = ANIM_MODES[i];
+                final String modeDesc = (i < ANIM_DESCRIPTIONS.length) ? ANIM_DESCRIPTIONS[i] : "";
+                boolean isSelected = toastAnimEnabled && modeName.equalsIgnoreCase(config.animMode);
+
+                LinearLayout card = new LinearLayout(this);
+                card.setOrientation(LinearLayout.HORIZONTAL);
+                card.setGravity(Gravity.CENTER_VERTICAL);
+                card.setBackgroundResource(R.drawable.morsalin_button_bg);
+                card.setClickable(true);
+                card.setFocusable(true);
+                int padH = Math.round(14 * density);
+                int padV = Math.round(11 * density);
+                card.setPadding(padH, padV, padH, padV);
+
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                lp.setMargins(0, 0, 0, Math.round(8 * density));
+                card.setLayoutParams(lp);
+
+                LinearLayout textCol = new LinearLayout(this);
+                textCol.setOrientation(LinearLayout.VERTICAL);
+                LinearLayout.LayoutParams colLp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+                colLp.setMargins(0, 0, Math.round(8 * density), 0);
+                textCol.setLayoutParams(colLp);
+
+                TextView tv = new TextView(this);
+                tv.setText((i + 1) + ". " + modeName);
+                tv.setTextSize(13.5f);
+                tv.setTextColor(isSelected ? Color.parseColor("#00E5FF") : Color.WHITE);
+                tv.setTypeface(null, android.graphics.Typeface.BOLD);
+                textCol.addView(tv);
+
+                if (!modeDesc.isEmpty()) {
+                    TextView tvDesc = new TextView(this);
+                    tvDesc.setText(modeDesc);
+                    tvDesc.setTextSize(11f);
+                    tvDesc.setTextColor(Color.parseColor("#B0BEC5"));
+                    textCol.addView(tvDesc);
+                }
+
+                card.addView(textCol);
+
+                TextView badge = new TextView(this);
+                badge.setText(isSelected ? "ACTIVE" : "SELECT");
+                badge.setTextSize(10f);
+                badge.setTypeface(null, android.graphics.Typeface.BOLD);
+                badge.setTextColor(isSelected ? Color.parseColor("#00E5FF") : Color.parseColor("#80D8FF"));
+                badge.setBackgroundResource(R.drawable.dialog_step_button_bg);
+                badge.setPadding(Math.round(10 * density), Math.round(4 * density), Math.round(10 * density), Math.round(4 * density));
+                card.addView(badge);
+
+                card.setOnClickListener(v -> {
+                    animModeIdx = idx;
+                    toastAnimEnabled = true;
+                    config.animMode = modeName;
+                    animPrefs.edit()
+                            .putBoolean(KEY_TOAST_ANIM_ENABLED, true)
+                            .putString(KEY_TOAST_ANIM_MODE, modeName)
+                            .apply();
+                    updateMasterToggleBtn.run();
+                    if (switchToastAnimMaster != null && !switchToastAnimMaster.isChecked()) switchToastAnimMaster.setChecked(true);
+                    tvAnimModeDisplay.setText(modeName + " ▾");
+                    if (rebuildListRef[0] != null) rebuildListRef[0].run();
+                    triggerDialogPreview.run();
+                });
+
+                layoutItems.addView(card);
+            }
+        };
+        rebuildListRef[0].run();
+        triggerDialogPreview.run();
+
+        if (btnClose != null) btnClose.setOnClickListener(v -> dialog.dismiss());
+        dialog.show();
     }
 
     protected void testToastPopup() {

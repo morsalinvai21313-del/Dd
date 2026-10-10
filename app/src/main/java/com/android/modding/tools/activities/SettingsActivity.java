@@ -62,6 +62,7 @@ public class SettingsActivity extends AppCompatActivity {
     private TextView tvMenuTypingAnim;
     private TextView tvMenuStaggeredEntrance;
     private TextView tvMenuButtonPress;
+    private TextView tvMenuIconAnim;
     private TextView tvMenuAmbientBg;
     private TextView tvMenuAmbientGlow;
     private TextView tvMenuLightingTextAnim;
@@ -149,6 +150,7 @@ public class SettingsActivity extends AppCompatActivity {
         tvMenuTypingAnim = findViewById(R.id.tv_menu_typing_anim);
         tvMenuStaggeredEntrance = findViewById(R.id.tv_menu_staggered_entrance);
         tvMenuButtonPress = findViewById(R.id.tv_menu_button_press);
+        tvMenuIconAnim = findViewById(R.id.tv_menu_icon_anim);
         tvMenuAmbientBg = findViewById(R.id.tv_menu_ambient_bg);
         tvMenuAmbientGlow = findViewById(R.id.tv_menu_ambient_glow);
         tvMenuLightingTextAnim = findViewById(R.id.tv_menu_lighting_text_anim);
@@ -225,6 +227,11 @@ public class SettingsActivity extends AppCompatActivity {
 
         findViewById(R.id.card_menu_button_press).setOnClickListener(v -> showButtonPressDialog());
 
+        View cardIconAnim = findViewById(R.id.card_menu_icon_anim);
+        if (cardIconAnim != null) {
+            cardIconAnim.setOnClickListener(v -> showSocialIconAnimDialog());
+        }
+
         findViewById(R.id.card_menu_ambient_bg).setOnClickListener(v -> showAmbientBgDialog());
 
         findViewById(R.id.card_menu_ambient_glow).setOnClickListener(v -> showAmbientGlowDialog());
@@ -247,6 +254,8 @@ public class SettingsActivity extends AppCompatActivity {
             LightingTextAnimationManager.setSavedStyle(this, LightingTextAnimationManager.STYLE_CYBER_NEON);
             LightingTextAnimationManager.setEnabled(this, false);
             ButtonPressAnimationHelper.setSavedStyle(this, ButtonPressAnimationHelper.STYLE_SPRING_BOUNCE);
+            SocialButtonAnimationHelper.setSavedStyle(this, SocialButtonAnimationHelper.STYLE_SPIN_BOUNCE);
+            SocialButtonAnimationHelper.setSavedDuration(this, 260);
             AmbientBackgroundAnimationManager.setSavedStyle(this, AmbientBackgroundAnimationManager.STYLE_CYBER_STARFIELD);
             AmbientGlowAnimationHelper.setSavedStyle(this, AmbientGlowAnimationHelper.STYLE_CYBER_NEON);
             StaggeredEntranceAnimationHelper.setSavedStyle(this, StaggeredEntranceAnimationHelper.STYLE_CASCADE_SLIDE);
@@ -358,6 +367,11 @@ public class SettingsActivity extends AppCompatActivity {
         int current = sp.getInt(KEY_CONVERTER_SPEED, 1);
         int next = (current + 1) % 3;
         sp.edit().putInt(KEY_CONVERTER_SPEED, next).apply();
+        float mult = (next == 0) ? 1.65f : (next == 1 ? 1.0f : 0.65f);
+        ConverterAnimationManager.setSavedSpeedMultiplier(this, mult);
+        if (viewSettingsConvPreview != null) {
+            viewSettingsConvPreview.startParticleAnimation();
+        }
         refreshMenuSummaries();
         String label = next == 0 ? "Fast (Turbo)" : (next == 1 ? "Normal (Balanced)" : "Cinematic (Detailed)");
         MorsalinToast.show(this, R.drawable.ic_code_convert,
@@ -365,11 +379,35 @@ public class SettingsActivity extends AppCompatActivity {
                 "Conversion speed set to " + label);
     }
 
+    private void triggerTransitionLivePreview(TransitionAnimationManager.AnimItem item) {
+        View screenA = findViewById(R.id.view_trans_preview_screen_a);
+        View screenB = findViewById(R.id.view_trans_preview_screen_b);
+        TextView labelB = findViewById(R.id.tv_trans_preview_screen_b_label);
+        TransitionAnimationManager.playLivePreview(this, item, screenA, screenB, labelB);
+    }
+
     // =========================================================================
     // SCREEN TRANSITION STUDIO LOGIC
     // =========================================================================
     private void setupTransitionStudioListeners() {
         updateCustomTransBuilderButtons();
+
+        androidx.appcompat.widget.SwitchCompat switchTransMaster = findViewById(R.id.switch_trans_master_toggle);
+        if (switchTransMaster != null) {
+            switchTransMaster.setChecked(TransitionAnimationManager.isTransitionsEnabled(this));
+            switchTransMaster.setOnCheckedChangeListener((btn, checked) -> {
+                TransitionAnimationManager.setTransitionsEnabled(this, checked);
+                refreshMenuSummaries();
+                populateTransitionList();
+                triggerTransitionLivePreview(TransitionAnimationManager.getSelectedAnimation(this));
+            });
+        }
+
+        Button btnReplayPreview = findViewById(R.id.btn_trans_replay_preview);
+        if (btnReplayPreview != null) {
+            btnReplayPreview.setOnClickListener(v ->
+                    triggerTransitionLivePreview(TransitionAnimationManager.getSelectedAnimation(this)));
+        }
 
         btnTransShuffleOff.setOnClickListener(v -> {
             TransitionAnimationManager.setShuffleMode(this, TransitionAnimationManager.SHUFFLE_OFF);
@@ -481,6 +519,27 @@ public class SettingsActivity extends AppCompatActivity {
     // =========================================================================
     private void setupConverterAnimStudioListeners() {
         updateCustomConvBuilderButtons();
+
+        androidx.appcompat.widget.SwitchCompat switchConvMaster = findViewById(R.id.switch_conv_master_toggle);
+        if (switchConvMaster != null) {
+            switchConvMaster.setChecked(ConverterAnimationManager.isConversionAnimEnabled(this));
+            switchConvMaster.setOnCheckedChangeListener((btn, checked) -> {
+                ConverterAnimationManager.setConversionAnimEnabled(this, checked);
+                if (viewSettingsConvPreview != null) {
+                    if (checked) {
+                        viewSettingsConvPreview.startParticleAnimation();
+                        triggerLiveConverterPreviewSimulation();
+                    } else {
+                        viewSettingsConvPreview.stopParticleAnimation();
+                        viewSettingsConvPreview.invalidate();
+                    }
+                }
+                refreshMenuSummaries();
+                MorsalinToast.show(this, R.drawable.ic_code_convert,
+                        "Conversion Animations",
+                        checked ? "Live 60FPS Conversion HUD Enabled" : "Conversion Animations Disabled");
+            });
+        }
 
         btnConvPreviewReplay.setOnClickListener(v -> triggerLiveConverterPreviewSimulation());
 
@@ -800,6 +859,15 @@ public class SettingsActivity extends AppCompatActivity {
             tvMenuButtonPress.setText(pressName);
         }
 
+        // Icon & Emblem Animations status
+        if (tvMenuIconAnim != null) {
+            int iconSt = SocialButtonAnimationHelper.getSavedStyle(this);
+            String iconName = (iconSt == SocialButtonAnimationHelper.STYLE_OFF)
+                    ? "OFF ›"
+                    : SocialButtonAnimationHelper.STYLE_NAMES[iconSt].split(" ")[0] + " ›";
+            tvMenuIconAnim.setText(iconName);
+        }
+
         // Ambient Live Background status
         if (tvMenuAmbientBg != null) {
             int bg = AmbientBackgroundAnimationManager.getSavedStyle(this);
@@ -834,61 +902,146 @@ public class SettingsActivity extends AppCompatActivity {
             dialog.getWindow().setLayout(w, android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
         }
 
+        Button btnMaster = dialog.findViewById(R.id.btn_particle_master_toggle);
+        TextView btnMinus = dialog.findViewById(R.id.btn_particle_speed_minus);
+        TextView btnPlus = dialog.findViewById(R.id.btn_particle_speed_plus);
+        TextView tvIntensityVal = dialog.findViewById(R.id.tv_particle_speed_val);
+        View btnTestBurst = dialog.findViewById(R.id.view_particle_test_box);
         LinearLayout layoutItems = dialog.findViewById(R.id.layout_touch_particle_items);
         Button btnClose = dialog.findViewById(R.id.btn_close_particle_dialog);
-        int currentSelected = GlobalTouchParticleManager.getSavedStyle(this);
 
-        for (int i = 0; i < TouchParticleOverlayView.STYLE_NAMES.length; i++) {
-            final int styleIdx = i;
-            String styleName = TouchParticleOverlayView.STYLE_NAMES[i];
-            boolean isSelected = (styleIdx == currentSelected);
+        final Runnable updateMasterUi = () -> {
+            if (btnMaster != null) {
+                boolean en = GlobalTouchParticleManager.isEnabled(SettingsActivity.this);
+                btnMaster.setText(en ? "⚡ Touch Particles: ON" : "💤 Touch Particles: OFF");
+                btnMaster.setTextColor(en ? Color.parseColor("#00E5FF") : Color.parseColor("#FF6E6E"));
+            }
+        };
+        updateMasterUi.run();
 
-            LinearLayout card = new LinearLayout(this);
-            card.setOrientation(LinearLayout.HORIZONTAL);
-            card.setGravity(android.view.Gravity.CENTER_VERTICAL);
-            card.setBackgroundResource(R.drawable.morsalin_button_bg);
-            card.setClickable(true);
-            card.setFocusable(true);
-            card.setPadding(dpToPx(14), dpToPx(12), dpToPx(14), dpToPx(12));
-
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-            lp.setMargins(0, 0, 0, dpToPx(8));
-            card.setLayoutParams(lp);
-
-            TextView tv = new TextView(this);
-            tv.setText(styleName);
-            tv.setTextSize(14f);
-            tv.setTextColor(Color.WHITE);
-            tv.setTypeface(null, isSelected ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
-            LinearLayout.LayoutParams tvLp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
-            tv.setLayoutParams(tvLp);
-            card.addView(tv);
-
-            TextView tvBadge = new TextView(this);
-            tvBadge.setText(isSelected ? "✓ ACTIVE" : "APPLY");
-            tvBadge.setTextSize(11f);
-            tvBadge.setTypeface(null, android.graphics.Typeface.BOLD);
-            tvBadge.setTextColor(Color.WHITE);
-            tvBadge.setBackgroundResource(R.drawable.dialog_step_button_bg);
-            tvBadge.setPadding(dpToPx(8), dpToPx(4), dpToPx(8), dpToPx(4));
-            card.addView(tvBadge);
-
-            card.setOnClickListener(v -> {
-                dialog.dismiss();
-                GlobalTouchParticleManager.setSavedStyle(SettingsActivity.this, styleIdx);
-                refreshMenuSummaries();
-                TouchParticleOverlayView overlay = GlobalTouchParticleManager.getOverlay(SettingsActivity.this);
-                if (overlay != null) {
-                    overlay.setStyle(styleIdx);
-                    overlay.spawnBurst(v.getWidth() / 2f, v.getY() + v.getHeight() / 2f);
+        final Runnable spawnPreviewBurstOnTarget = () -> {
+            TouchParticleOverlayView overlay = GlobalTouchParticleManager.getOverlay(SettingsActivity.this);
+            if (overlay != null && GlobalTouchParticleManager.isEnabled(SettingsActivity.this)) {
+                overlay.setStyle(GlobalTouchParticleManager.getSavedStyle(SettingsActivity.this));
+                int[] loc = new int[2];
+                if (btnTestBurst != null) {
+                    btnTestBurst.getLocationOnScreen(loc);
+                    overlay.spawnBurst(loc[0] + btnTestBurst.getWidth() / 2f, loc[1] + btnTestBurst.getHeight() / 2f);
+                } else {
+                    overlay.spawnBurst(getResources().getDisplayMetrics().widthPixels / 2f,
+                            getResources().getDisplayMetrics().heightPixels / 3f);
                 }
-                MorsalinToast.show(SettingsActivity.this, R.drawable.ic_settings_anim,
-                        "Touch Particle Active", styleName);
-            });
+            }
+        };
 
-            layoutItems.addView(card);
+        if (tvIntensityVal != null) {
+            tvIntensityVal.setText(GlobalTouchParticleManager.getIntensityLabel(this));
         }
+        if (btnMinus != null) {
+            btnMinus.setOnClickListener(v -> {
+                int next = Math.max(1, GlobalTouchParticleManager.getSavedIntensity(this) - 1);
+                GlobalTouchParticleManager.setSavedIntensity(this, next);
+                if (tvIntensityVal != null) tvIntensityVal.setText(GlobalTouchParticleManager.getIntensityLabel(this));
+                spawnPreviewBurstOnTarget.run();
+            });
+        }
+        if (btnPlus != null) {
+            btnPlus.setOnClickListener(v -> {
+                int next = Math.min(3, GlobalTouchParticleManager.getSavedIntensity(this) + 1);
+                GlobalTouchParticleManager.setSavedIntensity(this, next);
+                if (tvIntensityVal != null) tvIntensityVal.setText(GlobalTouchParticleManager.getIntensityLabel(this));
+                spawnPreviewBurstOnTarget.run();
+            });
+        }
+        if (btnTestBurst != null) {
+            btnTestBurst.setOnClickListener(v -> spawnPreviewBurstOnTarget.run());
+        }
+
+        final Runnable[] rebuildListRef = new Runnable[1];
+
+        if (btnMaster != null) {
+            btnMaster.setOnClickListener(v -> {
+                boolean checked = !GlobalTouchParticleManager.isEnabled(this);
+                GlobalTouchParticleManager.setEnabled(this, checked);
+                GlobalTouchParticleManager.refreshAll(this);
+                updateMasterUi.run();
+                refreshMenuSummaries();
+                if (rebuildListRef[0] != null) rebuildListRef[0].run();
+                if (checked) spawnPreviewBurstOnTarget.run();
+            });
+        }
+
+        rebuildListRef[0] = () -> {
+            if (layoutItems == null) return;
+            layoutItems.removeAllViews();
+            int currentSelected = GlobalTouchParticleManager.getSavedStyle(this);
+
+            for (int i = 0; i < TouchParticleOverlayView.STYLE_NAMES.length; i++) {
+                final int styleIdx = i;
+                String styleName = TouchParticleOverlayView.STYLE_NAMES[i];
+                String styleDesc = (i < TouchParticleOverlayView.STYLE_DESCRIPTIONS.length)
+                        ? TouchParticleOverlayView.STYLE_DESCRIPTIONS[i] : "";
+                boolean isSelected = (styleIdx == currentSelected);
+
+                LinearLayout card = new LinearLayout(this);
+                card.setOrientation(LinearLayout.HORIZONTAL);
+                card.setGravity(android.view.Gravity.CENTER_VERTICAL);
+                card.setBackgroundResource(R.drawable.morsalin_button_bg);
+                card.setClickable(true);
+                card.setFocusable(true);
+                card.setPadding(dpToPx(14), dpToPx(10), dpToPx(14), dpToPx(10));
+
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                lp.setMargins(0, 0, 0, dpToPx(8));
+                card.setLayoutParams(lp);
+
+                LinearLayout textCol = new LinearLayout(this);
+                textCol.setOrientation(LinearLayout.VERTICAL);
+                LinearLayout.LayoutParams colLp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+                colLp.setMargins(0, 0, dpToPx(8), 0);
+                textCol.setLayoutParams(colLp);
+
+                TextView tv = new TextView(this);
+                tv.setText(styleName);
+                tv.setTextSize(13.5f);
+                tv.setTextColor(isSelected ? Color.parseColor("#00E5FF") : Color.WHITE);
+                tv.setTypeface(null, android.graphics.Typeface.BOLD);
+                textCol.addView(tv);
+
+                if (!styleDesc.isEmpty()) {
+                    TextView tvDesc = new TextView(this);
+                    tvDesc.setText(styleDesc);
+                    tvDesc.setTextSize(11f);
+                    tvDesc.setTextColor(Color.parseColor("#CCFFFFFF"));
+                    textCol.addView(tvDesc);
+                }
+
+                card.addView(textCol);
+
+                TextView tvBadge = new TextView(this);
+                tvBadge.setText(isSelected ? "✓ ACTIVE" : "APPLY");
+                tvBadge.setTextSize(10.5f);
+                tvBadge.setTypeface(null, android.graphics.Typeface.BOLD);
+                tvBadge.setTextColor(isSelected ? Color.parseColor("#00E5FF") : Color.WHITE);
+                tvBadge.setBackgroundResource(R.drawable.dialog_step_button_bg);
+                tvBadge.setPadding(dpToPx(8), dpToPx(4), dpToPx(8), dpToPx(4));
+                card.addView(tvBadge);
+
+                card.setOnClickListener(v -> {
+                    GlobalTouchParticleManager.setSavedStyle(SettingsActivity.this, styleIdx);
+                    updateMasterUi.run();
+                    refreshMenuSummaries();
+                    if (rebuildListRef[0] != null) rebuildListRef[0].run();
+                    spawnPreviewBurstOnTarget.run();
+                    MorsalinToast.show(SettingsActivity.this, R.drawable.ic_settings_anim,
+                            "Touch Particle Active", styleName);
+                });
+
+                layoutItems.addView(card);
+            }
+        };
+        rebuildListRef[0].run();
 
         btnClose.setOnClickListener(v -> dialog.dismiss());
         dialog.show();
@@ -905,79 +1058,141 @@ public class SettingsActivity extends AppCompatActivity {
             dialog.getWindow().setLayout(w, android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
         }
 
+        Button btnMaster = dialog.findViewById(R.id.btn_divider_master_toggle);
+        TextView btnSpeedMinus = dialog.findViewById(R.id.btn_divider_speed_minus);
+        TextView btnSpeedPlus = dialog.findViewById(R.id.btn_divider_speed_plus);
+        TextView tvSpeedVal = dialog.findViewById(R.id.tv_divider_speed_val);
+        AnimatedDividerView headerPreview = dialog.findViewById(R.id.view_dialog_divider_preview);
         LinearLayout layoutItems = dialog.findViewById(R.id.layout_divider_anim_items);
         Button btnClose = dialog.findViewById(R.id.btn_close_divider_dialog);
-        int currentSelected = AnimatedDividerManager.getSavedStyle(this);
 
-        for (int i = 0; i < AnimatedDividerManager.TOTAL_STYLES; i++) {
-            final int styleIdx = i;
-            String styleName = AnimatedDividerManager.getStyleName(i);
-            String styleDesc = AnimatedDividerManager.getStyleDescription(i);
-            boolean isSelected = (styleIdx == currentSelected);
-
-            LinearLayout card = new LinearLayout(this);
-            card.setOrientation(LinearLayout.VERTICAL);
-            card.setBackgroundResource(R.drawable.morsalin_button_bg);
-            card.setClickable(true);
-            card.setFocusable(true);
-            card.setPadding(dpToPx(14), dpToPx(12), dpToPx(14), dpToPx(12));
-
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-            lp.setMargins(0, 0, 0, dpToPx(10));
-            card.setLayoutParams(lp);
-
-            LinearLayout headerRow = new LinearLayout(this);
-            headerRow.setOrientation(LinearLayout.HORIZONTAL);
-            headerRow.setGravity(android.view.Gravity.CENTER_VERTICAL);
-
-            TextView tv = new TextView(this);
-            tv.setText(styleName);
-            tv.setTextSize(14.5f);
-            tv.setTextColor(Color.WHITE);
-            tv.setTypeface(null, isSelected ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
-            LinearLayout.LayoutParams tvLp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
-            tv.setLayoutParams(tvLp);
-            headerRow.addView(tv);
-
-            TextView tvBadge = new TextView(this);
-            tvBadge.setText(isSelected ? "✓ ACTIVE" : "APPLY");
-            tvBadge.setTextSize(11f);
-            tvBadge.setTypeface(null, android.graphics.Typeface.BOLD);
-            tvBadge.setTextColor(isSelected ? Color.parseColor("#00E5FF") : Color.WHITE);
-            tvBadge.setBackgroundResource(R.drawable.dialog_step_button_bg);
-            tvBadge.setPadding(dpToPx(10), dpToPx(4), dpToPx(10), dpToPx(4));
-            headerRow.addView(tvBadge);
-
-            card.addView(headerRow);
-
-            if (styleDesc != null && !styleDesc.isEmpty()) {
-                TextView tvDesc = new TextView(this);
-                tvDesc.setText(styleDesc);
-                tvDesc.setTextSize(11.5f);
-                tvDesc.setTextColor(Color.parseColor("#AAFFFFFF"));
-                tvDesc.setPadding(0, dpToPx(2), 0, dpToPx(6));
-                card.addView(tvDesc);
+        final Runnable updateDividerMasterUi = () -> {
+            if (btnMaster != null) {
+                boolean en = AnimatedDividerManager.isEnabled(SettingsActivity.this);
+                btnMaster.setText(en ? "⚡ Divider Animation: ON" : "💤 Divider Animation: OFF");
+                btnMaster.setTextColor(en ? Color.parseColor("#00E5FF") : Color.parseColor("#FF6E6E"));
             }
+        };
+        updateDividerMasterUi.run();
 
-            AnimatedDividerView previewDivider = new AnimatedDividerView(this);
-            previewDivider.setPreviewStyle(styleIdx);
-            LinearLayout.LayoutParams previewLp = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT, dpToPx(8));
-            previewLp.setMargins(0, dpToPx(4), 0, dpToPx(2));
-            previewDivider.setLayoutParams(previewLp);
-            card.addView(previewDivider);
-
-            card.setOnClickListener(v -> {
-                dialog.dismiss();
-                AnimatedDividerManager.setSavedStyle(SettingsActivity.this, styleIdx);
-                refreshMenuSummaries();
-                MorsalinToast.show(SettingsActivity.this, R.drawable.ic_cat_layout,
-                        "Divider Animation Set", styleName);
-            });
-
-            layoutItems.addView(card);
+        if (headerPreview != null) {
+            headerPreview.setPreviewStyle(AnimatedDividerManager.getSavedStyle(this));
         }
+
+        if (tvSpeedVal != null) {
+            tvSpeedVal.setText(AnimatedDividerManager.getSavedSpeed(this) + " ms");
+        }
+        if (btnSpeedMinus != null) {
+            btnSpeedMinus.setOnClickListener(v -> {
+                int next = Math.max(500, AnimatedDividerManager.getSavedSpeed(this) - 250);
+                AnimatedDividerManager.setSavedSpeed(this, next);
+                if (tvSpeedVal != null) tvSpeedVal.setText(next + " ms");
+                if (headerPreview != null) headerPreview.refreshSpeed();
+            });
+        }
+        if (btnSpeedPlus != null) {
+            btnSpeedPlus.setOnClickListener(v -> {
+                int next = Math.min(4000, AnimatedDividerManager.getSavedSpeed(this) + 250);
+                AnimatedDividerManager.setSavedSpeed(this, next);
+                if (tvSpeedVal != null) tvSpeedVal.setText(next + " ms");
+                if (headerPreview != null) headerPreview.refreshSpeed();
+            });
+        }
+
+        final Runnable[] rebuildListRef = new Runnable[1];
+
+        if (btnMaster != null) {
+            btnMaster.setOnClickListener(v -> {
+                boolean checked = !AnimatedDividerManager.isEnabled(this);
+                AnimatedDividerManager.setEnabled(this, checked);
+                updateDividerMasterUi.run();
+                refreshMenuSummaries();
+                if (rebuildListRef[0] != null) rebuildListRef[0].run();
+            });
+        }
+
+        rebuildListRef[0] = () -> {
+            if (layoutItems == null) return;
+            layoutItems.removeAllViews();
+            int currentSelected = AnimatedDividerManager.getSavedStyle(this);
+            boolean masterOn = AnimatedDividerManager.isEnabled(this);
+
+            for (int i = 0; i < AnimatedDividerManager.TOTAL_STYLES; i++) {
+                final int styleIdx = i;
+                String styleName = AnimatedDividerManager.getStyleName(i);
+                String styleDesc = AnimatedDividerManager.getStyleDescription(i);
+                boolean isSelected = masterOn && (styleIdx == currentSelected);
+
+                LinearLayout card = new LinearLayout(this);
+                card.setOrientation(LinearLayout.VERTICAL);
+                card.setBackgroundResource(R.drawable.morsalin_button_bg);
+                card.setClickable(true);
+                card.setFocusable(true);
+                card.setPadding(dpToPx(14), dpToPx(12), dpToPx(14), dpToPx(12));
+
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                lp.setMargins(0, 0, 0, dpToPx(10));
+                card.setLayoutParams(lp);
+
+                LinearLayout headerRow = new LinearLayout(this);
+                headerRow.setOrientation(LinearLayout.HORIZONTAL);
+                headerRow.setGravity(android.view.Gravity.CENTER_VERTICAL);
+
+                TextView tv = new TextView(this);
+                tv.setText(styleName);
+                tv.setTextSize(14f);
+                tv.setTextColor(isSelected ? Color.parseColor("#00E5FF") : Color.WHITE);
+                tv.setTypeface(null, android.graphics.Typeface.BOLD);
+                LinearLayout.LayoutParams tvLp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+                tv.setLayoutParams(tvLp);
+                headerRow.addView(tv);
+
+                TextView tvBadge = new TextView(this);
+                tvBadge.setText(isSelected ? "✓ ACTIVE" : "APPLY");
+                tvBadge.setTextSize(10.5f);
+                tvBadge.setTypeface(null, android.graphics.Typeface.BOLD);
+                tvBadge.setTextColor(isSelected ? Color.parseColor("#00E5FF") : Color.WHITE);
+                tvBadge.setBackgroundResource(R.drawable.dialog_step_button_bg);
+                tvBadge.setPadding(dpToPx(10), dpToPx(4), dpToPx(10), dpToPx(4));
+                headerRow.addView(tvBadge);
+
+                card.addView(headerRow);
+
+                if (styleDesc != null && !styleDesc.isEmpty()) {
+                    TextView tvDesc = new TextView(this);
+                    tvDesc.setText(styleDesc);
+                    tvDesc.setTextSize(11.5f);
+                    tvDesc.setTextColor(Color.parseColor("#CCFFFFFF"));
+                    tvDesc.setPadding(0, dpToPx(2), 0, dpToPx(6));
+                    card.addView(tvDesc);
+                }
+
+                AnimatedDividerView previewDivider = new AnimatedDividerView(this);
+                previewDivider.setPreviewStyle(styleIdx);
+                LinearLayout.LayoutParams previewLp = new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT, dpToPx(8));
+                previewLp.setMargins(0, dpToPx(4), 0, dpToPx(2));
+                previewDivider.setLayoutParams(previewLp);
+                card.addView(previewDivider);
+
+                card.setOnClickListener(v -> {
+                    AnimatedDividerManager.setSavedStyle(SettingsActivity.this, styleIdx);
+                    AnimatedDividerManager.setEnabled(SettingsActivity.this, true);
+                    updateDividerMasterUi.run();
+                    if (headerPreview != null) {
+                        headerPreview.setPreviewStyle(styleIdx);
+                    }
+                    refreshMenuSummaries();
+                    if (rebuildListRef[0] != null) rebuildListRef[0].run();
+                    MorsalinToast.show(SettingsActivity.this, R.drawable.ic_cat_layout,
+                            "Divider Animation Set", styleName);
+                });
+
+                layoutItems.addView(card);
+            }
+        };
+        rebuildListRef[0].run();
 
         btnClose.setOnClickListener(v -> dialog.dismiss());
         dialog.show();
@@ -1227,56 +1442,298 @@ public class SettingsActivity extends AppCompatActivity {
             dialog.getWindow().setLayout(w, android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
         }
 
+        Button btnMaster = dialog.findViewById(R.id.btn_button_press_master_toggle);
+        TextView btnDurMinus = dialog.findViewById(R.id.btn_press_speed_minus);
+        TextView btnDurPlus = dialog.findViewById(R.id.btn_press_speed_plus);
+        TextView tvDurVal = dialog.findViewById(R.id.tv_press_speed_val);
+        Button btnPreviewTarget = dialog.findViewById(R.id.btn_press_test_interactive);
         LinearLayout layoutItems = dialog.findViewById(R.id.layout_button_press_items);
         Button btnClose = dialog.findViewById(R.id.btn_close_button_press_dialog);
-        int currentSelected = ButtonPressAnimationHelper.getSavedStyle(this);
 
-        for (int i = 0; i < ButtonPressAnimationHelper.STYLE_NAMES.length; i++) {
-            final int styleIdx = i;
-            String styleName = ButtonPressAnimationHelper.STYLE_NAMES[i];
-            boolean isSelected = (styleIdx == currentSelected);
+        final Runnable updatePressMasterUi = () -> {
+            if (btnMaster != null) {
+                boolean en = ButtonPressAnimationHelper.isEnabled(SettingsActivity.this);
+                btnMaster.setText(en ? "⚡ Button Micro-Interactions: ON" : "💤 Button Micro-Interactions: OFF");
+                btnMaster.setTextColor(en ? Color.parseColor("#00E5FF") : Color.parseColor("#FF6E6E"));
+            }
+        };
+        updatePressMasterUi.run();
 
-            LinearLayout card = new LinearLayout(this);
-            card.setOrientation(LinearLayout.HORIZONTAL);
-            card.setGravity(android.view.Gravity.CENTER_VERTICAL);
-            card.setBackgroundResource(R.drawable.morsalin_button_bg);
-            card.setClickable(true);
-            card.setFocusable(true);
-            card.setPadding(dpToPx(14), dpToPx(12), dpToPx(14), dpToPx(12));
+        final Runnable playPreviewPulse = () -> {
+            if (btnPreviewTarget != null && ButtonPressAnimationHelper.isEnabled(SettingsActivity.this)) {
+                int s = ButtonPressAnimationHelper.getSavedStyle(SettingsActivity.this);
+                ButtonPressAnimationHelper.applyPressDown(btnPreviewTarget, s);
+                int downDur = Math.max(45, ButtonPressAnimationHelper.getSavedDuration(SettingsActivity.this) / 3);
+                btnPreviewTarget.postDelayed(() -> ButtonPressAnimationHelper.applyPressUp(btnPreviewTarget, s), downDur);
+            }
+        };
 
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-            lp.setMargins(0, 0, 0, dpToPx(8));
-            card.setLayoutParams(lp);
-
-            TextView tv = new TextView(this);
-            tv.setText(styleName);
-            tv.setTextSize(13.5f);
-            tv.setTextColor(Color.WHITE);
-            tv.setTypeface(null, isSelected ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
-            LinearLayout.LayoutParams tvLp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
-            tv.setLayoutParams(tvLp);
-            card.addView(tv);
-
-            TextView tvBadge = new TextView(this);
-            tvBadge.setText(isSelected ? "✓ ACTIVE" : "SELECT");
-            tvBadge.setTextSize(11f);
-            tvBadge.setTypeface(null, android.graphics.Typeface.BOLD);
-            tvBadge.setTextColor(Color.WHITE);
-            tvBadge.setBackgroundResource(R.drawable.dialog_step_button_bg);
-            tvBadge.setPadding(dpToPx(8), dpToPx(3), dpToPx(8), dpToPx(3));
-            card.addView(tvBadge);
-
-            card.setOnClickListener(v -> {
-                dialog.dismiss();
-                ButtonPressAnimationHelper.setSavedStyle(SettingsActivity.this, styleIdx);
-                refreshMenuSummaries();
-                MorsalinToast.show(SettingsActivity.this, R.drawable.ic_settings_anim,
-                        "Button Interaction Applied", styleName);
-            });
-
-            layoutItems.addView(card);
+        if (btnPreviewTarget != null) {
+            ButtonPressAnimationHelper.attach(btnPreviewTarget);
+            btnPreviewTarget.setOnClickListener(v -> playPreviewPulse.run());
         }
+
+        if (tvDurVal != null) {
+            tvDurVal.setText(ButtonPressAnimationHelper.getSavedDuration(this) + " ms");
+        }
+        if (btnDurMinus != null) {
+            btnDurMinus.setOnClickListener(v -> {
+                int next = Math.max(60, ButtonPressAnimationHelper.getSavedDuration(this) - 25);
+                ButtonPressAnimationHelper.setSavedDuration(this, next);
+                if (tvDurVal != null) tvDurVal.setText(next + " ms");
+                playPreviewPulse.run();
+            });
+        }
+        if (btnDurPlus != null) {
+            btnDurPlus.setOnClickListener(v -> {
+                int next = Math.min(450, ButtonPressAnimationHelper.getSavedDuration(this) + 25);
+                ButtonPressAnimationHelper.setSavedDuration(this, next);
+                if (tvDurVal != null) tvDurVal.setText(next + " ms");
+                playPreviewPulse.run();
+            });
+        }
+
+        final Runnable[] rebuildListRef = new Runnable[1];
+
+        if (btnMaster != null) {
+            btnMaster.setOnClickListener(v -> {
+                boolean checked = !ButtonPressAnimationHelper.isEnabled(this);
+                ButtonPressAnimationHelper.setEnabled(this, checked);
+                updatePressMasterUi.run();
+                refreshMenuSummaries();
+                if (rebuildListRef[0] != null) rebuildListRef[0].run();
+                if (checked) playPreviewPulse.run();
+            });
+        }
+
+        rebuildListRef[0] = () -> {
+            if (layoutItems == null) return;
+            layoutItems.removeAllViews();
+            int currentSelected = ButtonPressAnimationHelper.getSavedStyle(this);
+
+            for (int i = 0; i < ButtonPressAnimationHelper.STYLE_NAMES.length; i++) {
+                final int styleIdx = i;
+                String styleName = ButtonPressAnimationHelper.STYLE_NAMES[i];
+                String styleDesc = (i < ButtonPressAnimationHelper.STYLE_DESCRIPTIONS.length)
+                        ? ButtonPressAnimationHelper.STYLE_DESCRIPTIONS[i] : "";
+                boolean isSelected = (styleIdx == currentSelected);
+
+                LinearLayout card = new LinearLayout(this);
+                card.setOrientation(LinearLayout.HORIZONTAL);
+                card.setGravity(android.view.Gravity.CENTER_VERTICAL);
+                card.setBackgroundResource(R.drawable.morsalin_button_bg);
+                card.setClickable(true);
+                card.setFocusable(true);
+                card.setPadding(dpToPx(14), dpToPx(10), dpToPx(14), dpToPx(10));
+
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                lp.setMargins(0, 0, 0, dpToPx(8));
+                card.setLayoutParams(lp);
+
+                LinearLayout textCol = new LinearLayout(this);
+                textCol.setOrientation(LinearLayout.VERTICAL);
+                LinearLayout.LayoutParams colLp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+                colLp.setMargins(0, 0, dpToPx(8), 0);
+                textCol.setLayoutParams(colLp);
+
+                TextView tv = new TextView(this);
+                tv.setText(styleName);
+                tv.setTextSize(13.5f);
+                tv.setTextColor(isSelected ? Color.parseColor("#00E5FF") : Color.WHITE);
+                tv.setTypeface(null, android.graphics.Typeface.BOLD);
+                textCol.addView(tv);
+
+                if (!styleDesc.isEmpty()) {
+                    TextView tvDesc = new TextView(this);
+                    tvDesc.setText(styleDesc);
+                    tvDesc.setTextSize(11f);
+                    tvDesc.setTextColor(Color.parseColor("#CCFFFFFF"));
+                    textCol.addView(tvDesc);
+                }
+
+                card.addView(textCol);
+
+                TextView tvBadge = new TextView(this);
+                tvBadge.setText(isSelected ? "✓ ACTIVE" : "SELECT");
+                tvBadge.setTextSize(10.5f);
+                tvBadge.setTypeface(null, android.graphics.Typeface.BOLD);
+                tvBadge.setTextColor(isSelected ? Color.parseColor("#00E5FF") : Color.WHITE);
+                tvBadge.setBackgroundResource(R.drawable.dialog_step_button_bg);
+                tvBadge.setPadding(dpToPx(8), dpToPx(3), dpToPx(8), dpToPx(3));
+                card.addView(tvBadge);
+
+                card.setOnClickListener(v -> {
+                    ButtonPressAnimationHelper.setSavedStyle(SettingsActivity.this, styleIdx);
+                    updatePressMasterUi.run();
+                    refreshMenuSummaries();
+                    if (rebuildListRef[0] != null) rebuildListRef[0].run();
+                    playPreviewPulse.run();
+                    MorsalinToast.show(SettingsActivity.this, R.drawable.ic_settings_anim,
+                            "Button Interaction Applied", styleName);
+                });
+
+                layoutItems.addView(card);
+            }
+        };
+        rebuildListRef[0].run();
+
+        btnClose.setOnClickListener(v -> dialog.dismiss());
+        dialog.show();
+    }
+
+    private void showSocialIconAnimDialog() {
+        android.app.Dialog dialog = new android.app.Dialog(this, R.style.Theme_MyApplication_Dialog);
+        dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
+        dialog.setContentView(R.layout.dialog_button_press_anim);
+
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
+            int w = (int) (getResources().getDisplayMetrics().widthPixels * 0.92);
+            dialog.getWindow().setLayout(w, android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+        }
+
+        TextView tvTitle = dialog.findViewById(R.id.tv_press_dialog_title);
+        TextView tvSub = dialog.findViewById(R.id.tv_press_dialog_subtitle);
+        Button btnMaster = dialog.findViewById(R.id.btn_button_press_master_toggle);
+        TextView btnDurMinus = dialog.findViewById(R.id.btn_press_speed_minus);
+        TextView btnDurPlus = dialog.findViewById(R.id.btn_press_speed_plus);
+        TextView tvDurVal = dialog.findViewById(R.id.tv_press_speed_val);
+        Button btnPreviewTarget = dialog.findViewById(R.id.btn_press_test_interactive);
+        LinearLayout layoutItems = dialog.findViewById(R.id.layout_button_press_items);
+        Button btnClose = dialog.findViewById(R.id.btn_close_button_press_dialog);
+
+        if (tvTitle != null) tvTitle.setText("Icon & Emblem Animations");
+        if (tvSub != null) tvSub.setText("Morsalin XML Creator • Icon Fade, Spin, Overshoot & Bounce");
+
+        final Runnable updateIconMasterUi = () -> {
+            if (btnMaster != null) {
+                boolean en = SocialButtonAnimationHelper.isEnabled(SettingsActivity.this);
+                btnMaster.setText(en ? "⚡ Icon Animations: ON" : "💤 Icon Animations: OFF");
+                btnMaster.setTextColor(en ? Color.parseColor("#00E5FF") : Color.parseColor("#FF6E6E"));
+            }
+        };
+        updateIconMasterUi.run();
+
+        final Runnable playPreviewIcon = () -> {
+            if (btnPreviewTarget != null) {
+                int s = SocialButtonAnimationHelper.getSavedStyle(SettingsActivity.this);
+                String sName = (s >= 0 && s < SocialButtonAnimationHelper.STYLE_NAMES.length)
+                        ? SocialButtonAnimationHelper.STYLE_NAMES[s] : "Active";
+                btnPreviewTarget.setText("⭐ TEST ICON: " + sName);
+                SocialButtonAnimationHelper.playIconAnimation(btnPreviewTarget, SettingsActivity.this, null);
+            }
+        };
+
+        if (btnPreviewTarget != null) {
+            btnPreviewTarget.setOnClickListener(v -> playPreviewIcon.run());
+        }
+
+        if (tvDurVal != null) {
+            tvDurVal.setText(SocialButtonAnimationHelper.getSavedDuration(this) + " ms");
+        }
+        if (btnDurMinus != null) {
+            btnDurMinus.setOnClickListener(v -> {
+                int next = Math.max(80, SocialButtonAnimationHelper.getSavedDuration(this) - 40);
+                SocialButtonAnimationHelper.setSavedDuration(this, next);
+                if (tvDurVal != null) tvDurVal.setText(next + " ms");
+                playPreviewIcon.run();
+            });
+        }
+        if (btnDurPlus != null) {
+            btnDurPlus.setOnClickListener(v -> {
+                int next = Math.min(1800, SocialButtonAnimationHelper.getSavedDuration(this) + 40);
+                SocialButtonAnimationHelper.setSavedDuration(this, next);
+                if (tvDurVal != null) tvDurVal.setText(next + " ms");
+                playPreviewIcon.run();
+            });
+        }
+
+        final Runnable[] rebuildListRef = new Runnable[1];
+
+        if (btnMaster != null) {
+            btnMaster.setOnClickListener(v -> {
+                boolean checked = !SocialButtonAnimationHelper.isEnabled(this);
+                SocialButtonAnimationHelper.setEnabled(this, checked);
+                updateIconMasterUi.run();
+                refreshMenuSummaries();
+                if (rebuildListRef[0] != null) rebuildListRef[0].run();
+                if (checked) playPreviewIcon.run();
+            });
+        }
+
+        rebuildListRef[0] = () -> {
+            if (layoutItems == null) return;
+            layoutItems.removeAllViews();
+            int currentSelected = SocialButtonAnimationHelper.getSavedStyle(this);
+
+            for (int i = 0; i < SocialButtonAnimationHelper.STYLE_NAMES.length; i++) {
+                final int styleIdx = i;
+                String styleName = SocialButtonAnimationHelper.STYLE_NAMES[i];
+                String styleDesc = (i < SocialButtonAnimationHelper.STYLE_DESCRIPTIONS.length)
+                        ? SocialButtonAnimationHelper.STYLE_DESCRIPTIONS[i] : "";
+                boolean isSelected = (styleIdx == currentSelected);
+
+                LinearLayout card = new LinearLayout(this);
+                card.setOrientation(LinearLayout.HORIZONTAL);
+                card.setGravity(android.view.Gravity.CENTER_VERTICAL);
+                card.setBackgroundResource(R.drawable.morsalin_button_bg);
+                card.setClickable(true);
+                card.setFocusable(true);
+                card.setPadding(dpToPx(14), dpToPx(10), dpToPx(14), dpToPx(10));
+
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                lp.setMargins(0, 0, 0, dpToPx(8));
+                card.setLayoutParams(lp);
+
+                LinearLayout textCol = new LinearLayout(this);
+                textCol.setOrientation(LinearLayout.VERTICAL);
+                LinearLayout.LayoutParams colLp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+                colLp.setMargins(0, 0, dpToPx(8), 0);
+                textCol.setLayoutParams(colLp);
+
+                TextView tv = new TextView(this);
+                tv.setText(styleName);
+                tv.setTextSize(13.5f);
+                tv.setTextColor(isSelected ? Color.parseColor("#00E5FF") : Color.WHITE);
+                tv.setTypeface(null, android.graphics.Typeface.BOLD);
+                textCol.addView(tv);
+
+                if (!styleDesc.isEmpty()) {
+                    TextView tvDesc = new TextView(this);
+                    tvDesc.setText(styleDesc);
+                    tvDesc.setTextSize(11f);
+                    tvDesc.setTextColor(Color.parseColor("#CCFFFFFF"));
+                    textCol.addView(tvDesc);
+                }
+
+                card.addView(textCol);
+
+                TextView tvBadge = new TextView(this);
+                tvBadge.setText(isSelected ? "✓ ACTIVE" : "SELECT");
+                tvBadge.setTextSize(10.5f);
+                tvBadge.setTypeface(null, android.graphics.Typeface.BOLD);
+                tvBadge.setTextColor(isSelected ? Color.parseColor("#00E5FF") : Color.WHITE);
+                tvBadge.setBackgroundResource(R.drawable.dialog_step_button_bg);
+                tvBadge.setPadding(dpToPx(8), dpToPx(3), dpToPx(8), dpToPx(3));
+                card.addView(tvBadge);
+
+                card.setOnClickListener(v -> {
+                    SocialButtonAnimationHelper.setSavedStyle(SettingsActivity.this, styleIdx);
+                    updateIconMasterUi.run();
+                    refreshMenuSummaries();
+                    if (rebuildListRef[0] != null) rebuildListRef[0].run();
+                    playPreviewIcon.run();
+                    MorsalinToast.show(SettingsActivity.this, R.drawable.ic_settings_anim,
+                            "Icon Animation Applied", styleName);
+                });
+
+                layoutItems.addView(card);
+            }
+        };
+        rebuildListRef[0].run();
+        playPreviewIcon.run();
 
         btnClose.setOnClickListener(v -> dialog.dismiss());
         dialog.show();
@@ -1293,57 +1750,126 @@ public class SettingsActivity extends AppCompatActivity {
             dialog.getWindow().setLayout(w, android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
         }
 
+        Button btnMaster = dialog.findViewById(R.id.btn_ambient_bg_master_toggle);
+        TextView btnMinus = dialog.findViewById(R.id.btn_ambient_speed_minus);
+        TextView btnPlus = dialog.findViewById(R.id.btn_ambient_speed_plus);
+        TextView tvDensityVal = dialog.findViewById(R.id.tv_ambient_speed_val);
         LinearLayout layoutItems = dialog.findViewById(R.id.layout_ambient_bg_items);
         Button btnClose = dialog.findViewById(R.id.btn_close_ambient_bg_dialog);
-        int currentSelected = AmbientBackgroundAnimationManager.getSavedStyle(this);
 
-        for (int i = 0; i < AmbientBackgroundAnimationManager.STYLE_NAMES.length; i++) {
-            final int styleIdx = i;
-            String styleName = AmbientBackgroundAnimationManager.STYLE_NAMES[i];
-            boolean isSelected = (styleIdx == currentSelected);
+        final Runnable updateAmbientBgMasterUi = () -> {
+            if (btnMaster != null) {
+                boolean en = AmbientBackgroundAnimationManager.isEnabled(SettingsActivity.this);
+                btnMaster.setText(en ? "⚡ Ambient Background: ON" : "💤 Ambient Background: OFF");
+                btnMaster.setTextColor(en ? Color.parseColor("#00E5FF") : Color.parseColor("#FF6E6E"));
+            }
+        };
+        updateAmbientBgMasterUi.run();
 
-            LinearLayout card = new LinearLayout(this);
-            card.setOrientation(LinearLayout.HORIZONTAL);
-            card.setGravity(android.view.Gravity.CENTER_VERTICAL);
-            card.setBackgroundResource(R.drawable.morsalin_button_bg);
-            card.setClickable(true);
-            card.setFocusable(true);
-            card.setPadding(dpToPx(14), dpToPx(12), dpToPx(14), dpToPx(12));
-
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-            lp.setMargins(0, 0, 0, dpToPx(8));
-            card.setLayoutParams(lp);
-
-            TextView tv = new TextView(this);
-            tv.setText(styleName);
-            tv.setTextSize(13.5f);
-            tv.setTextColor(Color.WHITE);
-            tv.setTypeface(null, isSelected ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
-            LinearLayout.LayoutParams tvLp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
-            tv.setLayoutParams(tvLp);
-            card.addView(tv);
-
-            TextView tvBadge = new TextView(this);
-            tvBadge.setText(isSelected ? "✓ ACTIVE" : "APPLY");
-            tvBadge.setTextSize(11f);
-            tvBadge.setTypeface(null, android.graphics.Typeface.BOLD);
-            tvBadge.setTextColor(Color.WHITE);
-            tvBadge.setBackgroundResource(R.drawable.dialog_step_button_bg);
-            tvBadge.setPadding(dpToPx(8), dpToPx(3), dpToPx(8), dpToPx(3));
-            card.addView(tvBadge);
-
-            card.setOnClickListener(v -> {
-                dialog.dismiss();
-                AmbientBackgroundAnimationManager.setSavedStyle(SettingsActivity.this, styleIdx);
-                GlobalTouchParticleManager.refreshAll(SettingsActivity.this);
-                refreshMenuSummaries();
-                MorsalinToast.show(SettingsActivity.this, R.drawable.ic_settings_anim,
-                        "Ambient Background Set", styleName);
-            });
-
-            layoutItems.addView(card);
+        if (tvDensityVal != null) {
+            tvDensityVal.setText(AmbientBackgroundAnimationManager.getDensityLabel(this));
         }
+        if (btnMinus != null) {
+            btnMinus.setOnClickListener(v -> {
+                int next = Math.max(1, AmbientBackgroundAnimationManager.getSavedDensity(this) - 1);
+                AmbientBackgroundAnimationManager.setSavedDensity(this, next);
+                if (tvDensityVal != null) tvDensityVal.setText(AmbientBackgroundAnimationManager.getDensityLabel(this));
+                GlobalTouchParticleManager.refreshAll(this);
+            });
+        }
+        if (btnPlus != null) {
+            btnPlus.setOnClickListener(v -> {
+                int next = Math.min(3, AmbientBackgroundAnimationManager.getSavedDensity(this) + 1);
+                AmbientBackgroundAnimationManager.setSavedDensity(this, next);
+                if (tvDensityVal != null) tvDensityVal.setText(AmbientBackgroundAnimationManager.getDensityLabel(this));
+                GlobalTouchParticleManager.refreshAll(this);
+            });
+        }
+
+        final Runnable[] rebuildListRef = new Runnable[1];
+
+        if (btnMaster != null) {
+            btnMaster.setOnClickListener(v -> {
+                boolean checked = !AmbientBackgroundAnimationManager.isEnabled(this);
+                AmbientBackgroundAnimationManager.setEnabled(this, checked);
+                updateAmbientBgMasterUi.run();
+                GlobalTouchParticleManager.refreshAll(this);
+                refreshMenuSummaries();
+                if (rebuildListRef[0] != null) rebuildListRef[0].run();
+            });
+        }
+
+        rebuildListRef[0] = () -> {
+            if (layoutItems == null) return;
+            layoutItems.removeAllViews();
+            int currentSelected = AmbientBackgroundAnimationManager.getSavedStyle(this);
+
+            for (int i = 0; i < AmbientBackgroundAnimationManager.STYLE_NAMES.length; i++) {
+                final int styleIdx = i;
+                String styleName = AmbientBackgroundAnimationManager.STYLE_NAMES[i];
+                String styleDesc = (i < AmbientBackgroundAnimationManager.STYLE_DESCRIPTIONS.length)
+                        ? AmbientBackgroundAnimationManager.STYLE_DESCRIPTIONS[i] : "";
+                boolean isSelected = (styleIdx == currentSelected);
+
+                LinearLayout card = new LinearLayout(this);
+                card.setOrientation(LinearLayout.HORIZONTAL);
+                card.setGravity(android.view.Gravity.CENTER_VERTICAL);
+                card.setBackgroundResource(R.drawable.morsalin_button_bg);
+                card.setClickable(true);
+                card.setFocusable(true);
+                card.setPadding(dpToPx(14), dpToPx(10), dpToPx(14), dpToPx(10));
+
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                lp.setMargins(0, 0, 0, dpToPx(8));
+                card.setLayoutParams(lp);
+
+                LinearLayout textCol = new LinearLayout(this);
+                textCol.setOrientation(LinearLayout.VERTICAL);
+                LinearLayout.LayoutParams colLp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+                colLp.setMargins(0, 0, dpToPx(8), 0);
+                textCol.setLayoutParams(colLp);
+
+                TextView tv = new TextView(this);
+                tv.setText(styleName);
+                tv.setTextSize(13.5f);
+                tv.setTextColor(isSelected ? Color.parseColor("#00E5FF") : Color.WHITE);
+                tv.setTypeface(null, android.graphics.Typeface.BOLD);
+                textCol.addView(tv);
+
+                if (!styleDesc.isEmpty()) {
+                    TextView tvDesc = new TextView(this);
+                    tvDesc.setText(styleDesc);
+                    tvDesc.setTextSize(11f);
+                    tvDesc.setTextColor(Color.parseColor("#CCFFFFFF"));
+                    textCol.addView(tvDesc);
+                }
+
+                card.addView(textCol);
+
+                TextView tvBadge = new TextView(this);
+                tvBadge.setText(isSelected ? "✓ ACTIVE" : "APPLY");
+                tvBadge.setTextSize(10.5f);
+                tvBadge.setTypeface(null, android.graphics.Typeface.BOLD);
+                tvBadge.setTextColor(isSelected ? Color.parseColor("#00E5FF") : Color.WHITE);
+                tvBadge.setBackgroundResource(R.drawable.dialog_step_button_bg);
+                tvBadge.setPadding(dpToPx(8), dpToPx(3), dpToPx(8), dpToPx(3));
+                card.addView(tvBadge);
+
+                card.setOnClickListener(v -> {
+                    AmbientBackgroundAnimationManager.setSavedStyle(SettingsActivity.this, styleIdx);
+                    updateAmbientBgMasterUi.run();
+                    GlobalTouchParticleManager.refreshAll(SettingsActivity.this);
+                    refreshMenuSummaries();
+                    if (rebuildListRef[0] != null) rebuildListRef[0].run();
+                    MorsalinToast.show(SettingsActivity.this, R.drawable.ic_settings_anim,
+                            "Ambient Background Set", styleName);
+                });
+
+                layoutItems.addView(card);
+            }
+        };
+        rebuildListRef[0].run();
 
         btnClose.setOnClickListener(v -> dialog.dismiss());
         dialog.show();
@@ -1360,56 +1886,156 @@ public class SettingsActivity extends AppCompatActivity {
             dialog.getWindow().setLayout(w, android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
         }
 
+        Button btnMaster = dialog.findViewById(R.id.btn_ambient_glow_master_toggle);
+        TextView btnDurMinus = dialog.findViewById(R.id.btn_glow_rhythm_minus);
+        TextView btnDurPlus = dialog.findViewById(R.id.btn_glow_rhythm_plus);
+        TextView tvDurVal = dialog.findViewById(R.id.tv_glow_rhythm_val);
+        View cardPreviewGlow = dialog.findViewById(R.id.card_glow_preview_box);
+        TextView tvPreviewGlow = dialog.findViewById(R.id.tv_glow_preview_label);
         LinearLayout layoutItems = dialog.findViewById(R.id.layout_ambient_glow_items);
         Button btnClose = dialog.findViewById(R.id.btn_close_ambient_glow_dialog);
-        int currentSelected = AmbientGlowAnimationHelper.getSavedStyle(this);
 
-        for (int i = 0; i < AmbientGlowAnimationHelper.STYLE_NAMES.length; i++) {
-            final int styleIdx = i;
-            String styleName = AmbientGlowAnimationHelper.STYLE_NAMES[i];
-            boolean isSelected = (styleIdx == currentSelected);
+        final Runnable updateGlowMasterUi = () -> {
+            if (btnMaster != null) {
+                boolean en = AmbientGlowAnimationHelper.isEnabled(SettingsActivity.this);
+                btnMaster.setText(en ? "⚡ Neon Glow: ON" : "💤 Neon Glow: OFF");
+                btnMaster.setTextColor(en ? Color.parseColor("#00E5FF") : Color.parseColor("#FF6E6E"));
+            }
+        };
+        updateGlowMasterUi.run();
 
-            LinearLayout card = new LinearLayout(this);
-            card.setOrientation(LinearLayout.HORIZONTAL);
-            card.setGravity(android.view.Gravity.CENTER_VERTICAL);
-            card.setBackgroundResource(R.drawable.morsalin_button_bg);
-            card.setClickable(true);
-            card.setFocusable(true);
-            card.setPadding(dpToPx(14), dpToPx(12), dpToPx(14), dpToPx(12));
+        final Runnable updateLiveGlowPreview = () -> {
+            if (cardPreviewGlow != null) {
+                int s = AmbientGlowAnimationHelper.getSavedStyle(SettingsActivity.this);
+                int accent = AmbientGlowAnimationHelper.getAccentColorForStyle(s);
+                if (tvPreviewGlow != null) {
+                    tvPreviewGlow.setTextColor(accent);
+                    String name = (s >= 0 && s < AmbientGlowAnimationHelper.STYLE_NAMES.length)
+                            ? AmbientGlowAnimationHelper.STYLE_NAMES[s] : "Active";
+                    tvPreviewGlow.setText("✨ " + name + " ✨");
+                }
+                AmbientGlowAnimationHelper.attachPulseToView(cardPreviewGlow, SettingsActivity.this);
+            }
+        };
+        updateLiveGlowPreview.run();
 
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-            lp.setMargins(0, 0, 0, dpToPx(8));
-            card.setLayoutParams(lp);
-
-            TextView tv = new TextView(this);
-            tv.setText(styleName);
-            tv.setTextSize(13.5f);
-            tv.setTextColor(Color.WHITE);
-            tv.setTypeface(null, isSelected ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
-            LinearLayout.LayoutParams tvLp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
-            tv.setLayoutParams(tvLp);
-            card.addView(tv);
-
-            TextView tvBadge = new TextView(this);
-            tvBadge.setText(isSelected ? "✓ ACTIVE" : "APPLY");
-            tvBadge.setTextSize(11f);
-            tvBadge.setTypeface(null, android.graphics.Typeface.BOLD);
-            tvBadge.setTextColor(Color.WHITE);
-            tvBadge.setBackgroundResource(R.drawable.dialog_step_button_bg);
-            tvBadge.setPadding(dpToPx(8), dpToPx(3), dpToPx(8), dpToPx(3));
-            card.addView(tvBadge);
-
-            card.setOnClickListener(v -> {
-                dialog.dismiss();
-                AmbientGlowAnimationHelper.setSavedStyle(SettingsActivity.this, styleIdx);
-                refreshMenuSummaries();
-                MorsalinToast.show(SettingsActivity.this, R.drawable.ic_settings_anim,
-                        "Ambient Glow Configured", styleName);
-            });
-
-            layoutItems.addView(card);
+        if (tvDurVal != null) {
+            tvDurVal.setText(AmbientGlowAnimationHelper.getDurationLabel(this));
         }
+        if (btnDurMinus != null) {
+            btnDurMinus.setOnClickListener(v -> {
+                int next = Math.max(800, AmbientGlowAnimationHelper.getSavedDuration(this) - 200);
+                AmbientGlowAnimationHelper.setSavedDuration(this, next);
+                if (tvDurVal != null) tvDurVal.setText(AmbientGlowAnimationHelper.getDurationLabel(this));
+                updateLiveGlowPreview.run();
+            });
+        }
+        if (btnDurPlus != null) {
+            btnDurPlus.setOnClickListener(v -> {
+                int next = Math.min(3600, AmbientGlowAnimationHelper.getSavedDuration(this) + 200);
+                AmbientGlowAnimationHelper.setSavedDuration(this, next);
+                if (tvDurVal != null) tvDurVal.setText(AmbientGlowAnimationHelper.getDurationLabel(this));
+                updateLiveGlowPreview.run();
+            });
+        }
+        if (cardPreviewGlow != null) {
+            cardPreviewGlow.setOnClickListener(v -> updateLiveGlowPreview.run());
+        }
+
+        final Runnable[] rebuildListRef = new Runnable[1];
+
+        if (btnMaster != null) {
+            btnMaster.setOnClickListener(v -> {
+                boolean checked = !AmbientGlowAnimationHelper.isEnabled(this);
+                AmbientGlowAnimationHelper.setEnabled(this, checked);
+                updateGlowMasterUi.run();
+                refreshMenuSummaries();
+                updateLiveGlowPreview.run();
+                if (rebuildListRef[0] != null) rebuildListRef[0].run();
+            });
+        }
+
+        rebuildListRef[0] = () -> {
+            if (layoutItems == null) return;
+            layoutItems.removeAllViews();
+            int currentSelected = AmbientGlowAnimationHelper.getSavedStyle(this);
+
+            for (int i = 0; i < AmbientGlowAnimationHelper.STYLE_NAMES.length; i++) {
+                final int styleIdx = i;
+                String styleName = AmbientGlowAnimationHelper.STYLE_NAMES[i];
+                String styleDesc = (i < AmbientGlowAnimationHelper.STYLE_DESCRIPTIONS.length)
+                        ? AmbientGlowAnimationHelper.STYLE_DESCRIPTIONS[i] : "";
+                boolean isSelected = (styleIdx == currentSelected);
+
+                LinearLayout card = new LinearLayout(this);
+                card.setOrientation(LinearLayout.HORIZONTAL);
+                card.setGravity(android.view.Gravity.CENTER_VERTICAL);
+                card.setBackgroundResource(R.drawable.morsalin_button_bg);
+                card.setClickable(true);
+                card.setFocusable(true);
+                card.setPadding(dpToPx(14), dpToPx(10), dpToPx(14), dpToPx(10));
+
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                lp.setMargins(0, 0, 0, dpToPx(8));
+                card.setLayoutParams(lp);
+
+                View dot = new View(this);
+                android.graphics.drawable.GradientDrawable dotDrawable = new android.graphics.drawable.GradientDrawable();
+                dotDrawable.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+                dotDrawable.setColor(AmbientGlowAnimationHelper.getAccentColorForStyle(styleIdx));
+                dot.setBackground(dotDrawable);
+                LinearLayout.LayoutParams dotLp = new LinearLayout.LayoutParams(dpToPx(12), dpToPx(12));
+                dotLp.setMargins(0, 0, dpToPx(10), 0);
+                dot.setLayoutParams(dotLp);
+                card.addView(dot);
+
+                LinearLayout textCol = new LinearLayout(this);
+                textCol.setOrientation(LinearLayout.VERTICAL);
+                LinearLayout.LayoutParams colLp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+                colLp.setMargins(0, 0, dpToPx(8), 0);
+                textCol.setLayoutParams(colLp);
+
+                TextView tv = new TextView(this);
+                tv.setText(styleName);
+                tv.setTextSize(13.5f);
+                tv.setTextColor(isSelected ? Color.parseColor("#00E5FF") : Color.WHITE);
+                tv.setTypeface(null, android.graphics.Typeface.BOLD);
+                textCol.addView(tv);
+
+                if (!styleDesc.isEmpty()) {
+                    TextView tvDesc = new TextView(this);
+                    tvDesc.setText(styleDesc);
+                    tvDesc.setTextSize(11f);
+                    tvDesc.setTextColor(Color.parseColor("#CCFFFFFF"));
+                    textCol.addView(tvDesc);
+                }
+
+                card.addView(textCol);
+
+                TextView tvBadge = new TextView(this);
+                tvBadge.setText(isSelected ? "✓ ACTIVE" : "APPLY");
+                tvBadge.setTextSize(10.5f);
+                tvBadge.setTypeface(null, android.graphics.Typeface.BOLD);
+                tvBadge.setTextColor(isSelected ? Color.parseColor("#00E5FF") : Color.WHITE);
+                tvBadge.setBackgroundResource(R.drawable.dialog_step_button_bg);
+                tvBadge.setPadding(dpToPx(8), dpToPx(3), dpToPx(8), dpToPx(3));
+                card.addView(tvBadge);
+
+                card.setOnClickListener(v -> {
+                    AmbientGlowAnimationHelper.setSavedStyle(SettingsActivity.this, styleIdx);
+                    updateGlowMasterUi.run();
+                    refreshMenuSummaries();
+                    updateLiveGlowPreview.run();
+                    if (rebuildListRef[0] != null) rebuildListRef[0].run();
+                    MorsalinToast.show(SettingsActivity.this, R.drawable.ic_settings_anim,
+                            "Ambient Glow Configured", styleName);
+                });
+
+                layoutItems.addView(card);
+            }
+        };
+        rebuildListRef[0].run();
 
         btnClose.setOnClickListener(v -> dialog.dismiss());
         dialog.show();
@@ -1426,56 +2052,134 @@ public class SettingsActivity extends AppCompatActivity {
             dialog.getWindow().setLayout(w, android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
         }
 
+        Button btnMaster = dialog.findViewById(R.id.btn_staggered_master_toggle);
+        TextView btnDelayMinus = dialog.findViewById(R.id.btn_staggered_delay_minus);
+        TextView btnDelayPlus = dialog.findViewById(R.id.btn_staggered_delay_plus);
+        TextView tvDelayVal = dialog.findViewById(R.id.tv_staggered_delay_val);
+        Button btnReplayPreview = dialog.findViewById(R.id.btn_replay_staggered_preview);
         LinearLayout layoutItems = dialog.findViewById(R.id.layout_staggered_entrance_items);
         Button btnClose = dialog.findViewById(R.id.btn_close_staggered_entrance_dialog);
-        int currentSelected = StaggeredEntranceAnimationHelper.getSavedStyle(this);
 
-        for (int i = 0; i < StaggeredEntranceAnimationHelper.STYLE_NAMES.length; i++) {
-            final int styleIdx = i;
-            String styleName = StaggeredEntranceAnimationHelper.STYLE_NAMES[i];
-            boolean isSelected = (styleIdx == currentSelected);
+        final Runnable updateStaggeredMasterUi = () -> {
+            if (btnMaster != null) {
+                boolean en = StaggeredEntranceAnimationHelper.isEnabled(SettingsActivity.this);
+                btnMaster.setText(en ? "⚡ Staggered Entrance: ON" : "💤 Staggered Entrance: OFF");
+                btnMaster.setTextColor(en ? Color.parseColor("#00E5FF") : Color.parseColor("#FF6E6E"));
+            }
+        };
+        updateStaggeredMasterUi.run();
 
-            LinearLayout card = new LinearLayout(this);
-            card.setOrientation(LinearLayout.HORIZONTAL);
-            card.setGravity(android.view.Gravity.CENTER_VERTICAL);
-            card.setBackgroundResource(R.drawable.morsalin_button_bg);
-            card.setClickable(true);
-            card.setFocusable(true);
-            card.setPadding(dpToPx(14), dpToPx(12), dpToPx(14), dpToPx(12));
-
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-            lp.setMargins(0, 0, 0, dpToPx(8));
-            card.setLayoutParams(lp);
-
-            TextView tv = new TextView(this);
-            tv.setText(styleName);
-            tv.setTextSize(13.5f);
-            tv.setTextColor(Color.WHITE);
-            tv.setTypeface(null, isSelected ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
-            LinearLayout.LayoutParams tvLp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
-            tv.setLayoutParams(tvLp);
-            card.addView(tv);
-
-            TextView tvBadge = new TextView(this);
-            tvBadge.setText(isSelected ? "✓ ACTIVE" : "SELECT");
-            tvBadge.setTextSize(11f);
-            tvBadge.setTypeface(null, android.graphics.Typeface.BOLD);
-            tvBadge.setTextColor(Color.WHITE);
-            tvBadge.setBackgroundResource(R.drawable.dialog_step_button_bg);
-            tvBadge.setPadding(dpToPx(8), dpToPx(3), dpToPx(8), dpToPx(3));
-            card.addView(tvBadge);
-
-            card.setOnClickListener(v -> {
-                dialog.dismiss();
-                StaggeredEntranceAnimationHelper.setSavedStyle(SettingsActivity.this, styleIdx);
-                refreshMenuSummaries();
-                MorsalinToast.show(SettingsActivity.this, R.drawable.ic_settings_anim,
-                        "Entrance Animation Set", styleName);
-            });
-
-            layoutItems.addView(card);
+        if (tvDelayVal != null) {
+            tvDelayVal.setText(StaggeredEntranceAnimationHelper.getSavedDelay(this) + " ms");
         }
+        if (btnDelayMinus != null) {
+            btnDelayMinus.setOnClickListener(v -> {
+                int next = Math.max(15, StaggeredEntranceAnimationHelper.getSavedDelay(this) - 10);
+                StaggeredEntranceAnimationHelper.setSavedDelay(this, next);
+                if (tvDelayVal != null) tvDelayVal.setText(next + " ms");
+                StaggeredEntranceAnimationHelper.animateContainer(layoutItems, this);
+            });
+        }
+        if (btnDelayPlus != null) {
+            btnDelayPlus.setOnClickListener(v -> {
+                int next = Math.min(150, StaggeredEntranceAnimationHelper.getSavedDelay(this) + 10);
+                StaggeredEntranceAnimationHelper.setSavedDelay(this, next);
+                if (tvDelayVal != null) tvDelayVal.setText(next + " ms");
+                StaggeredEntranceAnimationHelper.animateContainer(layoutItems, this);
+            });
+        }
+        if (btnReplayPreview != null) {
+            btnReplayPreview.setOnClickListener(v ->
+                    StaggeredEntranceAnimationHelper.animateContainer(layoutItems, this));
+        }
+
+        final Runnable[] rebuildListRef = new Runnable[1];
+
+        if (btnMaster != null) {
+            btnMaster.setOnClickListener(v -> {
+                boolean checked = !StaggeredEntranceAnimationHelper.isEnabled(this);
+                StaggeredEntranceAnimationHelper.setEnabled(this, checked);
+                updateStaggeredMasterUi.run();
+                refreshMenuSummaries();
+                if (rebuildListRef[0] != null) rebuildListRef[0].run();
+                if (checked) {
+                    StaggeredEntranceAnimationHelper.animateContainer(layoutItems, this);
+                }
+            });
+        }
+
+        rebuildListRef[0] = () -> {
+            if (layoutItems == null) return;
+            layoutItems.removeAllViews();
+            int currentSelected = StaggeredEntranceAnimationHelper.getSavedStyle(this);
+
+            for (int i = 0; i < StaggeredEntranceAnimationHelper.STYLE_NAMES.length; i++) {
+                final int styleIdx = i;
+                String styleName = StaggeredEntranceAnimationHelper.STYLE_NAMES[i];
+                String styleDesc = (i < StaggeredEntranceAnimationHelper.STYLE_DESCRIPTIONS.length)
+                        ? StaggeredEntranceAnimationHelper.STYLE_DESCRIPTIONS[i] : "";
+                boolean isSelected = (styleIdx == currentSelected);
+
+                LinearLayout card = new LinearLayout(this);
+                card.setOrientation(LinearLayout.HORIZONTAL);
+                card.setGravity(android.view.Gravity.CENTER_VERTICAL);
+                card.setBackgroundResource(R.drawable.morsalin_button_bg);
+                card.setClickable(true);
+                card.setFocusable(true);
+                card.setPadding(dpToPx(14), dpToPx(10), dpToPx(14), dpToPx(10));
+
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                lp.setMargins(0, 0, 0, dpToPx(8));
+                card.setLayoutParams(lp);
+
+                LinearLayout textCol = new LinearLayout(this);
+                textCol.setOrientation(LinearLayout.VERTICAL);
+                LinearLayout.LayoutParams colLp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+                colLp.setMargins(0, 0, dpToPx(8), 0);
+                textCol.setLayoutParams(colLp);
+
+                TextView tv = new TextView(this);
+                tv.setText(styleName);
+                tv.setTextSize(13.5f);
+                tv.setTextColor(isSelected ? Color.parseColor("#00E5FF") : Color.WHITE);
+                tv.setTypeface(null, android.graphics.Typeface.BOLD);
+                textCol.addView(tv);
+
+                if (!styleDesc.isEmpty()) {
+                    TextView tvDesc = new TextView(this);
+                    tvDesc.setText(styleDesc);
+                    tvDesc.setTextSize(11f);
+                    tvDesc.setTextColor(Color.parseColor("#CCFFFFFF"));
+                    textCol.addView(tvDesc);
+                }
+
+                card.addView(textCol);
+
+                TextView tvBadge = new TextView(this);
+                tvBadge.setText(isSelected ? "✓ ACTIVE" : "SELECT");
+                tvBadge.setTextSize(10.5f);
+                tvBadge.setTypeface(null, android.graphics.Typeface.BOLD);
+                tvBadge.setTextColor(isSelected ? Color.parseColor("#00E5FF") : Color.WHITE);
+                tvBadge.setBackgroundResource(R.drawable.dialog_step_button_bg);
+                tvBadge.setPadding(dpToPx(8), dpToPx(3), dpToPx(8), dpToPx(3));
+                card.addView(tvBadge);
+
+                card.setOnClickListener(v -> {
+                    StaggeredEntranceAnimationHelper.setSavedStyle(SettingsActivity.this, styleIdx);
+                    updateStaggeredMasterUi.run();
+                    refreshMenuSummaries();
+                    if (rebuildListRef[0] != null) rebuildListRef[0].run();
+                    StaggeredEntranceAnimationHelper.animateContainer(layoutItems, SettingsActivity.this);
+                    MorsalinToast.show(SettingsActivity.this, R.drawable.ic_settings_anim,
+                            "Entrance Animation Set", styleName);
+                });
+
+                layoutItems.addView(card);
+            }
+        };
+        rebuildListRef[0].run();
+        StaggeredEntranceAnimationHelper.animateContainer(layoutItems, this);
 
         btnClose.setOnClickListener(v -> dialog.dismiss());
         dialog.show();
@@ -1500,6 +2204,12 @@ public class SettingsActivity extends AppCompatActivity {
             populateTransitionList();
             transitionListPopulated = true;
         }
+        androidx.appcompat.widget.SwitchCompat switchTransMaster = findViewById(R.id.switch_trans_master_toggle);
+        if (switchTransMaster != null) {
+            switchTransMaster.setChecked(TransitionAnimationManager.isTransitionsEnabled(this));
+        }
+        scrollTransitionPicker.postDelayed(() ->
+                triggerTransitionLivePreview(TransitionAnimationManager.getSelectedAnimation(this)), 120);
         if (animate) {
             scrollTransitionPicker.setAlpha(0f);
             scrollTransitionPicker.setTranslationX(60f);
@@ -1620,8 +2330,13 @@ public class SettingsActivity extends AppCompatActivity {
             View.OnClickListener selectListener = v -> {
                 TransitionAnimationManager.setSelectedAnimation(this, item.id);
                 TransitionAnimationManager.setShuffleMode(this, TransitionAnimationManager.SHUFFLE_OFF);
+                androidx.appcompat.widget.SwitchCompat switchTransMaster = findViewById(R.id.switch_trans_master_toggle);
+                if (switchTransMaster != null) {
+                    switchTransMaster.setChecked(TransitionAnimationManager.isTransitionsEnabled(this));
+                }
                 refreshMenuSummaries();
                 updateTransitionSelectionInPlace(item.id);
+                triggerTransitionLivePreview(item);
                 MorsalinToast.show(this, R.drawable.ic_settings_anim,
                         "Transition Activated!",
                         item.name + " is now active.");
@@ -1699,6 +2414,10 @@ public class SettingsActivity extends AppCompatActivity {
             View.OnClickListener selectAndPreviewListener = v -> {
                 ConverterAnimationManager.setSelectedAnimation(this, item.id);
                 ConverterAnimationManager.setShuffleMode(this, ConverterAnimationManager.SHUFFLE_OFF);
+                androidx.appcompat.widget.SwitchCompat switchConvMaster = findViewById(R.id.switch_conv_master_toggle);
+                if (switchConvMaster != null && !switchConvMaster.isChecked()) {
+                    switchConvMaster.setChecked(true);
+                }
                 refreshMenuSummaries();
                 updateConverterAnimSelectionInPlace(item.id);
                 previewConverterAnimationItem(item);
