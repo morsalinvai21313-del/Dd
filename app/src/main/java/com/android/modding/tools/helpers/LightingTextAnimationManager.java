@@ -15,6 +15,7 @@ public class LightingTextAnimationManager {
     private static final String PREF_NAME = "morsalin_app_settings";
     public static final String KEY_LIGHTING_STYLE = "global_lighting_text_style";
     public static final String KEY_LIGHTING_ENABLED = "global_lighting_text_enabled";
+    public static final String KEY_LIGHTING_SPEED = "global_lighting_text_speed";
 
     public static final int STYLE_CYBER_NEON = 0;       // 1. Cyber Neon Wave (Cyan • Deep Blue • White)
     public static final int STYLE_GOLDEN_SUNSET = 1;    // 2. Golden Sunset Flare (Gold • Amber • Coral Red)
@@ -137,6 +138,19 @@ public class LightingTextAnimationManager {
         SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
         sp.edit().putBoolean(KEY_LIGHTING_ENABLED, enabled).apply();
         notifyListeners(getSavedStyle(context), enabled);
+    }
+
+    public static int getSavedSpeed(Context context) {
+        if (context == null) return 1800;
+        SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+        return sp.getInt(KEY_LIGHTING_SPEED, 1800);
+    }
+
+    public static void setSavedSpeed(Context context, int speedMs) {
+        if (context == null) return;
+        int clamped = Math.max(600, Math.min(4500, speedMs));
+        SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+        sp.edit().putInt(KEY_LIGHTING_SPEED, clamped).apply();
     }
 
     public static int[] getColorsForStyle(int style) {

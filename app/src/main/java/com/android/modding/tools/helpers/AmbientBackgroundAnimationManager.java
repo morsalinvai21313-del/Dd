@@ -58,22 +58,66 @@ public class AmbientBackgroundAnimationManager {
             "Retro synthwave neon pink & cyan grid shimmer"
     };
 
+    public static final String KEY_AMBIENT_SPEED = "key_ambient_bg_speed";
+    public static final String KEY_LAST_ACTIVE_STYLE = "key_ambient_bg_last_active_style";
     private static int cachedStyle = -1;
+    private static int cachedSpeed = -1;
 
     public static int getSavedStyle(Context context) {
         if (cachedStyle >= 0) return cachedStyle;
         SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
-        cachedStyle = sp.getInt(KEY_AMBIENT_BG_STYLE, STYLE_NONE);
+        cachedStyle = sp.getInt(KEY_AMBIENT_BG_STYLE, STYLE_CYBER_STARFIELD);
         return cachedStyle;
     }
 
     public static void setSavedStyle(Context context, int style) {
         cachedStyle = style;
         SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
-        sp.edit().putInt(KEY_AMBIENT_BG_STYLE, style).apply();
+        SharedPreferences.Editor editor = sp.edit().putInt(KEY_AMBIENT_BG_STYLE, style);
+        if (style != STYLE_NONE) {
+            editor.putInt(KEY_LAST_ACTIVE_STYLE, style);
+        }
+        editor.apply();
     }
 
     public static boolean isEnabled(Context context) {
         return getSavedStyle(context) != STYLE_NONE;
+    }
+
+    public static void setEnabled(Context context, boolean enabled) {
+        if (context == null) return;
+        if (enabled) {
+            SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+            int last = sp.getInt(KEY_LAST_ACTIVE_STYLE, STYLE_CYBER_STARFIELD);
+            if (last == STYLE_NONE) last = STYLE_CYBER_STARFIELD;
+            setSavedStyle(context, last);
+        } else {
+            setSavedStyle(context, STYLE_NONE);
+        }
+    }
+
+    public static int getSavedSpeed(Context context) {
+        if (cachedSpeed > 0) return cachedSpeed;
+        if (context == null) return 2;
+        SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+        cachedSpeed = sp.getInt(KEY_AMBIENT_SPEED, 2);
+        return cachedSpeed;
+    }
+
+    public static void setSavedSpeed(Context context, int speed) {
+        cachedSpeed = Math.max(1, Math.min(3, speed));
+        if (context == null) return;
+        SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+        sp.edit().putInt(KEY_AMBIENT_SPEED, cachedSpeed).apply();
+    }
+
+    public static String getSpeedLabel(Context context) {
+        int s = getSavedSpeed(context);
+        switch (s) {
+            case 1: return "Gentle Motion (0.7x)";
+            case 3: return "High Energy (1.6x)";
+            case 2:
+            default: return "Normal Speed (1.0x)";
+        }
     }
 }

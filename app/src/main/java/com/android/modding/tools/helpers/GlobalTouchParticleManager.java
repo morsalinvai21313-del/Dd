@@ -9,28 +9,77 @@ import android.view.Window;
 import android.widget.FrameLayout;
 
 /**
- * Global Touch Particle Manager.
- * Intercepts touch events on the Window to render particle bursts
- * without blocking clicks, buttons, or scroll gestures.
+ * Ultra-responsive Global Touch Particle Manager.
+ * Spawns canvas-based particle bursts on user touches with ZERO lag,
+ * never blocks button clicks, views, or gesture dispatching.
  */
 public class GlobalTouchParticleManager {
 
     private static final String PREF_NAME = "morsalin_settings";
     public static final String KEY_PARTICLE_STYLE = "key_touch_particle_style";
-
+    public static final String KEY_PARTICLE_INTENSITY = "key_touch_particle_intensity";
+    public static final String KEY_LAST_ACTIVE_STYLE = "key_touch_particle_last_active_style";
     private static int cachedStyle = -1;
+    private static int cachedIntensity = -1;
 
     public static int getSavedStyle(Context context) {
         if (cachedStyle >= 0) return cachedStyle;
+        if (context == null) return TouchParticleOverlayView.STYLE_NONE;
         SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
-        cachedStyle = sp.getInt(KEY_PARTICLE_STYLE, TouchParticleOverlayView.STYLE_NONE);
+        cachedStyle = sp.getInt(KEY_PARTICLE_STYLE, TouchParticleOverlayView.STYLE_GOLDEN_STARS);
         return cachedStyle;
     }
 
     public static void setSavedStyle(Context context, int style) {
         cachedStyle = style;
+        if (context == null) return;
         SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
-        sp.edit().putInt(KEY_PARTICLE_STYLE, style).apply();
+        SharedPreferences.Editor editor = sp.edit().putInt(KEY_PARTICLE_STYLE, style);
+        if (style != TouchParticleOverlayView.STYLE_NONE) {
+            editor.putInt(KEY_LAST_ACTIVE_STYLE, style);
+        }
+        editor.apply();
+    }
+
+    public static boolean isEnabled(Context context) {
+        return getSavedStyle(context) != TouchParticleOverlayView.STYLE_NONE;
+    }
+
+    public static void setEnabled(Context context, boolean enabled) {
+        if (context == null) return;
+        if (enabled) {
+            SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+            int last = sp.getInt(KEY_LAST_ACTIVE_STYLE, TouchParticleOverlayView.STYLE_GOLDEN_STARS);
+            if (last == TouchParticleOverlayView.STYLE_NONE) last = TouchParticleOverlayView.STYLE_GOLDEN_STARS;
+            setSavedStyle(context, last);
+        } else {
+            setSavedStyle(context, TouchParticleOverlayView.STYLE_NONE);
+        }
+    }
+
+    public static int getSavedIntensity(Context context) {
+        if (cachedIntensity > 0) return cachedIntensity;
+        if (context == null) return 2; // Default High
+        SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+        cachedIntensity = sp.getInt(KEY_PARTICLE_INTENSITY, 2);
+        return cachedIntensity;
+    }
+
+    public static void setSavedIntensity(Context context, int intensity) {
+        cachedIntensity = Math.max(1, Math.min(3, intensity));
+        if (context == null) return;
+        SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+        sp.edit().putInt(KEY_PARTICLE_INTENSITY, cachedIntensity).apply();
+    }
+
+    public static String getIntensityLabel(Context context) {
+        int i = getSavedIntensity(context);
+        switch (i) {
+            case 1: return "Subtle (20 Particles)";
+            case 3: return "Ultra Hyper (70 Particles)";
+            case 2:
+            default: return "High (50 Particles)";
+        }
     }
 
     public static TouchParticleOverlayView getOverlay(Activity activity) {
@@ -48,13 +97,13 @@ public class GlobalTouchParticleManager {
 
     /**
      * Attaches the touch particle overlay to the given activity's decor view
-     * and listens to touches via a lightweight window callback wrapper.
+     * and listens to touches via a non-blocking, zero-latency window callback.
      */
     public static TouchParticleOverlayView attach(final Activity activity) {
-        if (activity == null) return null;
-
+        if (activity == null || activity.isFinishing()) return null;
         try {
             ViewGroup decor = (ViewGroup) activity.getWindow().getDecorView();
+
             // Check if already attached
             for (int i = 0; i < decor.getChildCount(); i++) {
                 if (decor.getChildAt(i) instanceof TouchParticleOverlayView) {
@@ -68,19 +117,19 @@ public class GlobalTouchParticleManager {
             final TouchParticleOverlayView overlay = new TouchParticleOverlayView(activity);
             overlay.setStyle(getSavedStyle(activity));
             overlay.setAmbientStyle(AmbientBackgroundAnimationManager.getSavedStyle(activity));
+
             FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.MATCH_PARENT
             );
             decor.addView(overlay, lp);
 
-            // Apply universal screen transitions, scroll transitions and typing text
+            // Apply universal forward screen transition smoothly
             try {
                 TransitionAnimationManager.applyForward(activity);
-                MorsalinTypingTextHelper.applyUniversalTextAnimation(activity);
             } catch (Throwable ignored) {}
 
-            // Wrap window callback to detect touches and micro-interactions cleanly
+            // Wrap window callback to spawn particles with zero touch delay
             final Window window = activity.getWindow();
             final Window.Callback originalCallback = window.getCallback();
             window.setCallback(new WindowCallbackWrapper(originalCallback) {
@@ -94,15 +143,9 @@ public class GlobalTouchParticleManager {
                                 overlay.setStyle(current);
                                 overlay.spawnBurst(event.getX(), event.getY());
                             }
-                            if (ButtonPressAnimationHelper.isEnabled(activity)) {
-                                ButtonPressAnimationHelper.handleTouchDown(activity, event.getRawX(), event.getRawY());
-                            }
-                        } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
-                            if (ButtonPressAnimationHelper.isEnabled(activity)) {
-                                ButtonPressAnimationHelper.handleTouchUp();
-                            }
                         }
                     }
+                    // Always delegate immediately to ensure zero latency on clicks & buttons
                     return super.dispatchTouchEvent(event);
                 }
             });

@@ -26,7 +26,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/comic_neue"
-                android:text="Tools King"
+                android:text="Morsalin XML Creator"
                 android:textColor="@color/morsalin_cyan"
                 android:textSize="34sp"
                 android:textStyle="bold" />

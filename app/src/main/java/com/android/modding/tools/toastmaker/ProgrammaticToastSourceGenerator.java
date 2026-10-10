@@ -148,9 +148,11 @@ public class ProgrammaticToastSourceGenerator {
         sb.append("        new Handler(Looper.getMainLooper()).post(new Runnable() {\n");
         sb.append("            @Override\n");
         sb.append("            public void run() {\n");
+        sb.append("                boolean overlayShown = false;\n");
         sb.append("                try {\n");
-        sb.append("                    displayToast(context, customMessage);\n");
-        sb.append("                } catch (Throwable t) {\n");
+        sb.append("                    overlayShown = displayToast(context, customMessage);\n");
+        sb.append("                } catch (Throwable ignored) {}\n");
+        sb.append("                if (!overlayShown) {\n");
         sb.append("                    try {\n");
         sb.append("                        String fallback = customMessage != null ? customMessage : resolveMessage();\n");
         sb.append("                        Toast.makeText(context, fallback, Toast.LENGTH_SHORT).show();\n");
@@ -184,15 +186,25 @@ public class ProgrammaticToastSourceGenerator {
         sb.append("        return Math.round(valueDp * density);\n");
         sb.append("    }\n\n");
 
-        sb.append("    private static void displayToast(Context context, String overrideMsg) {\n");
+        sb.append("    private static boolean displayToast(Context context, String overrideMsg) {\n");
         sb.append("        String finalMsg = (overrideMsg != null && !overrideMsg.trim().isEmpty())\n");
         sb.append("                ? overrideMsg : resolveMessage();\n\n");
 
-        sb.append("        if (context instanceof Activity) {\n");
-        sb.append("            Activity act = (Activity) context;\n");
-        sb.append("            if (act.isFinishing()) return;\n");
+        sb.append("        Activity act = null;\n");
+        sb.append("        Context c = context;\n");
+        sb.append("        while (c instanceof android.content.ContextWrapper) {\n");
+        sb.append("            if (c instanceof Activity) {\n");
+        sb.append("                act = (Activity) c;\n");
+        sb.append("                break;\n");
+        sb.append("            }\n");
+        sb.append("            c = ((android.content.ContextWrapper) c).getBaseContext();\n");
+        sb.append("        }\n");
+        sb.append("        if (act == null && context instanceof Activity) {\n");
+        sb.append("            act = (Activity) context;\n");
+        sb.append("        }\n\n");
+        sb.append("        if (act != null && !act.isFinishing()) {\n");
         sb.append("            final ViewGroup decorView = (ViewGroup) act.getWindow().getDecorView();\n");
-        sb.append("            if (decorView == null) return;\n");
+        sb.append("            if (decorView == null) return false;\n");
         sb.append("            View existing = decorView.findViewWithTag(\"morsalin_custom_toast_overlay\");\n");
         sb.append("            if (existing != null) {\n");
         sb.append("                try { decorView.removeView(existing); } catch (Throwable ignored) {}\n");
@@ -312,8 +324,10 @@ public class ProgrammaticToastSourceGenerator {
         sb.append("                }\n");
         sb.append("            }\n");
         sb.append("        }, DISPLAY_DURATION_MS);\n");
+        sb.append("            return true;\n");
         sb.append("        } else {\n");
         sb.append("            try { Toast.makeText(context, finalMsg, Toast.LENGTH_SHORT).show(); } catch (Throwable ignored) {}\n");
+        sb.append("            return true;\n");
         sb.append("        }\n");
         sb.append("    }\n\n");
 

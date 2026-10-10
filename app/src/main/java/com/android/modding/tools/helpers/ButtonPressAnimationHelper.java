@@ -4,18 +4,19 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.view.View;
-import android.view.ViewGroup;
 import android.view.animation.DecelerateInterpolator;
 import android.view.animation.OvershootInterpolator;
 
 /**
  * Manages Button & Card Press Micro-Interactions across the app.
- * Provides physics-based spring bounce, cyber pulse, and gentle depth.
+ * Provides physics-based spring bounce, cyber pulse, gentle depth,
+ * and high-speed responsive animations without blocking click dispatch.
  */
 public class ButtonPressAnimationHelper {
 
     private static final String PREF_NAME = "morsalin_settings";
     public static final String KEY_BUTTON_PRESS_STYLE = "key_button_press_anim_style";
+    public static final String KEY_BUTTON_PRESS_DURATION = "key_button_press_anim_duration";
 
     public static final int STYLE_OFF = 0;
     public static final int STYLE_SPRING_BOUNCE = 1;
@@ -58,56 +59,70 @@ public class ButtonPressAnimationHelper {
     };
 
     private static int cachedStyle = -1;
-    private static View activePressedView = null;
+    private static int cachedDuration = -1;
 
     public static int getSavedStyle(Context context) {
         if (cachedStyle >= 0) return cachedStyle;
+        if (context == null) return STYLE_SPRING_BOUNCE;
         SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
-        cachedStyle = sp.getInt(KEY_BUTTON_PRESS_STYLE, STYLE_OFF);
+        cachedStyle = sp.getInt(KEY_BUTTON_PRESS_STYLE, STYLE_SPRING_BOUNCE);
         return cachedStyle;
     }
 
+    public static final String KEY_LAST_ACTIVE_STYLE = "key_button_press_last_active_style";
+
     public static void setSavedStyle(Context context, int style) {
         cachedStyle = style;
+        if (context == null) return;
         SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
-        sp.edit().putInt(KEY_BUTTON_PRESS_STYLE, style).apply();
+        SharedPreferences.Editor editor = sp.edit().putInt(KEY_BUTTON_PRESS_STYLE, style);
+        if (style != STYLE_OFF) {
+            editor.putInt(KEY_LAST_ACTIVE_STYLE, style);
+        }
+        editor.apply();
+    }
+
+    public static int getSavedDuration(Context context) {
+        if (cachedDuration > 0) return cachedDuration;
+        if (context == null) return 120;
+        SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+        cachedDuration = sp.getInt(KEY_BUTTON_PRESS_DURATION, 120);
+        return cachedDuration;
+    }
+
+    public static void setSavedDuration(Context context, int durationMs) {
+        cachedDuration = Math.max(50, Math.min(500, durationMs));
+        if (context == null) return;
+        SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+        sp.edit().putInt(KEY_BUTTON_PRESS_DURATION, cachedDuration).apply();
     }
 
     public static boolean isEnabled(Context context) {
         return getSavedStyle(context) != STYLE_OFF;
     }
 
-    public static void handleTouchDown(Activity activity, float rawX, float rawY) {
-        int style = getSavedStyle(activity);
-        if (style == STYLE_OFF) return;
-
-        try {
-            ViewGroup decor = (ViewGroup) activity.getWindow().getDecorView();
-            View target = findClickableViewAt(decor, rawX, rawY);
-            if (target != null) {
-                activePressedView = target;
-                applyPressDown(target, style);
-            }
-        } catch (Throwable ignored) {}
-    }
-
-    public static void handleTouchUp() {
-        if (activePressedView != null) {
-            int style = cachedStyle >= 0 ? cachedStyle : STYLE_SPRING_BOUNCE;
-            applyPressUp(activePressedView, style);
-            activePressedView = null;
+    public static void setEnabled(Context context, boolean enabled) {
+        if (context == null) return;
+        if (enabled) {
+            SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+            int last = sp.getInt(KEY_LAST_ACTIVE_STYLE, STYLE_SPRING_BOUNCE);
+            if (last == STYLE_OFF) last = STYLE_SPRING_BOUNCE;
+            setSavedStyle(context, last);
+        } else {
+            setSavedStyle(context, STYLE_OFF);
         }
     }
 
-    private static void applyPressDown(View v, int style) {
+    public static void applyPressDown(View v, int style) {
         if (v == null) return;
+        int dur = 75;
         switch (style) {
             case STYLE_SPRING_BOUNCE:
                 v.animate().cancel();
                 v.animate()
-                        .scaleX(0.94f)
-                        .scaleY(0.94f)
-                        .setDuration(90)
+                        .scaleX(0.93f)
+                        .scaleY(0.93f)
+                        .setDuration(dur)
                         .setInterpolator(new DecelerateInterpolator())
                         .start();
                 break;
@@ -117,32 +132,32 @@ public class ButtonPressAnimationHelper {
                         .scaleX(0.92f)
                         .scaleY(0.92f)
                         .alpha(0.85f)
-                        .setDuration(80)
+                        .setDuration(dur)
                         .start();
                 break;
             case STYLE_GENTLE_DEPTH:
                 v.animate().cancel();
                 v.animate()
-                        .scaleX(0.97f)
-                        .scaleY(0.97f)
-                        .setDuration(90)
+                        .scaleX(0.96f)
+                        .scaleY(0.96f)
+                        .setDuration(dur)
                         .start();
                 break;
             case STYLE_POP_OVERSHOOT:
                 v.animate().cancel();
                 v.animate()
-                        .scaleX(1.05f)
-                        .scaleY(1.05f)
-                        .setDuration(90)
+                        .scaleX(1.06f)
+                        .scaleY(1.06f)
+                        .setDuration(dur)
                         .start();
                 break;
             case STYLE_3D_TILT:
                 v.animate().cancel();
                 v.animate()
-                        .rotationX(12f)
+                        .rotationX(10f)
                         .scaleX(0.95f)
                         .scaleY(0.95f)
-                        .setDuration(80)
+                        .setDuration(dur)
                         .start();
                 break;
             case STYLE_CYBER_GLITCH:
@@ -150,33 +165,33 @@ public class ButtonPressAnimationHelper {
                 v.animate()
                         .translationX(6f)
                         .scaleX(0.96f)
-                        .setDuration(60)
+                        .setDuration(50)
                         .start();
                 break;
             case STYLE_NEON_SHOCKWAVE:
                 v.animate().cancel();
                 v.animate()
-                        .scaleX(1.08f)
-                        .scaleY(1.08f)
-                        .alpha(0.75f)
-                        .setDuration(90)
+                        .scaleX(1.07f)
+                        .scaleY(1.07f)
+                        .alpha(0.80f)
+                        .setDuration(dur)
                         .start();
                 break;
             case STYLE_RUBBER_BAND:
                 v.animate().cancel();
                 v.animate()
-                        .scaleX(1.15f)
-                        .scaleY(0.85f)
-                        .setDuration(80)
+                        .scaleX(1.12f)
+                        .scaleY(0.88f)
+                        .setDuration(dur)
                         .start();
                 break;
             case STYLE_MAGNETIC_LIFT:
                 v.animate().cancel();
                 v.animate()
-                        .translationY(-8f)
+                        .translationY(-6f)
                         .scaleX(1.02f)
                         .scaleY(1.02f)
-                        .setDuration(90)
+                        .setDuration(dur)
                         .start();
                 break;
             case STYLE_QUANTUM_RIPPLE:
@@ -185,21 +200,22 @@ public class ButtonPressAnimationHelper {
                         .rotation(-3f)
                         .scaleX(0.94f)
                         .scaleY(0.94f)
-                        .setDuration(80)
+                        .setDuration(dur)
                         .start();
                 break;
         }
     }
 
-    private static void applyPressUp(View v, int style) {
+    public static void applyPressUp(View v, int style) {
         if (v == null) return;
+        int dur = 150;
         switch (style) {
             case STYLE_SPRING_BOUNCE:
                 v.animate()
                         .scaleX(1.0f)
                         .scaleY(1.0f)
-                        .setDuration(220)
-                        .setInterpolator(new OvershootInterpolator(2.4f))
+                        .setDuration(dur)
+                        .setInterpolator(new OvershootInterpolator(2.2f))
                         .start();
                 break;
             case STYLE_CYBER_PULSE:
@@ -207,7 +223,7 @@ public class ButtonPressAnimationHelper {
                         .scaleX(1.0f)
                         .scaleY(1.0f)
                         .alpha(1.0f)
-                        .setDuration(180)
+                        .setDuration(dur)
                         .setInterpolator(new OvershootInterpolator(1.8f))
                         .start();
                 break;
@@ -215,7 +231,7 @@ public class ButtonPressAnimationHelper {
                 v.animate()
                         .scaleX(1.0f)
                         .scaleY(1.0f)
-                        .setDuration(160)
+                        .setDuration(dur)
                         .setInterpolator(new DecelerateInterpolator())
                         .start();
                 break;
@@ -223,8 +239,8 @@ public class ButtonPressAnimationHelper {
                 v.animate()
                         .scaleX(1.0f)
                         .scaleY(1.0f)
-                        .setDuration(180)
-                        .setInterpolator(new OvershootInterpolator(2.0f))
+                        .setDuration(dur)
+                        .setInterpolator(new OvershootInterpolator(1.8f))
                         .start();
                 break;
             case STYLE_3D_TILT:
@@ -232,16 +248,16 @@ public class ButtonPressAnimationHelper {
                         .rotationX(0f)
                         .scaleX(1.0f)
                         .scaleY(1.0f)
-                        .setDuration(220)
-                        .setInterpolator(new OvershootInterpolator(2.0f))
+                        .setDuration(dur)
+                        .setInterpolator(new OvershootInterpolator(1.8f))
                         .start();
                 break;
             case STYLE_CYBER_GLITCH:
                 v.animate()
                         .translationX(0f)
                         .scaleX(1.0f)
-                        .setDuration(160)
-                        .setInterpolator(new OvershootInterpolator(2.2f))
+                        .setDuration(dur)
+                        .setInterpolator(new OvershootInterpolator(2.0f))
                         .start();
                 break;
             case STYLE_NEON_SHOCKWAVE:
@@ -249,7 +265,7 @@ public class ButtonPressAnimationHelper {
                         .scaleX(1.0f)
                         .scaleY(1.0f)
                         .alpha(1.0f)
-                        .setDuration(200)
+                        .setDuration(dur)
                         .setInterpolator(new DecelerateInterpolator())
                         .start();
                 break;
@@ -257,8 +273,8 @@ public class ButtonPressAnimationHelper {
                 v.animate()
                         .scaleX(1.0f)
                         .scaleY(1.0f)
-                        .setDuration(240)
-                        .setInterpolator(new OvershootInterpolator(3.0f))
+                        .setDuration(dur)
+                        .setInterpolator(new OvershootInterpolator(2.4f))
                         .start();
                 break;
             case STYLE_MAGNETIC_LIFT:
@@ -266,7 +282,7 @@ public class ButtonPressAnimationHelper {
                         .translationY(0f)
                         .scaleX(1.0f)
                         .scaleY(1.0f)
-                        .setDuration(200)
+                        .setDuration(dur)
                         .setInterpolator(new OvershootInterpolator(1.6f))
                         .start();
                 break;
@@ -275,8 +291,8 @@ public class ButtonPressAnimationHelper {
                         .rotation(0f)
                         .scaleX(1.0f)
                         .scaleY(1.0f)
-                        .setDuration(220)
-                        .setInterpolator(new OvershootInterpolator(2.5f))
+                        .setDuration(dur)
+                        .setInterpolator(new OvershootInterpolator(2.0f))
                         .start();
                 break;
         }
@@ -287,33 +303,7 @@ public class ButtonPressAnimationHelper {
         int style = getSavedStyle(context);
         if (style == STYLE_OFF) return;
         applyPressDown(v, style);
-        v.postDelayed(() -> applyPressUp(v, style), 100);
-    }
-
-    private static final int[] TEMP_LOC = new int[2];
-
-    private static View findClickableViewAt(ViewGroup parent, float x, float y) {
-        if (parent == null) return null;
-        for (int i = parent.getChildCount() - 1; i >= 0; i--) {
-            View child = parent.getChildAt(i);
-            if (child == null || child.getVisibility() != View.VISIBLE) continue;
-            if (child instanceof TouchParticleOverlayView) continue;
-
-            child.getLocationOnScreen(TEMP_LOC);
-            int l = TEMP_LOC[0], t = TEMP_LOC[1], r = l + child.getWidth(), b = t + child.getHeight();
-            if (x >= l && x <= r && y >= t && y <= b) {
-                if (child instanceof ViewGroup) {
-                    View inner = findClickableViewAt((ViewGroup) child, x, y);
-                    if (inner != null) return inner;
-                }
-                if (child.isClickable() || child instanceof android.widget.Button
-                        || child instanceof android.widget.ImageView
-                        || child instanceof android.widget.RadioButton
-                        || child.hasOnClickListeners()) {
-                    return child;
-                }
-            }
-        }
-        return null;
+        int delay = Math.max(50, getSavedDuration(context));
+        v.postDelayed(() -> applyPressUp(v, style), delay);
     }
 }

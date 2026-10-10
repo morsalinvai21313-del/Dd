@@ -49,7 +49,7 @@ public class MainActivity extends AppCompatActivity {
         if (MorsalinTypingTextHelper.isTypingEnabled(this)) {
             playHeaderTypingAnimation();
         } else if (tvMainAppTitle != null) {
-            tvMainAppTitle.setText("Tools King");
+            tvMainAppTitle.setText("Morsalin XML Creator");
         }
         if (AmbientGlowAnimationHelper.isEnabled(this)) {
             AmbientGlowAnimationHelper.attachPulseToView(tvMainAppTitle, this);
@@ -70,13 +70,13 @@ public class MainActivity extends AppCompatActivity {
         if (MorsalinTypingTextHelper.isTypingEnabled(this)) {
             playHeaderTypingAnimation();
         } else if (tvMainAppTitle != null) {
-            tvMainAppTitle.setText("Tools King");
+            tvMainAppTitle.setText("Morsalin XML Creator");
         }
     }
 
     private void playHeaderTypingAnimation() {
         if (tvMainAppTitle != null) {
-            MorsalinTypingTextHelper.animateText(tvMainAppTitle, "Tools King");
+            MorsalinTypingTextHelper.animateText(tvMainAppTitle, "Morsalin XML Creator");
         }
     }
 

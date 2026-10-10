@@ -317,7 +317,7 @@
                 <com.android.modding.tools.helpers.ConversionAnimationView
                     android:id="@+id/view_pkg_conversion_anim"
                     android:layout_width="match_parent"
-                    android:layout_height="70dp"
+                    android:layout_height="210dp"
                     android:layout_marginTop="8dp" />
             </LinearLayout>
 

@@ -54,23 +54,64 @@ public class AmbientGlowAnimationHelper {
             "Ethereal cosmic starlight gentle luminance"
     };
 
+    public static final String KEY_AMBIENT_GLOW_DURATION = "key_ambient_glow_duration";
+    public static final String KEY_LAST_ACTIVE_STYLE = "key_ambient_glow_last_active_style";
     private static int cachedStyle = -1;
+    private static int cachedDuration = -1;
 
     public static int getSavedStyle(Context context) {
         if (cachedStyle >= 0) return cachedStyle;
         SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
-        cachedStyle = sp.getInt(KEY_AMBIENT_GLOW_STYLE, STYLE_OFF);
+        cachedStyle = sp.getInt(KEY_AMBIENT_GLOW_STYLE, STYLE_CYBER_NEON);
         return cachedStyle;
     }
 
     public static void setSavedStyle(Context context, int style) {
         cachedStyle = style;
         SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
-        sp.edit().putInt(KEY_AMBIENT_GLOW_STYLE, style).apply();
+        SharedPreferences.Editor editor = sp.edit().putInt(KEY_AMBIENT_GLOW_STYLE, style);
+        if (style != STYLE_OFF) {
+            editor.putInt(KEY_LAST_ACTIVE_STYLE, style);
+        }
+        editor.apply();
     }
 
     public static boolean isEnabled(Context context) {
         return getSavedStyle(context) != STYLE_OFF;
+    }
+
+    public static void setEnabled(Context context, boolean enabled) {
+        if (context == null) return;
+        if (enabled) {
+            SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+            int last = sp.getInt(KEY_LAST_ACTIVE_STYLE, STYLE_CYBER_NEON);
+            if (last == STYLE_OFF) last = STYLE_CYBER_NEON;
+            setSavedStyle(context, last);
+        } else {
+            setSavedStyle(context, STYLE_OFF);
+        }
+    }
+
+    public static int getSavedDuration(Context context) {
+        if (cachedDuration > 0) return cachedDuration;
+        if (context == null) return 1800;
+        SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+        cachedDuration = sp.getInt(KEY_AMBIENT_GLOW_DURATION, 1800);
+        return cachedDuration;
+    }
+
+    public static void setSavedDuration(Context context, int durationMs) {
+        cachedDuration = Math.max(800, Math.min(3600, durationMs));
+        if (context == null) return;
+        SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+        sp.edit().putInt(KEY_AMBIENT_GLOW_DURATION, cachedDuration).apply();
+    }
+
+    public static String getDurationLabel(Context context) {
+        int d = getSavedDuration(context);
+        if (d <= 1200) return d + " ms (Rapid Pulse)";
+        if (d <= 2200) return d + " ms (Smooth Breathe)";
+        return d + " ms (Cosmic Slow)";
     }
 
     public static ValueAnimator attachPulseToView(final View view, Context context) {
@@ -80,7 +121,7 @@ public class AmbientGlowAnimationHelper {
 
         view.animate().cancel();
         ValueAnimator animator = ValueAnimator.ofFloat(0.86f, 1.0f);
-        animator.setDuration(1600);
+        animator.setDuration(getSavedDuration(context));
         animator.setRepeatCount(ValueAnimator.INFINITE);
         animator.setRepeatMode(ValueAnimator.REVERSE);
         animator.setInterpolator(new AccelerateDecelerateInterpolator());

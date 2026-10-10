@@ -87,6 +87,9 @@ public class AnimatedDividerManager {
         }
     }
 
+    public static final String KEY_DIVIDER_SPEED = "global_animated_divider_speed";
+    public static final String KEY_DIVIDER_ENABLED = "global_animated_divider_enabled";
+
     public static int getSavedStyle(Context context) {
         if (context == null) return STYLE_LIGHT_SWEEP_LTR;
         SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
@@ -105,6 +108,32 @@ public class AnimatedDividerManager {
         SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
         sp.edit().putInt(KEY_DIVIDER_STYLE, style).apply();
         notifyListeners(style);
+    }
+
+    public static boolean isEnabled(Context context) {
+        if (context == null) return true;
+        SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+        return sp.getBoolean(KEY_DIVIDER_ENABLED, true);
+    }
+
+    public static void setEnabled(Context context, boolean enabled) {
+        if (context == null) return;
+        SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+        sp.edit().putBoolean(KEY_DIVIDER_ENABLED, enabled).apply();
+        notifyListeners(getSavedStyle(context));
+    }
+
+    public static int getSavedSpeed(Context context) {
+        if (context == null) return 1500;
+        SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+        return sp.getInt(KEY_DIVIDER_SPEED, 1500);
+    }
+
+    public static void setSavedSpeed(Context context, int speedMs) {
+        if (context == null) return;
+        int clamped = Math.max(500, Math.min(4000, speedMs));
+        SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+        sp.edit().putInt(KEY_DIVIDER_SPEED, clamped).apply();
     }
 
     public static String getStyleName(int style) {

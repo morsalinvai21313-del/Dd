@@ -254,7 +254,7 @@ public class SmaliToastGenerator {
         sb.append("# [Step 2] Check Toast View and attach Animation\n");
         sb.append("invoke-virtual {v0}, Landroid/widget/Toast;->getView()Landroid/view/View;\n");
         sb.append("move-result-object v1\n");
-        sb.append("if-nez v1, :cond_show_animated\n\n");
+        sb.append("if-eqz v1, :cond_show_animated\n\n");
 
         if (animType == 0) { // Scale Zoom
             sb.append("# [Step 3] Scale Animation (from 0.0f to 1.0f from center pivot)\n");

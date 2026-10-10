@@ -52,37 +52,75 @@ public class StaggeredEntranceAnimationHelper {
             "Sleek diagonal glide from bottom corner"
     };
 
+    public static final String KEY_STAGGERED_DELAY = "key_staggered_entrance_delay";
+    public static final String KEY_LAST_ACTIVE_STYLE = "key_staggered_last_active_style";
     private static int cachedStyle = -1;
+    private static int cachedDelay = -1;
 
     public static int getSavedStyle(Context context) {
         if (cachedStyle >= 0) return cachedStyle;
         SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
-        cachedStyle = sp.getInt(KEY_STAGGERED_STYLE, STYLE_OFF);
+        cachedStyle = sp.getInt(KEY_STAGGERED_STYLE, STYLE_CASCADE_SLIDE);
         return cachedStyle;
     }
 
     public static void setSavedStyle(Context context, int style) {
         cachedStyle = style;
         SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
-        sp.edit().putInt(KEY_STAGGERED_STYLE, style).apply();
+        SharedPreferences.Editor editor = sp.edit().putInt(KEY_STAGGERED_STYLE, style);
+        if (style != STYLE_OFF) {
+            editor.putInt(KEY_LAST_ACTIVE_STYLE, style);
+        }
+        editor.apply();
     }
 
     public static boolean isEnabled(Context context) {
         return getSavedStyle(context) != STYLE_OFF;
     }
 
+    public static void setEnabled(Context context, boolean enabled) {
+        if (context == null) return;
+        if (enabled) {
+            SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+            int last = sp.getInt(KEY_LAST_ACTIVE_STYLE, STYLE_CASCADE_SLIDE);
+            if (last == STYLE_OFF) last = STYLE_CASCADE_SLIDE;
+            setSavedStyle(context, last);
+        } else {
+            setSavedStyle(context, STYLE_OFF);
+        }
+    }
+
+    public static int getSavedDelay(Context context) {
+        if (cachedDelay > 0) return cachedDelay;
+        if (context == null) return 35;
+        SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+        cachedDelay = sp.getInt(KEY_STAGGERED_DELAY, 35);
+        return cachedDelay;
+    }
+
+    public static void setSavedDelay(Context context, int delayMs) {
+        cachedDelay = Math.max(15, Math.min(150, delayMs));
+        if (context == null) return;
+        SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+        sp.edit().putInt(KEY_STAGGERED_DELAY, cachedDelay).apply();
+    }
+
     public static void animateContainer(ViewGroup container, Context context) {
         if (container == null || context == null) return;
         int style = getSavedStyle(context);
         if (style == STYLE_OFF) return;
+        animateContainerWithStyle(container, context, style, getSavedDelay(context));
+    }
 
+    public static void animateContainerWithStyle(ViewGroup container, Context context, int style, int delayMs) {
+        if (container == null || context == null || style == STYLE_OFF) return;
         int count = container.getChildCount();
         for (int i = 0; i < count; i++) {
             final View child = container.getChildAt(i);
             if (child == null || child.getVisibility() != View.VISIBLE) continue;
 
             child.setAlpha(0f);
-            long delay = Math.min(i * 35L, 350L);
+            long delay = Math.min((long) i * delayMs, 500L);
 
             switch (style) {
                 case STYLE_CASCADE_SLIDE:

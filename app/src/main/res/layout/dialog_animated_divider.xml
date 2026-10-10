@@ -38,7 +38,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="Global animation for all button dividers"
+                android:text="Global dynamic illumination for all button dividers"
                 android:textColor="#AAFFFFFF"
                 android:textSize="11sp" />
         </LinearLayout>
@@ -50,10 +50,108 @@
         android:layout_marginVertical="10dp"
         android:background="#33FFFFFF" />
 
+    <!-- Master On/Off Toggle Button -->
+    <Button
+        android:id="@+id/btn_divider_master_toggle"
+        android:layout_width="match_parent"
+        android:layout_height="40dp"
+        android:background="@drawable/morsalin_button_bg"
+        android:text="⚡ Divider Animation: ON"
+        android:textAllCaps="false"
+        android:textColor="@color/white"
+        android:textSize="12.5sp"
+        android:textStyle="bold" />
+
+    <!-- Speed Stepper -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/dialog_slider_pill_bg"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="10dp"
+        android:paddingVertical="6dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="SPEED:"
+            android:textColor="@color/white"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tv_divider_speed_val"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:text="1500 ms (Normal)"
+            android:textColor="#00F5D4"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btn_divider_speed_minus"
+            android:layout_width="38dp"
+            android:layout_height="32dp"
+            android:background="@drawable/dialog_step_button_bg"
+            android:text="−"
+            android:textColor="@color/white"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btn_divider_speed_plus"
+            android:layout_width="38dp"
+            android:layout_height="32dp"
+            android:layout_marginStart="6dp"
+            android:background="@drawable/dialog_step_button_bg"
+            android:text="+"
+            android:textColor="@color/white"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- Live Preview Card with animated divider -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/morsalin_code_bg"
+        android:orientation="vertical"
+        android:padding="8dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="LIVE PREVIEW"
+            android:textColor="@color/white"
+            android:textSize="10.5sp"
+            android:textStyle="bold" />
+
+        <com.android.modding.tools.helpers.AnimatedDividerView
+            android:id="@+id/view_dialog_divider_preview"
+            android:layout_width="match_parent"
+            android:layout_height="10dp"
+            android:layout_marginTop="6dp" />
+    </LinearLayout>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:layout_marginBottom="4dp"
+        android:text="CHOOSE DIVIDER STYLE (13 PRO STYLES)"
+        android:textColor="@color/white"
+        android:textSize="11sp"
+        android:textStyle="bold" />
+
     <!-- Scrollable list of styles with live previews -->
     <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="400dp"
+        android:layout_height="220dp"
         android:fillViewport="true">
 
         <LinearLayout
@@ -67,12 +165,12 @@
     <Button
         android:id="@+id/btn_close_divider_dialog"
         android:layout_width="match_parent"
-        android:layout_height="44dp"
+        android:layout_height="42dp"
         android:layout_marginTop="10dp"
         android:background="@drawable/morsalin_button_bg"
-        android:text="Close"
+        android:text="Close &amp; Apply Everywhere"
         android:textAllCaps="false"
         android:textColor="@color/white"
-        android:textSize="14sp"
+        android:textSize="13sp"
         android:textStyle="bold" />
 </LinearLayout>

@@ -288,14 +288,6 @@ public class LightingTextHelper {
             return true;
         }
 
-        // Multi-line code input in EditText
-        if (tv instanceof EditText) {
-            int inputType = ((EditText) tv).getInputType();
-            if ((inputType & android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE) != 0) {
-                return true;
-            }
-        }
-
         // Check if placed inside a horizontal scroll container (characteristic of code boxes)
         View parent = (View) tv.getParent();
         if (parent instanceof HorizontalScrollView) {

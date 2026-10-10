@@ -444,61 +444,122 @@ public class FullScreenGenerationOverlayHelper {
         if (animView != null) {
             animView.loadSelectedFromPrefs();
             animView.setLanguages("JAVA", "SMALI");
-            animView.updateState(10, "Initializing compilation workspace...");
+            animView.updateState(15, "Initializing compilation workspace...");
             animView.startAnimationLoop();
         }
 
         dialog.show();
 
+        final String[] stages = new String[]{
+                "Stage 1/5 • Parsing Java Syntax & Classes Architecture...",
+                "Stage 2/5 • Generating Dalvik Virtual Machine Bytecode...",
+                "Stage 3/5 • Compiling DEX Binary via Google D8 Compiler...",
+                "Stage 4/5 • Running Baksmali Disassembler Engine...",
+                "Stage 5/5 • Formatting & Validating Smali Instructions..."
+        };
+
+        final AtomicBoolean buildFinished = new AtomicBoolean(false);
+        final AtomicBoolean animFinished = new AtomicBoolean(false);
         final com.android.modding.tools.helpers.ClassToSmaliProcessor.ConversionResult[] resultHolder =
                 new com.android.modding.tools.helpers.ClassToSmaliProcessor.ConversionResult[1];
 
-        com.android.modding.tools.generators.JavaToSmaliToolchain.ProgressListener progressListener = (percent, stage) -> {
-            MAIN_HANDLER.post(() -> {
-                if (!dialog.isShowing()) return;
-                if (tvPercentage != null) tvPercentage.setText(percent + "%");
-                if (progressBar != null) progressBar.setProgress(percent);
-                if (tvStatus != null) tvStatus.setText(stage);
-                if (animView != null) animView.updateState(percent, stage);
-                if (tvStageCounter != null) {
-                    int st = Math.min(5, Math.max(1, (percent / 20) + 1));
-                    tvStageCounter.setText("STAGE " + st + "/5");
-                }
-            });
-        };
-
+        // Background compilation task
         new Thread(() -> {
             try {
                 if (task != null) {
-                    resultHolder[0] = task.execute(progressListener);
+                    resultHolder[0] = task.execute(null);
                 }
             } catch (Throwable t) {
                 resultHolder[0] = com.android.modding.tools.helpers.ClassToSmaliProcessor.ConversionResult.failure(
                         "Conversion Failed", t.getMessage(), null);
             }
-
+            buildFinished.set(true);
             MAIN_HANDLER.post(() -> {
-                if (tvPercentage != null) tvPercentage.setText("100%");
-                if (progressBar != null) progressBar.setProgress(100);
-                if (tvStatus != null) tvStatus.setText("✓ Compilation & Disassembly Finished!");
-                if (animView != null) animView.updateState(100, "Ready!");
-                if (layoutSuccess != null) {
-                    layoutSuccess.setVisibility(View.VISIBLE);
-                    layoutSuccess.setAlpha(0f);
-                    layoutSuccess.animate().alpha(1f).setDuration(200).start();
+                if (animFinished.get()) {
+                    finishAndDismissClassToSmali(dialog, animView, layoutSuccess, resultHolder[0], listener);
                 }
-
-                MAIN_HANDLER.postDelayed(() -> {
-                    try {
-                        if (animView != null) animView.stopAnimationLoop();
-                        if (dialog.isShowing()) dialog.dismiss();
-                    } catch (Throwable ignored) {}
-
-                    if (listener != null) {
-                        listener.onComplete(resultHolder[0]);
-                    }
-                }, 400);
             });
         }).start();
+
+        // Stage 1
+        MAIN_HANDLER.postDelayed(() -> {
+            if (!dialog.isShowing()) return;
+            if (tvStageCounter != null) tvStageCounter.setText("STAGE 1/5");
+            if (tvPercentage != null) tvPercentage.setText("20%");
+            if (progressBar != null) progressBar.setProgress(20);
+            if (tvStatus != null) tvStatus.setText(stages[0]);
+            if (animView != null) animView.updateState(20, stages[0]);
+        }, 150);
+
+        // Stage 2
+        MAIN_HANDLER.postDelayed(() -> {
+            if (!dialog.isShowing()) return;
+            if (tvStageCounter != null) tvStageCounter.setText("STAGE 2/5");
+            if (tvPercentage != null) tvPercentage.setText("45%");
+            if (progressBar != null) progressBar.setProgress(45);
+            if (tvStatus != null) tvStatus.setText(stages[1]);
+            if (animView != null) animView.updateState(45, stages[1]);
+        }, 500);
+
+        // Stage 3
+        MAIN_HANDLER.postDelayed(() -> {
+            if (!dialog.isShowing()) return;
+            if (tvStageCounter != null) tvStageCounter.setText("STAGE 3/5");
+            if (tvPercentage != null) tvPercentage.setText("70%");
+            if (progressBar != null) progressBar.setProgress(70);
+            if (tvStatus != null) tvStatus.setText(stages[2]);
+            if (animView != null) animView.updateState(70, stages[2]);
+        }, 850);
+
+        // Stage 4
+        MAIN_HANDLER.postDelayed(() -> {
+            if (!dialog.isShowing()) return;
+            if (tvStageCounter != null) tvStageCounter.setText("STAGE 4/5");
+            if (tvPercentage != null) tvPercentage.setText("90%");
+            if (progressBar != null) progressBar.setProgress(90);
+            if (tvStatus != null) tvStatus.setText(stages[3]);
+            if (animView != null) animView.updateState(90, stages[3]);
+        }, 1250);
+
+        // Stage 5 (100% Completed)
+        MAIN_HANDLER.postDelayed(() -> {
+            if (!dialog.isShowing()) return;
+            if (tvStageCounter != null) tvStageCounter.setText("STAGE 5/5");
+            if (tvPercentage != null) tvPercentage.setText("100%");
+            if (progressBar != null) progressBar.setProgress(100);
+            if (tvStatus != null) tvStatus.setText(stages[4]);
+            if (animView != null) animView.updateState(100, "✓ Complete: Smali & DEX Ready!");
+            animFinished.set(true);
+            if (buildFinished.get()) {
+                finishAndDismissClassToSmali(dialog, animView, layoutSuccess, resultHolder[0], listener);
+            }
+        }, 1600);
+    }
+
+    private static void finishAndDismissClassToSmali(
+            Dialog dialog,
+            ConversionAnimationView animView,
+            View layoutSuccess,
+            com.android.modding.tools.helpers.ClassToSmaliProcessor.ConversionResult result,
+            OnClassToSmaliCompleteListener listener
+    ) {
+        if (layoutSuccess != null) {
+            layoutSuccess.setVisibility(View.VISIBLE);
+            layoutSuccess.setAlpha(0f);
+            layoutSuccess.animate().alpha(1f).setDuration(200).start();
+        }
+        MAIN_HANDLER.postDelayed(() -> {
+            try {
+                if (animView != null) {
+                    animView.stopAnimationLoop();
+                }
+                if (dialog.isShowing()) {
+                    dialog.dismiss();
+                }
+            } catch (Throwable ignored) {}
+            if (listener != null) {
+                listener.onComplete(result);
+            }
+        }, 400);
     }
 }
