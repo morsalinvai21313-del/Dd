@@ -38,13 +38,8 @@ public class PackageGenerationRunner {
         }
 
         String[] stages;
-        ConverterAnimationManager.ConverterAnimItem toolAnim = null;
 
-        if ("DIALOG.UI".equals(srcTag)) {
-            toolAnim = new ConverterAnimationManager.ConverterAnimItem(
-                    "dialog_hud", "Holo-UI Dialog Assembler", "Assembling dynamic dialog framework",
-                    ConverterAnimationManager.CAT_CINEMATIC, "⚡ STARK HOLO-UI DIALOG ASSEMBLER ⚡",
-                    ConverterAnimationManager.ENGINE_JARVIS_HUD, ConverterAnimationManager.PALETTE_CYBER_NEON, false, false);
+        if ("DIALOG.UI".equals(srcTag) || (srcTag != null && srcTag.contains("DIALOG"))) {
             stages = new String[]{
                     "Stage 1/5 • Analyzing Dialog Blueprint & Corner Radii...",
                     "Stage 2/5 • Generating Interactive Action Links & URLs...",
@@ -52,11 +47,7 @@ public class PackageGenerationRunner {
                     "Stage 4/5 • Injecting Smali Bytecode & Adler32 Checksum...",
                     "Stage 5/5 • Dialog Package Ready for MT Manager (100%)"
             };
-        } else if ("NOTIF.CFG".equals(srcTag)) {
-            toolAnim = new ConverterAnimationManager.ConverterAnimItem(
-                    "notif_radar", "Orbital Sonar & Radar Dispatch", "Calibrating notification beacon system",
-                    ConverterAnimationManager.CAT_HACKING, "📡 ORBITAL SONAR & RADAR DISPATCH 📡",
-                    ConverterAnimationManager.ENGINE_ORBITAL_RADAR, ConverterAnimationManager.PALETTE_SIGNATURE, true, false);
+        } else if ("NOTIF.CFG".equals(srcTag) || (srcTag != null && srcTag.contains("NOTIF"))) {
             stages = new String[]{
                     "Stage 1/5 • Scanning Notification Channels & System Priority...",
                     "Stage 2/5 • Packaging Action Buttons & Deep-Link Targets...",
@@ -64,11 +55,7 @@ public class PackageGenerationRunner {
                     "Stage 4/5 • Verifying Broadcast Receivers & Checksums...",
                     "Stage 5/5 • Notification Package Ready (100%)"
             };
-        } else if ("ANIM.XML".equals(srcTag)) {
-            toolAnim = new ConverterAnimationManager.ConverterAnimItem(
-                    "anim_warp", "Hyperspace Warp Interpolator", "Computing frame transformation curves",
-                    ConverterAnimationManager.CAT_CINEMATIC, "🌀 HYPERSPACE WARP INTERPOLATOR 🌀",
-                    ConverterAnimationManager.ENGINE_HYPERSPACE_WARP, ConverterAnimationManager.PALETTE_QUANTUM_VIOLET, false, false);
+        } else if ("ANIM.XML".equals(srcTag) || (srcTag != null && srcTag.contains("ANIM"))) {
             stages = new String[]{
                     "Stage 1/5 • Computing Interpolation Curves & Velocity Matrices...",
                     "Stage 2/5 • Compiling Frame Transforms & Pivot Physics...",
@@ -76,11 +63,7 @@ public class PackageGenerationRunner {
                     "Stage 4/5 • Optimizing Hardware Acceleration Buffers...",
                     "Stage 5/5 • Animation DEX & XML Ready (100%)"
             };
-        } else if ("TEXT.FX".equals(srcTag)) {
-            toolAnim = new ConverterAnimationManager.ConverterAnimItem(
-                    "text_synthwave", "Synthwave Glyph Matrix Engine", "Synthesizing typography shaders",
-                    ConverterAnimationManager.CAT_CINEMATIC, "🔤 SYNTHWAVE GLYPH MATRIX ENGINE 🔤",
-                    ConverterAnimationManager.ENGINE_SYNTHWAVE_SPECTRUM, ConverterAnimationManager.PALETTE_SIGNATURE, false, false);
+        } else if ("TEXT.FX".equals(srcTag) || (srcTag != null && srcTag.contains("TEXT"))) {
             stages = new String[]{
                     "Stage 1/5 • Tokenizing Typography Glyphs & Custom Fonts...",
                     "Stage 2/5 • Synthesizing Neon Shimmer & Typewriter Shaders...",
@@ -99,11 +82,7 @@ public class PackageGenerationRunner {
         }
 
         if (animView != null) {
-            if (toolAnim != null) {
-                animView.applyAnimationConfig(toolAnim);
-            } else {
-                animView.loadSelectedFromPrefs();
-            }
+            animView.loadSelectedFromPrefs();
             animView.setLanguages(srcTag != null ? srcTag : "CONFIG", dstTag != null ? dstTag : "CLASSES.DEX");
             animView.updateState(8, stages[0]);
             animView.startAnimationLoop();

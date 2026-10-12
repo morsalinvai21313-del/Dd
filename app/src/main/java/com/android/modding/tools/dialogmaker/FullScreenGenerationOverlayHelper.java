@@ -87,16 +87,18 @@ public class FullScreenGenerationOverlayHelper {
             tvSubtitle.setText("Compiling Pure Dalvik classes.dex • ZERO-XML Architecture");
         }
 
-        // Configure futuristic animation HUD
+        // Configure animation HUD using user's selected animation from Settings
         if (animView != null) {
-            ConverterAnimationManager.ConverterAnimItem animItem = new ConverterAnimationManager.ConverterAnimItem(
-                    "dialog_hud", "Holo-UI Dialog Assembler", "Assembling dynamic dialog framework",
-                    ConverterAnimationManager.CAT_CINEMATIC, "⚡ STARK HOLO-UI DIALOG ASSEMBLER ⚡",
-                    ConverterAnimationManager.ENGINE_JARVIS_HUD, ConverterAnimationManager.PALETTE_CYBER_NEON, false, false);
-            animView.applyAnimationConfig(animItem);
+            animView.loadSelectedFromPrefs();
             animView.setLanguages(config != null && config.dialogType != null ? config.dialogType.toUpperCase() : "DIALOG", "CLASSES.DEX");
             animView.updateState(12, "Initializing Dalvik Compiler...");
             animView.startAnimationLoop();
+            if (tvBadge != null) {
+                String styleTitle = animView.getActiveStyleTitle();
+                if (styleTitle != null && !styleTitle.isEmpty()) {
+                    tvBadge.setText("⚡ " + styleTitle.toUpperCase());
+                }
+            }
         }
 
         dialog.show();
@@ -260,16 +262,18 @@ public class FullScreenGenerationOverlayHelper {
             tvSubtitle.setText("Compiling Pure Dalvik classes.dex • Standalone Binary");
         }
 
-        // Configure futuristic animation HUD
+        // Configure animation HUD using user's selected animation from Settings
         if (animView != null) {
-            ConverterAnimationManager.ConverterAnimItem animItem = new ConverterAnimationManager.ConverterAnimItem(
-                    "toast_hud", "Toast Hologram Assembler", "Assembling dynamic toast framework",
-                    ConverterAnimationManager.CAT_CINEMATIC, "⚡ STARK TOAST DALVIK ASSEMBLER ⚡",
-                    ConverterAnimationManager.ENGINE_JARVIS_HUD, ConverterAnimationManager.PALETTE_CYBER_NEON, false, false);
-            animView.applyAnimationConfig(animItem);
+            animView.loadSelectedFromPrefs();
             animView.setLanguages(config != null && config.toastType != null ? config.toastType.toUpperCase() : "TOAST", "CLASSES.DEX");
             animView.updateState(15, "Initializing Dalvik Compiler...");
             animView.startAnimationLoop();
+            if (tvBadge != null) {
+                String styleTitle = animView.getActiveStyleTitle();
+                if (styleTitle != null && !styleTitle.isEmpty()) {
+                    tvBadge.setText("⚡ " + styleTitle.toUpperCase());
+                }
+            }
         }
 
         dialog.show();
@@ -446,6 +450,12 @@ public class FullScreenGenerationOverlayHelper {
             animView.setLanguages("JAVA", "SMALI");
             animView.updateState(15, "Initializing compilation workspace...");
             animView.startAnimationLoop();
+            if (tvBadge != null) {
+                String styleTitle = animView.getActiveStyleTitle();
+                if (styleTitle != null && !styleTitle.isEmpty()) {
+                    tvBadge.setText("⚡ " + styleTitle.toUpperCase());
+                }
+            }
         }
 
         dialog.show();

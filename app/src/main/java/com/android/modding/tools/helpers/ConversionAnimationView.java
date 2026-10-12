@@ -165,8 +165,7 @@ public class ConversionAnimationView extends View {
 
         stepNodePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
-        resolveThemeColors();
-        seedParticles();
+        loadSelectedFromPrefs();
     }
 
     public void applyAnimationConfig(ConverterAnimationManager.ConverterAnimItem item) {

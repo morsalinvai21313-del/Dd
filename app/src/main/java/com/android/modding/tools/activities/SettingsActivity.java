@@ -581,12 +581,12 @@ public class SettingsActivity extends AppCompatActivity {
         });
 
         btnPickConvEngine.setOnClickListener(v -> {
-            String[] engines = new String[17];
-            for (int i = 0; i < 17; i++) {
+            String[] engines = new String[5];
+            for (int i = 0; i < 5; i++) {
                 engines[i] = (i + 1) + ". " + ConverterAnimationManager.getEngineShortName(i);
             }
             new AlertDialog.Builder(this)
-                    .setTitle("Choose Visual Animation Engine (17 Styles)")
+                    .setTitle("Choose Visual Animation Engine")
                     .setItems(engines, (dialog, which) -> {
                         builderEngineType = which;
                         updateCustomConvBuilderButtons();
@@ -723,7 +723,8 @@ public class SettingsActivity extends AppCompatActivity {
     }
 
     private void updateConverterFilterUI() {
-        styleFilterButton(btnConvFilterAll, "ALL".equals(currentConvFilter), "All (17)");
+        int totalCount = ConverterAnimationManager.getAllAnimations(this).size();
+        styleFilterButton(btnConvFilterAll, "ALL".equals(currentConvFilter), "All (" + totalCount + ")");
         styleFilterButton(btnConvFilterHacking, ConverterAnimationManager.CAT_HACKING.equals(currentConvFilter), "💻 Hacking");
         styleFilterButton(btnConvFilterCinematic, ConverterAnimationManager.CAT_CINEMATIC.equals(currentConvFilter), "🎬 Cinema");
         styleFilterButton(btnConvFilterCustom, ConverterAnimationManager.CAT_CUSTOM.equals(currentConvFilter), "★ Custom");

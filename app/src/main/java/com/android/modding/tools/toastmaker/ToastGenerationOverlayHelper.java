@@ -74,14 +74,16 @@ public class ToastGenerationOverlayHelper {
         }
 
         if (animView != null) {
-            ConverterAnimationManager.ConverterAnimItem animItem = new ConverterAnimationManager.ConverterAnimItem(
-                    "toast_hud", "Holo-UI Toast Assembler", "Assembling dynamic toast framework",
-                    ConverterAnimationManager.CAT_CINEMATIC, "⚡ STARK TOAST ASSEMBLER ⚡",
-                    ConverterAnimationManager.ENGINE_JARVIS_HUD, ConverterAnimationManager.PALETTE_CYBER_NEON, false, false);
-            animView.applyAnimationConfig(animItem);
+            animView.loadSelectedFromPrefs();
             animView.setLanguages(config != null && config.toastType != null ? config.toastType.toUpperCase() : "TOAST", "CLASSES.DEX");
             animView.updateState(12, "Initializing Dalvik Compiler...");
             animView.startAnimationLoop();
+            if (tvBadge != null) {
+                String styleTitle = animView.getActiveStyleTitle();
+                if (styleTitle != null && !styleTitle.isEmpty()) {
+                    tvBadge.setText("⚡ " + styleTitle.toUpperCase());
+                }
+            }
         }
 
         dialog.show();
