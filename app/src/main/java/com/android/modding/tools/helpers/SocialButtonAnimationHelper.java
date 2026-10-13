@@ -72,32 +72,19 @@ public class SocialButtonAnimationHelper {
     }
 
     public static boolean isEnabled(Context context) {
-        return getSavedStyle(context) != STYLE_OFF;
+        return false;
     }
 
     public static void setEnabled(Context context, boolean enabled) {
         if (context == null) return;
-        if (enabled) {
-            SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
-            int last = sp.getInt(KEY_ICON_ANIM_LAST_STYLE, STYLE_SPIN_BOUNCE);
-            if (last == STYLE_OFF) last = STYLE_SPIN_BOUNCE;
-            setSavedStyle(context, last);
-        } else {
-            setSavedStyle(context, STYLE_OFF);
-        }
+        setSavedStyle(context, STYLE_OFF);
     }
 
     public static int getSavedDuration(Context context) {
-        if (context == null) return 260;
-        SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
-        return Math.max(80, Math.min(1000, sp.getInt(KEY_ICON_ANIM_DURATION, 260)));
+        return 120;
     }
 
     public static void setSavedDuration(Context context, int durationMs) {
-        if (context == null) return;
-        int clamped = Math.max(80, Math.min(1000, durationMs));
-        SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
-        sp.edit().putInt(KEY_ICON_ANIM_DURATION, clamped).apply();
     }
 
     public static void bindSocialButtons(View root, Context context) {
@@ -114,15 +101,6 @@ public class SocialButtonAnimationHelper {
             final String u = urls[i];
             if (v != null) {
                 v.setOnClickListener(clicked -> animateAndOpen(clicked, u, context));
-                if (isEnabled(context)) {
-                    AmbientGlowAnimationHelper.attachPulseToView(v, context);
-                } else {
-                    v.animate().cancel();
-                    v.setAlpha(1f);
-                    v.setScaleX(1f);
-                    v.setScaleY(1f);
-                    v.setRotation(0f);
-                }
             }
         }
     }

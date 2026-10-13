@@ -98,7 +98,7 @@ public class ButtonPressAnimationHelper {
     }
 
     public static boolean isEnabled(Context context) {
-        return getSavedStyle(context) != STYLE_OFF;
+        return false;
     }
 
     public static void setEnabled(Context context, boolean enabled) {
@@ -308,38 +308,10 @@ public class ButtonPressAnimationHelper {
     }
 
     public static void attach(final View view) {
-        if (view == null) return;
-        view.setOnTouchListener((v, event) -> {
-            if (event != null) {
-                int style = getSavedStyle(v.getContext());
-                if (style != STYLE_OFF) {
-                    int action = event.getActionMasked();
-                    if (action == android.view.MotionEvent.ACTION_DOWN) {
-                        applyPressDown(v, style);
-                    } else if (action == android.view.MotionEvent.ACTION_UP
-                            || action == android.view.MotionEvent.ACTION_CANCEL) {
-                        applyPressUp(v, style);
-                    }
-                }
-            }
-            return false; // never consume click events
-        });
+        // No-op for immediate, zero-latency touch response
     }
 
     public static void attachToHierarchy(View root) {
-        if (root == null) return;
-        if (root.getContext() == null || !isEnabled(root.getContext())) return;
-        if (root instanceof android.widget.Button
-                || (root.isClickable() && !(root instanceof android.widget.ScrollView)
-                && !(root instanceof android.widget.EditText)
-                && !(root instanceof android.widget.CompoundButton))) {
-            attach(root);
-        }
-        if (root instanceof android.view.ViewGroup) {
-            android.view.ViewGroup vg = (android.view.ViewGroup) root;
-            for (int i = 0; i < vg.getChildCount(); i++) {
-                attachToHierarchy(vg.getChildAt(i));
-            }
-        }
+        // No-op
     }
 }

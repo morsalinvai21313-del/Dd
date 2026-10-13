@@ -24,19 +24,34 @@ public class MorsalinViewInflater extends AppCompatViewInflater {
 
     private static Typeface cachedRegularTypeface;
     private static Typeface cachedBoldTypeface;
+    private static boolean fontLoadAttempted = false;
 
     public static synchronized Typeface getAppTypeface(Context context, boolean bold) {
-        if (context == null) {
-            return bold ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT;
-        }
-        try {
+        if (!fontLoadAttempted && context != null) {
+            fontLoadAttempted = true;
+            try {
+                cachedRegularTypeface = androidx.core.content.res.ResourcesCompat.getFont(context, com.android.modding.tools.R.font.comic_neue);
+            } catch (Throwable ignored) {}
             if (cachedRegularTypeface == null) {
-                cachedRegularTypeface = Typeface.createFromAsset(context.getAssets(), "fonts/comic_neue.ttf");
-                cachedBoldTypeface = Typeface.create(cachedRegularTypeface, Typeface.BOLD);
+                try {
+                    cachedRegularTypeface = Typeface.createFromAsset(context.getAssets(), "fonts/comic_neue.ttf");
+                } catch (Throwable ignored) {}
             }
-            return bold ? cachedBoldTypeface : cachedRegularTypeface;
-        } catch (Exception e) {
-            return bold ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT;
+            if (cachedRegularTypeface != null) {
+                try {
+                    cachedBoldTypeface = Typeface.create(cachedRegularTypeface, Typeface.BOLD);
+                } catch (Throwable ignored) {
+                    cachedBoldTypeface = cachedRegularTypeface;
+                }
+            } else {
+                cachedRegularTypeface = Typeface.DEFAULT;
+                cachedBoldTypeface = Typeface.DEFAULT_BOLD;
+            }
+        }
+        if (bold) {
+            return cachedBoldTypeface != null ? cachedBoldTypeface : Typeface.DEFAULT_BOLD;
+        } else {
+            return cachedRegularTypeface != null ? cachedRegularTypeface : Typeface.DEFAULT;
         }
     }
 
@@ -48,21 +63,12 @@ public class MorsalinViewInflater extends AppCompatViewInflater {
             boolean isBold = (style & Typeface.BOLD) != 0;
             Typeface base = getAppTypeface(tv.getContext(), isBold);
             tv.setTypeface(base, style);
-        } catch (Exception ignored) {}
+        } catch (Throwable ignored) {}
     }
 
     public static void applyStylingAndTextColor(TextView tv) {
         if (tv == null) return;
         applyCustomFont(tv);
-        try {
-            if (LightingTextHelper.isCodeView(tv)) {
-                // Generated XML and code blocks are styled with vibrant green
-                tv.setTextColor(0xFF00FF88);
-            } else {
-                // All other UI text across the entire app is cleanly unified to white
-                tv.setTextColor(0xFFFFFFFF);
-            }
-        } catch (Exception ignored) {}
     }
 
     @NonNull

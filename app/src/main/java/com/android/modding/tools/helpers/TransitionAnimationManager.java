@@ -436,8 +436,13 @@ public class TransitionAnimationManager {
     public static AnimItem getSelectedAnimation(Context context) {
         if (context == null) return BUILTIN_ANIM_LIST.get(0);
         SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
-        String selectedId = sp.getString(KEY_SELECTED_ANIM, ANIM_NONE);
-        for (AnimItem item : getAllAnimations(context)) {
+        String selectedId = sp.getString(KEY_SELECTED_ANIM, "anim_slide_horizontal");
+        for (AnimItem item : BUILTIN_ANIM_LIST) {
+            if (item.id.equals(selectedId)) {
+                return item;
+            }
+        }
+        for (AnimItem item : getCustomTransitions(context)) {
             if (item.id.equals(selectedId)) {
                 return item;
             }
@@ -458,19 +463,17 @@ public class TransitionAnimationManager {
 
     private static AnimItem resolveActiveTransition(Context context) {
         int shuffle = getShuffleMode(context);
-        List<AnimItem> all = getAllAnimations(context);
-        if (shuffle == SHUFFLE_ALL && !all.isEmpty()) {
-            return all.get(RANDOM.nextInt(all.size()));
+        if (shuffle == SHUFFLE_ALL) {
+            List<AnimItem> all = getAllAnimations(context);
+            if (!all.isEmpty()) return all.get(RANDOM.nextInt(all.size()));
         } else if (shuffle == SHUFFLE_CYBER_CINEMA) {
             List<AnimItem> pool = new ArrayList<>();
-            for (AnimItem item : all) {
+            for (AnimItem item : getAllAnimations(context)) {
                 if (CAT_HACKING.equals(item.category) || CAT_CINEMATIC.equals(item.category) || item.isCustom) {
                     pool.add(item);
                 }
             }
-            if (!pool.isEmpty()) {
-                return pool.get(RANDOM.nextInt(pool.size()));
-            }
+            if (!pool.isEmpty()) return pool.get(RANDOM.nextInt(pool.size()));
         }
         return getSelectedAnimation(context);
     }
@@ -478,10 +481,12 @@ public class TransitionAnimationManager {
     public static boolean isTransitionsEnabled(Context context) {
         if (context == null) return false;
         SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+        String selected = sp.getString(KEY_SELECTED_ANIM, "anim_slide_horizontal");
+        if (ANIM_NONE.equals(selected)) return false;
         if (sp.contains("transitions_master_enabled")) {
-            return sp.getBoolean("transitions_master_enabled", true) && !ANIM_NONE.equals(getSelectedAnimation(context).id);
+            return sp.getBoolean("transitions_master_enabled", true);
         }
-        return !ANIM_NONE.equals(getSelectedAnimation(context).id) || getShuffleMode(context) != SHUFFLE_OFF;
+        return true;
     }
 
     public static void setTransitionsEnabled(Context context, boolean enabled) {

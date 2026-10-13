@@ -27,8 +27,13 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
-import java.util.List;
-import java.util.Locale;
+import android.net.Uri;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import java.io.BufferedReader;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -36,11 +41,18 @@ public class MainActivity extends AppCompatActivity {
     private static final String URL_FACEBOOK = "https://www.facebook.com/share/19bhVG8oJF/";
 
     private TextView tvMainAppTitle;
+    private ActivityResultLauncher<String[]> xmlFilePickerLauncher;
+    private EditText activeDialogXmlInput;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+
+        xmlFilePickerLauncher = registerForActivityResult(
+                new ActivityResultContracts.OpenDocument(),
+                this::onXmlFileSelected
+        );
 
         tvMainAppTitle = findViewById(R.id.tv_main_app_title);
         if (tvMainAppTitle != null) {
@@ -135,9 +147,28 @@ public class MainActivity extends AppCompatActivity {
         }
 
         EditText etXml = dialog.findViewById(R.id.et_import_xml_input);
+        Button btnPickFile = dialog.findViewById(R.id.btn_import_pick_file);
         Button btnPaste = dialog.findViewById(R.id.btn_import_paste);
         Button btnCancel = dialog.findViewById(R.id.btn_import_cancel);
         Button btnConfirm = dialog.findViewById(R.id.btn_import_confirm);
+
+        if (btnPickFile != null) {
+            btnPickFile.setOnClickListener(v -> {
+                activeDialogXmlInput = etXml;
+                try {
+                    xmlFilePickerLauncher.launch(new String[]{"text/xml", "application/xml", "text/plain", "*/*"});
+                } catch (Exception e) {
+                    Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+                    intent.setType("*/*");
+                    intent.addCategory(Intent.CATEGORY_OPENABLE);
+                    try {
+                        startActivityForResult(Intent.createChooser(intent, "Choose XML File"), 2002);
+                    } catch (Exception ex) {
+                        Toast.makeText(this, "No file browser found: " + ex.getMessage(), Toast.LENGTH_SHORT).show();
+                    }
+                }
+            });
+        }
 
         if (btnPaste != null) {
             btnPaste.setOnClickListener(v -> {
@@ -161,7 +192,7 @@ public class MainActivity extends AppCompatActivity {
         btnConfirm.setOnClickListener(v -> {
             String xml = etXml.getText().toString().trim();
             if (xml.isEmpty()) {
-                Toast.makeText(this, "Please paste XML code first.", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Please paste or choose XML code first.", Toast.LENGTH_SHORT).show();
                 return;
             }
 
@@ -203,5 +234,64 @@ public class MainActivity extends AppCompatActivity {
         });
 
         dialog.show();
+    }
+
+    private void onXmlFileSelected(Uri uri) {
+        if (uri == null) return;
+        try {
+            String fileName = getFileNameFromUri(uri);
+            StringBuilder sb = new StringBuilder();
+            try (InputStream is = getContentResolver().openInputStream(uri);
+                 BufferedReader reader = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8))) {
+                String line;
+                boolean first = true;
+                while ((line = reader.readLine()) != null) {
+                    if (!first) sb.append("\n");
+                    sb.append(line);
+                    first = false;
+                }
+            }
+            String xmlContent = sb.toString().trim();
+            if (xmlContent.isEmpty()) {
+                MorsalinToast.show(this, R.drawable.ic_download, "Empty File", "The selected file is empty.");
+                return;
+            }
+            if (activeDialogXmlInput != null) {
+                activeDialogXmlInput.setText(xmlContent);
+            }
+            MorsalinToast.show(this, R.drawable.ic_folder_open, "XML File Loaded",
+                    "Loaded " + fileName + " (" + xmlContent.length() + " chars)");
+        } catch (Exception e) {
+            MorsalinToast.show(this, R.drawable.ic_download, "Load Failed", "Could not read file: " + e.getMessage());
+        }
+    }
+
+    private String getFileNameFromUri(Uri uri) {
+        if (uri == null) return "selected.xml";
+        String displayName = null;
+        try (android.database.Cursor cursor = getContentResolver().query(uri, null, null, null, null)) {
+            if (cursor != null && cursor.moveToFirst()) {
+                int nameIndex = cursor.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME);
+                if (nameIndex >= 0) {
+                    displayName = cursor.getString(nameIndex);
+                }
+            }
+        } catch (Exception ignored) {}
+        if (displayName == null) {
+            String path = uri.getPath();
+            if (path != null) {
+                int cut = path.lastIndexOf('/');
+                if (cut != -1) displayName = path.substring(cut + 1);
+            }
+        }
+        return displayName != null ? displayName : "selected.xml";
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == 2002 && resultCode == RESULT_OK && data != null && data.getData() != null) {
+            onXmlFileSelected(data.getData());
+        }
     }
 }
