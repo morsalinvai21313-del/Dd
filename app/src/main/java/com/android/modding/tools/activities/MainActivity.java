@@ -42,23 +42,9 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        // Attach global touch particles and ambient background
-        GlobalTouchParticleManager.attach(this);
-
         tvMainAppTitle = findViewById(R.id.tv_main_app_title);
-        if (MorsalinTypingTextHelper.isTypingEnabled(this)) {
-            playHeaderTypingAnimation();
-        } else if (tvMainAppTitle != null) {
+        if (tvMainAppTitle != null) {
             tvMainAppTitle.setText("Morsalin XML Creator");
-        }
-        if (AmbientGlowAnimationHelper.isEnabled(this)) {
-            AmbientGlowAnimationHelper.attachPulseToView(tvMainAppTitle, this);
-        }
-
-        // Staggered entrance animation for category cards
-        View cardContainer = findViewById(R.id.layout_main_cards);
-        if (cardContainer instanceof android.view.ViewGroup && StaggeredEntranceAnimationHelper.isEnabled(this)) {
-            StaggeredEntranceAnimationHelper.animateContainer((android.view.ViewGroup) cardContainer, this);
         }
 
         initClickListeners();
@@ -67,29 +53,8 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        com.android.modding.tools.helpers.GlobalTouchParticleManager.refreshAll(this);
         if (tvMainAppTitle != null) {
-            if (AmbientGlowAnimationHelper.isEnabled(this)) {
-                AmbientGlowAnimationHelper.attachPulseToView(tvMainAppTitle, this);
-            } else {
-                tvMainAppTitle.animate().cancel();
-                tvMainAppTitle.setAlpha(1f);
-                tvMainAppTitle.setScaleX(1f);
-                tvMainAppTitle.setScaleY(1f);
-            }
-        }
-        com.android.modding.tools.helpers.SocialButtonAnimationHelper.bindSocialButtons(
-                findViewById(android.R.id.content), this);
-        if (MorsalinTypingTextHelper.isTypingEnabled(this)) {
-            playHeaderTypingAnimation();
-        } else if (tvMainAppTitle != null) {
             tvMainAppTitle.setText("Morsalin XML Creator");
-        }
-    }
-
-    private void playHeaderTypingAnimation() {
-        if (tvMainAppTitle != null) {
-            MorsalinTypingTextHelper.animateText(tvMainAppTitle, "Morsalin XML Creator");
         }
     }
 

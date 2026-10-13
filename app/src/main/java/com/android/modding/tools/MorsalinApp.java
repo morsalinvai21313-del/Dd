@@ -28,15 +28,11 @@ public class MorsalinApp extends Application {
 
             @Override
             public void onActivityResumed(Activity activity) {
-                com.android.modding.tools.helpers.GlobalTouchParticleManager.refreshAll(activity);
                 if (com.android.modding.tools.helpers.LightingTextAnimationManager.isEnabled(activity)) {
                     View content = activity.findViewById(android.R.id.content);
                     if (content != null) {
                         content.post(() -> LightingTextHelper.applyToViewTree(content));
                     }
-                }
-                if (com.android.modding.tools.helpers.MorsalinTypingTextHelper.isTypingEnabled(activity)) {
-                    com.android.modding.tools.helpers.MorsalinTypingTextHelper.applyUniversalTextAnimation(activity);
                 }
             }
 
@@ -55,31 +51,26 @@ public class MorsalinApp extends Application {
             public void onActivityDestroyed(Activity activity) {}
         });
     }
- 
+
     private void ensurePerformanceDefaults() {
         try {
-            android.content.SharedPreferences sp = getSharedPreferences("morsalin_perf_init_v3", MODE_PRIVATE);
+            android.content.SharedPreferences sp = getSharedPreferences("morsalin_perf_init_v4", MODE_PRIVATE);
             if (!sp.getBoolean("initialized", false)) {
                 sp.edit().putBoolean("initialized", true).apply();
 
                 android.content.SharedPreferences appPrefs = getSharedPreferences("morsalin_app_settings", MODE_PRIVATE);
-                if (!appPrefs.contains("global_animated_divider_enabled_explicit")) {
-                    appPrefs.edit().putBoolean("global_animated_divider_enabled", false).apply();
-                }
+                appPrefs.edit().putBoolean("global_animated_divider_enabled", false).apply();
 
                 android.content.SharedPreferences mainPrefs = getSharedPreferences("morsalin_settings", MODE_PRIVATE);
-                if (!mainPrefs.contains("key_ambient_glow_explicit")) {
-                    mainPrefs.edit().putInt("key_ambient_glow_style", 0).apply();
-                }
-                if (!mainPrefs.contains("key_icon_anim_explicit")) {
-                    mainPrefs.edit().putInt("key_icon_anim_style", 0).apply();
-                }
-                if (!mainPrefs.contains("key_touch_particle_explicit")) {
-                    mainPrefs.edit().putInt("key_touch_particle_style", 0).apply();
-                }
-                if (!mainPrefs.contains("key_ambient_bg_explicit")) {
-                    mainPrefs.edit().putInt("key_ambient_bg_style", 0).apply();
-                }
+                mainPrefs.edit()
+                        .putInt("key_ambient_glow_style", 0)
+                        .putInt("key_icon_anim_style", 0)
+                        .putInt("key_touch_particle_style", 0)
+                        .putInt("key_ambient_bg_style", 0)
+                        .putInt("key_button_press_style", 0)
+                        .putInt("key_staggered_entrance_style", 0)
+                        .putBoolean("key_typing_enabled", false)
+                        .apply();
             }
         } catch (Throwable ignored) {}
     }

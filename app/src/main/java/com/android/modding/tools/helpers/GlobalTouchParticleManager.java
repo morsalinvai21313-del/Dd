@@ -106,68 +106,15 @@ public class GlobalTouchParticleManager {
     public static TouchParticleOverlayView attach(final Activity activity) {
         if (activity == null || activity.isFinishing()) return null;
         try {
-            int touchStyle = getSavedStyle(activity);
-            int ambientStyle = AmbientBackgroundAnimationManager.getSavedStyle(activity);
-            boolean touchEnabled = (touchStyle != TouchParticleOverlayView.STYLE_NONE);
-            boolean ambientEnabled = (ambientStyle != AmbientBackgroundAnimationManager.STYLE_NONE);
-
             ViewGroup decor = (ViewGroup) activity.getWindow().getDecorView();
-
-            TouchParticleOverlayView existing = null;
             for (int i = 0; i < decor.getChildCount(); i++) {
                 if (decor.getChildAt(i) instanceof TouchParticleOverlayView) {
-                    existing = (TouchParticleOverlayView) decor.getChildAt(i);
+                    decor.removeViewAt(i);
                     break;
                 }
             }
-
-            if (!touchEnabled && !ambientEnabled) {
-                if (existing != null) {
-                    decor.removeView(existing);
-                }
-                attachOptionalEntrance(activity, decor);
-                return null;
-            }
-
-            if (existing == null) {
-                existing = new TouchParticleOverlayView(activity);
-                FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
-                        ViewGroup.LayoutParams.MATCH_PARENT,
-                        ViewGroup.LayoutParams.MATCH_PARENT
-                );
-                decor.addView(existing, lp);
-            }
-            existing.setStyle(touchStyle);
-            existing.setAmbientStyle(ambientStyle);
-
-            final TouchParticleOverlayView overlay = existing;
-
-            if (touchEnabled) {
-                final Window window = activity.getWindow();
-                final Window.Callback currentCallback = window.getCallback();
-                if (!(currentCallback instanceof WindowCallbackWrapper)) {
-                    window.setCallback(new WindowCallbackWrapper(currentCallback) {
-                        @Override
-                        public boolean dispatchTouchEvent(MotionEvent event) {
-                            if (event == null) return super.dispatchTouchEvent(event);
-                            boolean handled = super.dispatchTouchEvent(event);
-                            int action = event.getActionMasked();
-                            if (action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_POINTER_DOWN) {
-                                if (getSavedStyle(activity) != TouchParticleOverlayView.STYLE_NONE) {
-                                    overlay.spawnBurst(event.getX(), event.getY());
-                                }
-                            }
-                            return handled;
-                        }
-                    });
-                }
-            }
-
-            attachOptionalEntrance(activity, decor);
-            return existing;
-        } catch (Throwable ignored) {
-            return null;
-        }
+        } catch (Throwable ignored) {}
+        return null;
     }
 
     private static void attachOptionalEntrance(final Activity activity, ViewGroup decor) {
