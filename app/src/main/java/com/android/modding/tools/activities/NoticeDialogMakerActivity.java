@@ -40,6 +40,14 @@ public class NoticeDialogMakerActivity extends BaseDialogMakerActivity {
             btnPreset4.setText("Security 🚨");
             btnPreset4.setOnClickListener(v -> applyPreset(createCriticalAlertPreset(), "Critical Alert"));
         }
+        if (btnPreset5 != null) {
+            btnPreset5.setText("Changelog ✨");
+            btnPreset5.setOnClickListener(v -> applyPreset(createChangelogPreset(), "Release Changelog"));
+        }
+        if (btnPreset6 != null) {
+            btnPreset6.setText("Telegram 📢");
+            btnPreset6.setOnClickListener(v -> applyPreset(createTelegramNoticePreset(), "Telegram VIP Channel"));
+        }
     }
 
     @Override
@@ -173,6 +181,32 @@ public class NoticeDialogMakerActivity extends BaseDialogMakerActivity {
         c.btn3Action = DialogConfig.ACTION_OPEN_URL;
         c.btn3Url = "https://t.me/anonymous_modder_king";
         c.openAnimMode = "Hologram";
+        return c;
+    }
+
+    private DialogConfig createTelegramNoticePreset() {
+        DialogConfig c = DialogConfig.createNoticeDefault();
+        c.noticeBadgeText = "📢 OFFICIAL COMMUNITY";
+        c.noticeBadgeBgHex = "#0088CC";
+        c.noticeBadgeTextHex = "#FFFFFF";
+        c.borderHex = "#0088CC";
+        c.hasImage = true;
+        c.iconName = "BELL";
+        c.iconResIndex = 7;
+        c.titleText = "Join Anonymous Modder VIP";
+        c.titleColorHex = "#00E5FF";
+        c.subtitleText = "100k+ Active Android Modders";
+        c.subtitleColorHex = "#80EAFF";
+        c.messageText = "Get daily DEX updates, free mod menus, smali tutorials, and direct developer support in our official channel.";
+        c.hasDontShowAgain = true;
+        c.dontShowAgainText = "Don't show this invitation again";
+        c.buttonCount = 2;
+        c.btn1Text = "Later";
+        c.btn1Action = DialogConfig.ACTION_DISMISS;
+        c.btn3Text = "Join Channel";
+        c.btn3Action = DialogConfig.ACTION_OPEN_URL;
+        c.btn3Url = "https://t.me/anonymous_modder_king";
+        c.openAnimMode = "Bounce";
         return c;
     }
 }

@@ -87,13 +87,11 @@ public class AdvancedDialogMakerActivity extends AppCompatActivity {
 
     private void launchTool(Class<?> activityClass) {
         Intent intent = new Intent(this, activityClass);
-        startActivity(intent);
-        TransitionAnimationManager.applyForward(this);
+        com.android.modding.tools.helpers.FastNavigator.startActivityFast(this, intent);
     }
 
     @Override
     public void onBackPressed() {
-        super.onBackPressed();
-        TransitionAnimationManager.applyBackward(this);
+        com.android.modding.tools.helpers.FastNavigator.finishFast(this);
     }
 }

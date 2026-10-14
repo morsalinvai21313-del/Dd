@@ -39,6 +39,14 @@ public class CustomDialogMakerActivity extends BaseDialogMakerActivity {
             btnPreset4.setText("Gold Luxury");
             btnPreset4.setOnClickListener(v -> applyPreset(createGoldLuxuryPreset(), "Gold Luxury"));
         }
+        if (btnPreset5 != null) {
+            btnPreset5.setText("Crimson Cyber 🔥");
+            btnPreset5.setOnClickListener(v -> applyPreset(createCrimsonCyberPreset(), "Crimson Cyberdeck"));
+        }
+        if (btnPreset6 != null) {
+            btnPreset6.setText("Deep Sea 🌊");
+            btnPreset6.setOnClickListener(v -> applyPreset(createDeepSeaPreset(), "Deep Sea Ocean"));
+        }
     }
 
     private DialogConfig createBalancedDarkPreset() {
@@ -109,6 +117,46 @@ public class CustomDialogMakerActivity extends BaseDialogMakerActivity {
         c.btn3Action = DialogConfig.ACTION_OPEN_URL;
         c.btn3Url = "https://t.me/anonymous_modder_king";
         c.openAnimMode = "Flip 3D";
+        return c;
+    }
+
+    private DialogConfig createCrimsonCyberPreset() {
+        DialogConfig c = DialogConfig.createCustomDefault();
+        c.bgHex = "#1F0006";
+        c.isGradient = true;
+        c.bgGradientEndHex = "#4A000E";
+        c.borderHex = "#FF1744";
+        c.titleColorHex = "#FF5252";
+        c.subtitleColorHex = "#FF8A80";
+        c.titleText = "Crimson Cyberdeck";
+        c.subtitleText = "🔥 Tactical Overdrive";
+        c.messageText = "Aggressive cybernetic styling with high-contrast red accents and fast spring animations.";
+        c.buttonCount = 2;
+        c.btn1Text = "Abort";
+        c.btn1Action = DialogConfig.ACTION_DISMISS;
+        c.btn3Text = "Execute";
+        c.btn3Action = DialogConfig.ACTION_DISMISS;
+        c.openAnimMode = "Cyber Glitch";
+        return c;
+    }
+
+    private DialogConfig createDeepSeaPreset() {
+        DialogConfig c = DialogConfig.createCustomDefault();
+        c.bgHex = "#011627";
+        c.isGradient = true;
+        c.bgGradientEndHex = "#0B3C5D";
+        c.borderHex = "#00E5FF";
+        c.titleColorHex = "#00E5FF";
+        c.subtitleColorHex = "#80EAFF";
+        c.titleText = "Deep Ocean Trench";
+        c.subtitleText = "🌊 Aquatic Cyan Glow";
+        c.messageText = "Calm aquatic gradients with vivid electric cyan border and modern clean layout.";
+        c.buttonCount = 2;
+        c.btn1Text = "Cancel";
+        c.btn1Action = DialogConfig.ACTION_DISMISS;
+        c.btn3Text = "Confirm";
+        c.btn3Action = DialogConfig.ACTION_DISMISS;
+        c.openAnimMode = "Slide";
         return c;
     }
 }

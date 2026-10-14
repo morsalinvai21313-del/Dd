@@ -71,10 +71,7 @@ public class SimpleSmaliToastActivity extends AppCompatActivity {
 
     private void initViews() {
         // Back & Reset
-        findViewById(R.id.btn_toast_back).setOnClickListener(v -> {
-            finish();
-            TransitionAnimationManager.applyBackward(this);
-        });
+        findViewById(R.id.btn_toast_back).setOnClickListener(v -> com.android.modding.tools.helpers.FastNavigator.finishFast(this));
 
         findViewById(R.id.btn_toast_reset).setOnClickListener(v -> {
             messageText = "MODDER BY SANNY";
@@ -210,6 +207,18 @@ public class SimpleSmaliToastActivity extends AppCompatActivity {
 
         findViewById(R.id.btn_preset_emerald).setOnClickListener(v -> applyPreset(
                 "ANTI-BAN SYSTEM ACTIVE", "#00E676", "#000000", true, false, false, "Toxic Emerald"));
+
+        View btnCrimson = findViewById(R.id.btn_preset_crimson);
+        if (btnCrimson != null) {
+            btnCrimson.setOnClickListener(v -> applyPreset(
+                    "ROOT PRIVILEGE GRANTED", "#FF1744", "#121820", true, false, false, "Crimson Root"));
+        }
+
+        View btnGalaxy = findViewById(R.id.btn_preset_galaxy);
+        if (btnGalaxy != null) {
+            btnGalaxy.setOnClickListener(v -> applyPreset(
+                    "GALAXY VIP EDITION", "#E040FB", "#0A192F", true, false, false, "Nebula Violet"));
+        }
 
         // Smali code display & action buttons
         tvGeneratedSmali = findViewById(R.id.tv_generated_smali);
@@ -432,7 +441,6 @@ public class SimpleSmaliToastActivity extends AppCompatActivity {
 
     @Override
     public void onBackPressed() {
-        super.onBackPressed();
-        TransitionAnimationManager.applyBackward(this);
+        com.android.modding.tools.helpers.FastNavigator.finishFast(this);
     }
 }

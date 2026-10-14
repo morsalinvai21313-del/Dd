@@ -37,12 +37,10 @@ public class MorsalinApp extends Application {
                     .apply();
 
             android.content.SharedPreferences animPrefs = getSharedPreferences("morsalin_anim_prefs", MODE_PRIVATE);
-            if (!animPrefs.contains("selected_anim_id") || "anim_none".equals(animPrefs.getString("selected_anim_id", ""))) {
-                animPrefs.edit()
-                        .putString("selected_anim_id", "anim_slide_horizontal")
-                        .putBoolean("transitions_master_enabled", true)
-                        .apply();
-            }
+            animPrefs.edit()
+                    .putString("selected_anim_id", "anim_none")
+                    .putBoolean("transitions_master_enabled", false)
+                    .apply();
         } catch (Throwable ignored) {}
     }
 }

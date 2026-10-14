@@ -40,6 +40,14 @@ public class SimpleSmaliDialogMakerActivity extends BaseDialogMakerActivity {
             btnPreset4.setText("Quick Confirm");
             btnPreset4.setOnClickListener(v -> applyPreset(createQuickConfirmPreset(), "Quick Confirm"));
         }
+        if (btnPreset5 != null) {
+            btnPreset5.setText("VIP Warning ⚠️");
+            btnPreset5.setOnClickListener(v -> applyPreset(createVipWarningPreset(), "VIP Access Warning"));
+        }
+        if (btnPreset6 != null) {
+            btnPreset6.setText("Exit Prompt 🚪");
+            btnPreset6.setOnClickListener(v -> applyPreset(createExitConfirmPreset(), "Exit App Confirmation"));
+        }
     }
 
     @Override
@@ -105,6 +113,38 @@ public class SimpleSmaliDialogMakerActivity extends BaseDialogMakerActivity {
         c.btn3Action = DialogConfig.ACTION_DISMISS;
         c.borderHex = "#00FF88";
         c.openAnimMode = "Zoom";
+        return c;
+    }
+
+    private DialogConfig createVipWarningPreset() {
+        DialogConfig c = DialogConfig.createSimpleSmaliDefault();
+        c.titleText = "VIP Feature Locked";
+        c.messageText = "This modded capability requires an active VIP License. Contact developer to unlock.";
+        c.buttonCount = 2;
+        c.btn1Text = "Cancel";
+        c.btn1Action = DialogConfig.ACTION_DISMISS;
+        c.btn3Text = "Get VIP";
+        c.btn3Action = DialogConfig.ACTION_OPEN_URL;
+        c.btn3Url = "https://t.me/anonymous_modder_king";
+        c.borderHex = "#FFB703";
+        c.hasImage = true;
+        c.iconName = "SHIELD";
+        c.iconResIndex = 0;
+        c.openAnimMode = "Bounce";
+        return c;
+    }
+
+    private DialogConfig createExitConfirmPreset() {
+        DialogConfig c = DialogConfig.createSimpleSmaliDefault();
+        c.titleText = "Exit Application?";
+        c.messageText = "Are you sure you want to quit the application? Any unsaved edits will be lost.";
+        c.buttonCount = 2;
+        c.btn1Text = "Cancel";
+        c.btn1Action = DialogConfig.ACTION_DISMISS;
+        c.btn3Text = "Exit";
+        c.btn3Action = DialogConfig.ACTION_DISMISS;
+        c.borderHex = "#FF4444";
+        c.openAnimMode = "Fade";
         return c;
     }
 }

@@ -130,5 +130,43 @@ public class ImageToastActivity extends BaseToastMakerActivity {
                 applyPreset(p, "Fire Flame");
             });
         }
+
+        if (btnPreset5 != null) {
+            btnPreset5.setText("Diamond Elite");
+            btnPreset5.setOnClickListener(v -> {
+                ToastConfig p = ToastConfig.createImageDefault();
+                p.toastName = "Badge_Diamond_Elite";
+                p.titleText = "ELITE ACCESS";
+                p.messageText = "All Modded In-App Items Purchased & Activated";
+                p.iconType = "DIAMOND";
+                p.iconEmoji = "💎";
+                p.iconBgHex = "#E040FB";
+                p.bgHex = "#1B0030";
+                p.bgGradientEndHex = "#4A0072";
+                p.borderHex = "#E040FB";
+                p.titleColorHex = "#EA80FC";
+                p.animMode = "Flip 3D";
+                applyPreset(p, "Diamond Elite");
+            });
+        }
+
+        if (btnPreset6 != null) {
+            btnPreset6.setText("Lightning Turbo");
+            btnPreset6.setOnClickListener(v -> {
+                ToastConfig p = ToastConfig.createImageDefault();
+                p.toastName = "Badge_Lightning_Turbo";
+                p.titleText = "HYPER TURBO";
+                p.messageText = "No Recoil & Ultra Aim Optimization Online";
+                p.iconType = "LIGHTNING";
+                p.iconEmoji = "⚡";
+                p.iconBgHex = "#FFEA00";
+                p.bgHex = "#1E1800";
+                p.bgGradientEndHex = "#423600";
+                p.borderHex = "#FFEA00";
+                p.titleColorHex = "#FFF59D";
+                p.animMode = "Cyber Glitch";
+                applyPreset(p, "Lightning Turbo");
+            });
+        }
     }
 }

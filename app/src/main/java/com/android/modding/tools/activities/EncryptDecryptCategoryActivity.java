@@ -26,10 +26,7 @@ public class EncryptDecryptCategoryActivity extends AppCompatActivity {
     }
 
     private void initViews() {
-        findViewById(R.id.btn_category_back).setOnClickListener(v -> {
-            finish();
-            TransitionAnimationManager.applyBackward(this);
-        });
+        findViewById(R.id.btn_category_back).setOnClickListener(v -> com.android.modding.tools.helpers.FastNavigator.finishFast(this));
 
         View.OnClickListener openAbout = v -> {
             com.android.modding.tools.dialogs.MorsalinDialogHelper.showAboutDialog(this);
@@ -48,8 +45,7 @@ public class EncryptDecryptCategoryActivity extends AppCompatActivity {
 
     private void launchTool(Class<?> activityClass) {
         Intent intent = new Intent(this, activityClass);
-        startActivity(intent);
-        TransitionAnimationManager.applyForward(this);
+        com.android.modding.tools.helpers.FastNavigator.startActivityFast(this, intent);
     }
 
     private void openUrl(String url) {
@@ -61,7 +57,6 @@ public class EncryptDecryptCategoryActivity extends AppCompatActivity {
 
     @Override
     public void onBackPressed() {
-        super.onBackPressed();
-        TransitionAnimationManager.applyBackward(this);
+        com.android.modding.tools.helpers.FastNavigator.finishFast(this);
     }
 }

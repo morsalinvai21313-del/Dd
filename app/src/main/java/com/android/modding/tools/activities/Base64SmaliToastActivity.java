@@ -118,5 +118,37 @@ public class Base64SmaliToastActivity extends BaseToastMakerActivity {
                 applyPreset(p, "Modder Signature");
             });
         }
+
+        if (btnPreset5 != null) {
+            btnPreset5.setText("Root Privileges");
+            btnPreset5.setOnClickListener(v -> {
+                ToastConfig p = ToastConfig.createBase64Default();
+                p.toastName = "Base64_Root_Toast";
+                p.messageText = "Root Authorization Confirmed [UID 0]";
+                p.isBase64 = true;
+                p.bgHex = "#2B0909";
+                p.isGradient = true;
+                p.bgGradientEndHex = "#5E1111";
+                p.borderHex = "#FF1744";
+                p.animMode = "Slide";
+                applyPreset(p, "Root Privileges");
+            });
+        }
+
+        if (btnPreset6 != null) {
+            btnPreset6.setText("Ghost Stealth");
+            btnPreset6.setOnClickListener(v -> {
+                ToastConfig p = ToastConfig.createBase64Default();
+                p.toastName = "Base64_Ghost_Toast";
+                p.messageText = "Silent Memory Hook Injected Without Logs";
+                p.isBase64 = true;
+                p.bgHex = "#09131C";
+                p.isGradient = true;
+                p.bgGradientEndHex = "#122536";
+                p.borderHex = "#00FFCC";
+                p.animMode = "Fade";
+                applyPreset(p, "Ghost Stealth");
+            });
+        }
     }
 }

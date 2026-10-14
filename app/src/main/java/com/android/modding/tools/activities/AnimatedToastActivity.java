@@ -110,5 +110,33 @@ public class AnimatedToastActivity extends BaseToastMakerActivity {
                 applyPreset(p, "Vortex Spin");
             });
         }
+
+        if (btnPreset5 != null) {
+            btnPreset5.setText("Hologram Beam");
+            btnPreset5.setOnClickListener(v -> {
+                ToastConfig p = ToastConfig.createAnimatedDefault();
+                p.toastName = "Anim_Hologram_Beam";
+                p.messageText = "Holographic Projection Online [Quantum]";
+                p.bgHex = "#051A24";
+                p.borderHex = "#00F0FF";
+                p.animMode = "Hologram";
+                p.animDurationMs = 580;
+                applyPreset(p, "Hologram Beam");
+            });
+        }
+
+        if (btnPreset6 != null) {
+            btnPreset6.setText("Hyper Warp");
+            btnPreset6.setOnClickListener(v -> {
+                ToastConfig p = ToastConfig.createAnimatedDefault();
+                p.toastName = "Anim_Hyper_Warp";
+                p.messageText = "Light-Speed Warp Arrival 100% Complete";
+                p.bgHex = "#1A002C";
+                p.borderHex = "#E040FB";
+                p.animMode = "Warp";
+                p.animDurationMs = 520;
+                applyPreset(p, "Hyper Warp");
+            });
+        }
     }
 }

@@ -119,7 +119,7 @@ public abstract class BaseToastMakerActivity extends AppCompatActivity {
     protected TextView tvPresetsCardTitle;
 
     // Presets
-    protected Button btnPreset1, btnPreset2, btnPreset3, btnPreset4;
+    protected Button btnPreset1, btnPreset2, btnPreset3, btnPreset4, btnPreset5, btnPreset6;
 
     // Inputs
     protected EditText etToastTitle;
@@ -276,10 +276,7 @@ public abstract class BaseToastMakerActivity extends AppCompatActivity {
         scrollView = findViewById(R.id.scroll_view);
 
         // Header
-        findViewById(R.id.btn_back).setOnClickListener(v -> {
-            finish();
-            TransitionAnimationManager.applyBackward(this);
-        });
+        findViewById(R.id.btn_back).setOnClickListener(v -> com.android.modding.tools.helpers.FastNavigator.finishFast(this));
 
         tvScreenTitle = findViewById(R.id.tv_screen_title);
         tvScreenTitle.setText(getScreenTitle());
@@ -309,6 +306,8 @@ public abstract class BaseToastMakerActivity extends AppCompatActivity {
         btnPreset2 = findViewById(R.id.btn_preset_2);
         btnPreset3 = findViewById(R.id.btn_preset_3);
         btnPreset4 = findViewById(R.id.btn_preset_4);
+        btnPreset5 = findViewById(R.id.btn_preset_5);
+        btnPreset6 = findViewById(R.id.btn_preset_6);
 
         // Quick Smali Hook
         tvQuickSmaliHook = findViewById(R.id.tv_quick_smali_hook);
@@ -1362,8 +1361,7 @@ public abstract class BaseToastMakerActivity extends AppCompatActivity {
 
     @Override
     public void onBackPressed() {
-        super.onBackPressed();
-        TransitionAnimationManager.applyBackward(this);
+        com.android.modding.tools.helpers.FastNavigator.finishFast(this);
     }
 
     public interface OnColorPickedListener {

@@ -40,6 +40,14 @@ public class ProfileDialogMakerActivity extends BaseDialogMakerActivity {
             btnPreset4.setText("Social Connect");
             btnPreset4.setOnClickListener(v -> applyPreset(createSocialConnectPreset(), "Social Connect"));
         }
+        if (btnPreset5 != null) {
+            btnPreset5.setText("VIP Elite 💎");
+            btnPreset5.setOnClickListener(v -> applyPreset(createVipElitePreset(), "VIP Elite Pass"));
+        }
+        if (btnPreset6 != null) {
+            btnPreset6.setText("Security Dev 🛡️");
+            btnPreset6.setOnClickListener(v -> applyPreset(createSecurityDevPreset(), "Security Researcher"));
+        }
     }
 
     @Override
@@ -149,6 +157,56 @@ public class ProfileDialogMakerActivity extends BaseDialogMakerActivity {
         c.btn3Text = "Telegram";
         c.btn3Url = "https://t.me/anonymous_modder_king";
         c.openAnimMode = "Bounce";
+        return c;
+    }
+
+    private DialogConfig createVipElitePreset() {
+        DialogConfig c = DialogConfig.createProfileDefault();
+        c.avatarPreset = "Morsalin Cyber";
+        c.avatarShape = "ROUNDED";
+        c.avatarSizeDp = 88;
+        c.avatarBorderWidthDp = 4;
+        c.avatarBorderStyle = "GLOW";
+        c.avatarBorderHex = "#FFD700";
+        c.borderHex = "#FFD700";
+        c.noticeBadgeText = "💎 DIAMOND VIP ACCESS";
+        c.noticeBadgeBgHex = "#FFD700";
+        c.noticeBadgeTextHex = "#1A1500";
+        c.titleText = "Anonymous Modder Pro";
+        c.titleColorHex = "#FFD700";
+        c.subtitleText = "Lifetime All-Access Pass";
+        c.subtitleColorHex = "#FFE57F";
+        c.messageText = "Unlocked full access to classes.dex injection, automated Smali hooks, and private developer releases.";
+        c.buttonCount = 2;
+        c.btn1Text = "Dismiss";
+        c.btn3Text = "Telegram VIP";
+        c.btn3Url = "https://t.me/anonymous_modder_king";
+        c.openAnimMode = "Zoom";
+        return c;
+    }
+
+    private DialogConfig createSecurityDevPreset() {
+        DialogConfig c = DialogConfig.createProfileDefault();
+        c.avatarPreset = "Sanny DJ";
+        c.avatarShape = "CIRCLE";
+        c.avatarSizeDp = 80;
+        c.avatarBorderWidthDp = 3;
+        c.avatarBorderStyle = "SOLID";
+        c.avatarBorderHex = "#00FF88";
+        c.borderHex = "#00FF88";
+        c.noticeBadgeText = "🛡️ SECURITY RESEARCHER";
+        c.noticeBadgeBgHex = "#00FF88";
+        c.noticeBadgeTextHex = "#002B13";
+        c.titleText = "Sanny Security Lead";
+        c.titleColorHex = "#00FF88";
+        c.subtitleText = "APK Integrity & Memory Analyst";
+        c.subtitleColorHex = "#80FFC0";
+        c.messageText = "Specializing in runtime anti-cheat bypass, smali instrumentation, and zero-XML dialog architecture.";
+        c.buttonCount = 2;
+        c.btn1Text = "Close";
+        c.btn3Text = "Connect";
+        c.btn3Url = "https://t.me/anonymous_modder_king";
+        c.openAnimMode = "Slide";
         return c;
     }
 }

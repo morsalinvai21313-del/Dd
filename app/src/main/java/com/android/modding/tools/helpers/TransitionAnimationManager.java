@@ -421,22 +421,33 @@ public class TransitionAnimationManager {
         return BUILTIN_ANIM_LIST.get(0);
     }
 
+    private static String cachedSelectedId = null;
+    private static Boolean cachedTransitionsEnabled = null;
+    private static Integer cachedShuffleMode = null;
+
     public static int getShuffleMode(Context context) {
+        if (cachedShuffleMode != null) return cachedShuffleMode;
         if (context == null) return SHUFFLE_OFF;
         SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
-        return sp.getInt(KEY_SHUFFLE_MODE, SHUFFLE_OFF);
+        cachedShuffleMode = sp.getInt(KEY_SHUFFLE_MODE, SHUFFLE_OFF);
+        return cachedShuffleMode;
     }
 
     public static void setShuffleMode(Context context, int mode) {
+        cachedShuffleMode = mode;
         if (context == null) return;
         SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
         sp.edit().putInt(KEY_SHUFFLE_MODE, mode).apply();
     }
 
     public static AnimItem getSelectedAnimation(Context context) {
-        if (context == null) return BUILTIN_ANIM_LIST.get(0);
-        SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
-        String selectedId = sp.getString(KEY_SELECTED_ANIM, "anim_slide_horizontal");
+        String selectedId = cachedSelectedId;
+        if (selectedId == null) {
+            if (context == null) return BUILTIN_ANIM_LIST.get(0);
+            SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+            selectedId = sp.getString(KEY_SELECTED_ANIM, ANIM_NONE);
+            cachedSelectedId = selectedId;
+        }
         for (AnimItem item : BUILTIN_ANIM_LIST) {
             if (item.id.equals(selectedId)) {
                 return item;
@@ -451,11 +462,15 @@ public class TransitionAnimationManager {
     }
 
     public static void setSelectedAnimation(Context context, String animId) {
+        cachedSelectedId = animId;
+        boolean enabled = !ANIM_NONE.equals(animId);
+        cachedTransitionsEnabled = enabled;
+        if (context == null) return;
         SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
         SharedPreferences.Editor ed = sp.edit()
                 .putString(KEY_SELECTED_ANIM, animId)
-                .putBoolean("transitions_master_enabled", !ANIM_NONE.equals(animId));
-        if (!ANIM_NONE.equals(animId)) {
+                .putBoolean("transitions_master_enabled", enabled);
+        if (enabled) {
             ed.putString("last_active_transition_id", animId);
         }
         ed.apply();
@@ -479,17 +494,26 @@ public class TransitionAnimationManager {
     }
 
     public static boolean isTransitionsEnabled(Context context) {
+        if (cachedTransitionsEnabled != null) {
+            return cachedTransitionsEnabled;
+        }
         if (context == null) return false;
         SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
-        String selected = sp.getString(KEY_SELECTED_ANIM, "anim_slide_horizontal");
-        if (ANIM_NONE.equals(selected)) return false;
-        if (sp.contains("transitions_master_enabled")) {
-            return sp.getBoolean("transitions_master_enabled", true);
+        String selected = sp.getString(KEY_SELECTED_ANIM, ANIM_NONE);
+        if (ANIM_NONE.equals(selected)) {
+            cachedTransitionsEnabled = false;
+            return false;
         }
-        return true;
+        boolean enabled = sp.getBoolean("transitions_master_enabled", false);
+        cachedTransitionsEnabled = enabled;
+        return enabled;
     }
 
     public static void setTransitionsEnabled(Context context, boolean enabled) {
+        cachedTransitionsEnabled = enabled;
+        if (!enabled) {
+            cachedSelectedId = ANIM_NONE;
+        }
         if (context == null) return;
         SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
         SharedPreferences.Editor ed = sp.edit().putBoolean("transitions_master_enabled", enabled);

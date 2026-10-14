@@ -104,7 +104,7 @@ public class GlobalTouchParticleManager {
      * only when particle features are enabled, otherwise leaves views and window callbacks completely unhooked.
      */
     public static TouchParticleOverlayView attach(final Activity activity) {
-        if (activity == null || activity.isFinishing()) return null;
+        if (activity == null || activity.isFinishing() || !isEnabled(activity)) return null;
         try {
             ViewGroup decor = (ViewGroup) activity.getWindow().getDecorView();
             for (int i = 0; i < decor.getChildCount(); i++) {

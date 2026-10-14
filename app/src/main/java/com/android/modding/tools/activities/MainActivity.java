@@ -131,8 +131,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void launchWithAnimation(View triggerView, Intent intent) {
-        startActivity(intent);
-        TransitionAnimationManager.applyForward(MainActivity.this);
+        FastNavigator.startActivityFast(this, intent);
     }
 
     private void showImportDialog() {

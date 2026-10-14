@@ -118,5 +118,39 @@ public class ColorfulToastActivity extends BaseToastMakerActivity {
                 applyPreset(p, "Velvet Nebula");
             });
         }
+
+        if (btnPreset5 != null) {
+            btnPreset5.setText("Royal Gold");
+            btnPreset5.setOnClickListener(v -> {
+                ToastConfig p = ToastConfig.createColorfulDefault();
+                p.toastName = "Colorful_Royal_Gold";
+                p.messageText = "VIP Gold Access Granted • Infinite Power";
+                p.bgHex = "#211A00";
+                p.bgGradientEndHex = "#5C4A00";
+                p.borderHex = "#FFD700";
+                p.borderWidthDp = 2;
+                p.cornerRadiusDp = 22;
+                p.textColorHex = "#FFF9C4";
+                p.animMode = "Zoom";
+                applyPreset(p, "Royal Gold");
+            });
+        }
+
+        if (btnPreset6 != null) {
+            btnPreset6.setText("Arctic Blizzard");
+            btnPreset6.setOnClickListener(v -> {
+                ToastConfig p = ToastConfig.createColorfulDefault();
+                p.toastName = "Colorful_Arctic_Blizzard";
+                p.messageText = "Deep Ocean Cyan Flow • Super-Fast Speed";
+                p.bgHex = "#001F3F";
+                p.bgGradientEndHex = "#0074D9";
+                p.borderHex = "#7FDBFF";
+                p.borderWidthDp = 2;
+                p.cornerRadiusDp = 24;
+                p.textColorHex = "#E0F7FA";
+                p.animMode = "Slide";
+                applyPreset(p, "Arctic Blizzard");
+            });
+        }
     }
 }

@@ -81,7 +81,7 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
     // Quick Presets & Smali Hook Header Views
     protected View layoutQuickPresetsCard;
     protected TextView tvPresetsCardTitle;
-    protected Button btnPreset1, btnPreset2, btnPreset3, btnPreset4;
+    protected Button btnPreset1, btnPreset2, btnPreset3, btnPreset4, btnPreset5, btnPreset6;
     protected View layoutSmaliHookInfoCard;
     protected TextView tvQuickSmaliHook;
     protected Button btnCopyQuickHook;
@@ -200,10 +200,7 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
             tvScreenTitle.setText(getScreenTitle());
         }
 
-        findViewById(R.id.btn_back).setOnClickListener(v -> {
-            finish();
-            TransitionAnimationManager.applyBackward(this);
-        });
+        findViewById(R.id.btn_back).setOnClickListener(v -> com.android.modding.tools.helpers.FastNavigator.finishFast(this));
 
         findViewById(R.id.btn_reset).setOnClickListener(v -> {
             config = getInitialConfig();
@@ -223,6 +220,8 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
         btnPreset2 = findViewById(R.id.btn_preset_2);
         btnPreset3 = findViewById(R.id.btn_preset_3);
         btnPreset4 = findViewById(R.id.btn_preset_4);
+        btnPreset5 = findViewById(R.id.btn_preset_5);
+        btnPreset6 = findViewById(R.id.btn_preset_6);
         setupPresets();
 
         layoutSmaliHookInfoCard = findViewById(R.id.layout_smali_hook_info_card);
@@ -1608,8 +1607,7 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
 
     @Override
     public void onBackPressed() {
-        super.onBackPressed();
-        TransitionAnimationManager.applyBackward(this);
+        com.android.modding.tools.helpers.FastNavigator.finishFast(this);
     }
 
     private static abstract class SimpleWatcher implements TextWatcher {
