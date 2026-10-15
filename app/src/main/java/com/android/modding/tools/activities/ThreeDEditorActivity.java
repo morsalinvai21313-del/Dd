@@ -12,6 +12,7 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.graphics.Color;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.View;
@@ -779,8 +780,15 @@ public class ThreeDEditorActivity extends AppCompatActivity {
             UniversalXmlRenderer.RenderResult res = UniversalXmlRenderer.renderXml(this, rawImportedXml);
             if (res.drawable != null) {
                 cardNormal.setBackground(res.drawable);
-                cardChecked.setBackground(res.drawable);
-                cardPressed.setBackground(res.drawable);
+                if (res.stateDrawables != null && !res.stateDrawables.isEmpty()) {
+                    Drawable checkedD = res.stateDrawables.get("Checked");
+                    cardChecked.setBackground(checkedD != null ? checkedD : res.drawable);
+                    Drawable pressedD = res.stateDrawables.get("Pressed");
+                    cardPressed.setBackground(pressedD != null ? pressedD : res.drawable);
+                } else {
+                    cardChecked.setBackground(res.drawable);
+                    cardPressed.setBackground(res.drawable);
+                }
                 tvPreviewNormalLabel.setVisibility(View.GONE);
                 tvPreviewCheckedLabel.setVisibility(View.GONE);
                 tvPreviewPressedLabel.setVisibility(View.GONE);

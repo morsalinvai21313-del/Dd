@@ -370,6 +370,11 @@ public class CodeEditorActivity extends AppCompatActivity {
             return;
         }
 
+        if (currentMode == MODE_XML) {
+            com.android.modding.tools.dialogs.LiveXmlPreviewDialog.show(this, code);
+            return;
+        }
+
         Dialog dialog = new Dialog(this, R.style.Theme_MyApplication_Dialog);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         dialog.setContentView(R.layout.dialog_code_review);

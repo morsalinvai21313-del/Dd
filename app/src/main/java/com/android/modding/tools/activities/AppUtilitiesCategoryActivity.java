@@ -153,7 +153,6 @@ public class AppUtilitiesCategoryActivity extends AppCompatActivity {
                 com.android.modding.tools.dialogs.LiveXmlPreviewDialog.show(this, xml);
             });
         }
-        }
 
         dialog.show();
     }
