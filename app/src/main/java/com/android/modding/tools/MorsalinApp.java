@@ -61,15 +61,9 @@ public class MorsalinApp extends Application {
             }
 
             android.content.SharedPreferences mainPrefs = getSharedPreferences("morsalin_settings", MODE_PRIVATE);
-            if (!mainPrefs.contains("key_ambient_glow_style")) {
+            if (!mainPrefs.contains("global_animated_divider_enabled")) {
                 mainPrefs.edit()
-                        .putInt("key_ambient_glow_style", 0)
-                        .putInt("key_icon_anim_style", 0)
-                        .putInt("key_touch_particle_style", 0)
-                        .putInt("key_ambient_bg_style", 0)
-                        .putInt("key_button_press_style", 0)
-                        .putInt("key_staggered_entrance_style", 0)
-                        .putBoolean("key_typing_enabled", false)
+                        .putBoolean("global_animated_divider_enabled", false)
                         .apply();
             }
 

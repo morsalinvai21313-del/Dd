@@ -116,8 +116,15 @@ public class GradientEditorActivity extends AppCompatActivity {
         switchState(StateModel.STATE_NORMAL);
     }
 
+    private String rawImportedXml = null;
+    private boolean isVisualModifiedByUser = false;
+
     private void loadImportedXml(String xml) {
-        XmlParser.ParseResult result = XmlParser.parseXml(xml);
+        if (xml == null || xml.trim().isEmpty()) return;
+        rawImportedXml = xml.trim();
+        isVisualModifiedByUser = false;
+
+        XmlParser.ParseResult result = XmlParser.parseXml(rawImportedXml);
         if (!result.success) return;
 
         if (result.selectorStates != null && !result.selectorStates.isEmpty()) {
@@ -618,6 +625,7 @@ public class GradientEditorActivity extends AppCompatActivity {
     }
 
     private void ensureCurrentStateActive() {
+        isVisualModifiedByUser = true;
         StateModel sm = getCurrentStateModel();
         if (!sm.isActive()) {
             sm.setActive(true);

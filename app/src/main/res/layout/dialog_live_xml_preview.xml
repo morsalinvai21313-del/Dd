@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/morsalin_bg"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <!-- Header -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:id="@+id/iv_preview_type_icon"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:src="@drawable/ic_cat_drawable"
+            app:tint="#00E5FF" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tv_dialog_preview_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Live XML Visual Engine"
+                android:textColor="@color/white"
+                android:textSize="17sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tv_dialog_preview_badge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Detected: Shape XML"
+                android:textColor="#00E5FF"
+                android:textSize="11.5sp" />
+        </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/btn_dialog_preview_close"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Close"
+            android:src="@drawable/ic_close"
+            app:tint="@color/morsalin_text_muted" />
+    </LinearLayout>
+
+    <!-- Main Visual Stage Container -->
+    <FrameLayout
+        android:id="@+id/frame_preview_stage"
+        android:layout_width="match_parent"
+        android:layout_height="220dp"
+        android:layout_marginTop="12dp"
+        android:background="#121826"
+        android:padding="16dp">
+
+        <!-- Drawable Display Container -->
+        <FrameLayout
+            android:id="@+id/container_drawable_display"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_gravity="center">
+
+            <View
+                android:id="@+id/view_live_xml_target"
+                android:layout_width="160dp"
+                android:layout_height="120dp"
+                android:layout_gravity="center"
+                android:clickable="true"
+                android:focusable="true" />
+        </FrameLayout>
+
+        <!-- Layout XML Display Container -->
+        <FrameLayout
+            android:id="@+id/container_layout_display"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone" />
+
+        <!-- Interactive Hint for Selectors -->
+        <TextView
+            android:id="@+id/tv_interactive_hint"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|center_horizontal"
+            android:background="#80000000"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="3dp"
+            android:text="👆 Tap preview to test Pressed / Checked states"
+            android:textColor="#00FF9D"
+            android:textSize="10.5sp"
+            android:visibility="gone" />
+    </FrameLayout>
+
+    <!-- Background Switchers & State Filters -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Stage:"
+            android:textColor="@color/morsalin_text_muted"
+            android:textSize="11sp" />
+
+        <Button
+            android:id="@+id/btn_stage_dark"
+            android:layout_width="wrap_content"
+            android:layout_height="28dp"
+            android:layout_marginStart="6dp"
+            android:background="@drawable/morsalin_button_bg"
+            app:backgroundTint="@null"
+            android:paddingHorizontal="8dp"
+            android:text="Dark"
+            android:textColor="#00E5FF"
+            android:textSize="10sp" />
+
+        <Button
+            android:id="@+id/btn_stage_black"
+            android:layout_width="wrap_content"
+            android:layout_height="28dp"
+            android:layout_marginStart="4dp"
+            android:background="@drawable/morsalin_button_bg"
+            app:backgroundTint="@null"
+            android:paddingHorizontal="8dp"
+            android:text="Black"
+            android:textColor="@color/white"
+            android:textSize="10sp" />
+
+        <Button
+            android:id="@+id/btn_stage_white"
+            android:layout_width="wrap_content"
+            android:layout_height="28dp"
+            android:layout_marginStart="4dp"
+            android:background="@drawable/morsalin_button_bg"
+            app:backgroundTint="@null"
+            android:paddingHorizontal="8dp"
+            android:text="White"
+            android:textColor="@color/white"
+            android:textSize="10sp" />
+
+        <Button
+            android:id="@+id/btn_stage_grid"
+            android:layout_width="wrap_content"
+            android:layout_height="28dp"
+            android:layout_marginStart="4dp"
+            android:background="@drawable/morsalin_button_bg"
+            app:backgroundTint="@null"
+            android:paddingHorizontal="8dp"
+            android:text="Grid"
+            android:textColor="@color/white"
+            android:textSize="10sp" />
+    </LinearLayout>
+
+    <!-- Details Box -->
+    <TextView
+        android:id="@+id/tv_preview_specs"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:background="#161B2B"
+        android:fontFamily="monospace"
+        android:padding="8dp"
+        android:text="• Verified Android XML\n• Real-Time Native Canvas Rendering"
+        android:textColor="#90CAF9"
+        android:textSize="11sp" />
+
+    <!-- Actions -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="42dp"
+        android:layout_marginTop="14dp"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/btn_action_copy_clean"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="0.8"
+            android:background="@drawable/morsalin_button_bg"
+            app:backgroundTint="@null"
+            android:drawableStart="@drawable/ic_content_copy"
+            android:drawablePadding="4dp"
+            android:paddingHorizontal="8dp"
+            android:text="Copy"
+            android:textColor="@color/white"
+            android:textSize="11.5sp" />
+
+        <Button
+            android:id="@+id/btn_action_open_code_studio"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="6dp"
+            android:layout_weight="1.2"
+            android:background="@drawable/morsalin_button_bg"
+            app:backgroundTint="@null"
+            android:drawableStart="@drawable/ic_cat_code"
+            android:drawablePadding="6dp"
+            android:paddingHorizontal="8dp"
+            android:text="Pro Code Studio"
+            android:textColor="#00E5FF"
+            android:textSize="11.5sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btn_action_open_visual_designer"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="6dp"
+            android:layout_weight="1.2"
+            android:background="@drawable/morsalin_button_bg"
+            app:backgroundTint="@null"
+            android:drawableStart="@drawable/ic_brush"
+            android:drawablePadding="6dp"
+            android:paddingHorizontal="8dp"
+            android:text="Visual Designer"
+            android:textColor="@color/morsalin_green"
+            android:textSize="11.5sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+</LinearLayout>

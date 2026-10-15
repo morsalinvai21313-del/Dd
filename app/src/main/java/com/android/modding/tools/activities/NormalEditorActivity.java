@@ -83,8 +83,15 @@ public class NormalEditorActivity extends AppCompatActivity {
         updatePreviewAndXml();
     }
 
+    private String rawImportedXml = null;
+    private boolean isVisualModifiedByUser = false;
+
     private void loadImportedXml(String xml) {
-        XmlParser.ParseResult result = XmlParser.parseXml(xml);
+        if (xml == null || xml.trim().isEmpty()) return;
+        rawImportedXml = xml.trim();
+        isVisualModifiedByUser = false;
+
+        XmlParser.ParseResult result = XmlParser.parseXml(rawImportedXml);
         if (!result.success) return;
 
         if (result.selectorStates != null && !result.selectorStates.isEmpty()) {
@@ -313,6 +320,7 @@ public class NormalEditorActivity extends AppCompatActivity {
 
     private void markCurrentStateConfigured() {
         getCurrentStateModel().setActive(true);
+        isVisualModifiedByUser = true;
     }
 
     private void switchState(String stateKey) {
@@ -425,6 +433,20 @@ public class NormalEditorActivity extends AppCompatActivity {
     }
 
     private void updatePreviewAndXml() {
+        if (rawImportedXml != null && !isVisualModifiedByUser) {
+            etGeneratedXml.setText(rawImportedXml);
+            UniversalXmlRenderer.RenderResult res = UniversalXmlRenderer.renderXml(this, rawImportedXml);
+            if (res.drawable != null) {
+                cardNormal.setBackground(res.drawable);
+                cardChecked.setBackground(res.drawable);
+                cardPressed.setBackground(res.drawable);
+            }
+            tvPreviewNormalLabel.setVisibility(View.VISIBLE);
+            tvPreviewCheckedLabel.setVisibility(View.VISIBLE);
+            tvPreviewPressedLabel.setVisibility(View.VISIBLE);
+            return;
+        }
+
         // Normal State Preview
         StateModel normal = stateMap.get(StateModel.STATE_NORMAL);
         if (isStateConfigured(normal)) {

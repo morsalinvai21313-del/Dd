@@ -206,18 +206,10 @@ public class SettingsActivity extends AppCompatActivity {
             TransitionAnimationManager.setTransitionsEnabled(this, false);
             TransitionAnimationManager.setShuffleMode(this, TransitionAnimationManager.SHUFFLE_OFF);
             ConverterAnimationManager.resetToDefault(this);
-            GlobalTouchParticleManager.setSavedStyle(this, TouchParticleOverlayView.STYLE_NONE);
             AnimatedDividerManager.setEnabled(this, true);
             AnimatedDividerManager.setSavedStyle(this, AnimatedDividerManager.STYLE_LIGHT_SWEEP_LTR);
             LightingTextAnimationManager.setSavedStyle(this, LightingTextAnimationManager.STYLE_CYBER_NEON);
             LightingTextAnimationManager.setEnabled(this, false);
-            ButtonPressAnimationHelper.setSavedStyle(this, ButtonPressAnimationHelper.STYLE_OFF);
-            SocialButtonAnimationHelper.setSavedStyle(this, SocialButtonAnimationHelper.STYLE_OFF);
-            SocialButtonAnimationHelper.setSavedDuration(this, 120);
-            AmbientBackgroundAnimationManager.setSavedStyle(this, AmbientBackgroundAnimationManager.STYLE_NONE);
-            AmbientGlowAnimationHelper.setSavedStyle(this, AmbientGlowAnimationHelper.STYLE_OFF);
-            StaggeredEntranceAnimationHelper.setSavedStyle(this, StaggeredEntranceAnimationHelper.STYLE_OFF);
-            MorsalinTypingTextHelper.setTypingEnabled(this, false);
 
             SharedPreferences sp = getSharedPreferences(PREF_SETTINGS, MODE_PRIVATE);
             sp.edit().putInt(KEY_CONVERTER_SPEED, 1).putInt(KEY_XML_INDENT, 4).apply();

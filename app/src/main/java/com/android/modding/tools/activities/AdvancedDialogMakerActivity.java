@@ -9,10 +9,8 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.android.modding.tools.R;
 import com.android.modding.tools.dialogs.MorsalinDialogHelper;
-import com.android.modding.tools.helpers.ButtonPressAnimationHelper;
 import com.android.modding.tools.helpers.GlobalTouchParticleManager;
 import com.android.modding.tools.helpers.SocialButtonAnimationHelper;
-import com.android.modding.tools.helpers.StaggeredEntranceAnimationHelper;
 import com.android.modding.tools.helpers.TransitionAnimationManager;
 
 /**
@@ -34,11 +32,6 @@ public class AdvancedDialogMakerActivity extends AppCompatActivity {
         GlobalTouchParticleManager.attach(this);
 
         initViews();
-
-        View menuContainer = findViewById(R.id.layout_dialog_menu_items);
-        if (menuContainer instanceof ViewGroup && StaggeredEntranceAnimationHelper.isEnabled(this)) {
-            StaggeredEntranceAnimationHelper.animateContainer((ViewGroup) menuContainer, this);
-        }
     }
 
     private void initViews() {

@@ -124,12 +124,13 @@ class ExampleRobolectricTest {
   }
 
   @Test
-  fun `verify typing helper styles and continuous loop configuration`() {
+  fun `verify converter animation manager contains 10 built in engines`() {
+    val items = com.android.modding.tools.helpers.ConverterAnimationManager.getBuiltInAnimations()
+    assertEquals(10, items.size)
+    assertEquals(10, com.android.modding.tools.helpers.ConverterAnimationManager.TOTAL_ENGINES)
     val context = ApplicationProvider.getApplicationContext<Context>()
-    assertEquals(18, com.android.modding.tools.helpers.MorsalinTypingTextHelper.STYLE_NAMES.size)
-    assertEquals(18, com.android.modding.tools.helpers.MorsalinTypingTextHelper.STYLE_DESCRIPTIONS.size)
-    assertTrue(com.android.modding.tools.helpers.MorsalinTypingTextHelper.CURSOR_SYMBOLS.isNotEmpty())
-    assertTrue(com.android.modding.tools.helpers.MorsalinTypingTextHelper.isLoopEnabled(context))
+    val active = com.android.modding.tools.helpers.ConverterAnimationManager.getSelectedAnimation(context)
+    assertNotNull(active)
   }
 
   @Test
