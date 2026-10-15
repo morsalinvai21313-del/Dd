@@ -103,6 +103,23 @@
             android:visibility="gone" />
     </FrameLayout>
 
+    <!-- Selector States Quick Filter Pills -->
+    <HorizontalScrollView
+        android:id="@+id/scroll_selector_states"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:scrollbars="none"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:id="@+id/container_selector_states"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal" />
+    </HorizontalScrollView>
+
     <!-- Background Switchers & State Filters -->
     <LinearLayout
         android:layout_width="match_parent"

@@ -130,10 +130,45 @@ public class LiveXmlPreviewDialog {
             // Selector Touch Interactivity
             if ("selector".equalsIgnoreCase(result.rootTag) || (d instanceof StateListDrawable)) {
                 tvInteractiveHint.setVisibility(View.VISIBLE);
+                viewTarget.setOnTouchListener((v, event) -> {
+                    if (event.getAction() == android.view.MotionEvent.ACTION_DOWN) {
+                        viewTarget.setPressed(true);
+                    } else if (event.getAction() == android.view.MotionEvent.ACTION_UP || event.getAction() == android.view.MotionEvent.ACTION_CANCEL) {
+                        viewTarget.setPressed(false);
+                    }
+                    return false;
+                });
                 viewTarget.setOnClickListener(v -> {
-                    // Toggle check / press animation
                     viewTarget.setSelected(!viewTarget.isSelected());
                 });
+
+                // Populate Selector State Filter Pills
+                View scrollStates = dialog.findViewById(R.id.scroll_selector_states);
+                LinearLayout containerStates = dialog.findViewById(R.id.container_selector_states);
+                if (result.stateDrawables != null && !result.stateDrawables.isEmpty() && containerStates != null) {
+                    if (scrollStates != null) scrollStates.setVisibility(View.VISIBLE);
+                    containerStates.removeAllViews();
+
+                    Button btnLive = createPillButton(activity, "⚡ Live Touch", true);
+                    btnLive.setOnClickListener(v -> {
+                        updatePillSelection(containerStates, btnLive);
+                        viewTarget.setBackground(result.drawable);
+                        tvInteractiveHint.setText("👆 Tap & hold preview to test Pressed / Checked states");
+                    });
+                    containerStates.addView(btnLive);
+
+                    for (Map.Entry<String, Drawable> entry : result.stateDrawables.entrySet()) {
+                        String sName = entry.getKey();
+                        Drawable sDrawable = entry.getValue();
+                        Button pill = createPillButton(activity, sName, false);
+                        pill.setOnClickListener(v -> {
+                            updatePillSelection(containerStates, pill);
+                            viewTarget.setBackground(sDrawable);
+                            tvInteractiveHint.setText("Showing isolated state: " + sName);
+                        });
+                        containerStates.addView(pill);
+                    }
+                }
             } else {
                 tvInteractiveHint.setVisibility(View.GONE);
             }
@@ -217,5 +252,39 @@ public class LiveXmlPreviewDialog {
         BitmapDrawable bd = new BitmapDrawable(context.getResources(), bitmap);
         bd.setTileModeXY(Shader.TileMode.REPEAT, Shader.TileMode.REPEAT);
         return bd;
+    }
+
+    private static Button createPillButton(Context context, String text, boolean selected) {
+        Button btn = new Button(context);
+        btn.setText(text);
+        btn.setTextSize(10.5f);
+        btn.setPadding((int) UniversalXmlRenderer.dpToPx(context, 10), 0, (int) UniversalXmlRenderer.dpToPx(context, 10), 0);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                (int) UniversalXmlRenderer.dpToPx(context, 28)
+        );
+        lp.setMarginEnd((int) UniversalXmlRenderer.dpToPx(context, 6));
+        btn.setLayoutParams(lp);
+        applyPillStyle(btn, selected);
+        return btn;
+    }
+
+    private static void updatePillSelection(LinearLayout container, Button selectedBtn) {
+        for (int i = 0; i < container.getChildCount(); i++) {
+            View child = container.getChildAt(i);
+            if (child instanceof Button) {
+                applyPillStyle((Button) child, child == selectedBtn);
+            }
+        }
+    }
+
+    private static void applyPillStyle(Button btn, boolean selected) {
+        btn.setSelected(selected);
+        btn.setBackgroundResource(R.drawable.morsalin_button_bg);
+        if (selected) {
+            btn.setTextColor(Color.parseColor("#00E5FF"));
+        } else {
+            btn.setTextColor(Color.parseColor("#B0BEC5"));
+        }
     }
 }

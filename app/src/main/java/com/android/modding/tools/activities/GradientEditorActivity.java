@@ -738,6 +738,20 @@ public class GradientEditorActivity extends AppCompatActivity {
     }
 
     private void updatePreviewAndXml() {
+        if (rawImportedXml != null && !isVisualModifiedByUser) {
+            etGeneratedXml.setText(rawImportedXml);
+            UniversalXmlRenderer.RenderResult res = UniversalXmlRenderer.renderXml(this, rawImportedXml);
+            if (res.drawable != null) {
+                cardNormal.setBackground(res.drawable);
+                cardChecked.setBackground(res.drawable);
+                cardPressed.setBackground(res.drawable);
+                tvPreviewNormalLabel.setVisibility(View.GONE);
+                tvPreviewCheckedLabel.setVisibility(View.GONE);
+                tvPreviewPressedLabel.setVisibility(View.GONE);
+            }
+            return;
+        }
+
         StateModel sNormal = stateMap.get(StateModel.STATE_NORMAL);
         StateModel sChecked = stateMap.get(StateModel.STATE_CHECKED);
         StateModel sPressed = stateMap.get(StateModel.STATE_PRESSED);

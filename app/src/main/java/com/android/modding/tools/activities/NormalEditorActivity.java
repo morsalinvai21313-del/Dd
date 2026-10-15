@@ -440,10 +440,10 @@ public class NormalEditorActivity extends AppCompatActivity {
                 cardNormal.setBackground(res.drawable);
                 cardChecked.setBackground(res.drawable);
                 cardPressed.setBackground(res.drawable);
+                tvPreviewNormalLabel.setVisibility(View.GONE);
+                tvPreviewCheckedLabel.setVisibility(View.GONE);
+                tvPreviewPressedLabel.setVisibility(View.GONE);
             }
-            tvPreviewNormalLabel.setVisibility(View.VISIBLE);
-            tvPreviewCheckedLabel.setVisibility(View.VISIBLE);
-            tvPreviewPressedLabel.setVisibility(View.VISIBLE);
             return;
         }
 

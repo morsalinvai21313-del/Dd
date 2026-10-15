@@ -78,6 +78,9 @@ public class LayoutXmlEditorActivity extends AppCompatActivity {
     private HorizontalScrollView scrollCodeHorizontal;
     private HistoryManager historyManager;
 
+    private String rawImportedXml = null;
+    private boolean isVisualModifiedByUser = false;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -168,6 +171,10 @@ public class LayoutXmlEditorActivity extends AppCompatActivity {
     }
 
     private void loadImportedXml(String xml) {
+        if (xml == null || xml.trim().isEmpty()) return;
+        rawImportedXml = xml.trim();
+        isVisualModifiedByUser = false;
+
         XmlParser.ParseResult result = XmlParser.parseXml(xml);
         if (!result.success) return;
 
@@ -630,6 +637,7 @@ public class LayoutXmlEditorActivity extends AppCompatActivity {
     }
 
     private void ensureCurrentStateActive() {
+        isVisualModifiedByUser = true;
         StateModel state = getCurrentStateModel();
         if (!state.isActive()) {
             state.setActive(true);
@@ -776,6 +784,20 @@ public class LayoutXmlEditorActivity extends AppCompatActivity {
     }
 
     private void updatePreviewAndXml() {
+        if (rawImportedXml != null && !isVisualModifiedByUser) {
+            etGeneratedXml.setText(rawImportedXml);
+            UniversalXmlRenderer.RenderResult res = UniversalXmlRenderer.renderXml(this, rawImportedXml);
+            if (res.drawable != null) {
+                cardNormal.setBackground(res.drawable);
+                cardChecked.setBackground(res.drawable);
+                cardPressed.setBackground(res.drawable);
+                tvPreviewNormalLabel.setVisibility(View.GONE);
+                tvPreviewCheckedLabel.setVisibility(View.GONE);
+                tvPreviewPressedLabel.setVisibility(View.GONE);
+            }
+            return;
+        }
+
         boolean hasAnyActive = false;
         for (StateModel sm : stateMap.values()) {
             if (sm.isActive()) {

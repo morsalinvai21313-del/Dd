@@ -187,6 +187,18 @@ public class MainActivity extends AppCompatActivity {
             });
         }
 
+        Button btnPreview = dialog.findViewById(R.id.btn_import_preview);
+        if (btnPreview != null) {
+            btnPreview.setOnClickListener(v -> {
+                String xml = etXml.getText().toString().trim();
+                if (xml.isEmpty()) {
+                    Toast.makeText(this, "Please paste or choose XML code first.", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                com.android.modding.tools.dialogs.LiveXmlPreviewDialog.show(this, xml);
+            });
+        }
+
         btnCancel.setOnClickListener(v -> dialog.dismiss());
         btnConfirm.setOnClickListener(v -> {
             String xml = etXml.getText().toString().trim();
@@ -194,42 +206,8 @@ public class MainActivity extends AppCompatActivity {
                 Toast.makeText(this, "Please paste or choose XML code first.", Toast.LENGTH_SHORT).show();
                 return;
             }
-
-            XmlParser.ParseResult result = XmlParser.parseXml(xml);
-            if (!result.success) {
-                Toast.makeText(this, result.message, Toast.LENGTH_LONG).show();
-                return;
-            }
-
             dialog.dismiss();
-
-            // Direct user to appropriate editor with the imported XML
-            Intent intent;
-            String typeName;
-            boolean hasGradient = xml.contains("<gradient");
-            boolean isMultiLayer = "layer-list".equals(result.rootTag) || (result.layerList != null && result.layerList.size() > 1);
-
-            if (isMultiLayer) {
-                intent = new Intent(MainActivity.this, ThreeDEditorActivity.class);
-                typeName = "3D / Multi-Layer XML";
-            } else if (hasGradient || ("shape".equals(result.rootTag) && result.singleLayer != null && result.singleLayer.isGradient())) {
-                intent = new Intent(MainActivity.this, GradientEditorActivity.class);
-                typeName = "Gradient XML";
-            } else if ("shape".equals(result.rootTag) || ("selector".equals(result.rootTag) && !hasGradient)) {
-                intent = new Intent(MainActivity.this, NormalEditorActivity.class);
-                typeName = "Normal Shape XML";
-            } else if (xml.contains("<LinearLayout") || xml.contains("<RelativeLayout") || xml.contains("<ConstraintLayout") || xml.contains("<FrameLayout")) {
-                intent = new Intent(MainActivity.this, LayoutXmlEditorActivity.class);
-                typeName = "Layout XML";
-            } else {
-                intent = new Intent(MainActivity.this, ThreeDEditorActivity.class);
-                typeName = "Custom XML";
-            }
-
-            intent.putExtra("EXTRA_IMPORTED_XML", xml);
-            MorsalinToast.show(this, R.drawable.ic_content_copy, "XML Detected", "Detected " + typeName + "! Opening for review and editing...");
-            startActivity(intent);
-            TransitionAnimationManager.applyForward(MainActivity.this);
+            com.android.modding.tools.dialogs.LiveXmlPreviewDialog.show(this, xml);
         });
 
         dialog.show();

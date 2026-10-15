@@ -27,13 +27,22 @@ import android.os.Build;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.CheckBox;
+import android.widget.EditText;
 import android.widget.FrameLayout;
+import android.widget.HorizontalScrollView;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ProgressBar;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
 import android.widget.RelativeLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
+import androidx.appcompat.widget.SwitchCompat;
+import androidx.cardview.widget.CardView;
 
 import androidx.core.graphics.PathParser;
 
@@ -463,6 +472,7 @@ public class UniversalXmlRenderer {
             int[] currentItemInsets = new int[]{0, 0, 0, 0};
             int itemDrawableColor = Color.TRANSPARENT;
             boolean hasItemColor = false;
+            String currentItemDrawableAttr = null;
 
             while (eventType != XmlPullParser.END_DOCUMENT) {
                 String tag = parser.getName();
@@ -482,9 +492,9 @@ public class UniversalXmlRenderer {
                                 (int) dpToPx(context, bottom)
                         };
 
-                        String drawAttr = getAttr(parser, "drawable");
-                        if (drawAttr != null && !drawAttr.isEmpty()) {
-                            itemDrawableColor = parseColor(drawAttr, Color.TRANSPARENT);
+                        currentItemDrawableAttr = getAttr(parser, "drawable");
+                        if (currentItemDrawableAttr != null && !currentItemDrawableAttr.isEmpty()) {
+                            itemDrawableColor = parseColor(currentItemDrawableAttr, Color.TRANSPARENT);
                             hasItemColor = (itemDrawableColor != Color.TRANSPARENT);
                         } else {
                             hasItemColor = false;
@@ -502,6 +512,10 @@ public class UniversalXmlRenderer {
                             RenderResult sub = renderXml(context, currentNestedXml.toString());
                             if (sub.drawable != null) d = sub.drawable;
                         }
+                        if (d == null && currentItemDrawableAttr != null && !currentItemDrawableAttr.isEmpty()) {
+                            Drawable resD = loadDrawableResource(context, currentItemDrawableAttr);
+                            if (resD != null) d = resD;
+                        }
                         if (d == null && hasItemColor) {
                             d = new ColorDrawable(itemDrawableColor);
                         }
@@ -516,6 +530,7 @@ public class UniversalXmlRenderer {
                         layerDrawables.add(d);
                         layerInsets.add(currentItemInsets);
                         currentNestedXml = null;
+                        currentItemDrawableAttr = null;
 
                     } else if (currentNestedXml != null) {
                         currentNestedXml.append("</").append(tag).append(">");
@@ -580,6 +595,8 @@ public class UniversalXmlRenderer {
             String stateLabel = "Default";
             int itemDrawableColor = Color.TRANSPARENT;
             boolean hasItemColor = false;
+            String currentItemDrawableAttr = null;
+            String currentItemColorAttr = null;
 
             while (eventType != XmlPullParser.END_DOCUMENT) {
                 String tag = parser.getName();
@@ -621,9 +638,11 @@ public class UniversalXmlRenderer {
                             stateLabel = "Disabled";
                         }
 
-                        String drawAttr = getAttr(parser, "drawable");
-                        if (drawAttr != null && !drawAttr.isEmpty()) {
-                            itemDrawableColor = parseColor(drawAttr, Color.TRANSPARENT);
+                        currentItemDrawableAttr = getAttr(parser, "drawable");
+                        currentItemColorAttr = getAttr(parser, "color");
+                        String colStr = currentItemDrawableAttr != null ? currentItemDrawableAttr : currentItemColorAttr;
+                        if (colStr != null && !colStr.isEmpty()) {
+                            itemDrawableColor = parseColor(context, colStr, Color.TRANSPARENT);
                             hasItemColor = (itemDrawableColor != Color.TRANSPARENT);
                         } else {
                             hasItemColor = false;
@@ -641,6 +660,10 @@ public class UniversalXmlRenderer {
                             RenderResult sub = renderXml(context, currentNestedXml.toString());
                             if (sub.drawable != null) d = sub.drawable;
                         }
+                        if (d == null && currentItemDrawableAttr != null && !currentItemDrawableAttr.isEmpty()) {
+                            Drawable resD = loadDrawableResource(context, currentItemDrawableAttr);
+                            if (resD != null) d = resD;
+                        }
                         if (d == null && hasItemColor) {
                             d = new ColorDrawable(itemDrawableColor);
                         }
@@ -657,6 +680,8 @@ public class UniversalXmlRenderer {
 
                         result.stateDrawables.put(stateLabel, d);
                         currentNestedXml = null;
+                        currentItemDrawableAttr = null;
+                        currentItemColorAttr = null;
 
                     } else if (currentNestedXml != null) {
                         currentNestedXml.append("</").append(tag).append(">");
@@ -694,15 +719,13 @@ public class UniversalXmlRenderer {
             int eventType = parser.getEventType();
 
             int rippleColor = Color.parseColor("#4000E5FF");
-            Drawable content = null;
-            Drawable mask = null;
 
             while (eventType != XmlPullParser.END_DOCUMENT) {
                 String tag = parser.getName();
                 if (eventType == XmlPullParser.START_TAG) {
                     if ("ripple".equalsIgnoreCase(tag)) {
                         String col = getAttr(parser, "color");
-                        if (col != null) rippleColor = parseColor(col, rippleColor);
+                        if (col != null) rippleColor = parseColor(context, col, rippleColor);
                     }
                 }
                 eventType = parser.next();
@@ -736,32 +759,38 @@ public class UniversalXmlRenderer {
             int eventType = parser.getEventType();
 
             ViewGroup rootLayout = null;
-            ViewGroup currentParent = null;
+            java.util.ArrayDeque<ViewGroup> viewGroupStack = new java.util.ArrayDeque<>();
+            java.util.ArrayDeque<Boolean> isViewGroupStack = new java.util.ArrayDeque<>();
 
             while (eventType != XmlPullParser.END_DOCUMENT) {
                 String tag = parser.getName();
                 if (eventType == XmlPullParser.START_TAG) {
-                    View v = createViewForTag(context, tag, parser);
+                    ViewGroup currentParent = viewGroupStack.peek();
+                    View v = createViewForTag(context, tag, parser, currentParent);
+                    boolean isVg = (v instanceof ViewGroup);
+                    isViewGroupStack.push(isVg);
+
                     if (rootLayout == null) {
-                        if (v instanceof ViewGroup) {
+                        if (isVg) {
                             rootLayout = (ViewGroup) v;
-                            currentParent = rootLayout;
+                            viewGroupStack.push(rootLayout);
                         } else {
-                            // Wrap single non-group view in a FrameLayout
-                            rootLayout = new FrameLayout(context);
-                            rootLayout.setLayoutParams(new ViewGroup.LayoutParams(
+                            FrameLayout wrapper = new FrameLayout(context);
+                            wrapper.setLayoutParams(new ViewGroup.LayoutParams(
                                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-                            rootLayout.addView(v);
+                            wrapper.addView(v);
+                            rootLayout = wrapper;
                         }
                     } else if (currentParent != null) {
                         currentParent.addView(v);
-                        if (v instanceof ViewGroup) {
-                            currentParent = (ViewGroup) v;
+                        if (isVg) {
+                            viewGroupStack.push((ViewGroup) v);
                         }
                     }
                 } else if (eventType == XmlPullParser.END_TAG) {
-                    if (currentParent != null && currentParent != rootLayout && currentParent.getParent() instanceof ViewGroup) {
-                        currentParent = (ViewGroup) currentParent.getParent();
+                    boolean wasVg = !isViewGroupStack.isEmpty() ? isViewGroupStack.pop() : false;
+                    if (wasVg && viewGroupStack.size() > 1) {
+                        viewGroupStack.pop();
                     }
                 }
                 eventType = parser.next();
@@ -787,44 +816,153 @@ public class UniversalXmlRenderer {
         }
     }
 
-    private static View createViewForTag(Context context, String tag, XmlPullParser parser) {
+    private static View createViewForTag(Context context, String tag, XmlPullParser parser, ViewGroup parent) {
+        String cleanTag = tag != null ? tag.substring(tag.lastIndexOf('.') + 1) : "View";
         View v;
-        if ("LinearLayout".equalsIgnoreCase(tag)) {
+
+        if ("LinearLayout".equalsIgnoreCase(cleanTag)) {
             LinearLayout ll = new LinearLayout(context);
             String orient = getAttr(parser, "orientation");
             ll.setOrientation("horizontal".equalsIgnoreCase(orient) ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
+            String grav = getAttr(parser, "gravity");
+            if (grav != null) ll.setGravity(parseGravity(grav));
             v = ll;
-        } else if ("RelativeLayout".equalsIgnoreCase(tag)) {
-            v = new RelativeLayout(context);
-        } else if ("FrameLayout".equalsIgnoreCase(tag)) {
+        } else if ("RelativeLayout".equalsIgnoreCase(cleanTag)) {
+            RelativeLayout rl = new RelativeLayout(context);
+            String grav = getAttr(parser, "gravity");
+            if (grav != null) rl.setGravity(parseGravity(grav));
+            v = rl;
+        } else if ("FrameLayout".equalsIgnoreCase(cleanTag)) {
             v = new FrameLayout(context);
-        } else if ("Button".equalsIgnoreCase(tag)) {
+        } else if ("ScrollView".equalsIgnoreCase(cleanTag)) {
+            ScrollView sv = new ScrollView(context);
+            sv.setFillViewport(true);
+            v = sv;
+        } else if ("HorizontalScrollView".equalsIgnoreCase(cleanTag)) {
+            HorizontalScrollView hsv = new HorizontalScrollView(context);
+            hsv.setFillViewport(true);
+            v = hsv;
+        } else if ("CardView".equalsIgnoreCase(cleanTag)) {
+            try {
+                CardView cv = new CardView(context);
+                String cardBg = getAttr(parser, "cardBackgroundColor");
+                if (cardBg != null) cv.setCardBackgroundColor(parseColor(context, cardBg, Color.parseColor("#121826")));
+                else cv.setCardBackgroundColor(Color.parseColor("#121826"));
+                String rad = getAttr(parser, "cardCornerRadius");
+                cv.setRadius(dpToPx(context, parseDimensionDp(rad, 12)));
+                String elev = getAttr(parser, "cardElevation");
+                cv.setCardElevation(dpToPx(context, parseDimensionDp(elev, 4)));
+                cv.setUseCompatPadding(true);
+                v = cv;
+            } catch (Throwable t) {
+                FrameLayout fl = new FrameLayout(context);
+                GradientDrawable gd = new GradientDrawable();
+                gd.setColor(Color.parseColor("#121826"));
+                gd.setCornerRadius(dpToPx(context, 12));
+                fl.setBackground(gd);
+                v = fl;
+            }
+        } else if ("RadioGroup".equalsIgnoreCase(cleanTag)) {
+            RadioGroup rg = new RadioGroup(context);
+            String orient = getAttr(parser, "orientation");
+            rg.setOrientation("horizontal".equalsIgnoreCase(orient) ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
+            v = rg;
+        } else if ("RadioButton".equalsIgnoreCase(cleanTag)) {
+            RadioButton rb = new RadioButton(context);
+            rb.setText("RadioButton");
+            rb.setTextColor(Color.WHITE);
+            String chk = getAttr(parser, "checked");
+            if ("true".equalsIgnoreCase(chk)) rb.setChecked(true);
+            v = rb;
+        } else if ("CheckBox".equalsIgnoreCase(cleanTag)) {
+            CheckBox cb = new CheckBox(context);
+            cb.setText("CheckBox");
+            cb.setTextColor(Color.WHITE);
+            String chk = getAttr(parser, "checked");
+            if ("true".equalsIgnoreCase(chk)) cb.setChecked(true);
+            v = cb;
+        } else if ("SwitchCompat".equalsIgnoreCase(cleanTag) || "Switch".equalsIgnoreCase(cleanTag)) {
+            SwitchCompat sw = new SwitchCompat(context);
+            sw.setText("Switch");
+            sw.setTextColor(Color.WHITE);
+            String chk = getAttr(parser, "checked");
+            if ("true".equalsIgnoreCase(chk)) sw.setChecked(true);
+            v = sw;
+        } else if ("Button".equalsIgnoreCase(cleanTag)) {
             Button btn = new Button(context);
             btn.setText("Button");
             btn.setTextColor(Color.WHITE);
+            btn.setBackgroundResource(R.drawable.morsalin_button_bg);
             v = btn;
-        } else if ("TextView".equalsIgnoreCase(tag)) {
+        } else if ("TextView".equalsIgnoreCase(cleanTag)) {
             TextView tv = new TextView(context);
             tv.setText("TextView");
             tv.setTextColor(Color.WHITE);
             v = tv;
-        } else if ("ImageView".equalsIgnoreCase(tag)) {
-            ImageView iv = new ImageView(context);
-            iv.setImageResource(com.android.modding.tools.R.drawable.ic_cat_drawable);
+        } else if ("EditText".equalsIgnoreCase(cleanTag)) {
+            EditText et = new EditText(context);
+            et.setHint("EditText");
+            et.setTextColor(Color.WHITE);
+            et.setHintTextColor(Color.parseColor("#90A4AE"));
+            et.setBackgroundResource(R.drawable.morsalin_code_bg);
+            v = et;
+        } else if ("ImageView".equalsIgnoreCase(cleanTag) || "ImageButton".equalsIgnoreCase(cleanTag)) {
+            ImageView iv = ( "ImageButton".equalsIgnoreCase(cleanTag) ) ? new ImageButton(context) : new ImageView(context);
+            String src = getAttr(parser, "src");
+            if (src == null) src = getAttr(parser, "srcCompat");
+            Drawable srcD = null;
+            if (src != null && !src.isEmpty()) {
+                srcD = loadDrawableResource(context, src);
+            }
+            if (srcD != null) {
+                iv.setImageDrawable(srcD);
+            } else {
+                iv.setImageResource(R.drawable.ic_cat_drawable);
+            }
+            String tint = getAttr(parser, "tint");
+            if (tint == null) tint = getAttr(parser, "tintColor");
+            if (tint != null) {
+                int tc = parseColor(context, tint, Color.TRANSPARENT);
+                if (tc != Color.TRANSPARENT) {
+                    iv.setColorFilter(tc, PorterDuff.Mode.SRC_IN);
+                }
+            }
             v = iv;
+        } else if ("ProgressBar".equalsIgnoreCase(cleanTag)) {
+            ProgressBar pb = new ProgressBar(context);
+            v = pb;
         } else {
-            v = new FrameLayout(context);
+            v = new View(context);
         }
 
-        // Apply Common Attributes
+        // Apply Common Attributes across Views
+        applyCommonViewAttributes(context, v, parser);
+
+        // Compute and attach proper LayoutParams according to parent ViewGroup
+        attachLayoutParams(context, v, parser, parent);
+
+        return v;
+    }
+
+    private static void applyCommonViewAttributes(Context context, View v, XmlPullParser parser) {
         String text = getAttr(parser, "text");
         if (text != null && v instanceof TextView) {
             ((TextView) v).setText(text);
         }
 
+        String hint = getAttr(parser, "hint");
+        if (hint != null && v instanceof TextView) {
+            ((TextView) v).setHint(hint);
+        }
+
         String textColor = getAttr(parser, "textColor");
         if (textColor != null && v instanceof TextView) {
-            ((TextView) v).setTextColor(parseColor(textColor, Color.WHITE));
+            ((TextView) v).setTextColor(parseColor(context, textColor, Color.WHITE));
+        }
+
+        String hintColor = getAttr(parser, "textColorHint");
+        if (hintColor != null && v instanceof TextView) {
+            ((TextView) v).setHintTextColor(parseColor(context, hintColor, Color.parseColor("#90A4AE")));
         }
 
         String textSize = getAttr(parser, "textSize");
@@ -832,40 +970,161 @@ public class UniversalXmlRenderer {
             ((TextView) v).setTextSize(TypedValue.COMPLEX_UNIT_SP, parseDimensionDp(textSize, 14));
         }
 
+        String textStyle = getAttr(parser, "textStyle");
+        if (textStyle != null && v instanceof TextView) {
+            int style = Typeface.NORMAL;
+            if (textStyle.contains("bold") && textStyle.contains("italic")) style = Typeface.BOLD_ITALIC;
+            else if (textStyle.contains("bold")) style = Typeface.BOLD;
+            else if (textStyle.contains("italic")) style = Typeface.ITALIC;
+            ((TextView) v).setTypeface(((TextView) v).getTypeface(), style);
+        }
+
+        String grav = getAttr(parser, "gravity");
+        if (grav != null && v instanceof TextView) {
+            ((TextView) v).setGravity(parseGravity(grav));
+        }
+
         String bg = getAttr(parser, "background");
-        if (bg != null) {
-            int bgCol = parseColor(bg, Color.TRANSPARENT);
-            if (bgCol != Color.TRANSPARENT) {
-                v.setBackgroundColor(bgCol);
+        if (bg != null && !bg.isEmpty()) {
+            Drawable bgD = loadDrawableResource(context, bg);
+            if (bgD != null) {
+                v.setBackground(bgD);
+            } else {
+                int bgCol = parseColor(context, bg, Color.TRANSPARENT);
+                if (bgCol != Color.TRANSPARENT) {
+                    v.setBackgroundColor(bgCol);
+                }
             }
         }
 
-        String padding = getAttr(parser, "padding");
-        if (padding != null) {
-            int p = (int) dpToPx(context, parseDimensionDp(padding, 0));
-            v.setPadding(p, p, p, p);
-        }
+        // Padding
+        int p = parseDimensionDp(getAttr(parser, "padding"), -1);
+        int pl = parseDimensionDp(getAttr(parser, "paddingLeft"), p != -1 ? p : 0);
+        int pt = parseDimensionDp(getAttr(parser, "paddingTop"), p != -1 ? p : 0);
+        int pr = parseDimensionDp(getAttr(parser, "paddingRight"), p != -1 ? p : 0);
+        int pb = parseDimensionDp(getAttr(parser, "paddingBottom"), p != -1 ? p : 0);
+        int ps = parseDimensionDp(getAttr(parser, "paddingStart"), pl);
+        int pe = parseDimensionDp(getAttr(parser, "paddingEnd"), pr);
+        v.setPadding((int) dpToPx(context, ps), (int) dpToPx(context, pt),
+                     (int) dpToPx(context, pe), (int) dpToPx(context, pb));
 
+        // Visibility
+        String vis = getAttr(parser, "visibility");
+        if ("gone".equalsIgnoreCase(vis)) v.setVisibility(View.GONE);
+        else if ("invisible".equalsIgnoreCase(vis)) v.setVisibility(View.INVISIBLE);
+        else v.setVisibility(View.VISIBLE);
+
+        // Alpha & Elevation
+        String alphaStr = getAttr(parser, "alpha");
+        if (alphaStr != null) v.setAlpha(parseFloatSafe(alphaStr, 1f));
+
+        String elev = getAttr(parser, "elevation");
+        if (elev != null) v.setElevation(dpToPx(context, parseDimensionDp(elev, 0)));
+    }
+
+    private static void attachLayoutParams(Context context, View v, XmlPullParser parser, ViewGroup parent) {
         int w = ViewGroup.LayoutParams.WRAP_CONTENT;
         int h = ViewGroup.LayoutParams.WRAP_CONTENT;
+
         String layoutW = getAttr(parser, "layout_width");
         String layoutH = getAttr(parser, "layout_height");
         if ("match_parent".equalsIgnoreCase(layoutW) || "fill_parent".equalsIgnoreCase(layoutW)) w = ViewGroup.LayoutParams.MATCH_PARENT;
-        if ("match_parent".equalsIgnoreCase(layoutH) || "fill_parent".equalsIgnoreCase(layoutH)) h = ViewGroup.LayoutParams.MATCH_PARENT;
+        else if (layoutW != null) w = (int) dpToPx(context, parseDimensionDp(layoutW, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        v.setLayoutParams(new ViewGroup.MarginLayoutParams(w, h));
-        return v;
+        if ("match_parent".equalsIgnoreCase(layoutH) || "fill_parent".equalsIgnoreCase(layoutH)) h = ViewGroup.LayoutParams.MATCH_PARENT;
+        else if (layoutH != null) h = (int) dpToPx(context, parseDimensionDp(layoutH, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        // Margins
+        int m = parseDimensionDp(getAttr(parser, "layout_margin"), 0);
+        int ml = parseDimensionDp(getAttr(parser, "layout_marginLeft"), m);
+        int mt = parseDimensionDp(getAttr(parser, "layout_marginTop"), m);
+        int mr = parseDimensionDp(getAttr(parser, "layout_marginRight"), m);
+        int mb = parseDimensionDp(getAttr(parser, "layout_marginBottom"), m);
+        int ms = parseDimensionDp(getAttr(parser, "layout_marginStart"), ml);
+        int me = parseDimensionDp(getAttr(parser, "layout_marginEnd"), mr);
+
+        int mlPx = (int) dpToPx(context, ms);
+        int mtPx = (int) dpToPx(context, mt);
+        int mrPx = (int) dpToPx(context, me);
+        int mbPx = (int) dpToPx(context, mb);
+
+        String gravStr = getAttr(parser, "layout_gravity");
+        int grav = gravStr != null ? parseGravity(gravStr) : Gravity.NO_GRAVITY;
+
+        if (parent instanceof LinearLayout) {
+            float weight = parseFloatSafe(getAttr(parser, "layout_weight"), 0f);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(w, h, weight);
+            if (grav != Gravity.NO_GRAVITY) lp.gravity = grav;
+            lp.setMargins(mlPx, mtPx, mrPx, mbPx);
+            v.setLayoutParams(lp);
+        } else if (parent instanceof FrameLayout) {
+            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(w, h, grav != Gravity.NO_GRAVITY ? grav : Gravity.TOP | Gravity.START);
+            lp.setMargins(mlPx, mtPx, mrPx, mbPx);
+            v.setLayoutParams(lp);
+        } else if (parent instanceof RelativeLayout) {
+            RelativeLayout.LayoutParams lp = new RelativeLayout.LayoutParams(w, h);
+            String centerInParent = getAttr(parser, "layout_centerInParent");
+            if ("true".equalsIgnoreCase(centerInParent)) lp.addRule(RelativeLayout.CENTER_IN_PARENT);
+            String centerH = getAttr(parser, "layout_centerHorizontal");
+            if ("true".equalsIgnoreCase(centerH)) lp.addRule(RelativeLayout.CENTER_HORIZONTAL);
+            String centerV = getAttr(parser, "layout_centerVertical");
+            if ("true".equalsIgnoreCase(centerV)) lp.addRule(RelativeLayout.CENTER_VERTICAL);
+            lp.setMargins(mlPx, mtPx, mrPx, mbPx);
+            v.setLayoutParams(lp);
+        } else {
+            ViewGroup.MarginLayoutParams mlp = new ViewGroup.MarginLayoutParams(w, h);
+            mlp.setMargins(mlPx, mtPx, mrPx, mbPx);
+            v.setLayoutParams(mlp);
+        }
+    }
+
+    private static int parseGravity(String grav) {
+        if (grav == null) return Gravity.NO_GRAVITY;
+        int result = Gravity.NO_GRAVITY;
+        String[] parts = grav.split("\\|");
+        for (String p : parts) {
+            String t = p.trim().toLowerCase(Locale.US);
+            if ("center".equals(t)) result |= Gravity.CENTER;
+            else if ("center_horizontal".equals(t)) result |= Gravity.CENTER_HORIZONTAL;
+            else if ("center_vertical".equals(t)) result |= Gravity.CENTER_VERTICAL;
+            else if ("start".equals(t) || "left".equals(t)) result |= Gravity.START;
+            else if ("end".equals(t) || "right".equals(t)) result |= Gravity.END;
+            else if ("top".equals(t)) result |= Gravity.TOP;
+            else if ("bottom".equals(t)) result |= Gravity.BOTTOM;
+        }
+        return result != Gravity.NO_GRAVITY ? result : Gravity.CENTER;
     }
 
     // =========================================================================
     // UNIVERSAL COLOR & DIMENSION PARSER
     // =========================================================================
     public static int parseColor(String colorStr, int fallback) {
+        return parseColor(null, colorStr, fallback);
+    }
+
+    public static int parseColor(Context context, String colorStr, int fallback) {
         if (colorStr == null || colorStr.trim().isEmpty()) return fallback;
-        String s = colorStr.trim().toLowerCase(Locale.US);
+        String s = colorStr.trim();
+
+        // Resource color references
+        if (s.startsWith("@") && context != null) {
+            try {
+                if (s.startsWith("@android:color/")) {
+                    String colName = s.substring("@android:color/".length());
+                    int id = context.getResources().getIdentifier(colName, "color", "android");
+                    if (id != 0) return androidx.core.content.ContextCompat.getColor(context, id);
+                } else if (s.startsWith("@color/")) {
+                    String colName = s.substring("@color/".length());
+                    int id = context.getResources().getIdentifier(colName, "color", context.getPackageName());
+                    if (id != 0) return androidx.core.content.ContextCompat.getColor(context, id);
+                }
+            } catch (Exception ignored) {}
+        }
+
+        String lower = s.toLowerCase(Locale.US);
 
         // Named colors
-        switch (s) {
+        switch (lower) {
             case "white": case "#fff": case "#ffffff": case "@android:color/white": return 0xFFFFFFFF;
             case "black": case "#000": case "#000000": case "@android:color/black": return 0xFF000000;
             case "transparent": case "@android:color/transparent": return 0x00000000;
@@ -889,28 +1148,28 @@ public class UniversalXmlRenderer {
         }
 
         // Expand 3-digit hex (#RGB -> #RRGGBB)
-        if (s.startsWith("#") && s.length() == 4) {
-            char r = s.charAt(1);
-            char g = s.charAt(2);
-            char b = s.charAt(3);
-            s = "#" + r + r + g + g + b + b;
+        if (lower.startsWith("#") && lower.length() == 4) {
+            char r = lower.charAt(1);
+            char g = lower.charAt(2);
+            char b = lower.charAt(3);
+            lower = "#" + r + r + g + g + b + b;
         }
         // Expand 4-digit hex (#ARGB -> #AARRGGBB)
-        else if (s.startsWith("#") && s.length() == 5) {
-            char a = s.charAt(1);
-            char r = s.charAt(2);
-            char g = s.charAt(3);
-            char b = s.charAt(4);
-            s = "#" + a + a + r + r + g + g + b + b;
+        else if (lower.startsWith("#") && lower.length() == 5) {
+            char a = lower.charAt(1);
+            char r = lower.charAt(2);
+            char g = lower.charAt(3);
+            char b = lower.charAt(4);
+            lower = "#" + a + a + r + r + g + g + b + b;
         }
 
         try {
-            return Color.parseColor(s);
+            return Color.parseColor(lower);
         } catch (Exception e) {
             // Try fallback parsing for 0x... format
-            if (s.startsWith("0x")) {
+            if (lower.startsWith("0x")) {
                 try {
-                    return (int) Long.parseLong(s.substring(2), 16);
+                    return (int) Long.parseLong(lower.substring(2), 16);
                 } catch (Exception ignored) {}
             }
             return fallback;
@@ -985,13 +1244,38 @@ public class UniversalXmlRenderer {
     }
 
     private static void appendTagString(StringBuilder sb, XmlPullParser parser) {
-        sb.append("<").append(parser.getName());
+        String tagName = parser.getName();
+        sb.append("<").append(tagName);
+        if (sb.indexOf("xmlns:android=") == -1) {
+            sb.append(" xmlns:android=\"http://schemas.android.com/apk/res/android\"");
+        }
         int count = parser.getAttributeCount();
         for (int i = 0; i < count; i++) {
-            sb.append(" ").append(parser.getAttributeName(i))
+            String attrName = parser.getAttributeName(i);
+            String prefix = parser.getAttributePrefix(i);
+            if (prefix == null || prefix.isEmpty()) {
+                prefix = "android";
+            }
+            sb.append(" ").append(prefix).append(":").append(attrName)
                     .append("=\"").append(parser.getAttributeValue(i)).append("\"");
         }
         sb.append(">");
+    }
+
+    public static Drawable loadDrawableResource(Context context, String ref) {
+        if (context == null || ref == null) return null;
+        try {
+            if (ref.startsWith("@android:drawable/")) {
+                String name = ref.substring("@android:drawable/".length());
+                int id = context.getResources().getIdentifier(name, "drawable", "android");
+                if (id != 0) return androidx.core.content.ContextCompat.getDrawable(context, id);
+            } else if (ref.startsWith("@drawable/")) {
+                String name = ref.substring("@drawable/".length());
+                int id = context.getResources().getIdentifier(name, "drawable", context.getPackageName());
+                if (id != 0) return androidx.core.content.ContextCompat.getDrawable(context, id);
+            }
+        } catch (Exception ignored) {}
+        return null;
     }
 
     private static String getShapeTypeName(int shapeType) {
@@ -1090,12 +1374,13 @@ public class UniversalXmlRenderer {
             Rect bounds = getBounds();
             if (bounds.width() <= 0 || bounds.height() <= 0) return;
 
-            float scaleX = (float) bounds.width() / viewportWidth;
-            float scaleY = (float) bounds.height() / viewportHeight;
+            float scale = Math.min((float) bounds.width() / viewportWidth, (float) bounds.height() / viewportHeight);
+            float dx = bounds.left + (bounds.width() - viewportWidth * scale) / 2f;
+            float dy = bounds.top + (bounds.height() - viewportHeight * scale) / 2f;
 
             int saveCount = canvas.save();
-            canvas.translate(bounds.left, bounds.top);
-            canvas.scale(scaleX, scaleY);
+            canvas.translate(dx, dy);
+            canvas.scale(scale, scale);
 
             for (int i = 0; i < paths.size() && i < parsedPaths.size(); i++) {
                 VectorPathItem item = paths.get(i);
@@ -1106,8 +1391,15 @@ public class UniversalXmlRenderer {
                     canvas.concat(item.matrix);
                 }
 
-                // Fill
                 int actualFill = (globalTint != null && globalTint != Color.TRANSPARENT) ? globalTint : item.fillColor;
+                int actualStroke = (globalTint != null && globalTint != Color.TRANSPARENT) ? globalTint : item.strokeColor;
+
+                // If path has no fill or stroke defined, provide visible default color
+                if (actualFill == Color.TRANSPARENT && actualStroke == Color.TRANSPARENT) {
+                    actualFill = Color.parseColor("#00E5FF");
+                }
+
+                // Fill
                 if (actualFill != Color.TRANSPARENT) {
                     fillPaint.setColor(actualFill);
                     fillPaint.setAlpha((int) (Color.alpha(actualFill) * item.fillAlpha * alpha));
@@ -1115,7 +1407,6 @@ public class UniversalXmlRenderer {
                 }
 
                 // Stroke
-                int actualStroke = (globalTint != null && globalTint != Color.TRANSPARENT) ? globalTint : item.strokeColor;
                 if (actualStroke != Color.TRANSPARENT && item.strokeWidth > 0) {
                     strokePaint.setColor(actualStroke);
                     strokePaint.setStrokeWidth(item.strokeWidth);
