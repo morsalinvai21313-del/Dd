@@ -32,14 +32,29 @@ public class ConverterAnimationManager {
     public static final String CAT_CINEMATIC = "CINEMATIC";
     public static final String CAT_CUSTOM = "CUSTOM";
 
-    // 5 Brand-New Visual Engine IDs (0 to 4)
+    // 10 Distinct Visual Engine IDs (0 to 9)
+    public static final int TOTAL_ENGINES = 10;
     public static final int ENGINE_COSMIC_NEBULA = 0;
     public static final int ENGINE_CYBER_HEX_SHIELD = 1;
     public static final int ENGINE_NEON_WARP_TUNNEL = 2;
     public static final int ENGINE_PHOENIX_INFERNO = 3;
     public static final int ENGINE_QUANTUM_COLLIDER = 4;
+    public static final int ENGINE_NEURAL_SYNAPSE = 5;
+    public static final int ENGINE_BIOLUMINESCENT_ABYSS = 6;
+    public static final int ENGINE_TESSERACT_4D = 7;
+    public static final int ENGINE_LIQUID_MERCURY = 8;
+    public static final int ENGINE_BLACK_HOLE = 9;
 
-    // Legacy Engine Aliases
+    // Backward Compatibility Engine Aliases
+    public static final int ENGINE_CYBER_TERMINAL = ENGINE_NEURAL_SYNAPSE;
+    public static final int ENGINE_AUDIO_EQUALIZER = ENGINE_BIOLUMINESCENT_ABYSS;
+    public static final int ENGINE_AVIONICS_HUD = ENGINE_TESSERACT_4D;
+    public static final int ENGINE_CAD_BLUEPRINT = ENGINE_LIQUID_MERCURY;
+    public static final int ENGINE_PIXEL_ARCADE = ENGINE_BLACK_HOLE;
+    public static final int ENGINE_FERROFLUID_CORE = ENGINE_LIQUID_MERCURY;
+    public static final int ENGINE_ARCANE_RUNIC = ENGINE_TESSERACT_4D;
+    public static final int ENGINE_SYNTHWAVE_HORIZON = ENGINE_BLACK_HOLE;
+    public static final int ENGINE_CRYSTAL_PRISM = ENGINE_BIOLUMINESCENT_ABYSS;
     public static final int ENGINE_JARVIS_HUD = ENGINE_CYBER_HEX_SHIELD;
     public static final int ENGINE_MATRIX_RAIN = ENGINE_QUANTUM_COLLIDER;
     public static final int ENGINE_ORBITAL_RADAR = ENGINE_CYBER_HEX_SHIELD;
@@ -144,6 +159,66 @@ public class ConverterAnimationManager {
                 true,
                 false
         ));
+
+        BUILTIN_LIST.add(new ConverterAnimItem(
+                "conv_neural_synapse",
+                "6. Neural AI Synapse & Bio-Cortex",
+                "3D rotating neural network sphere, firing axon synapses, electricity spark pulses & cognitive brainwave rings",
+                CAT_HACKING,
+                "🧠 NEURAL AI SYNAPSE & BIO-CORTEX 🧠",
+                ENGINE_NEURAL_SYNAPSE,
+                PALETTE_CYBER_NEON,
+                true,
+                false
+        ));
+
+        BUILTIN_LIST.add(new ConverterAnimItem(
+                "conv_bioluminescent_abyss",
+                "7. Bioluminescent Deep Sea Abyss",
+                "Deep oceanic ethereal jellyfish, undulating translucent bell, shimmering fluid tentacles & floating marine spores",
+                CAT_CINEMATIC,
+                "🪼 BIOLUMINESCENT DEEP SEA ABYSS 🪼",
+                ENGINE_BIOLUMINESCENT_ABYSS,
+                PALETTE_QUANTUM_VIOLET,
+                true,
+                false
+        ));
+
+        BUILTIN_LIST.add(new ConverterAnimItem(
+                "conv_tesseract_4d",
+                "8. 4D Holographic Tesseract Matrix",
+                "True 4-dimensional hypercube rotation, mathematical perspective inversion, sacred geometry & prismatic vertex flares",
+                CAT_HACKING,
+                "🔮 4D HOLOGRAPHIC TESSERACT MATRIX 🔮",
+                ENGINE_TESSERACT_4D,
+                PALETTE_CYBER_NEON,
+                false,
+                false
+        ));
+
+        BUILTIN_LIST.add(new ConverterAnimItem(
+                "conv_liquid_mercury",
+                "9. Molten Chrome & Liquid Mercury",
+                "Organic morphing liquid metal metaball, specular chrome reflections, orbiting nano-droplets & magnetic ferrofluid loops",
+                CAT_CINEMATIC,
+                "💧 MOLTEN CHROME & LIQUID MERCURY 💧",
+                ENGINE_LIQUID_MERCURY,
+                PALETTE_SIGNATURE,
+                true,
+                false
+        ));
+
+        BUILTIN_LIST.add(new ConverterAnimItem(
+                "conv_black_hole",
+                "10. Supermassive Black Hole & Lensing",
+                "Kerr black hole event horizon, relativistic gravitational lensing light arc, thermal accretion disk & polar plasma jets",
+                CAT_CINEMATIC,
+                "🕳️ BLACK HOLE GRAVITATIONAL LENSING 🕳️",
+                ENGINE_BLACK_HOLE,
+                PALETTE_SOLAR_GOLD,
+                true,
+                false
+        ));
     }
 
     public static List<ConverterAnimItem> getBuiltInAnimations() {
@@ -240,6 +315,11 @@ public class ConverterAnimationManager {
         if (context == null) return BUILTIN_LIST.get(0);
         SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
         String id = sp.getString(KEY_SELECTED_CONV_ANIM, "conv_cosmic_nebula");
+        if ("conv_cyber_terminal".equals(id)) id = "conv_neural_synapse";
+        if ("conv_audio_equalizer".equals(id)) id = "conv_bioluminescent_abyss";
+        if ("conv_avionics_hud".equals(id)) id = "conv_tesseract_4d";
+        if ("conv_cad_blueprint".equals(id)) id = "conv_liquid_mercury";
+        if ("conv_pixel_arcade".equals(id)) id = "conv_black_hole";
         for (ConverterAnimItem item : getAllAnimations(context)) {
             if (item.id.equals(id)) {
                 return item;
@@ -335,6 +415,11 @@ public class ConverterAnimationManager {
             case ENGINE_NEON_WARP_TUNNEL: return "Neon Hyperspace Warp";
             case ENGINE_PHOENIX_INFERNO: return "Phoenix Inferno Aura";
             case ENGINE_QUANTUM_COLLIDER: return "Quantum Particle Collider";
+            case ENGINE_NEURAL_SYNAPSE: return "Neural AI Synapse Core";
+            case ENGINE_BIOLUMINESCENT_ABYSS: return "Bioluminescent Deep Abyss";
+            case ENGINE_TESSERACT_4D: return "4D Holographic Tesseract";
+            case ENGINE_LIQUID_MERCURY: return "Molten Liquid Chrome";
+            case ENGINE_BLACK_HOLE: return "Black Hole Gravitational Lensing";
             default: return "Cosmic Nebula Vortex";
         }
     }

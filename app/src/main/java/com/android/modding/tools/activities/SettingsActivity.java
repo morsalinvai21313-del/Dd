@@ -536,8 +536,9 @@ public class SettingsActivity extends AppCompatActivity {
         });
 
         btnPickConvEngine.setOnClickListener(v -> {
-            String[] engines = new String[5];
-            for (int i = 0; i < 5; i++) {
+            int total = ConverterAnimationManager.TOTAL_ENGINES;
+            String[] engines = new String[total];
+            for (int i = 0; i < total; i++) {
                 engines[i] = (i + 1) + ". " + ConverterAnimationManager.getEngineShortName(i);
             }
             new AlertDialog.Builder(this)

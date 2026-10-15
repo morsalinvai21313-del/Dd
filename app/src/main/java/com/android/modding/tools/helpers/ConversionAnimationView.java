@@ -258,6 +258,41 @@ public class ConversionAnimationView extends View {
                 themeBgTop = 0xFF030A14;
                 themeBgMid = 0xFF07192B;
                 break;
+            case ConverterAnimationManager.ENGINE_CYBER_TERMINAL:
+                themePrimary = 0xFF00FF66;
+                themeSecondary = 0xFFB9F6CA;
+                themeAccent = 0xFFFFFFFF;
+                themeBgTop = 0xFF020B05;
+                themeBgMid = 0xFF05170A;
+                break;
+            case ConverterAnimationManager.ENGINE_AUDIO_EQUALIZER:
+                themePrimary = 0xFFFF007F;
+                themeSecondary = 0xFF00F0FF;
+                themeAccent = 0xFFFFEA00;
+                themeBgTop = 0xFF0D021A;
+                themeBgMid = 0xFF1B0533;
+                break;
+            case ConverterAnimationManager.ENGINE_AVIONICS_HUD:
+                themePrimary = 0xFF00E5FF;
+                themeSecondary = 0xFF76FF03;
+                themeAccent = 0xFFFF1744;
+                themeBgTop = 0xFF020A14;
+                themeBgMid = 0xFF061426;
+                break;
+            case ConverterAnimationManager.ENGINE_CAD_BLUEPRINT:
+                themePrimary = 0xFF80D8FF;
+                themeSecondary = 0xFF40C4FF;
+                themeAccent = 0xFFFFFFFF;
+                themeBgTop = 0xFF051833;
+                themeBgMid = 0xFF0A2B5C;
+                break;
+            case ConverterAnimationManager.ENGINE_PIXEL_ARCADE:
+                themePrimary = 0xFFFFD600;
+                themeSecondary = 0xFFFF1744;
+                themeAccent = 0xFF00E5FF;
+                themeBgTop = 0xFF140209;
+                themeBgMid = 0xFF2B0514;
+                break;
             case ConverterAnimationManager.ENGINE_COSMIC_NEBULA:
             default:
                 themePrimary = 0xFF7C4DFF;
@@ -430,7 +465,7 @@ public class ConversionAnimationView extends View {
         float leftBound = w * 0.05f;
         float rightBound = w * 0.95f;
 
-        // 4. Center Spectacle Engine (5 Distinct Engines)
+        // 4. Center Spectacle Engine (10 Distinct Engines)
         switch (activeEngineType) {
             case ConverterAnimationManager.ENGINE_CYBER_HEX_SHIELD:
                 drawCyberHexShieldCenter(canvas, leftBound, rightBound, cx, cy, coreRadius, density);
@@ -443,6 +478,21 @@ public class ConversionAnimationView extends View {
                 break;
             case ConverterAnimationManager.ENGINE_QUANTUM_COLLIDER:
                 drawQuantumColliderCenter(canvas, leftBound, rightBound, cx, cy, coreRadius, density);
+                break;
+            case ConverterAnimationManager.ENGINE_NEURAL_SYNAPSE:
+                drawNeuralSynapseCenter(canvas, leftBound, rightBound, cx, cy, coreRadius, density);
+                break;
+            case ConverterAnimationManager.ENGINE_BIOLUMINESCENT_ABYSS:
+                drawBioluminescentAbyssCenter(canvas, leftBound, rightBound, cx, cy, coreRadius, density);
+                break;
+            case ConverterAnimationManager.ENGINE_TESSERACT_4D:
+                drawTesseract4DCenter(canvas, leftBound, rightBound, cx, cy, coreRadius, density);
+                break;
+            case ConverterAnimationManager.ENGINE_LIQUID_MERCURY:
+                drawLiquidMercuryCenter(canvas, leftBound, rightBound, cx, cy, coreRadius, density);
+                break;
+            case ConverterAnimationManager.ENGINE_BLACK_HOLE:
+                drawBlackHoleCenter(canvas, leftBound, rightBound, cx, cy, coreRadius, density);
                 break;
             case ConverterAnimationManager.ENGINE_COSMIC_NEBULA:
             default:
@@ -860,6 +910,501 @@ public class ConversionAnimationView extends View {
         }
 
         drawCoreProgressReadout(canvas, cx, cy, coreRadius * 0.60f, "QUANTUM COLLIDER", density);
+    }
+
+    // =========================================================================
+    // 6. NEURAL AI SYNAPSE & BIO-CORTEX
+    // =========================================================================
+    private void drawNeuralSynapseCenter(Canvas canvas, float leftEdge, float rightEdge,
+                                         float cx, float cy, float coreRadius, float density) {
+        int nodeCount = 14;
+        float[] nx = new float[nodeCount];
+        float[] ny = new float[nodeCount];
+        float[] nz = new float[nodeCount];
+
+        float pitch = 0.32f;
+        float cosPitch = (float) Math.cos(pitch);
+        float sinPitch = (float) Math.sin(pitch);
+        float sphereR = coreRadius * 1.12f;
+
+        // Calculate 3D spherical positions with dynamic Y-axis rotation
+        for (int i = 0; i < nodeCount; i++) {
+            double phi = Math.acos(1.0 - 2.0 * (i + 0.5) / nodeCount);
+            double theta = Math.PI * (1.0 + Math.sqrt(5.0)) * i + (continuousTime * 1.25);
+            float x = (float) (sphereR * Math.sin(phi) * Math.cos(theta));
+            float y = (float) (sphereR * Math.cos(phi));
+            float z = (float) (sphereR * Math.sin(phi) * Math.sin(theta));
+
+            nx[i] = cx + x;
+            ny[i] = cy + y * cosPitch - z * sinPitch;
+            nz[i] = y * sinPitch + z * cosPitch;
+        }
+
+        // Draw Synaptic Axons (Connecting Dendrites between nearby neural nodes)
+        streamPaint.setStrokeWidth(1.6f * density);
+        for (int i = 0; i < nodeCount; i++) {
+            for (int j = i + 1; j < nodeCount; j++) {
+                float dx = nx[i] - nx[j];
+                float dy = ny[i] - ny[j];
+                float dist = (float) Math.hypot(dx, dy);
+                if (dist < sphereR * 1.15f) {
+                    float depthNorm = Math.max(0.2f, (nz[i] + nz[j] + sphereR * 2f) / (sphereR * 4f));
+                    streamPaint.setColor(themeSecondary);
+                    streamPaint.setAlpha((int) (160 * depthNorm * (1f - dist / (sphereR * 1.15f))));
+                    canvas.drawLine(nx[i], ny[i], nx[j], ny[j], streamPaint);
+
+                    // Traveling Action Potential Electricity Spark Packet
+                    float sparkProgress = (animPhase * 2f + (i * 3 + j) * 0.13f) % 1.0f;
+                    float sx = nx[i] + (nx[j] - nx[i]) * sparkProgress;
+                    float sy = ny[i] + (ny[j] - ny[i]) * sparkProgress;
+                    particlePaint.setColor(Color.WHITE);
+                    particlePaint.setAlpha((int) (240 * depthNorm));
+                    canvas.drawCircle(sx, sy, 2.4f * density, particlePaint);
+                }
+            }
+        }
+
+        // Concentric Cognitive Brainwave EEG Ripples
+        arcPaint.setStrokeWidth(1.8f * density);
+        for (int w = 0; w < 3; w++) {
+            float phase = (animPhase + w * 0.33f) % 1f;
+            float rWave = coreRadius * (0.55f + phase * 0.95f);
+            int alpha = (int) (180 * (1f - phase));
+            arcPaint.setColor(themePrimary);
+            arcPaint.setAlpha(alpha);
+            canvas.drawCircle(cx, cy, rWave, arcPaint);
+        }
+
+        // Draw 3D Neural Nodes with Depth-Based Lighting
+        for (int i = 0; i < nodeCount; i++) {
+            float depth = (nz[i] + sphereR) / (sphereR * 2f); // 0.0 (back) to 1.0 (front)
+            float nodeRadius = (2.8f + depth * 3.5f) * density;
+            particlePaint.setColor(i % 2 == 0 ? themeSecondary : themeAccent);
+            particlePaint.setAlpha((int) (60 + depth * 195));
+            canvas.drawCircle(nx[i], ny[i], nodeRadius, particlePaint);
+
+            // Node core glint
+            if (depth > 0.6f) {
+                particlePaint.setColor(Color.WHITE);
+                particlePaint.setAlpha((int) (230 * depth));
+                canvas.drawCircle(nx[i], ny[i], nodeRadius * 0.45f, particlePaint);
+            }
+        }
+
+        drawCoreProgressReadout(canvas, cx, cy, coreRadius * 0.55f, "NEURAL SYNAPSE", density);
+    }
+
+    // =========================================================================
+    // 7. BIOLUMINESCENT DEEP SEA ABYSS
+    // =========================================================================
+    private void drawBioluminescentAbyssCenter(Canvas canvas, float leftEdge, float rightEdge,
+                                              float cx, float cy, float coreRadius, float density) {
+        // Rhythmic oceanic respiration / bell contraction
+        float breath = (float) Math.sin(continuousTime * 3.0f);
+        float bellW = coreRadius * (0.94f + breath * 0.16f);
+        float bellH = coreRadius * (0.76f - breath * 0.12f);
+        float bellTop = cy - coreRadius * 0.85f - (breath * 10f * density);
+        float bellBaseY = bellTop + bellH;
+
+        // 1. Bioluminescent Deep Sea Aura
+        glowPaint.setShader(new RadialGradient(
+                cx, cy - coreRadius * 0.2f, coreRadius * 1.3f,
+                new int[]{0x4400E5FF, 0x227C4DFF, 0x00050814},
+                new float[]{0f, 0.55f, 1f},
+                Shader.TileMode.CLAMP
+        ));
+        canvas.drawCircle(cx, cy - coreRadius * 0.2f, coreRadius * 1.3f, glowPaint);
+
+        // 2. Trailing Ethereal Tentacles (8 flowing fluid ribbons)
+        int tentacleCount = 8;
+        streamPaint.setStrokeCap(Paint.Cap.ROUND);
+        for (int t = 0; t < tentacleCount; t++) {
+            float tFrac = (float) t / (tentacleCount - 1);
+            float anchorX = cx - bellW * 0.72f + tFrac * (bellW * 1.44f);
+            float anchorY = bellBaseY - (float) Math.sin(tFrac * Math.PI) * (8f * density);
+
+            hexPath.reset();
+            hexPath.moveTo(anchorX, anchorY);
+
+            int segments = 14;
+            float segH = (coreRadius * 1.45f) / segments;
+            for (int s = 1; s <= segments; s++) {
+                float curY = anchorY + s * segH;
+                float wave = (float) Math.sin(continuousTime * 4.2f + s * 0.38f + t * 0.7f);
+                float curX = anchorX + wave * (12f * density * (s / (float) segments));
+                hexPath.lineTo(curX, curY);
+
+                // Phosphorescent micro-spores along the tentacles
+                if (s % 4 == 0) {
+                    particlePaint.setColor(t % 2 == 0 ? themeSecondary : 0xFF69F0AE);
+                    particlePaint.setAlpha(190 - s * 10);
+                    canvas.drawCircle(curX, curY, 2.2f * density, particlePaint);
+                }
+            }
+
+            streamPaint.setColor(t % 2 == 0 ? themeSecondary : themePrimary);
+            streamPaint.setStrokeWidth((3.0f - tFrac * 1.2f) * density);
+            streamPaint.setAlpha(175);
+            canvas.drawPath(hexPath, streamPaint);
+        }
+
+        // 3. Translucent Bioluminescent Jellyfish Bell (Dome)
+        hexPath.reset();
+        hexPath.moveTo(cx - bellW, bellBaseY);
+        hexPath.cubicTo(
+                cx - bellW * 0.95f, bellTop,
+                cx + bellW * 0.95f, bellTop,
+                cx + bellW, bellBaseY
+        );
+        // Scalloped undulating bottom margin
+        hexPath.cubicTo(
+                cx + bellW * 0.5f, bellBaseY + 12f * density,
+                cx - bellW * 0.5f, bellBaseY + 12f * density,
+                cx - bellW, bellBaseY
+        );
+        hexPath.close();
+
+        // Bell interior luminescent gradient fill
+        panelBgPaint.setShader(new RadialGradient(
+                cx, bellTop + bellH * 0.4f, bellW * 1.1f,
+                new int[]{0xAA00E5FF, 0x667C4DFF, 0x1A051A33},
+                new float[]{0f, 0.5f, 1f},
+                Shader.TileMode.CLAMP
+        ));
+        canvas.drawPath(hexPath, panelBgPaint);
+
+        // Specular Luminous Bell Rim
+        laserPaint.setColor(Color.WHITE);
+        laserPaint.setStrokeWidth(2.2f * density);
+        laserPaint.setAlpha(220);
+        canvas.drawPath(hexPath, laserPaint);
+
+        // Inner glowing rhopalia organs (light nodes inside bell)
+        for (int k = -2; k <= 2; k++) {
+            float rx = cx + k * (bellW * 0.28f);
+            float ry = bellTop + bellH * 0.45f + Math.abs(k) * (4f * density);
+            particlePaint.setColor(themeAccent);
+            particlePaint.setAlpha(240);
+            canvas.drawCircle(rx, ry, 3.2f * density, particlePaint);
+            particlePaint.setColor(Color.WHITE);
+            canvas.drawCircle(rx, ry, 1.6f * density, particlePaint);
+        }
+
+        drawCoreProgressReadout(canvas, cx, cy + coreRadius * 0.15f, coreRadius * 0.52f, "BIOLUMINESCENT", density);
+    }
+
+    // =========================================================================
+    // 8. 4D HOLOGRAPHIC TESSERACT MATRIX
+    // =========================================================================
+    private void drawTesseract4DCenter(Canvas canvas, float leftEdge, float rightEdge,
+                                       float cx, float cy, float coreRadius, float density) {
+        // Concentric Sacred Geometry Metatron Rings
+        ringPaint.setStrokeWidth(1.2f * density);
+        ringPaint.setColor((themePrimary & 0x00FFFFFF) | 0x33000000);
+        canvas.drawCircle(cx, cy, coreRadius * 1.25f, ringPaint);
+        canvas.drawCircle(cx, cy, coreRadius * 0.85f, ringPaint);
+
+        for (int i = 0; i < 6; i++) {
+            double angle = (continuousTime * 0.6) + i * (Math.PI / 3.0);
+            float mx = cx + (float) Math.cos(angle) * (coreRadius * 0.85f);
+            float my = cy + (float) Math.sin(angle) * (coreRadius * 0.85f);
+            canvas.drawCircle(mx, my, coreRadius * 0.42f, ringPaint);
+        }
+
+        // 16 Vertices of a 4-Dimensional Hypercube (±1, ±1, ±1, ±1)
+        float[][] v4 = new float[16][4];
+        for (int i = 0; i < 16; i++) {
+            v4[i][0] = ((i & 1) == 0 ? -1f : 1f);
+            v4[i][1] = ((i & 2) == 0 ? -1f : 1f);
+            v4[i][2] = ((i & 4) == 0 ? -1f : 1f);
+            v4[i][3] = ((i & 8) == 0 ? -1f : 1f);
+        }
+
+        // Dual-plane 4D rotation: XW plane and YZ plane
+        double aXW = continuousTime * 1.15;
+        double aYZ = continuousTime * 0.78;
+        float cosXW = (float) Math.cos(aXW), sinXW = (float) Math.sin(aXW);
+        float cosYZ = (float) Math.cos(aYZ), sinYZ = (float) Math.sin(aYZ);
+
+        float[] scrX = new float[16];
+        float[] scrY = new float[16];
+        float[] depthW = new float[16];
+
+        for (int i = 0; i < 16; i++) {
+            float x = v4[i][0];
+            float y = v4[i][1];
+            float z = v4[i][2];
+            float w = v4[i][3];
+
+            // 4D Rotation in X-W plane
+            float x1 = x * cosXW - w * sinXW;
+            float w1 = x * sinXW + w * cosXW;
+
+            // 4D Rotation in Y-Z plane
+            float y1 = y * cosYZ - z * sinYZ;
+            float z1 = y * sinYZ + z * cosYZ;
+
+            // 4D -> 3D Perspective Projection
+            float d4 = 2.4f;
+            float s4 = d4 / (d4 - w1 * 0.62f);
+            float px3 = x1 * s4;
+            float py3 = y1 * s4;
+            float pz3 = z1 * s4;
+
+            // 3D -> 2D Canvas Projection
+            float d3 = 3.6f;
+            float s3 = d3 / (d3 - pz3 * 0.45f);
+            scrX[i] = cx + px3 * s3 * (coreRadius * 0.48f);
+            scrY[i] = cy + py3 * s3 * (coreRadius * 0.48f);
+            depthW[i] = w1; // for depth-based luminescence
+        }
+
+        // Draw 32 Hypercube Edges (2 vertices differ by exactly 1 bit in 4D space)
+        laserPaint.setStrokeWidth(1.8f * density);
+        for (int i = 0; i < 16; i++) {
+            for (int j = i + 1; j < 16; j++) {
+                if (Integer.bitCount(i ^ j) == 1) {
+                    float avgW = (depthW[i] + depthW[j]) * 0.5f; // -1.4 to 1.4
+                    float normW = Math.max(0.15f, Math.min(1.0f, (avgW + 1.4f) / 2.8f));
+
+                    laserPaint.setColor(normW > 0.5f ? themeSecondary : themePrimary);
+                    laserPaint.setAlpha((int) (50 + normW * 205));
+                    canvas.drawLine(scrX[i], scrY[i], scrX[j], scrY[j], laserPaint);
+                }
+            }
+        }
+
+        // Draw Vertices with Prismatic Diffraction Glints
+        for (int i = 0; i < 16; i++) {
+            float normW = Math.max(0.2f, Math.min(1.0f, (depthW[i] + 1.4f) / 2.8f));
+            float vRadius = (2.2f + normW * 2.8f) * density;
+            particlePaint.setColor(normW > 0.6f ? Color.WHITE : themeAccent);
+            particlePaint.setAlpha((int) (80 + normW * 175));
+            canvas.drawCircle(scrX[i], scrY[i], vRadius, particlePaint);
+
+            if (normW > 0.75f) {
+                laserPaint.setColor(Color.WHITE);
+                laserPaint.setAlpha(180);
+                laserPaint.setStrokeWidth(1.0f);
+                float fLen = 6f * density;
+                canvas.drawLine(scrX[i] - fLen, scrY[i], scrX[i] + fLen, scrY[i], laserPaint);
+                canvas.drawLine(scrX[i], scrY[i] - fLen, scrX[i], scrY[i] + fLen, laserPaint);
+            }
+        }
+
+        drawCoreProgressReadout(canvas, cx, cy, coreRadius * 0.50f, "4D TESSERACT", density);
+    }
+
+    // =========================================================================
+    // 9. MOLTEN CHROME & LIQUID MERCURY
+    // =========================================================================
+    private void drawLiquidMercuryCenter(Canvas canvas, float leftEdge, float rightEdge,
+                                         float cx, float cy, float coreRadius, float density) {
+        // Surface Tension Expansion Waves (Liquid Ripple Rings)
+        arcPaint.setStrokeWidth(2.0f * density);
+        for (int w = 0; w < 3; w++) {
+            float phase = (animPhase + w * 0.333f) % 1f;
+            float ripR = coreRadius * (0.6f + phase * 0.9f);
+            arcPaint.setColor(0xFF80DEEA);
+            arcPaint.setAlpha((int) (180 * (1f - phase)));
+            canvas.drawCircle(cx, cy, ripR, arcPaint);
+        }
+
+        // Magnetic Dipole Flux Loops (Figure-8 flux lines arcing top-to-bottom)
+        streamPaint.setStrokeWidth(1.5f * density);
+        streamPaint.setColor(0xFF80DEEA);
+        streamPaint.setAlpha(90);
+        for (int sign = -1; sign <= 1; sign += 2) {
+            hexPath.reset();
+            hexPath.moveTo(cx, cy - coreRadius * 1.15f);
+            hexPath.cubicTo(
+                    cx + sign * coreRadius * 1.6f, cy - coreRadius * 0.6f,
+                    cx + sign * coreRadius * 1.6f, cy + coreRadius * 0.6f,
+                    cx, cy + coreRadius * 1.15f
+            );
+            canvas.drawPath(hexPath, streamPaint);
+        }
+
+        // Orbiting Satellite Liquid Mercury Droplets (Splashing & orbiting around core)
+        for (int d = 0; d < 6; d++) {
+            double dropAngle = (continuousTime * (1.8 + d * 0.3)) + d * (Math.PI / 3.0);
+            float orbitDist = coreRadius * (0.85f + 0.28f * (float) Math.sin(continuousTime * 2.5f + d));
+            float dx = cx + (float) Math.cos(dropAngle) * orbitDist;
+            float dy = cy + (float) Math.sin(dropAngle) * orbitDist;
+            float dRadius = (3.5f + (d % 3) * 1.5f) * density;
+
+            // Specular Chrome Droplet
+            particlePaint.setColor(0xFFE0F7FA);
+            particlePaint.setAlpha(240);
+            canvas.drawCircle(dx, dy, dRadius, particlePaint);
+            particlePaint.setColor(Color.WHITE);
+            canvas.drawCircle(dx - dRadius * 0.3f, dy - dRadius * 0.3f, dRadius * 0.45f, particlePaint);
+
+            // Meniscus fluid bridge connecting to core
+            laserPaint.setColor(0xFF80DEEA);
+            laserPaint.setAlpha(80);
+            laserPaint.setStrokeWidth(1.5f * density);
+            canvas.drawLine(cx, cy, dx, dy, laserPaint);
+        }
+
+        // Central Organic Morphing Liquid Metal Blob (Multi-harmonic Fourier synthesis)
+        hexPath.reset();
+        int sampleCount = 64;
+        for (int i = 0; i < sampleCount; i++) {
+            double theta = (i * 2.0 * Math.PI) / sampleCount;
+            float morph = (float) (
+                    0.12 * Math.sin(3.0 * theta + continuousTime * 3.6) +
+                    0.08 * Math.cos(5.0 * theta - continuousTime * 2.8) +
+                    0.05 * Math.sin(7.0 * theta + continuousTime * 4.4)
+            );
+            float r = coreRadius * (0.68f + morph);
+            float px = cx + (float) Math.cos(theta) * r;
+            float py = cy + (float) Math.sin(theta) * r;
+            if (i == 0) hexPath.moveTo(px, py);
+            else hexPath.lineTo(px, py);
+        }
+        hexPath.close();
+
+        // Liquid Mirror Chrome Specular Radial Gradient Shader
+        panelBgPaint.setShader(new RadialGradient(
+                cx - coreRadius * 0.22f, cy - coreRadius * 0.24f, coreRadius * 0.95f,
+                new int[]{0xFFFFFFFF, 0xFFE0F7FA, 0xFF80DEEA, 0xFF37474F, 0xFF102027},
+                new float[]{0f, 0.22f, 0.52f, 0.82f, 1f},
+                Shader.TileMode.CLAMP
+        ));
+        canvas.drawPath(hexPath, panelBgPaint);
+
+        // Chrome Surface Highlight Rim
+        laserPaint.setColor(Color.WHITE);
+        laserPaint.setStrokeWidth(2.6f * density);
+        laserPaint.setAlpha(235);
+        canvas.drawPath(hexPath, laserPaint);
+
+        // Specular Mirror Reflection Crescent Arc on top-left of the molten core
+        tempRect.set(cx - coreRadius * 0.42f, cy - coreRadius * 0.50f, cx + coreRadius * 0.15f, cy + coreRadius * 0.05f);
+        arcPaint.setStrokeWidth(4.5f * density);
+        arcPaint.setColor(Color.WHITE);
+        arcPaint.setAlpha(210);
+        canvas.drawArc(tempRect, 180f, 110f, false, arcPaint);
+
+        drawCoreProgressReadout(canvas, cx, cy, coreRadius * 0.52f, "LIQUID CHROME", density);
+    }
+
+    // =========================================================================
+    // 10. SUPERMASSIVE BLACK HOLE & RELATIVISTIC LENSING
+    // =========================================================================
+    private void drawBlackHoleCenter(Canvas canvas, float leftEdge, float rightEdge,
+                                     float cx, float cy, float coreRadius, float density) {
+        float horizonR = coreRadius * 0.48f;
+
+        // 1. Relativistic Polar Plasma Jets (Vertical particle beams blasting up and down)
+        laserPaint.setStrokeWidth(3.5f * density);
+        laserPaint.setColor(0xFFFFF176);
+        laserPaint.setAlpha(230);
+        float jetH = coreRadius * 1.45f;
+        canvas.drawLine(cx, cy - horizonR, cx, cy - horizonR - jetH, laserPaint);
+        canvas.drawLine(cx, cy + horizonR, cx, cy + horizonR + jetH, laserPaint);
+
+        // Helical magnetic plasma spirals wrapping the polar jets
+        streamPaint.setStrokeWidth(1.6f * density);
+        streamPaint.setColor(0xFFFF8F00);
+        streamPaint.setAlpha(190);
+        for (int dir = -1; dir <= 1; dir += 2) {
+            hexPath.reset();
+            for (int s = 0; s <= 20; s++) {
+                float jy = cy + dir * (horizonR + (s / 20f) * jetH);
+                float jx = cx + (float) Math.sin(continuousTime * 12f + s * 0.6f) * (6f * density);
+                if (s == 0) hexPath.moveTo(jx, jy);
+                else hexPath.lineTo(jx, jy);
+            }
+            canvas.drawPath(hexPath, streamPaint);
+        }
+
+        // 2. Gravitational Lensing Light Arc (Rear disk light warped over top & bottom)
+        arcPaint.setStrokeWidth(10f * density);
+        tempRect.set(cx - coreRadius * 0.88f, cy - coreRadius * 0.88f, cx + coreRadius * 0.88f, cy + coreRadius * 0.88f);
+
+        // Top Einstein Gravitational Lensing Arc
+        arcPaint.setShader(new LinearGradient(
+                tempRect.left, cy, tempRect.right, cy,
+                new int[]{0xFFFFFFFF, 0xFFFFD54F, 0xFFFF6D00, 0x88DD2C00},
+                null,
+                Shader.TileMode.CLAMP
+        ));
+        canvas.drawArc(tempRect, 185f, 170f, false, arcPaint);
+
+        // Bottom Gravitational Lensing Arc
+        tempRect.set(cx - coreRadius * 0.74f, cy - coreRadius * 0.74f, cx + coreRadius * 0.74f, cy + coreRadius * 0.74f);
+        canvas.drawArc(tempRect, 5f, 170f, false, arcPaint);
+        arcPaint.setShader(null);
+
+        // 3. Tilted 3D Relativistic Accretion Disk (Swirling plasma disk in foreground)
+        canvas.save();
+        canvas.rotate(-14f, cx, cy);
+
+        // Multiple concentric glowing plasma bands
+        for (int band = 4; band >= 0; band--) {
+            float rx = coreRadius * (1.45f - band * 0.16f);
+            float ry = coreRadius * (0.44f - band * 0.05f);
+            tempRect.set(cx - rx, cy - ry, cx + rx, cy + ry);
+
+            arcPaint.setStrokeWidth((7f - band * 0.8f) * density);
+
+            // Relativistic Doppler Beaming: Approaching left side is white-hot and blue-shifted, receding right is dimmer
+            int leftColor = (band == 0 ? 0xFFFFFFFF : 0xFFFFF59D);
+            int midColor = (band < 2 ? 0xFFFFD54F : 0xFFFF9800);
+            int rightColor = (band < 2 ? 0xFFFF6D00 : 0xFFBF360C);
+
+            arcPaint.setShader(new LinearGradient(
+                    cx - rx, cy, cx + rx, cy,
+                    new int[]{leftColor, midColor, rightColor},
+                    new float[]{0f, 0.42f, 1f},
+                    Shader.TileMode.CLAMP
+            ));
+            canvas.drawOval(tempRect, arcPaint);
+        }
+        canvas.restore();
+        arcPaint.setShader(null);
+
+        // 4. Razor-Sharp Photon Sphere Ring (Innermost stable orbit)
+        laserPaint.setStrokeWidth(2.5f * density);
+        laserPaint.setColor(0xFFFFFFFF);
+        laserPaint.setAlpha(255);
+        canvas.drawCircle(cx, cy, horizonR * 1.08f, laserPaint);
+
+        // 5. Pure Black Hole Event Horizon (Zero Light Shadow)
+        panelBgPaint.setColor(0xFF000000);
+        canvas.drawCircle(cx, cy, horizonR, panelBgPaint);
+
+        drawCoreProgressReadout(canvas, cx, cy, coreRadius * 0.50f, "EVENT HORIZON", density);
+    }
+
+    // =========================================================================
+    // BACKWARD COMPATIBILITY ALIASES
+    // =========================================================================
+    private void drawCyberTerminalCenter(Canvas canvas, float leftEdge, float rightEdge,
+                                         float cx, float cy, float coreRadius, float density) {
+        drawNeuralSynapseCenter(canvas, leftEdge, rightEdge, cx, cy, coreRadius, density);
+    }
+
+    private void drawAudioEqualizerCenter(Canvas canvas, float leftEdge, float rightEdge,
+                                          float cx, float cy, float coreRadius, float density) {
+        drawBioluminescentAbyssCenter(canvas, leftEdge, rightEdge, cx, cy, coreRadius, density);
+    }
+
+    private void drawAvionicsHudCenter(Canvas canvas, float leftEdge, float rightEdge,
+                                       float cx, float cy, float coreRadius, float density) {
+        drawTesseract4DCenter(canvas, leftEdge, rightEdge, cx, cy, coreRadius, density);
+    }
+
+    private void drawCadBlueprintCenter(Canvas canvas, float leftEdge, float rightEdge,
+                                        float cx, float cy, float coreRadius, float density) {
+        drawLiquidMercuryCenter(canvas, leftEdge, rightEdge, cx, cy, coreRadius, density);
+    }
+
+    private void drawPixelArcadeCenter(Canvas canvas, float leftEdge, float rightEdge,
+                                       float cx, float cy, float coreRadius, float density) {
+        drawBlackHoleCenter(canvas, leftEdge, rightEdge, cx, cy, coreRadius, density);
     }
 
     // =========================================================================
