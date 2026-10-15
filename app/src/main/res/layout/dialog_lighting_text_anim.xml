@@ -128,10 +128,70 @@
             android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- Scrollable 10 Styles List -->
+    <!-- Flowing Rainbow Gradient Toggle -->
+    <Button
+        android:id="@+id/btn_lighting_gradient_toggle"
+        android:layout_width="match_parent"
+        android:layout_height="38dp"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/morsalin_button_bg"
+        android:fontFamily="@font/comic_neue"
+        android:text="🌈 Flowing Rainbow Gradient: ON"
+        android:textColor="@color/morsalin_cyan"
+        android:textSize="12.5sp"
+        android:textStyle="bold" />
+
+    <!-- Color Palette & Custom Color Row -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/morsalin_button_bg"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="10dp"
+        android:paddingVertical="6dp">
+
+        <View
+            android:id="@+id/view_lighting_color_indicator"
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/dialog_step_button_bg" />
+
+        <!-- Preset Color Swatches -->
+        <HorizontalScrollView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:id="@+id/layout_lighting_color_palette"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal" />
+        </HorizontalScrollView>
+
+        <Button
+            android:id="@+id/btn_lighting_custom_color"
+            android:layout_width="wrap_content"
+            android:layout_height="30dp"
+            android:layout_marginStart="6dp"
+            android:background="@drawable/dialog_step_button_bg"
+            android:includeFontPadding="false"
+            android:paddingHorizontal="10dp"
+            android:text="🎨 Custom"
+            android:textColor="@color/white"
+            android:textSize="11.5sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- Scrollable 14 Styles List -->
     <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="200dp"
+        android:layout_height="190dp"
         android:layout_marginTop="8dp"
         android:scrollbars="none">
 

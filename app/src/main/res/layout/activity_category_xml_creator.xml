@@ -317,6 +317,8 @@
                     android:textStyle="bold" />
             </LinearLayout>
 
+            <include layout="@layout/view_rainbow_separator" />
+
             <!-- Copyright Footer Badge (Matching Screenshot) -->
             <LinearLayout
                 android:layout_width="match_parent"

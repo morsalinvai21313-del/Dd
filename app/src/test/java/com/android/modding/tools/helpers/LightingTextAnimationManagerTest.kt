@@ -9,9 +9,9 @@ class LightingTextAnimationManagerTest {
 
     @Test
     fun testTotalStylesCountAndMetadata() {
-        assertEquals(10, LightingTextAnimationManager.TOTAL_STYLES)
-        assertEquals(10, LightingTextAnimationManager.STYLE_NAMES.size)
-        assertEquals(10, LightingTextAnimationManager.STYLE_DESCRIPTIONS.size)
+        assertEquals(14, LightingTextAnimationManager.TOTAL_STYLES)
+        assertEquals(14, LightingTextAnimationManager.STYLE_NAMES.size)
+        assertEquals(14, LightingTextAnimationManager.STYLE_DESCRIPTIONS.size)
 
         for (i in 0 until LightingTextAnimationManager.TOTAL_STYLES) {
             val name = LightingTextAnimationManager.getStyleName(i)

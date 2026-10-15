@@ -1,6 +1,9 @@
 package com.android.modding.tools.helpers;
 
 import android.animation.ValueAnimator;
+import android.app.Activity;
+import android.content.Context;
+import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.LinearGradient;
 import android.graphics.Matrix;
@@ -13,6 +16,7 @@ import android.widget.EditText;
 import android.widget.HorizontalScrollView;
 import android.widget.TextView;
 
+import java.lang.ref.WeakReference;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -24,25 +28,56 @@ import java.util.WeakHashMap;
  */
 public class LightingTextHelper {
 
-    private static final String TAG_LIGHTING_ATTACHED = "lighting_attached";
-
     private static class ViewState {
         final Matrix matrix = new Matrix();
         LinearGradient shader;
         int lastWidth = 0;
         int lastStyle = -1;
+        ColorStateList originalColors;
     }
 
     private static final WeakHashMap<TextView, ViewState> activeViews = new WeakHashMap<>();
     private static ValueAnimator masterAnimator;
     private static float currentProgress = 0f;
     private static boolean listenerRegistered = false;
+    private static WeakReference<Activity> currentActivityRef = new WeakReference<>(null);
+
+    public static void setCurrentActivity(Activity activity) {
+        currentActivityRef = new WeakReference<>(activity);
+    }
+
+    public static void onActivityPaused(Activity activity) {
+        if (currentActivityRef.get() == activity) {
+            currentActivityRef.clear();
+        }
+    }
+
+    public static void onActivityDestroyed(Activity activity) {
+        if (currentActivityRef.get() == activity) {
+            currentActivityRef.clear();
+        }
+    }
+
+    public static void applyToActivity(Activity activity) {
+        if (activity == null || activity.isFinishing()) return;
+        try {
+            View decor = activity.getWindow().getDecorView();
+            if (decor != null) {
+                applyToViewTree(decor);
+                decor.post(() -> {
+                    if (!activity.isFinishing()) {
+                        applyToViewTree(decor);
+                    }
+                });
+            }
+        } catch (Exception ignored) {}
+    }
 
     private static synchronized void ensureMasterAnimator() {
         if (masterAnimator != null) return;
 
         masterAnimator = ValueAnimator.ofFloat(0f, 1f);
-        masterAnimator.setDuration(2600);
+        masterAnimator.setDuration(1800);
         masterAnimator.setRepeatCount(ValueAnimator.INFINITE);
         masterAnimator.setInterpolator(new LinearInterpolator());
         masterAnimator.addUpdateListener(animation -> {
@@ -53,6 +88,10 @@ public class LightingTextHelper {
         if (!listenerRegistered) {
             listenerRegistered = true;
             LightingTextAnimationManager.registerListener((newStyle, isEnabled) -> {
+                Activity act = currentActivityRef.get();
+                if (act != null) {
+                    applyToActivity(act);
+                }
                 rebuildAllShaders();
             });
         }
@@ -82,30 +121,35 @@ public class LightingTextHelper {
                 continue;
             }
 
-            if (!LightingTextAnimationManager.isEnabled(tv.getContext())) {
-                if (tv.getPaint().getShader() != null) {
+            Context ctx = tv.getContext();
+            if (!LightingTextAnimationManager.isEnabled(ctx)) {
+                if (state.shader != null) {
+                    state.shader = null;
                     tv.getPaint().setShader(null);
-                    tv.setTextColor(0xFFFFFFFF);
+                    if (state.originalColors != null) {
+                        tv.setTextColor(state.originalColors);
+                    }
                     tv.invalidate();
                 }
                 continue;
             }
 
             anyEnabled = true;
-            long spd = LightingTextAnimationManager.getSavedSpeed(tv.getContext());
+            long spd = LightingTextAnimationManager.getSavedSpeed(ctx);
             if (masterAnimator != null && masterAnimator.getDuration() != spd) {
                 masterAnimator.setDuration(spd);
             }
+
             int w = tv.getWidth();
             if (w <= 0) continue;
 
-            int currentStyle = LightingTextAnimationManager.getSavedStyle(tv.getContext());
+            int currentStyle = LightingTextAnimationManager.getSavedStyle(ctx);
 
             // Build or update shader if size or style changed
             if (state.shader == null || state.lastWidth != w || state.lastStyle != currentStyle) {
                 state.lastWidth = w;
                 state.lastStyle = currentStyle;
-                int[] colors = LightingTextAnimationManager.getColorsForStyle(currentStyle);
+                int[] colors = LightingTextAnimationManager.getColorsForStyle(currentStyle, ctx);
                 float gradW = Math.max(w * 1.8f, 200f);
                 state.shader = new LinearGradient(
                         0, 0, gradW, 0, colors, null, Shader.TileMode.REPEAT
@@ -117,6 +161,7 @@ public class LightingTextHelper {
             float gradW = Math.max(w * 1.8f, 200f);
             state.matrix.setTranslate(-currentProgress * gradW, 0);
             state.shader.setLocalMatrix(state.matrix);
+            tv.getPaint().setShader(state.shader);
             tv.invalidate();
         }
 
@@ -125,22 +170,40 @@ public class LightingTextHelper {
         }
     }
 
-    private static synchronized void rebuildAllShaders() {
+    public static synchronized void rebuildAllShaders() {
         boolean anyEnabled = false;
         for (Map.Entry<TextView, ViewState> entry : activeViews.entrySet()) {
             TextView tv = entry.getKey();
             ViewState state = entry.getValue();
             if (tv != null && state != null) {
-                state.shader = null;
-                if (!LightingTextAnimationManager.isEnabled(tv.getContext())) {
+                Context ctx = tv.getContext();
+                if (!LightingTextAnimationManager.isEnabled(ctx)) {
+                    state.shader = null;
                     tv.getPaint().setShader(null);
-                    tv.setTextColor(0xFFFFFFFF);
+                    if (state.originalColors != null) {
+                        tv.setTextColor(state.originalColors);
+                    }
                     tv.invalidate();
                 } else {
                     anyEnabled = true;
+                    int w = tv.getWidth();
+                    if (w > 0) {
+                        int currentStyle = LightingTextAnimationManager.getSavedStyle(ctx);
+                        state.lastWidth = w;
+                        state.lastStyle = currentStyle;
+                        int[] colors = LightingTextAnimationManager.getColorsForStyle(currentStyle, ctx);
+                        float gradW = Math.max(w * 1.8f, 200f);
+                        state.shader = new LinearGradient(
+                                0, 0, gradW, 0, colors, null, Shader.TileMode.REPEAT
+                        );
+                        tv.getPaint().setShader(state.shader);
+                        tv.invalidate();
+                    }
                 }
             }
         }
+
+        ensureMasterAnimator();
         if (anyEnabled) {
             if (masterAnimator != null && !masterAnimator.isRunning() && !activeViews.isEmpty()) {
                 masterAnimator.start();
@@ -169,6 +232,7 @@ public class LightingTextHelper {
      */
     public static void attach(TextView textView) {
         if (textView == null) return;
+        if (textView instanceof EditText) return; // Strictly exclude user editable inputs
         if (isCodeView(textView)) {
             // Strictly exclude code and ensure clean green text rendering
             textView.getPaint().setShader(null);
@@ -176,38 +240,58 @@ public class LightingTextHelper {
             return;
         }
 
-        if (!LightingTextAnimationManager.isEnabled(textView.getContext())) {
-            textView.getPaint().setShader(null);
-            textView.setTextColor(0xFFFFFFFF);
-            return;
-        }
-
-        // Avoid re-registering
-        if (activeViews.containsKey(textView)) {
-            return;
-        }
-
         ensureMasterAnimator();
-        activeViews.put(textView, new ViewState());
 
-        if (masterAnimator != null && !masterAnimator.isRunning()) {
-            masterAnimator.start();
+        ViewState state = activeViews.get(textView);
+        if (state == null) {
+            state = new ViewState();
+            state.originalColors = textView.getTextColors();
+            activeViews.put(textView, state);
+
+            textView.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+                @Override
+                public void onViewAttachedToWindow(View v) {
+                    if (LightingTextAnimationManager.isEnabled(v.getContext())
+                            && masterAnimator != null && !masterAnimator.isRunning()) {
+                        masterAnimator.start();
+                    }
+                }
+
+                @Override
+                public void onViewDetachedFromWindow(View v) {
+                    // Handled automatically by WeakHashMap
+                }
+            });
         }
 
-        textView.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
-            @Override
-            public void onViewAttachedToWindow(View v) {
-                if (LightingTextAnimationManager.isEnabled(v.getContext())
-                        && masterAnimator != null && !masterAnimator.isRunning()) {
-                    masterAnimator.start();
+        Context ctx = textView.getContext();
+        if (LightingTextAnimationManager.isEnabled(ctx)) {
+            int w = textView.getWidth();
+            if (w > 0) {
+                int currentStyle = LightingTextAnimationManager.getSavedStyle(ctx);
+                state.lastWidth = w;
+                state.lastStyle = currentStyle;
+                int[] colors = LightingTextAnimationManager.getColorsForStyle(currentStyle, ctx);
+                float gradW = Math.max(w * 1.8f, 200f);
+                state.shader = new LinearGradient(
+                        0, 0, gradW, 0, colors, null, Shader.TileMode.REPEAT
+                );
+                textView.getPaint().setShader(state.shader);
+                textView.invalidate();
+            }
+            if (masterAnimator != null && !masterAnimator.isRunning()) {
+                masterAnimator.start();
+            }
+        } else {
+            if (state.shader != null) {
+                state.shader = null;
+                textView.getPaint().setShader(null);
+                if (state.originalColors != null) {
+                    textView.setTextColor(state.originalColors);
                 }
+                textView.invalidate();
             }
-
-            @Override
-            public void onViewDetachedFromWindow(View v) {
-                // View will be garbage collected or handled by WeakHashMap
-            }
-        });
+        }
     }
 
     /**
@@ -215,7 +299,7 @@ public class LightingTextHelper {
      * to all TextViews & Buttons, strictly skipping code and XML generation views.
      */
     public static void applyToViewTree(View root) {
-        if (root == null || !LightingTextAnimationManager.isEnabled(root.getContext())) return;
+        if (root == null) return;
 
         // Skip code containers entirely
         if (isCodeContainer(root)) {
@@ -223,7 +307,9 @@ public class LightingTextHelper {
         }
 
         if (root instanceof TextView) {
-            attach((TextView) root);
+            if (!(root instanceof EditText)) {
+                attach((TextView) root);
+            }
         }
 
         if (root instanceof ViewGroup) {
@@ -255,7 +341,8 @@ public class LightingTextHelper {
                     name.contains("xml_container") ||
                     name.contains("code_scroll") ||
                     name.contains("xml_scroll") ||
-                    name.contains("syntax_container")) {
+                    name.contains("syntax_container") ||
+                    name.contains("syntax_scroll")) {
                     return true;
                 }
             } catch (Exception ignored) {}
@@ -292,7 +379,9 @@ public class LightingTextHelper {
                     name.contains("xml_content") ||
                     name.contains("tv_code") ||
                     name.contains("et_code") ||
-                    name.contains("syntax")) {
+                    name.contains("syntax") ||
+                    name.contains("source") ||
+                    name.contains("smali")) {
                     return true;
                 }
             } catch (Exception ignored) {}

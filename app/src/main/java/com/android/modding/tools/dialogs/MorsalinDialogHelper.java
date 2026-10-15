@@ -63,6 +63,7 @@ public class MorsalinDialogHelper {
         });
 
         dialog.show();
+        applyLightingToDialog(dialog);
     }
 
     /**
@@ -159,6 +160,7 @@ public class MorsalinDialogHelper {
         }
 
         dialog.show();
+        applyLightingToDialog(dialog);
     }
 
     public static void showLightingTextDialog(Context context, Runnable onDismissCallback) {
@@ -178,6 +180,10 @@ public class MorsalinDialogHelper {
         TextView btnSpeedMinus = dialog.findViewById(R.id.btn_lighting_speed_minus);
         TextView btnSpeedPlus = dialog.findViewById(R.id.btn_lighting_speed_plus);
         TextView tvSpeedVal = dialog.findViewById(R.id.tv_lighting_speed_val);
+        Button btnGradientToggle = dialog.findViewById(R.id.btn_lighting_gradient_toggle);
+        View viewColorIndicator = dialog.findViewById(R.id.view_lighting_color_indicator);
+        LinearLayout layoutColorPalette = dialog.findViewById(R.id.layout_lighting_color_palette);
+        Button btnCustomColor = dialog.findViewById(R.id.btn_lighting_custom_color);
         LinearLayout layoutItems = dialog.findViewById(R.id.layout_lighting_text_items);
         Button btnClose = dialog.findViewById(R.id.btn_close_lighting_text_dialog);
 
@@ -203,14 +209,133 @@ public class MorsalinDialogHelper {
             });
         }
 
+        float density = context.getResources().getDisplayMetrics().density;
+        int dp6 = (int) (6 * density);
+        int dp10 = (int) (10 * density);
+        int dp11 = (int) (11 * density);
+        int dp14 = (int) (14 * density);
+
         final Runnable[] rebuildListRef = new Runnable[1];
+
+        final int[] presetColors = {
+                0xFF00E5FF, // Cyan
+                0xFF00FF66, // Electric Lime
+                0xFFFFD600, // Gold
+                0xFFFF007F, // Magenta Pink
+                0xFF8A2BE2, // Purple
+                0xFFFF6A00, // Neon Orange
+                0xFFFF0055, // Crimson Red
+                0xFF00BBF9, // Sky Blue
+                0xFFFFFFFF  // Pure White
+        };
+
+        final Runnable[] updateColorAndGradientUI = new Runnable[1];
+        updateColorAndGradientUI[0] = () -> {
+            boolean gradientOn = com.android.modding.tools.helpers.LightingTextAnimationManager.isGradientEnabled(context);
+            int curCol = com.android.modding.tools.helpers.LightingTextAnimationManager.getSavedColor(context);
+
+            if (btnGradientToggle != null) {
+                if (gradientOn) {
+                    btnGradientToggle.setText("🌈 Flowing Rainbow Gradient: ON");
+                    btnGradientToggle.setTextColor(Color.parseColor("#00E5FF"));
+                } else {
+                    btnGradientToggle.setText("🌈 Flowing Rainbow Gradient: OFF");
+                    btnGradientToggle.setTextColor(Color.parseColor("#CCCCCC"));
+                }
+            }
+
+            if (viewColorIndicator != null) {
+                android.graphics.drawable.GradientDrawable ind = new android.graphics.drawable.GradientDrawable();
+                ind.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+                ind.setColor(gradientOn ? Color.parseColor("#00E5FF") : curCol);
+                ind.setStroke((int) (1.5f * density), Color.WHITE);
+                viewColorIndicator.setBackground(ind);
+            }
+
+            if (layoutColorPalette != null) {
+                layoutColorPalette.removeAllViews();
+                int circleSize = (int) (26 * density);
+                int marginH = (int) (5 * density);
+
+                for (int col : presetColors) {
+                    final int colorVal = col;
+                    boolean isThisColor = (!gradientOn) && (colorVal == curCol);
+
+                    View circle = new View(context);
+                    LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(circleSize, circleSize);
+                    clp.setMargins(marginH, 0, marginH, 0);
+                    circle.setLayoutParams(clp);
+
+                    android.graphics.drawable.GradientDrawable gd = new android.graphics.drawable.GradientDrawable();
+                    gd.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+                    gd.setColor(colorVal);
+                    if (isThisColor) {
+                        gd.setStroke((int) (3 * density), Color.WHITE);
+                    } else {
+                        gd.setStroke((int) (1 * density), Color.parseColor("#55FFFFFF"));
+                    }
+                    circle.setBackground(gd);
+
+                    circle.setOnClickListener(v -> {
+                        com.android.modding.tools.helpers.LightingTextAnimationManager.setGradientEnabled(context, false);
+                        com.android.modding.tools.helpers.LightingTextAnimationManager.setSavedColor(context, colorVal);
+                        updateColorAndGradientUI[0].run();
+                        if (previewText != null) previewText.rebuildShader();
+                        if (rebuildListRef[0] != null) rebuildListRef[0].run();
+                        if (onDismissCallback != null) onDismissCallback.run();
+                        showToast(context, R.drawable.ic_code_convert, "Lighting Color", "Color updated");
+                    });
+
+                    layoutColorPalette.addView(circle);
+                }
+            }
+
+            if (previewText != null) {
+                previewText.rebuildShader();
+            }
+        };
+
+        if (btnGradientToggle != null) {
+            btnGradientToggle.setOnClickListener(v -> {
+                boolean next = !com.android.modding.tools.helpers.LightingTextAnimationManager.isGradientEnabled(context);
+                com.android.modding.tools.helpers.LightingTextAnimationManager.setGradientEnabled(context, next);
+                updateColorAndGradientUI[0].run();
+                if (previewText != null) previewText.rebuildShader();
+                if (rebuildListRef[0] != null) rebuildListRef[0].run();
+                if (onDismissCallback != null) onDismissCallback.run();
+                showToast(context, R.drawable.ic_code_convert, "Gradient Mode",
+                        next ? "Flowing Rainbow Gradient: ON" : "Custom Solid Color: ON");
+            });
+        }
+
+        if (btnCustomColor != null) {
+            btnCustomColor.setOnClickListener(v -> {
+                int cur = com.android.modding.tools.helpers.LightingTextAnimationManager.getSavedColor(context);
+                String hex = String.format("#%06X", (0xFFFFFF & cur));
+                ColorPickerDialog colorDialog = new ColorPickerDialog(context, hex, selectedHex -> {
+                    try {
+                        int parsed = Color.parseColor(selectedHex);
+                        com.android.modding.tools.helpers.LightingTextAnimationManager.setGradientEnabled(context, false);
+                        com.android.modding.tools.helpers.LightingTextAnimationManager.setSavedColor(context, parsed);
+                        updateColorAndGradientUI[0].run();
+                        if (previewText != null) previewText.rebuildShader();
+                        if (rebuildListRef[0] != null) rebuildListRef[0].run();
+                        if (onDismissCallback != null) onDismissCallback.run();
+                        showToast(context, R.drawable.ic_code_convert, "Custom Color Set", selectedHex);
+                    } catch (Exception ignored) {}
+                });
+                colorDialog.show();
+            });
+        }
+
+        updateColorAndGradientUI[0].run();
 
         if (switchToggle != null) {
             switchToggle.setChecked(isEnabled);
             switchToggle.setOnCheckedChangeListener((btn, checked) -> {
                 com.android.modding.tools.helpers.LightingTextAnimationManager.setEnabled(context, checked);
                 if (previewText != null) {
-                    previewText.setPreviewStyle(checked ? com.android.modding.tools.helpers.LightingTextAnimationManager.getSavedStyle(context) : -1);
+                    previewText.setPreviewStyle(com.android.modding.tools.helpers.LightingTextAnimationManager.getSavedStyle(context));
                 }
                 if (rebuildListRef[0] != null) rebuildListRef[0].run();
                 if (onDismissCallback != null) onDismissCallback.run();
@@ -220,14 +345,8 @@ public class MorsalinDialogHelper {
         }
 
         if (previewText != null) {
-            previewText.setPreviewStyle(isEnabled ? com.android.modding.tools.helpers.LightingTextAnimationManager.getSavedStyle(context) : -1);
+            previewText.setPreviewStyle(com.android.modding.tools.helpers.LightingTextAnimationManager.getSavedStyle(context));
         }
-
-        float density = context.getResources().getDisplayMetrics().density;
-        int dp6 = (int) (6 * density);
-        int dp10 = (int) (10 * density);
-        int dp11 = (int) (11 * density);
-        int dp14 = (int) (14 * density);
 
         rebuildListRef[0] = () -> {
             if (layoutItems == null) return;
@@ -255,14 +374,14 @@ public class MorsalinDialogHelper {
                 card.setLayoutParams(lp);
 
                 int[] colors = com.android.modding.tools.helpers.LightingTextAnimationManager.getColorsForStyle(styleIdx);
-                for (int k = 0; k < Math.min(3, colors.length); k++) {
+                for (int k = 0; k < Math.min(4, colors.length); k++) {
                     View dot = new View(context);
                     android.graphics.drawable.GradientDrawable dotDrawable = new android.graphics.drawable.GradientDrawable();
                     dotDrawable.setShape(android.graphics.drawable.GradientDrawable.OVAL);
                     dotDrawable.setColor(colors[k]);
                     dot.setBackground(dotDrawable);
                     LinearLayout.LayoutParams dotLp = new LinearLayout.LayoutParams(dp11, dp11);
-                    dotLp.setMargins(0, 0, (int)(5 * density), 0);
+                    dotLp.setMargins(0, 0, (int)(4 * density), 0);
                     dot.setLayoutParams(dotLp);
                     card.addView(dot);
                 }
@@ -327,6 +446,314 @@ public class MorsalinDialogHelper {
             if (onDismissCallback != null) onDismissCallback.run();
         });
         dialog.show();
+        applyLightingToDialog(dialog);
+    }
+
+    public static void showAnimatedDividerDialog(Context context, Runnable onDismissCallback) {
+        if (context == null) return;
+
+        Dialog dialog = new Dialog(context, R.style.Theme_MyApplication_Dialog);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        dialog.setContentView(R.layout.dialog_animated_divider);
+
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            int width = (int) (context.getResources().getDisplayMetrics().widthPixels * 0.92);
+            dialog.getWindow().setLayout(width, LinearLayout.LayoutParams.WRAP_CONTENT);
+        }
+
+        Button btnToggle = dialog.findViewById(R.id.btn_divider_master_toggle);
+        Button btnGradientToggle = dialog.findViewById(R.id.btn_divider_gradient_toggle);
+        View viewColorIndicator = dialog.findViewById(R.id.view_current_color_indicator);
+        Button btnCustomColor = dialog.findViewById(R.id.btn_divider_custom_color);
+        LinearLayout layoutColorPalette = dialog.findViewById(R.id.layout_divider_color_palette);
+        TextView tvSpeedVal = dialog.findViewById(R.id.tv_divider_speed_val);
+        Button btnSpeedMinus = dialog.findViewById(R.id.btn_divider_speed_minus);
+        Button btnSpeedPlus = dialog.findViewById(R.id.btn_divider_speed_plus);
+        com.android.modding.tools.helpers.AnimatedDividerView previewDivider = dialog.findViewById(R.id.view_dialog_divider_preview);
+        LinearLayout layoutItems = dialog.findViewById(R.id.layout_divider_anim_items);
+        Button btnClose = dialog.findViewById(R.id.btn_close_divider_dialog);
+
+        boolean isEnabled = com.android.modding.tools.helpers.AnimatedDividerManager.isEnabled(context);
+        int curSpeed = com.android.modding.tools.helpers.AnimatedDividerManager.getSavedSpeed(context);
+
+        if (tvSpeedVal != null) {
+            tvSpeedVal.setText(curSpeed + " ms");
+        }
+
+        if (btnSpeedMinus != null) {
+            btnSpeedMinus.setOnClickListener(v -> {
+                int spd = com.android.modding.tools.helpers.AnimatedDividerManager.getSavedSpeed(context);
+                int next = Math.max(500, spd - 250);
+                com.android.modding.tools.helpers.AnimatedDividerManager.setSavedSpeed(context, next);
+                if (tvSpeedVal != null) tvSpeedVal.setText(next + " ms");
+                if (previewDivider != null) previewDivider.refreshSpeed();
+            });
+        }
+
+        if (btnSpeedPlus != null) {
+            btnSpeedPlus.setOnClickListener(v -> {
+                int spd = com.android.modding.tools.helpers.AnimatedDividerManager.getSavedSpeed(context);
+                int next = Math.min(3500, spd + 250);
+                com.android.modding.tools.helpers.AnimatedDividerManager.setSavedSpeed(context, next);
+                if (tvSpeedVal != null) tvSpeedVal.setText(next + " ms");
+                if (previewDivider != null) previewDivider.refreshSpeed();
+            });
+        }
+
+        float density = context.getResources().getDisplayMetrics().density;
+        int dp6 = (int) (6 * density);
+        int dp10 = (int) (10 * density);
+        int dp14 = (int) (14 * density);
+
+        final Runnable[] rebuildListRef = new Runnable[1];
+
+        final int[] presetColors = new int[]{
+                0xFF00E5FF, // Cyber Cyan
+                0xFF9D4EDD, // Electric Purple
+                0xFF00F5D4, // Neon Emerald
+                0xFFFF007F, // Neon Pink
+                0xFFFF5400, // Fiery Orange
+                0xFFFFD166, // Warm Gold
+                0xFF3A86FF, // Electric Blue
+                0xFFFFFFFF, // Pure White
+                0xFFFF0055, // Crimson Red
+                0xFF00BBF9  // Sky Blue
+        };
+
+        final Runnable[] updateColorAndGradientUI = new Runnable[1];
+        updateColorAndGradientUI[0] = () -> {
+            boolean gradientOn = com.android.modding.tools.helpers.AnimatedDividerManager.isGradientEnabled(context);
+            int curCol = com.android.modding.tools.helpers.AnimatedDividerManager.getSavedColor(context);
+
+            if (btnGradientToggle != null) {
+                if (gradientOn) {
+                    btnGradientToggle.setText("🌈 Flowing Rainbow Gradient: ON");
+                    btnGradientToggle.setTextColor(Color.parseColor("#00E5FF"));
+                } else {
+                    btnGradientToggle.setText("🌈 Flowing Rainbow Gradient: OFF");
+                    btnGradientToggle.setTextColor(Color.parseColor("#CCCCCC"));
+                }
+            }
+
+            if (viewColorIndicator != null) {
+                android.graphics.drawable.GradientDrawable ind = new android.graphics.drawable.GradientDrawable();
+                ind.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+                ind.setColor(gradientOn ? Color.parseColor("#00E5FF") : curCol);
+                ind.setStroke((int) (1.5f * density), Color.WHITE);
+                viewColorIndicator.setBackground(ind);
+            }
+
+            if (layoutColorPalette != null) {
+                layoutColorPalette.removeAllViews();
+                int circleSize = (int) (26 * density);
+                int marginH = (int) (5 * density);
+
+                for (int col : presetColors) {
+                    final int colorVal = col;
+                    boolean isThisColor = (!gradientOn) && (colorVal == curCol);
+
+                    View circle = new View(context);
+                    LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(circleSize, circleSize);
+                    clp.setMargins(marginH, 0, marginH, 0);
+                    circle.setLayoutParams(clp);
+
+                    android.graphics.drawable.GradientDrawable gd = new android.graphics.drawable.GradientDrawable();
+                    gd.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+                    gd.setColor(colorVal);
+                    if (isThisColor) {
+                        gd.setStroke((int) (3 * density), Color.WHITE);
+                    } else {
+                        gd.setStroke((int) (1 * density), Color.parseColor("#55FFFFFF"));
+                    }
+                    circle.setBackground(gd);
+
+                    circle.setOnClickListener(v -> {
+                        com.android.modding.tools.helpers.AnimatedDividerManager.setGradientEnabled(context, false);
+                        com.android.modding.tools.helpers.AnimatedDividerManager.setSavedColor(context, colorVal);
+                        updateColorAndGradientUI[0].run();
+                        if (previewDivider != null) previewDivider.invalidate();
+                        if (rebuildListRef[0] != null) rebuildListRef[0].run();
+                        if (onDismissCallback != null) onDismissCallback.run();
+                        showToast(context, R.drawable.ic_cat_layout, "Divider Color", "Color updated");
+                    });
+
+                    layoutColorPalette.addView(circle);
+                }
+            }
+
+            if (previewDivider != null) {
+                previewDivider.invalidate();
+            }
+        };
+
+        if (btnGradientToggle != null) {
+            btnGradientToggle.setOnClickListener(v -> {
+                boolean next = !com.android.modding.tools.helpers.AnimatedDividerManager.isGradientEnabled(context);
+                com.android.modding.tools.helpers.AnimatedDividerManager.setGradientEnabled(context, next);
+                updateColorAndGradientUI[0].run();
+                if (previewDivider != null) previewDivider.invalidate();
+                if (rebuildListRef[0] != null) rebuildListRef[0].run();
+                if (onDismissCallback != null) onDismissCallback.run();
+                showToast(context, R.drawable.ic_cat_layout, "Gradient Mode",
+                        next ? "Flowing Rainbow Gradient: ON" : "Custom Solid Color: ON");
+            });
+        }
+
+        if (btnCustomColor != null) {
+            btnCustomColor.setOnClickListener(v -> {
+                int cur = com.android.modding.tools.helpers.AnimatedDividerManager.getSavedColor(context);
+                String hex = String.format("#%06X", (0xFFFFFF & cur));
+                ColorPickerDialog colorDialog = new ColorPickerDialog(context, hex, selectedHex -> {
+                    try {
+                        int parsed = Color.parseColor(selectedHex);
+                        com.android.modding.tools.helpers.AnimatedDividerManager.setGradientEnabled(context, false);
+                        com.android.modding.tools.helpers.AnimatedDividerManager.setSavedColor(context, parsed);
+                        updateColorAndGradientUI[0].run();
+                        if (previewDivider != null) previewDivider.invalidate();
+                        if (rebuildListRef[0] != null) rebuildListRef[0].run();
+                        if (onDismissCallback != null) onDismissCallback.run();
+                        showToast(context, R.drawable.ic_cat_layout, "Custom Color Set", selectedHex);
+                    } catch (Exception ignored) {}
+                });
+                colorDialog.show();
+            });
+        }
+
+        updateColorAndGradientUI[0].run();
+
+        Runnable updateToggleUI = () -> {
+            boolean on = com.android.modding.tools.helpers.AnimatedDividerManager.isEnabled(context);
+            if (btnToggle != null) {
+                btnToggle.setText(on ? "⚡ Divider Animation: ON" : "⚪ Divider Animation: OFF");
+                btnToggle.setTextColor(on ? Color.parseColor("#00E5FF") : Color.parseColor("#AAAAAA"));
+            }
+            if (previewDivider != null) {
+                previewDivider.setPreviewStyle(on ? com.android.modding.tools.helpers.AnimatedDividerManager.getSavedStyle(context) : -1);
+            }
+        };
+        updateToggleUI.run();
+
+        if (btnToggle != null) {
+            btnToggle.setOnClickListener(v -> {
+                boolean on = !com.android.modding.tools.helpers.AnimatedDividerManager.isEnabled(context);
+                com.android.modding.tools.helpers.AnimatedDividerManager.setEnabled(context, on);
+                updateToggleUI.run();
+                if (rebuildListRef[0] != null) rebuildListRef[0].run();
+                if (onDismissCallback != null) onDismissCallback.run();
+                showToast(context, R.drawable.ic_cat_layout,
+                        "Divider Animation", on ? "Divider Animation: Enabled" : "Divider Animation: Disabled");
+            });
+        }
+
+        rebuildListRef[0] = () -> {
+            if (layoutItems == null) return;
+            layoutItems.removeAllViews();
+            int currentSelected = com.android.modding.tools.helpers.AnimatedDividerManager.getSavedStyle(context);
+            boolean masterOn = com.android.modding.tools.helpers.AnimatedDividerManager.isEnabled(context);
+
+            for (int i = 0; i < com.android.modding.tools.helpers.AnimatedDividerManager.TOTAL_STYLES; i++) {
+                final int styleIdx = i;
+                String styleName = com.android.modding.tools.helpers.AnimatedDividerManager.getStyleName(i);
+                String styleDesc = com.android.modding.tools.helpers.AnimatedDividerManager.getStyleDescription(i);
+                boolean isSelected = masterOn && (styleIdx == currentSelected);
+
+                LinearLayout card = new LinearLayout(context);
+                card.setOrientation(LinearLayout.VERTICAL);
+                card.setBackgroundResource(R.drawable.morsalin_button_bg);
+                card.setClickable(true);
+                card.setFocusable(true);
+                card.setPadding(dp14, dp10, dp14, dp10);
+
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                lp.setMargins(0, 0, 0, dp6);
+                card.setLayoutParams(lp);
+
+                LinearLayout topRow = new LinearLayout(context);
+                topRow.setOrientation(LinearLayout.HORIZONTAL);
+                topRow.setGravity(android.view.Gravity.CENTER_VERTICAL);
+                LinearLayout.LayoutParams topRowLp = new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                topRow.setLayoutParams(topRowLp);
+
+                TextView tv = new TextView(context);
+                tv.setText(styleName);
+                tv.setTextSize(13f);
+                tv.setTextColor(isSelected ? Color.parseColor("#00E5FF") : Color.WHITE);
+                tv.setTypeface(null, android.graphics.Typeface.BOLD);
+                LinearLayout.LayoutParams tvLp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+                tv.setLayoutParams(tvLp);
+                topRow.addView(tv);
+
+                TextView tvBadge = new TextView(context);
+                tvBadge.setText(isSelected ? "✓ ACTIVE" : "SELECT");
+                tvBadge.setTextSize(10.5f);
+                tvBadge.setTypeface(null, android.graphics.Typeface.BOLD);
+                tvBadge.setTextColor(isSelected ? Color.parseColor("#00E5FF") : Color.WHITE);
+                tvBadge.setBackgroundResource(R.drawable.dialog_step_button_bg);
+                tvBadge.setPadding(dp10, (int)(3 * density), dp10, (int)(3 * density));
+                topRow.addView(tvBadge);
+
+                card.addView(topRow);
+
+                if (styleDesc != null && !styleDesc.isEmpty()) {
+                    TextView tvDesc = new TextView(context);
+                    tvDesc.setText(styleDesc);
+                    tvDesc.setTextSize(10.5f);
+                    tvDesc.setTextColor(Color.parseColor("#CCFFFFFF"));
+                    LinearLayout.LayoutParams descLp = new LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                    descLp.setMargins(0, (int)(2 * density), 0, (int)(4 * density));
+                    tvDesc.setLayoutParams(descLp);
+                    card.addView(tvDesc);
+                }
+
+                com.android.modding.tools.helpers.AnimatedDividerView inlinePreview =
+                        new com.android.modding.tools.helpers.AnimatedDividerView(context);
+                inlinePreview.setPreviewStyle(styleIdx);
+                LinearLayout.LayoutParams prevLp = new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT, (int)(10 * density));
+                prevLp.setMargins(0, (int)(4 * density), 0, (int)(2 * density));
+                inlinePreview.setLayoutParams(prevLp);
+                card.addView(inlinePreview);
+
+                card.setOnClickListener(v -> {
+                    com.android.modding.tools.helpers.AnimatedDividerManager.setSavedStyle(context, styleIdx);
+                    com.android.modding.tools.helpers.AnimatedDividerManager.setEnabled(context, true);
+                    updateToggleUI.run();
+                    if (previewDivider != null) previewDivider.setPreviewStyle(styleIdx);
+                    if (rebuildListRef[0] != null) rebuildListRef[0].run();
+                    if (onDismissCallback != null) onDismissCallback.run();
+                    showToast(context, R.drawable.ic_cat_layout,
+                            "Divider Style Applied", styleName);
+                });
+
+                layoutItems.addView(card);
+            }
+        };
+        rebuildListRef[0].run();
+
+        if (btnClose != null) {
+            btnClose.setOnClickListener(v -> {
+                dialog.dismiss();
+                if (onDismissCallback != null) onDismissCallback.run();
+            });
+        }
+        dialog.setOnDismissListener(d -> {
+            if (onDismissCallback != null) onDismissCallback.run();
+        });
+        dialog.show();
+        applyLightingToDialog(dialog);
+    }
+
+    private static void applyLightingToDialog(Dialog dialog) {
+        if (dialog != null && dialog.getWindow() != null) {
+            View decor = dialog.getWindow().getDecorView();
+            if (decor != null) {
+                decor.post(() -> com.android.modding.tools.helpers.LightingTextHelper.applyToViewTree(decor));
+            }
+        }
     }
 
     private static void showToast(Context context, int iconRes, String title, String msg) {

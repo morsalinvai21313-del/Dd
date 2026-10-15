@@ -64,6 +64,9 @@ public class LightingTextView extends AppCompatTextView implements LightingTextA
         this.previewStyle = style;
         refreshSpeed();
         rebuildShader();
+        if (animator != null && !animator.isRunning() && isAttached) {
+            animator.start();
+        }
         invalidate();
     }
 
@@ -79,7 +82,7 @@ public class LightingTextView extends AppCompatTextView implements LightingTextA
         return LightingTextAnimationManager.isEnabled(getContext());
     }
 
-    private void rebuildShader() {
+    public void rebuildShader() {
         int w = getWidth();
         int h = getHeight();
         if (w <= 0 || h <= 0) return;
@@ -91,7 +94,12 @@ public class LightingTextView extends AppCompatTextView implements LightingTextA
         }
 
         int style = getEffectiveStyle();
-        int[] colors = LightingTextAnimationManager.getColorsForStyle(style);
+        int[] colors;
+        if (previewStyle >= 0) {
+            colors = LightingTextAnimationManager.getColorsForStyle(style);
+        } else {
+            colors = LightingTextAnimationManager.getColorsForStyle(style, getContext());
+        }
 
         // Build continuous looping linear gradient across 1.8x width
         float gradientWidth = Math.max(w * 1.8f, 200f);
@@ -112,8 +120,11 @@ public class LightingTextView extends AppCompatTextView implements LightingTextA
     public void onLightingStyleChanged(int newStyle, boolean isEnabled) {
         post(() -> {
             refreshSpeed();
-            if (previewStyle == -1) {
-                rebuildShader();
+            rebuildShader();
+            if (isLightingActive()) {
+                startAnimation();
+            } else {
+                stopAnimation();
             }
             invalidate();
         });
@@ -125,7 +136,7 @@ public class LightingTextView extends AppCompatTextView implements LightingTextA
         isAttached = true;
         LightingTextAnimationManager.registerListener(this);
         rebuildShader();
-        if (getVisibility() == VISIBLE) {
+        if (getVisibility() == VISIBLE && (isLightingActive() || previewStyle >= 0)) {
             startAnimation();
         }
     }
@@ -152,15 +163,22 @@ public class LightingTextView extends AppCompatTextView implements LightingTextA
 
     @Override
     protected void onDraw(Canvas canvas) {
-        if (isLightingActive() && linearGradient != null) {
+        if (isLightingActive()) {
             int w = getWidth();
-            float gradientWidth = Math.max(w * 1.8f, 200f);
-            float translate = animProgress * gradientWidth;
-            gradientMatrix.setTranslate(-translate, 0);
-            linearGradient.setLocalMatrix(gradientMatrix);
-            getPaint().setShader(linearGradient);
+            if (linearGradient == null && w > 0) {
+                rebuildShader();
+            }
+            if (linearGradient != null && w > 0) {
+                float gradientWidth = Math.max(w * 1.8f, 200f);
+                float translate = animProgress * gradientWidth;
+                gradientMatrix.setTranslate(-translate, 0);
+                linearGradient.setLocalMatrix(gradientMatrix);
+                getPaint().setShader(linearGradient);
+            }
         } else {
-            getPaint().setShader(null);
+            if (getPaint().getShader() != null) {
+                getPaint().setShader(null);
+            }
         }
         super.onDraw(canvas);
     }

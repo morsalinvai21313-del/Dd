@@ -224,6 +224,8 @@
                 android:textSize="15sp"
                 android:textStyle="bold" />
 
+            <include layout="@layout/view_rainbow_separator" />
+
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

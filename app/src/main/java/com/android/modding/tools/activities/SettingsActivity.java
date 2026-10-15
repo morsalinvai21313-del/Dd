@@ -58,6 +58,7 @@ public class SettingsActivity extends AppCompatActivity {
     private TextView tvMenuConverterSpeed;
     private TextView tvMenuXmlIndent;
     private TextView tvMenuLightingTextAnim;
+    private TextView tvMenuAnimatedDivider;
 
     // Transition Studio views
     private LinearLayout layoutAnimOptions;
@@ -131,6 +132,7 @@ public class SettingsActivity extends AppCompatActivity {
         tvMenuConverterSpeed = findViewById(R.id.tv_menu_converter_speed);
         tvMenuXmlIndent = findViewById(R.id.tv_menu_xml_indent);
         tvMenuLightingTextAnim = findViewById(R.id.tv_menu_lighting_text_anim);
+        tvMenuAnimatedDivider = findViewById(R.id.tv_menu_animated_divider);
 
         // Transition Studio
         layoutAnimOptions = findViewById(R.id.layout_anim_options);
@@ -196,6 +198,8 @@ public class SettingsActivity extends AppCompatActivity {
         });
 
         findViewById(R.id.card_menu_lighting_text_anims).setOnClickListener(v -> showLightingTextAnimDialog());
+        findViewById(R.id.card_menu_animated_divider).setOnClickListener(v ->
+                MorsalinDialogHelper.showAnimatedDividerDialog(this, () -> refreshMenuSummaries()));
 
         findViewById(R.id.card_menu_reset_defaults).setOnClickListener(v -> {
             TransitionAnimationManager.setSelectedAnimation(this, TransitionAnimationManager.ANIM_NONE);
@@ -203,7 +207,7 @@ public class SettingsActivity extends AppCompatActivity {
             TransitionAnimationManager.setShuffleMode(this, TransitionAnimationManager.SHUFFLE_OFF);
             ConverterAnimationManager.resetToDefault(this);
             GlobalTouchParticleManager.setSavedStyle(this, TouchParticleOverlayView.STYLE_NONE);
-            AnimatedDividerManager.setEnabled(this, false);
+            AnimatedDividerManager.setEnabled(this, true);
             AnimatedDividerManager.setSavedStyle(this, AnimatedDividerManager.STYLE_LIGHT_SWEEP_LTR);
             LightingTextAnimationManager.setSavedStyle(this, LightingTextAnimationManager.STYLE_CYBER_NEON);
             LightingTextAnimationManager.setEnabled(this, false);
@@ -763,6 +767,19 @@ public class SettingsActivity extends AppCompatActivity {
                         .replaceFirst("^\\d+\\.\\s*", "")
                         .split(" ")[0];
                 tvMenuLightingTextAnim.setText(lName + " ›");
+            }
+        }
+
+        if (tvMenuAnimatedDivider != null) {
+            boolean dividerOn = AnimatedDividerManager.isEnabled(this);
+            if (!dividerOn) {
+                tvMenuAnimatedDivider.setText("OFF ›");
+                tvMenuAnimatedDivider.setTextColor(Color.parseColor("#AAAAAA"));
+            } else {
+                int dStyle = AnimatedDividerManager.getSavedStyle(this);
+                String dName = AnimatedDividerManager.getStyleShortName(dStyle);
+                tvMenuAnimatedDivider.setText(dName + " ›");
+                tvMenuAnimatedDivider.setTextColor(Color.parseColor("#00E5FF"));
             }
         }
     }
