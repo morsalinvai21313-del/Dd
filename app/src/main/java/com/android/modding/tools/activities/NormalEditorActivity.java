@@ -504,46 +504,22 @@ public class NormalEditorActivity extends AppCompatActivity {
                 tvPreviewNormalLabel.setVisibility(View.VISIBLE);
             }
 
-            // 2. Checked State Preview: ONLY if present in XML or configured!
-            boolean hasCheckedInXml = (res.hasCheckedState && res.stateDrawables != null && res.stateDrawables.containsKey("Checked"))
-                    || (checked != null && isStateConfigured(checked));
-
+            // 2. Checked State Preview: ONLY if Checked is present in the imported XML!
+            boolean hasCheckedInXml = res.hasCheckedState && res.stateDrawables != null && res.stateDrawables.containsKey("Checked") && res.stateDrawables.get("Checked") != null;
             if (hasCheckedInXml) {
-                Drawable checkedD = (res.stateDrawables != null) ? res.stateDrawables.get("Checked") : null;
-                if (checkedD == null && checked != null && isStateConfigured(checked)) {
-                    checkedD = LiveDrawableRenderer.createLayerListDrawable(this, checked.getLayers());
-                }
-                if (checkedD != null) {
-                    cardChecked.setBackground(checkedD);
-                    tvPreviewCheckedLabel.setVisibility(View.GONE);
-                } else {
-                    cardChecked.setBackgroundResource(R.drawable.morsalin_preview_placeholder);
-                    tvPreviewCheckedLabel.setText("Checked\n(Not Set)");
-                    tvPreviewCheckedLabel.setVisibility(View.VISIBLE);
-                }
+                cardChecked.setBackground(res.stateDrawables.get("Checked"));
+                tvPreviewCheckedLabel.setVisibility(View.GONE);
             } else {
                 cardChecked.setBackgroundResource(R.drawable.morsalin_preview_placeholder);
                 tvPreviewCheckedLabel.setText("Checked\n(Not Set)");
                 tvPreviewCheckedLabel.setVisibility(View.VISIBLE);
             }
 
-            // 3. Pressed State Preview: ONLY if present in XML or configured!
-            boolean hasPressedInXml = (res.hasPressedState && res.stateDrawables != null && res.stateDrawables.containsKey("Pressed"))
-                    || (pressed != null && isStateConfigured(pressed));
-
+            // 3. Pressed State Preview: ONLY if Pressed is present in the imported XML!
+            boolean hasPressedInXml = res.hasPressedState && res.stateDrawables != null && res.stateDrawables.containsKey("Pressed") && res.stateDrawables.get("Pressed") != null;
             if (hasPressedInXml) {
-                Drawable pressedD = (res.stateDrawables != null) ? res.stateDrawables.get("Pressed") : null;
-                if (pressedD == null && pressed != null && isStateConfigured(pressed)) {
-                    pressedD = LiveDrawableRenderer.createLayerListDrawable(this, pressed.getLayers());
-                }
-                if (pressedD != null) {
-                    cardPressed.setBackground(pressedD);
-                    tvPreviewPressedLabel.setVisibility(View.GONE);
-                } else {
-                    cardPressed.setBackgroundResource(R.drawable.morsalin_preview_placeholder);
-                    tvPreviewPressedLabel.setText("Pressed\n(Not Set)");
-                    tvPreviewPressedLabel.setVisibility(View.VISIBLE);
-                }
+                cardPressed.setBackground(res.stateDrawables.get("Pressed"));
+                tvPreviewPressedLabel.setVisibility(View.GONE);
             } else {
                 cardPressed.setBackgroundResource(R.drawable.morsalin_preview_placeholder);
                 tvPreviewPressedLabel.setText("Pressed\n(Not Set)");
@@ -654,6 +630,8 @@ public class NormalEditorActivity extends AppCompatActivity {
                 "Reset Shape",
                 "Are you sure you want to reset and clear all colors?",
                 () -> {
+                    rawImportedXml = null;
+                    isVisualModifiedByUser = false;
                     initBlankStates();
                     currentState = StateModel.STATE_NORMAL;
                     updateTabsSelection();

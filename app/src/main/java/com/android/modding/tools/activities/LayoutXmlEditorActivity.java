@@ -10,6 +10,7 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.graphics.Color;
+import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
@@ -787,14 +788,50 @@ public class LayoutXmlEditorActivity extends AppCompatActivity {
         if (rawImportedXml != null && !isVisualModifiedByUser) {
             etGeneratedXml.setText(rawImportedXml);
             UniversalXmlRenderer.RenderResult res = UniversalXmlRenderer.renderXml(this, rawImportedXml);
-            if (res.drawable != null) {
-                cardNormal.setBackground(res.drawable);
-                cardChecked.setBackground(res.drawable);
-                cardPressed.setBackground(res.drawable);
-                tvPreviewNormalLabel.setVisibility(View.GONE);
-                tvPreviewCheckedLabel.setVisibility(View.GONE);
-                tvPreviewPressedLabel.setVisibility(View.GONE);
+
+            // 1. Normal State Preview
+            Drawable normalD = null;
+            if (res.stateDrawables != null && res.stateDrawables.containsKey("Normal")) {
+                normalD = res.stateDrawables.get("Normal");
+            } else if (res.drawable != null && !"selector".equalsIgnoreCase(res.rootTag)) {
+                normalD = res.drawable;
+            } else {
+                StateModel norm = stateMap.get(StateModel.STATE_NORMAL);
+                if (norm != null && norm.isActive()) {
+                    normalD = LiveDrawableRenderer.createLayerListDrawable(this, norm.getLayers());
+                }
             }
+            if (normalD != null) {
+                cardNormal.setBackground(normalD);
+                tvPreviewNormalLabel.setVisibility(View.GONE);
+            } else {
+                cardNormal.setBackgroundResource(R.drawable.morsalin_preview_placeholder);
+                tvPreviewNormalLabel.setText("Normal\n(Not Set)");
+                tvPreviewNormalLabel.setVisibility(View.VISIBLE);
+            }
+
+            // 2. Checked State Preview: ONLY if Checked is present in the imported XML!
+            boolean hasCheckedInXml = res.hasCheckedState && res.stateDrawables != null && res.stateDrawables.containsKey("Checked") && res.stateDrawables.get("Checked") != null;
+            if (hasCheckedInXml) {
+                cardChecked.setBackground(res.stateDrawables.get("Checked"));
+                tvPreviewCheckedLabel.setVisibility(View.GONE);
+            } else {
+                cardChecked.setBackgroundResource(R.drawable.morsalin_preview_placeholder);
+                tvPreviewCheckedLabel.setText("Checked\n(Not Set)");
+                tvPreviewCheckedLabel.setVisibility(View.VISIBLE);
+            }
+
+            // 3. Pressed State Preview: ONLY if Pressed is present in the imported XML!
+            boolean hasPressedInXml = res.hasPressedState && res.stateDrawables != null && res.stateDrawables.containsKey("Pressed") && res.stateDrawables.get("Pressed") != null;
+            if (hasPressedInXml) {
+                cardPressed.setBackground(res.stateDrawables.get("Pressed"));
+                tvPreviewPressedLabel.setVisibility(View.GONE);
+            } else {
+                cardPressed.setBackgroundResource(R.drawable.morsalin_preview_placeholder);
+                tvPreviewPressedLabel.setText("Pressed\n(Not Set)");
+                tvPreviewPressedLabel.setVisibility(View.VISIBLE);
+            }
+
             return;
         }
 
@@ -901,6 +938,8 @@ public class LayoutXmlEditorActivity extends AppCompatActivity {
                 "Reset Advance XML",
                 "Are you sure you want to reset all Advance layers to initial blank state?",
                 () -> {
+                    rawImportedXml = null;
+                    isVisualModifiedByUser = false;
                     initBlankStates();
                     currentState = StateModel.STATE_NORMAL;
                     activeLayerIndex = 0;

@@ -778,21 +778,50 @@ public class ThreeDEditorActivity extends AppCompatActivity {
         if (rawImportedXml != null && !isVisualModifiedByUser) {
             etGeneratedXml.setText(rawImportedXml);
             UniversalXmlRenderer.RenderResult res = UniversalXmlRenderer.renderXml(this, rawImportedXml);
-            if (res.drawable != null) {
-                cardNormal.setBackground(res.drawable);
-                if (res.stateDrawables != null && !res.stateDrawables.isEmpty()) {
-                    Drawable checkedD = res.stateDrawables.get("Checked");
-                    cardChecked.setBackground(checkedD != null ? checkedD : res.drawable);
-                    Drawable pressedD = res.stateDrawables.get("Pressed");
-                    cardPressed.setBackground(pressedD != null ? pressedD : res.drawable);
-                } else {
-                    cardChecked.setBackground(res.drawable);
-                    cardPressed.setBackground(res.drawable);
+
+            // 1. Normal State Preview
+            Drawable normalD = null;
+            if (res.stateDrawables != null && res.stateDrawables.containsKey("Normal")) {
+                normalD = res.stateDrawables.get("Normal");
+            } else if (res.drawable != null && !"selector".equalsIgnoreCase(res.rootTag)) {
+                normalD = res.drawable;
+            } else {
+                StateModel norm = stateMap.get(StateModel.STATE_NORMAL);
+                if (norm != null && norm.isActive()) {
+                    normalD = LiveDrawableRenderer.createLayerListDrawable(this, norm.getLayers());
                 }
-                tvPreviewNormalLabel.setVisibility(View.GONE);
-                tvPreviewCheckedLabel.setVisibility(View.GONE);
-                tvPreviewPressedLabel.setVisibility(View.GONE);
             }
+            if (normalD != null) {
+                cardNormal.setBackground(normalD);
+                tvPreviewNormalLabel.setVisibility(View.GONE);
+            } else {
+                cardNormal.setBackgroundResource(R.drawable.morsalin_preview_placeholder);
+                tvPreviewNormalLabel.setText("Normal\n(Not Set)");
+                tvPreviewNormalLabel.setVisibility(View.VISIBLE);
+            }
+
+            // 2. Checked State Preview: ONLY if Checked is present in the imported XML!
+            boolean hasCheckedInXml = res.hasCheckedState && res.stateDrawables != null && res.stateDrawables.containsKey("Checked") && res.stateDrawables.get("Checked") != null;
+            if (hasCheckedInXml) {
+                cardChecked.setBackground(res.stateDrawables.get("Checked"));
+                tvPreviewCheckedLabel.setVisibility(View.GONE);
+            } else {
+                cardChecked.setBackgroundResource(R.drawable.morsalin_preview_placeholder);
+                tvPreviewCheckedLabel.setText("Checked\n(Not Set)");
+                tvPreviewCheckedLabel.setVisibility(View.VISIBLE);
+            }
+
+            // 3. Pressed State Preview: ONLY if Pressed is present in the imported XML!
+            boolean hasPressedInXml = res.hasPressedState && res.stateDrawables != null && res.stateDrawables.containsKey("Pressed") && res.stateDrawables.get("Pressed") != null;
+            if (hasPressedInXml) {
+                cardPressed.setBackground(res.stateDrawables.get("Pressed"));
+                tvPreviewPressedLabel.setVisibility(View.GONE);
+            } else {
+                cardPressed.setBackgroundResource(R.drawable.morsalin_preview_placeholder);
+                tvPreviewPressedLabel.setText("Pressed\n(Not Set)");
+                tvPreviewPressedLabel.setVisibility(View.VISIBLE);
+            }
+
             return;
         }
 
@@ -899,6 +928,8 @@ public class ThreeDEditorActivity extends AppCompatActivity {
                 "Reset 3D Shape",
                 "Are you sure you want to reset all 3D layers to default blank state?",
                 () -> {
+                    rawImportedXml = null;
+                    isVisualModifiedByUser = false;
                     initBlank3dStates();
                     currentState = StateModel.STATE_NORMAL;
                     activeLayerIndex = 0;

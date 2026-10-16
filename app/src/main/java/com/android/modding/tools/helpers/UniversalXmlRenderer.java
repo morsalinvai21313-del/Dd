@@ -379,6 +379,10 @@ public class UniversalXmlRenderer {
             result.intrinsicWidthDp = widthDp > 0 ? widthDp : 24;
             result.intrinsicHeightDp = heightDp > 0 ? heightDp : 24;
             result.pathCount = paths.size();
+            result.hasNormalState = true;
+            result.hasCheckedState = false;
+            result.hasPressedState = false;
+            result.stateDrawables.put("Normal", vectorDrawable);
             result.success = true;
             result.message = "Successfully rendered Vector Graphic with " + paths.size() + " element(s). Viewport: "
                     + (int) viewportW + "×" + (int) viewportH + ", Size: " + widthDp + "×" + heightDp + "dp";
@@ -584,6 +588,7 @@ public class UniversalXmlRenderer {
             result.hasNormalState = true;
             result.hasCheckedState = false;
             result.hasPressedState = false;
+            result.stateDrawables.put("Normal", gd);
             result.success = true;
             result.message = "Successfully rendered Shape Drawable (" + (isGradient ? "Gradient" : "Solid") + ").";
 
@@ -729,6 +734,10 @@ public class UniversalXmlRenderer {
 
             result.drawable = ld;
             result.layerCount = layerDrawables.size();
+            result.hasNormalState = true;
+            result.hasCheckedState = false;
+            result.hasPressedState = false;
+            result.stateDrawables.put("Normal", ld);
             result.success = true;
             result.message = "Successfully rendered Layer-List with " + layerDrawables.size() + " layer(s).";
 

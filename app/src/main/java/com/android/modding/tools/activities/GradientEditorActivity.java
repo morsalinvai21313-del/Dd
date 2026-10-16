@@ -819,46 +819,22 @@ public class GradientEditorActivity extends AppCompatActivity {
                 tvPreviewNormalLabel.setVisibility(View.VISIBLE);
             }
 
-            // 2. Checked State Preview: ONLY if Checked is present in the XML / configured!
-            boolean hasCheckedInXml = (res.hasCheckedState && res.stateDrawables != null && res.stateDrawables.containsKey("Checked"))
-                    || (sChecked != null && isStateConfigured(sChecked));
-
+            // 2. Checked State Preview: ONLY if Checked is present in the imported XML!
+            boolean hasCheckedInXml = res.hasCheckedState && res.stateDrawables != null && res.stateDrawables.containsKey("Checked") && res.stateDrawables.get("Checked") != null;
             if (hasCheckedInXml) {
-                Drawable checkedD = (res.stateDrawables != null) ? res.stateDrawables.get("Checked") : null;
-                if (checkedD == null && sChecked != null && isStateConfigured(sChecked)) {
-                    checkedD = LiveDrawableRenderer.createLayerListDrawable(this, sChecked.getLayers());
-                }
-                if (checkedD != null) {
-                    cardChecked.setBackground(checkedD);
-                    tvPreviewCheckedLabel.setVisibility(View.GONE);
-                } else {
-                    cardChecked.setBackgroundResource(R.drawable.morsalin_preview_placeholder);
-                    tvPreviewCheckedLabel.setText("Checked\n(Not Set)");
-                    tvPreviewCheckedLabel.setVisibility(View.VISIBLE);
-                }
+                cardChecked.setBackground(res.stateDrawables.get("Checked"));
+                tvPreviewCheckedLabel.setVisibility(View.GONE);
             } else {
                 cardChecked.setBackgroundResource(R.drawable.morsalin_preview_placeholder);
                 tvPreviewCheckedLabel.setText("Checked\n(Not Set)");
                 tvPreviewCheckedLabel.setVisibility(View.VISIBLE);
             }
 
-            // 3. Pressed State Preview: ONLY if Pressed is present in the XML / configured!
-            boolean hasPressedInXml = (res.hasPressedState && res.stateDrawables != null && res.stateDrawables.containsKey("Pressed"))
-                    || (sPressed != null && isStateConfigured(sPressed));
-
+            // 3. Pressed State Preview: ONLY if Pressed is present in the imported XML!
+            boolean hasPressedInXml = res.hasPressedState && res.stateDrawables != null && res.stateDrawables.containsKey("Pressed") && res.stateDrawables.get("Pressed") != null;
             if (hasPressedInXml) {
-                Drawable pressedD = (res.stateDrawables != null) ? res.stateDrawables.get("Pressed") : null;
-                if (pressedD == null && sPressed != null && isStateConfigured(sPressed)) {
-                    pressedD = LiveDrawableRenderer.createLayerListDrawable(this, sPressed.getLayers());
-                }
-                if (pressedD != null) {
-                    cardPressed.setBackground(pressedD);
-                    tvPreviewPressedLabel.setVisibility(View.GONE);
-                } else {
-                    cardPressed.setBackgroundResource(R.drawable.morsalin_preview_placeholder);
-                    tvPreviewPressedLabel.setText("Pressed\n(Not Set)");
-                    tvPreviewPressedLabel.setVisibility(View.VISIBLE);
-                }
+                cardPressed.setBackground(res.stateDrawables.get("Pressed"));
+                tvPreviewPressedLabel.setVisibility(View.GONE);
             } else {
                 cardPressed.setBackgroundResource(R.drawable.morsalin_preview_placeholder);
                 tvPreviewPressedLabel.setText("Pressed\n(Not Set)");
@@ -945,6 +921,8 @@ public class GradientEditorActivity extends AppCompatActivity {
                 "Reset Gradient",
                 "Reset all gradients, colors, corners, and strokes to blank?",
                 () -> {
+                    rawImportedXml = null;
+                    isVisualModifiedByUser = false;
                     initBlankStates();
                     switchState(StateModel.STATE_NORMAL);
                     MorsalinToast.show(this, R.drawable.ic_refresh, "Reset Complete", "All layers and colors reset to blank.");
