@@ -23,13 +23,13 @@
             android:id="@+id/tv_gen_badge"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:background="#153648"
+            android:background="@drawable/dialog_slider_pill_bg"
             android:fontFamily="monospace"
-            android:paddingHorizontal="14dp"
-            android:paddingVertical="4dp"
-            android:text="⚡ DALVIK COMPILATION MATRIX"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="5dp"
+            android:text="⚡ MORSALIN COMPILER"
             android:textColor="@color/morsalin_cyan"
-            android:textSize="11.5sp"
+            android:textSize="11sp"
             android:textStyle="bold" />
 
         <!-- Target Tool Title -->
@@ -51,14 +51,14 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
             android:gravity="center"
-            android:text="Pure Zero-XML Architecture • Real D8 Engine"
-            android:textColor="#00FF88"
+            android:text="Compiling Standalone Dalvik classes.dex"
+            android:textColor="#94A3B8"
             android:textSize="12sp" />
 
         <!-- Large Cinematic Conversion Animation View -->
         <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="210dp"
+            android:layout_height="225dp"
             android:layout_marginTop="14dp"
             android:background="@drawable/morsalin_preview_frame"
             android:padding="4dp">

@@ -39,29 +39,35 @@ public class ConverterAnimationManager {
     public static final int ENGINE_NEON_WARP_TUNNEL = 2;
     public static final int ENGINE_PHOENIX_INFERNO = 3;
     public static final int ENGINE_QUANTUM_COLLIDER = 4;
-    public static final int ENGINE_CRYSTAL_PRISM = 5;
-    public static final int ENGINE_VOXEL_SOUNDWAVE = 6;
-    public static final int ENGINE_ARCANE_RUNIC = 7;
-    public static final int ENGINE_SYNTHWAVE_HORIZON = 8;
-    public static final int ENGINE_CYBER_DNA_HELIX = 9;
+    // 5 Brand-New Ultra-Creative Engines (6 to 10)
+    public static final int ENGINE_SOLAR_ECLIPSE = 5;
+    public static final int ENGINE_WIRE_POLYHEDRON = 6;
+    public static final int ENGINE_AURORA_BOREALIS = 7;
+    public static final int ENGINE_TESLA_LIGHTNING = 8;
+    public static final int ENGINE_CLOCKWORK_GEARS = 9;
 
     // Backward Compatibility Engine Aliases
-    public static final int ENGINE_NEURAL_SYNAPSE = ENGINE_CRYSTAL_PRISM;
-    public static final int ENGINE_BIOLUMINESCENT_ABYSS = ENGINE_VOXEL_SOUNDWAVE;
-    public static final int ENGINE_TESSERACT_4D = ENGINE_ARCANE_RUNIC;
-    public static final int ENGINE_LIQUID_MERCURY = ENGINE_SYNTHWAVE_HORIZON;
-    public static final int ENGINE_BLACK_HOLE = ENGINE_CYBER_DNA_HELIX;
-    public static final int ENGINE_CYBER_TERMINAL = ENGINE_VOXEL_SOUNDWAVE;
-    public static final int ENGINE_AUDIO_EQUALIZER = ENGINE_VOXEL_SOUNDWAVE;
-    public static final int ENGINE_AVIONICS_HUD = ENGINE_ARCANE_RUNIC;
-    public static final int ENGINE_CAD_BLUEPRINT = ENGINE_SYNTHWAVE_HORIZON;
-    public static final int ENGINE_PIXEL_ARCADE = ENGINE_SYNTHWAVE_HORIZON;
-    public static final int ENGINE_FERROFLUID_CORE = ENGINE_CYBER_DNA_HELIX;
+    public static final int ENGINE_CRYSTAL_PRISM = ENGINE_SOLAR_ECLIPSE;
+    public static final int ENGINE_VOXEL_SOUNDWAVE = ENGINE_WIRE_POLYHEDRON;
+    public static final int ENGINE_ARCANE_RUNIC = ENGINE_AURORA_BOREALIS;
+    public static final int ENGINE_SYNTHWAVE_HORIZON = ENGINE_TESLA_LIGHTNING;
+    public static final int ENGINE_CYBER_DNA_HELIX = ENGINE_CLOCKWORK_GEARS;
+    public static final int ENGINE_NEURAL_SYNAPSE = ENGINE_SOLAR_ECLIPSE;
+    public static final int ENGINE_BIOLUMINESCENT_ABYSS = ENGINE_WIRE_POLYHEDRON;
+    public static final int ENGINE_TESSERACT_4D = ENGINE_AURORA_BOREALIS;
+    public static final int ENGINE_LIQUID_MERCURY = ENGINE_TESLA_LIGHTNING;
+    public static final int ENGINE_BLACK_HOLE = ENGINE_CLOCKWORK_GEARS;
+    public static final int ENGINE_CYBER_TERMINAL = ENGINE_WIRE_POLYHEDRON;
+    public static final int ENGINE_AUDIO_EQUALIZER = ENGINE_WIRE_POLYHEDRON;
+    public static final int ENGINE_AVIONICS_HUD = ENGINE_AURORA_BOREALIS;
+    public static final int ENGINE_CAD_BLUEPRINT = ENGINE_TESLA_LIGHTNING;
+    public static final int ENGINE_PIXEL_ARCADE = ENGINE_TESLA_LIGHTNING;
+    public static final int ENGINE_FERROFLUID_CORE = ENGINE_CLOCKWORK_GEARS;
     public static final int ENGINE_JARVIS_HUD = ENGINE_CYBER_HEX_SHIELD;
     public static final int ENGINE_MATRIX_RAIN = ENGINE_QUANTUM_COLLIDER;
     public static final int ENGINE_ORBITAL_RADAR = ENGINE_CYBER_HEX_SHIELD;
     public static final int ENGINE_HYPERSPACE_WARP = ENGINE_NEON_WARP_TUNNEL;
-    public static final int ENGINE_SYNTHWAVE_SPECTRUM = ENGINE_SYNTHWAVE_HORIZON;
+    public static final int ENGINE_SYNTHWAVE_SPECTRUM = ENGINE_TESLA_LIGHTNING;
 
     // Color Palettes
     public static final int PALETTE_SIGNATURE = 0;
@@ -163,60 +169,60 @@ public class ConverterAnimationManager {
         ));
 
         BUILTIN_LIST.add(new ConverterAnimItem(
-                "conv_crystal_prism",
-                "6. Crystal Diamond Prism & Rainbow Refraction",
-                "3D multifaceted diamond crystal prism, incident white laser beam, internal facet reflections, dispersion prism fan & prismatic sparkle flares",
+                "conv_solar_eclipse",
+                "6. Celestial Solar Eclipse & Diamond Corona",
+                "Pitch-black lunar disk, radiant solar corona flare, dynamic magnetic plasma loops & orbital diamond ring lens flare",
                 CAT_CINEMATIC,
-                "💎 CRYSTAL PRISM & RAINBOW REFRACTION 💎",
-                ENGINE_CRYSTAL_PRISM,
-                PALETTE_CYBER_NEON,
-                true,
-                false
-        ));
-
-        BUILTIN_LIST.add(new ConverterAnimItem(
-                "conv_voxel_soundwave",
-                "7. Cyber Voxel Soundwave & Audio Spectrum",
-                "Stereo audio oscillograph waveform, jumping 3D neon voxel equalizer bars with peak-hold physics, rhythmic decibel rings & frequency aura",
-                CAT_HACKING,
-                "🎧 CYBER VOXEL SOUNDWAVE & AUDIO SPECTRUM 🎧",
-                ENGINE_VOXEL_SOUNDWAVE,
-                PALETTE_MATRIX_GREEN,
-                true,
-                false
-        ));
-
-        BUILTIN_LIST.add(new ConverterAnimItem(
-                "conv_arcane_runic",
-                "8. Mystic Arcane Mana Seal & Celestial Runes",
-                "Ancient celestial magic circle, counter-rotating runic rings, sacred geometric star lattice, glowing mana sigils & ethereal summoning vortex",
-                CAT_CINEMATIC,
-                "🔯 MYSTIC ARCANE MANA SEAL & RUNIC GLYPHS 🔯",
-                ENGINE_ARCANE_RUNIC,
-                PALETTE_QUANTUM_VIOLET,
-                true,
-                false
-        ));
-
-        BUILTIN_LIST.add(new ConverterAnimItem(
-                "conv_synthwave_horizon",
-                "9. Neon Synthwave Horizon & Outrun Highway",
-                "Retro 80s outrun perspective grid highway, massive striped sunset with scanlines, neon wireframe mountains & hyper-speed light streaks",
-                CAT_HACKING,
-                "🌅 NEON SYNTHWAVE HORIZON & OUTRUN HIGHWAY 🌅",
-                ENGINE_SYNTHWAVE_HORIZON,
+                "☀️ CELESTIAL SOLAR ECLIPSE & CORONA ☀️",
+                ENGINE_SOLAR_ECLIPSE,
                 PALETTE_SOLAR_GOLD,
                 true,
                 false
         ));
 
         BUILTIN_LIST.add(new ConverterAnimItem(
-                "conv_cyber_dna_helix",
-                "10. Cyber Genetic DNA Helix & Molecular Nanobots",
-                "3D perspective rotating double-helix strands, illuminated base-pair hydrogen rungs, orbiting molecular nano-spheres & genetic code data streams",
+                "conv_wire_polyhedron",
+                "7. Holographic 3D Wireframe Polyhedron",
+                "3D rotating geometric icosahedron hologram, glowing vertices, depth-attenuated neon wireframe & scanning CAD laser calipers",
+                CAT_HACKING,
+                "📐 HOLOGRAPHIC 3D WIREFRAME POLYHEDRON 📐",
+                ENGINE_WIRE_POLYHEDRON,
+                PALETTE_CYBER_NEON,
+                true,
+                false
+        ));
+
+        BUILTIN_LIST.add(new ConverterAnimItem(
+                "conv_aurora_borealis",
+                "8. Polar Aurora Borealis & Glacial Curtains",
+                "Undulating ethereal plasma wave ribbons, vertical auroral ray pillars, shifting emerald-cyan-violet gradients & falling glacial frost",
                 CAT_CINEMATIC,
-                "🧬 CYBER GENETIC DNA HELIX & NANOBOTS 🧬",
-                ENGINE_CYBER_DNA_HELIX,
+                "🌌 POLAR AURORA BOREALIS & GLACIAL MIST 🌌",
+                ENGINE_AURORA_BOREALIS,
+                PALETTE_MATRIX_GREEN,
+                true,
+                false
+        ));
+
+        BUILTIN_LIST.add(new ConverterAnimItem(
+                "conv_tesla_lightning",
+                "9. Tesla Coil Storm & Plasma Arc Discharge",
+                "High-voltage plasma sphere core, branching procedural electric lightning arcs, crackling capacitor discharges & ionized neon field",
+                CAT_HACKING,
+                "⚡ TESLA COIL STORM & PLASMA DISCHARGE ⚡",
+                ENGINE_TESLA_LIGHTNING,
+                PALETTE_QUANTUM_VIOLET,
+                true,
+                false
+        ));
+
+        BUILTIN_LIST.add(new ConverterAnimItem(
+                "conv_clockwork_gears",
+                "10. Mechanical Steampunk Clockwork Gears",
+                "Intricate interlocking brass & gold mechanical gear trains, rotating planetary cog teeth, escapement ticks & oscillating balance hairspring",
+                CAT_CINEMATIC,
+                "⚙️ MECHANICAL STEAMPUNK CLOCKWORK GEARS ⚙️",
+                ENGINE_CLOCKWORK_GEARS,
                 PALETTE_SIGNATURE,
                 true,
                 false

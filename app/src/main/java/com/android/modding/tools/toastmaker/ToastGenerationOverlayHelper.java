@@ -67,21 +67,21 @@ public class ToastGenerationOverlayHelper {
         TextView tvSpecs = dialog.findViewById(R.id.tv_gen_specs);
 
         String cleanTitle = optionName != null && !optionName.trim().isEmpty() ? optionName : "Toast Package";
-        if (tvBadge != null) tvBadge.setText("⚡ DALVIK COMPILER");
-        if (tvTitle != null) tvTitle.setText("⚡ " + cleanTitle.toUpperCase());
+        if (tvBadge != null) tvBadge.setText("⚡ MORSALIN ENGINE");
+        if (tvTitle != null) tvTitle.setText(cleanTitle.toUpperCase());
         if (tvSubtitle != null) {
-            tvSubtitle.setText("Compiling Standalone Dalvik classes.dex • ZERO-XML Architecture");
+            tvSubtitle.setText("Compiling Standalone Dalvik classes.dex");
         }
 
         if (animView != null) {
             animView.loadSelectedFromPrefs();
             animView.setLanguages(config != null && config.toastType != null ? config.toastType.toUpperCase() : "TOAST", "CLASSES.DEX");
-            animView.updateState(12, "Initializing Dalvik Compiler...");
+            animView.updateState(12, "Compiling...");
             animView.startAnimationLoop();
             if (tvBadge != null) {
                 String styleTitle = animView.getActiveStyleTitle();
                 if (styleTitle != null && !styleTitle.isEmpty()) {
-                    tvBadge.setText("⚡ " + styleTitle.toUpperCase());
+                    tvBadge.setText(styleTitle.toUpperCase());
                 }
             }
         }

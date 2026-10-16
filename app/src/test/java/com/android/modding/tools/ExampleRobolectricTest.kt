@@ -134,6 +134,19 @@ class ExampleRobolectricTest {
   }
 
   @Test
+  fun `verify all 10 converter animation engines can be applied and configured`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    val animView = com.android.modding.tools.helpers.ConversionAnimationView(context)
+    val items = com.android.modding.tools.helpers.ConverterAnimationManager.getBuiltInAnimations()
+    assertEquals(10, items.size)
+    for (item in items) {
+      animView.applyAnimationConfig(item)
+      animView.updateState(50, "Testing " + item.name)
+      assertNotNull(animView.activeStyleTitle)
+    }
+  }
+
+  @Test
   fun `verify ClassToSmaliProcessor handles invalid data gracefully without crashing`() {
     val res1 = com.android.modding.tools.helpers.ClassToSmaliProcessor.convertClassToSmali(null, "Test.class")
     assertFalse(res1.success)

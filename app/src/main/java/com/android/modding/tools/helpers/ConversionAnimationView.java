@@ -258,40 +258,40 @@ public class ConversionAnimationView extends View {
                 themeBgTop = 0xFF030A14;
                 themeBgMid = 0xFF07192B;
                 break;
-            case ConverterAnimationManager.ENGINE_CYBER_TERMINAL:
-                themePrimary = 0xFF00FF66;
-                themeSecondary = 0xFFB9F6CA;
+            case ConverterAnimationManager.ENGINE_SOLAR_ECLIPSE:
+                themePrimary = 0xFFFFAB00;
+                themeSecondary = 0xFFFFD600;
                 themeAccent = 0xFFFFFFFF;
-                themeBgTop = 0xFF020B05;
-                themeBgMid = 0xFF05170A;
+                themeBgTop = 0xFF08020D;
+                themeBgMid = 0xFF170821;
                 break;
-            case ConverterAnimationManager.ENGINE_AUDIO_EQUALIZER:
-                themePrimary = 0xFFFF007F;
-                themeSecondary = 0xFF00F0FF;
-                themeAccent = 0xFFFFEA00;
-                themeBgTop = 0xFF0D021A;
-                themeBgMid = 0xFF1B0533;
-                break;
-            case ConverterAnimationManager.ENGINE_AVIONICS_HUD:
+            case ConverterAnimationManager.ENGINE_WIRE_POLYHEDRON:
                 themePrimary = 0xFF00E5FF;
-                themeSecondary = 0xFF76FF03;
-                themeAccent = 0xFFFF1744;
-                themeBgTop = 0xFF020A14;
-                themeBgMid = 0xFF061426;
-                break;
-            case ConverterAnimationManager.ENGINE_CAD_BLUEPRINT:
-                themePrimary = 0xFF80D8FF;
-                themeSecondary = 0xFF40C4FF;
+                themeSecondary = 0xFFFF007F;
                 themeAccent = 0xFFFFFFFF;
-                themeBgTop = 0xFF051833;
-                themeBgMid = 0xFF0A2B5C;
+                themeBgTop = 0xFF020914;
+                themeBgMid = 0xFF051726;
                 break;
-            case ConverterAnimationManager.ENGINE_PIXEL_ARCADE:
-                themePrimary = 0xFFFFD600;
-                themeSecondary = 0xFFFF1744;
-                themeAccent = 0xFF00E5FF;
-                themeBgTop = 0xFF140209;
-                themeBgMid = 0xFF2B0514;
+            case ConverterAnimationManager.ENGINE_AURORA_BOREALIS:
+                themePrimary = 0xFF00E676;
+                themeSecondary = 0xFF00E5FF;
+                themeAccent = 0xFFE040FB;
+                themeBgTop = 0xFF010E09;
+                themeBgMid = 0xFF021E18;
+                break;
+            case ConverterAnimationManager.ENGINE_TESLA_LIGHTNING:
+                themePrimary = 0xFF2979FF;
+                themeSecondary = 0xFF7C4DFF;
+                themeAccent = 0xFF00F0FF;
+                themeBgTop = 0xFF04061A;
+                themeBgMid = 0xFF0A1033;
+                break;
+            case ConverterAnimationManager.ENGINE_CLOCKWORK_GEARS:
+                themePrimary = 0xFFFFC107;
+                themeSecondary = 0xFFFF8F00;
+                themeAccent = 0xFFFFE082;
+                themeBgTop = 0xFF140D05;
+                themeBgMid = 0xFF26190A;
                 break;
             case ConverterAnimationManager.ENGINE_COSMIC_NEBULA:
             default:
@@ -468,20 +468,20 @@ public class ConversionAnimationView extends View {
             case ConverterAnimationManager.ENGINE_QUANTUM_COLLIDER:
                 drawQuantumColliderCenter(canvas, leftBound, rightBound, cx, cy, coreRadius, density);
                 break;
-            case ConverterAnimationManager.ENGINE_CRYSTAL_PRISM:
-                drawCrystalPrismCenter(canvas, leftBound, rightBound, cx, cy, coreRadius, density);
+            case ConverterAnimationManager.ENGINE_SOLAR_ECLIPSE:
+                drawSolarEclipseCenter(canvas, leftBound, rightBound, cx, cy, coreRadius, density);
                 break;
-            case ConverterAnimationManager.ENGINE_VOXEL_SOUNDWAVE:
-                drawVoxelSoundwaveCenter(canvas, leftBound, rightBound, cx, cy, coreRadius, density);
+            case ConverterAnimationManager.ENGINE_WIRE_POLYHEDRON:
+                drawWireframePolyhedronCenter(canvas, leftBound, rightBound, cx, cy, coreRadius, density);
                 break;
-            case ConverterAnimationManager.ENGINE_ARCANE_RUNIC:
-                drawArcaneRunicCenter(canvas, leftBound, rightBound, cx, cy, coreRadius, density);
+            case ConverterAnimationManager.ENGINE_AURORA_BOREALIS:
+                drawAuroraBorealisCenter(canvas, leftBound, rightBound, cx, cy, coreRadius, density);
                 break;
-            case ConverterAnimationManager.ENGINE_SYNTHWAVE_HORIZON:
-                drawSynthwaveHorizonCenter(canvas, leftBound, rightBound, cx, cy, coreRadius, density);
+            case ConverterAnimationManager.ENGINE_TESLA_LIGHTNING:
+                drawTeslaLightningCenter(canvas, leftBound, rightBound, cx, cy, coreRadius, density);
                 break;
-            case ConverterAnimationManager.ENGINE_CYBER_DNA_HELIX:
-                drawCyberDnaHelixCenter(canvas, leftBound, rightBound, cx, cy, coreRadius, density);
+            case ConverterAnimationManager.ENGINE_CLOCKWORK_GEARS:
+                drawClockworkGearsCenter(canvas, leftBound, rightBound, cx, cy, coreRadius, density);
                 break;
             case ConverterAnimationManager.ENGINE_COSMIC_NEBULA:
             default:
@@ -1366,41 +1366,554 @@ public class ConversionAnimationView extends View {
     }
 
     // =========================================================================
-    // BACKWARD COMPATIBILITY ALIASES
+    // 6. CELESTIAL SOLAR ECLIPSE & DIAMOND CORONA
     // =========================================================================
+    private void drawSolarEclipseCenter(Canvas canvas, float leftEdge, float rightEdge,
+                                        float cx, float cy, float coreRadius, float density) {
+        float moonRadius = coreRadius * 0.58f;
+
+        // 1. Soft billowing coronal atmosphere (undulating radial rays)
+        for (int i = 0; i < 28; i++) {
+            double angle = (i / 28.0) * Math.PI * 2.0;
+            float wave1 = (float) Math.sin(continuousTime * 2.5f + i * 0.8f);
+            float rayLen = moonRadius * (1.15f + 0.45f * wave1);
+
+            float x1 = cx + (float) Math.cos(angle) * (moonRadius * 0.96f);
+            float y1 = cy + (float) Math.sin(angle) * (moonRadius * 0.96f);
+            float x2 = cx + (float) Math.cos(angle) * (moonRadius + rayLen);
+            float y2 = cy + (float) Math.sin(angle) * (moonRadius + rayLen);
+
+            laserPaint.setColor(themePrimary);
+            laserPaint.setStrokeWidth((1.5f + Math.abs(wave1) * 2f) * density);
+            laserPaint.setAlpha((int) (40 + 75 * Math.abs(wave1)));
+            canvas.drawLine(x1, y1, x2, y2, laserPaint);
+        }
+
+        // 2. Solar Prominence Magnetic Arcs (Plasma loops reaching outward)
+        for (int p = 0; p < 5; p++) {
+            double baseA = (p * (Math.PI * 2.0 / 5.0)) + (animPhase * 0.3);
+            float flareDist = moonRadius * (1.15f + 0.28f * (float) Math.sin(continuousTime * 3f + p * 1.5f));
+            float fx = cx + (float) Math.cos(baseA) * flareDist;
+            float fy = cy + (float) Math.sin(baseA) * flareDist;
+
+            glowPaint.setColor(themeSecondary);
+            glowPaint.setAlpha(160);
+            canvas.drawCircle(fx, fy, (5f + p * 1.5f) * density, glowPaint);
+        }
+
+        // 3. Radiant Outer Corona Glow
+        glowPaint.setShader(new RadialGradient(
+                cx, cy, moonRadius * 1.7f,
+                new int[]{0xEEFFFFFF, (themeSecondary & 0x00FFFFFF) | 0x88000000, (themePrimary & 0x00FFFFFF) | 0x33000000, 0x00000000},
+                new float[]{0.35f, 0.65f, 0.85f, 1f},
+                Shader.TileMode.CLAMP
+        ));
+        canvas.drawCircle(cx, cy, moonRadius * 1.7f, glowPaint);
+        glowPaint.setShader(null);
+
+        // 4. The Pitch-Black Lunar Disk
+        panelBgPaint.setColor(0xFF03050C);
+        canvas.drawCircle(cx, cy, moonRadius, panelBgPaint);
+
+        // Lunar limb rim light
+        ringPaint.setColor(themeSecondary);
+        ringPaint.setStrokeWidth(1.8f * density);
+        ringPaint.setAlpha(220);
+        canvas.drawCircle(cx, cy, moonRadius, ringPaint);
+
+        // 5. The "Diamond Ring" Lens Flare Effect sliding along the rim
+        double diamondAngle = animPhase * Math.PI * 2.0;
+        float dx = cx + (float) Math.cos(diamondAngle) * moonRadius;
+        float dy = cy + (float) Math.sin(diamondAngle) * moonRadius;
+
+        // Blinding flare orb
+        glowPaint.setColor(Color.WHITE);
+        glowPaint.setAlpha(255);
+        canvas.drawCircle(dx, dy, 7.5f * density, glowPaint);
+
+        glowPaint.setColor(themeSecondary);
+        glowPaint.setAlpha(180);
+        canvas.drawCircle(dx, dy, 15f * density, glowPaint);
+
+        // Cross-flare spikes
+        laserPaint.setColor(Color.WHITE);
+        laserPaint.setStrokeWidth(1.6f * density);
+        laserPaint.setAlpha(240);
+        float spikeLen = 28f * density;
+        canvas.drawLine(dx - spikeLen, dy, dx + spikeLen, dy, laserPaint);
+        canvas.drawLine(dx, dy - spikeLen, dx, dy + spikeLen, laserPaint);
+        float diagLen = 14f * density;
+        canvas.drawLine(dx - diagLen, dy - diagLen, dx + diagLen, dy + diagLen, laserPaint);
+        canvas.drawLine(dx - diagLen, dy + diagLen, dx + diagLen, dy - diagLen, laserPaint);
+
+        drawCoreProgressReadout(canvas, cx, cy, moonRadius * 0.72f, "ECLIPSE", density);
+    }
+
+    // =========================================================================
+    // 7. HOLOGRAPHIC 3D WIREFRAME POLYHEDRON & LASER CALIPERS
+    // =========================================================================
+    private void drawWireframePolyhedronCenter(Canvas canvas, float leftEdge, float rightEdge,
+                                               float cx, float cy, float coreRadius, float density) {
+        float scale = coreRadius * 0.78f;
+
+        // Golden ratio for icosahedron vertices
+        float phi = 1.6180339887f;
+        float norm = (float) Math.sqrt(1f + phi * phi);
+        float a = 1f / norm;
+        float b = phi / norm;
+
+        float[][] rawVerts = new float[][]{
+                {-a,  b,  0}, { a,  b,  0}, {-a, -b,  0}, { a, -b,  0},
+                { 0, -a,  b}, { 0,  a,  b}, { 0, -a, -b}, { 0,  a, -b},
+                { b,  0, -a}, { b,  0,  a}, {-b,  0, -a}, {-b,  0,  a}
+        };
+
+        int[][] edges = new int[][]{
+                {0, 11}, {0, 5}, {0, 1}, {0, 7}, {0, 10},
+                {1, 5}, {1, 9}, {1, 8}, {1, 7},
+                {2, 11}, {2, 4}, {2, 3}, {2, 6}, {2, 10},
+                {3, 9}, {3, 4}, {3, 6}, {3, 8},
+                {4, 5}, {4, 9}, {4, 11},
+                {5, 9}, {5, 11},
+                {6, 7}, {6, 8}, {6, 10},
+                {7, 8}, {7, 10},
+                {8, 9},
+                {10, 11}
+        };
+
+        // 3D Rotation Angles
+        double rotY = continuousTime * 1.6;
+        double rotX = continuousTime * 1.1;
+        double rotZ = continuousTime * 0.7;
+
+        float cosY = (float) Math.cos(rotY), sinY = (float) Math.sin(rotY);
+        float cosX = (float) Math.cos(rotX), sinX = (float) Math.sin(rotX);
+        float cosZ = (float) Math.cos(rotZ), sinZ = (float) Math.sin(rotZ);
+
+        float[][] projected = new float[12][3];
+        for (int i = 0; i < 12; i++) {
+            float x = rawVerts[i][0];
+            float y = rawVerts[i][1];
+            float z = rawVerts[i][2];
+
+            // Rotate Y
+            float x1 = x * cosY + z * sinY;
+            float z1 = -x * sinY + z * cosY;
+            // Rotate X
+            float y2 = y * cosX - z1 * sinX;
+            float z2 = y * sinX + z1 * cosX;
+            // Rotate Z
+            float x3 = x1 * cosZ - y2 * sinZ;
+            float y3 = x1 * sinZ + y2 * cosZ;
+
+            // Perspective factor
+            float fov = 3.2f;
+            float pers = fov / (fov + z2);
+
+            projected[i][0] = cx + x3 * scale * pers;
+            projected[i][1] = cy + y3 * scale * pers;
+            projected[i][2] = z2;
+        }
+
+        // Draw 30 wireframe edges with depth attenuation
+        for (int[] e : edges) {
+            float x1 = projected[e[0]][0];
+            float y1 = projected[e[0]][1];
+            float z1 = projected[e[0]][2];
+
+            float x2 = projected[e[1]][0];
+            float y2 = projected[e[1]][1];
+            float z2 = projected[e[1]][2];
+
+            float avgZ = (z1 + z2) * 0.5f;
+            float depthFactor = (avgZ + 1f) * 0.5f;
+
+            laserPaint.setColor(depthFactor > 0.5f ? themePrimary : themeSecondary);
+            laserPaint.setStrokeWidth((1.0f + depthFactor * 1.8f) * density);
+            laserPaint.setAlpha((int) (60 + depthFactor * 185));
+            canvas.drawLine(x1, y1, x2, y2, laserPaint);
+        }
+
+        // Draw glowing vertex nodes
+        for (int i = 0; i < 12; i++) {
+            float vx = projected[i][0];
+            float vy = projected[i][1];
+            float vz = projected[i][2];
+            float df = (vz + 1f) * 0.5f;
+
+            particlePaint.setColor(df > 0.6f ? themeAccent : Color.WHITE);
+            particlePaint.setAlpha((int) (90 + df * 165));
+            canvas.drawCircle(vx, vy, (2.2f + df * 2.5f) * density, particlePaint);
+        }
+
+        // CAD Holographic Scanning Calipers / Targeting Crosshairs
+        float scanY = cy + (float) Math.sin(continuousTime * 2.8f) * (scale * 0.95f);
+        laserPaint.setColor(themePrimary);
+        laserPaint.setStrokeWidth(1.2f * density);
+        laserPaint.setAlpha(170);
+        canvas.drawLine(cx - scale * 1.15f, scanY, cx + scale * 1.15f, scanY, laserPaint);
+
+        // Caliper bounding brackets
+        float bSize = 14f * density;
+        float bX1 = cx - scale * 1.15f;
+        float bX2 = cx + scale * 1.15f;
+        canvas.drawLine(bX1, scanY - bSize * 0.5f, bX1, scanY + bSize * 0.5f, laserPaint);
+        canvas.drawLine(bX2, scanY - bSize * 0.5f, bX2, scanY + bSize * 0.5f, laserPaint);
+
+        drawCoreProgressReadout(canvas, cx, cy, coreRadius * 0.58f, "POLYHEDRON", density);
+    }
+
+    // =========================================================================
+    // 8. POLAR AURORA BOREALIS & GLACIAL PLASMA RIBBONS
+    // =========================================================================
+    private void drawAuroraBorealisCenter(Canvas canvas, float leftEdge, float rightEdge,
+                                         float cx, float cy, float coreRadius, float density) {
+        float width = rightEdge - leftEdge;
+        int wavePoints = 36;
+        float stepX = width / (wavePoints - 1);
+
+        int[] curtainColors = new int[]{themePrimary, themeSecondary, themeAccent};
+        Path auroraPath = new Path();
+
+        for (int c = 0; c < 3; c++) {
+            auroraPath.reset();
+            float baseWaveY = cy - coreRadius * 0.5f + c * (24f * density);
+            float curtainHeight = coreRadius * (0.85f + c * 0.25f);
+
+            float speed = 1.4f + c * 0.6f;
+            float freq1 = 0.14f + c * 0.05f;
+            float freq2 = 0.28f + c * 0.08f;
+
+            auroraPath.moveTo(leftEdge, baseWaveY + curtainHeight);
+
+            for (int i = 0; i < wavePoints; i++) {
+                float wx = leftEdge + i * stepX;
+                double waveVal = Math.sin((i * freq1) + continuousTime * speed) * 36f * density
+                               + Math.cos((i * freq2) - continuousTime * (speed * 0.7f)) * 18f * density;
+                float wy = baseWaveY + (float) waveVal;
+                auroraPath.lineTo(wx, wy);
+            }
+
+            auroraPath.lineTo(rightEdge, baseWaveY + curtainHeight);
+            auroraPath.close();
+
+            int color = curtainColors[c];
+            panelBgPaint.setShader(new LinearGradient(
+                    cx, baseWaveY - 40f * density,
+                    cx, baseWaveY + curtainHeight,
+                    new int[]{
+                            (color & 0x00FFFFFF) | 0xAA000000,
+                            (color & 0x00FFFFFF) | 0x55000000,
+                            0x00000000
+                    },
+                    new float[]{0f, 0.55f, 1f},
+                    Shader.TileMode.CLAMP
+            ));
+            canvas.drawPath(auroraPath, panelBgPaint);
+            panelBgPaint.setShader(null);
+        }
+
+        // Dancing vertical auroral light pillars (Ray columns)
+        for (int p = 0; p < 14; p++) {
+            float px = leftEdge + (p / 13f) * width;
+            float pillarPulse = (float) Math.sin(continuousTime * 3.2f + p * 1.3f);
+            if (pillarPulse > 0.1f) {
+                float topY = cy - coreRadius * 0.9f - pillarPulse * 16f * density;
+                float bottomY = cy + coreRadius * 0.45f;
+
+                laserPaint.setColor(p % 2 == 0 ? themePrimary : themeSecondary);
+                laserPaint.setStrokeWidth((2.0f + pillarPulse * 3f) * density);
+                laserPaint.setAlpha((int) (40 + pillarPulse * 150));
+                canvas.drawLine(px, topY, px, bottomY, laserPaint);
+            }
+        }
+
+        // Drifting glacial frost snow/stars
+        for (int s = 0; s < 18; s++) {
+            float fx = leftEdge + ((s * 47 + (int)(continuousTime * 20)) % (int)width);
+            float fy = (cy - coreRadius) + ((s * 31 + (int)(continuousTime * 15)) % (int)(coreRadius * 2));
+            float fAlpha = (float) Math.abs(Math.sin(continuousTime * 2f + s));
+
+            particlePaint.setColor(Color.WHITE);
+            particlePaint.setAlpha((int) (80 + 170 * fAlpha));
+            canvas.drawCircle(fx, fy, (1.5f + (s % 3) * 0.8f) * density, particlePaint);
+        }
+
+        drawCoreProgressReadout(canvas, cx, cy, coreRadius * 0.55f, "AURORA", density);
+    }
+
+    // =========================================================================
+    // 9. TESLA COIL STORM & PLASMA ARC DISCHARGE
+    // =========================================================================
+    private void drawTeslaLightningCenter(Canvas canvas, float leftEdge, float rightEdge,
+                                          float cx, float cy, float coreRadius, float density) {
+        float electrodeRadius = coreRadius * 0.28f;
+
+        // 1. High-Voltage Ionized Plasma Field / Orbiting Nodes
+        int outerNodes = 6;
+        float orbitR = coreRadius * 1.25f;
+        float[][] nodeCoords = new float[outerNodes][2];
+        for (int i = 0; i < outerNodes; i++) {
+            double angle = (i * (Math.PI * 2.0 / outerNodes)) + (animPhase * 0.5);
+            nodeCoords[i][0] = cx + (float) Math.cos(angle) * orbitR;
+            nodeCoords[i][1] = cy + (float) Math.sin(angle) * orbitR;
+
+            ringPaint.setColor(themeSecondary);
+            ringPaint.setStrokeWidth(1.5f * density);
+            ringPaint.setAlpha(120);
+            canvas.drawCircle(nodeCoords[i][0], nodeCoords[i][1], 5f * density, ringPaint);
+        }
+
+        // 2. High-Frequency Branching Procedural Lightning Bolts (6 main arcs)
+        Path boltPath = new Path();
+        Random boltRand = new Random((long) (continuousTime * 24));
+
+        for (int b = 0; b < 6; b++) {
+            float targetX = nodeCoords[b % outerNodes][0] + (boltRand.nextFloat() - 0.5f) * 20f * density;
+            float targetY = nodeCoords[b % outerNodes][1] + (boltRand.nextFloat() - 0.5f) * 20f * density;
+
+            boltPath.reset();
+            boltPath.moveTo(cx, cy);
+
+            int segments = 7;
+            float curX = cx;
+            float curY = cy;
+            for (int seg = 1; seg <= segments; seg++) {
+                float t = seg / (float) segments;
+                float segBaseX = cx + (targetX - cx) * t;
+                float segBaseY = cy + (targetY - cy) * t;
+
+                float jitter = (1f - Math.abs(t - 0.5f) * 1.5f) * (18f * density);
+                float jX = segBaseX + (boltRand.nextFloat() - 0.5f) * jitter;
+                float jY = segBaseY + (boltRand.nextFloat() - 0.5f) * jitter;
+
+                if (seg == segments) {
+                    boltPath.lineTo(targetX, targetY);
+                } else {
+                    boltPath.lineTo(jX, jY);
+                }
+                curX = jX;
+                curY = jY;
+            }
+
+            // Outer neon glow bolt
+            laserPaint.setColor(themePrimary);
+            laserPaint.setStrokeWidth(3.8f * density);
+            laserPaint.setAlpha(160);
+            canvas.drawPath(boltPath, laserPaint);
+
+            // Inner electric white core
+            laserPaint.setColor(Color.WHITE);
+            laserPaint.setStrokeWidth(1.4f * density);
+            laserPaint.setAlpha(240);
+            canvas.drawPath(boltPath, laserPaint);
+        }
+
+        // 3. Central Glowing Plasma Sphere
+        glowPaint.setShader(new RadialGradient(
+                cx, cy, electrodeRadius * 1.5f,
+                new int[]{0xFFFFFFFF, themeAccent, (themePrimary & 0x00FFFFFF) | 0x88000000, 0x00000000},
+                new float[]{0f, 0.4f, 0.75f, 1f},
+                Shader.TileMode.CLAMP
+        ));
+        canvas.drawCircle(cx, cy, electrodeRadius * 1.5f, glowPaint);
+        glowPaint.setShader(null);
+
+        particlePaint.setColor(Color.WHITE);
+        particlePaint.setAlpha(255);
+        canvas.drawCircle(cx, cy, electrodeRadius * 0.65f, particlePaint);
+
+        drawCoreProgressReadout(canvas, cx, cy, coreRadius * 0.60f, "TESLA COIL", density);
+    }
+
+    // =========================================================================
+    // 10. MECHANICAL STEAMPUNK CLOCKWORK GEARS & CHRONOMETER
+    // =========================================================================
+    private void drawClockworkGearsCenter(Canvas canvas, float leftEdge, float rightEdge,
+                                          float cx, float cy, float coreRadius, float density) {
+        // Gear 1: Large Center Sun Gear (Rotating Clockwise)
+        float mainGearR = coreRadius * 0.68f;
+        int mainTeeth = 18;
+        double mainAngle = continuousTime * 1.2;
+        drawSingleGear(canvas, cx, cy, mainGearR, mainTeeth, mainAngle, themePrimary, themeSecondary, density);
+
+        // Gear 2: Planetary Interlocking Gear (Top-Right, Meshed, Rotating Counter-Clockwise)
+        float gear2R = coreRadius * 0.38f;
+        int gear2Teeth = 10;
+        float gear2Dist = mainGearR + gear2R - 3f * density;
+        float gear2AnglePos = (float) Math.toRadians(45);
+        float g2x = cx + (float) Math.cos(gear2AnglePos) * gear2Dist;
+        float g2y = cy + (float) Math.sin(gear2AnglePos) * gear2Dist;
+        double gear2Rot = -mainAngle * (mainTeeth / (double) gear2Teeth);
+        drawSingleGear(canvas, g2x, g2y, gear2R, gear2Teeth, gear2Rot, themeSecondary, themeAccent, density);
+
+        // Gear 3: Planetary Interlocking Gear (Bottom-Left, Meshed, Rotating Counter-Clockwise)
+        float gear3R = coreRadius * 0.42f;
+        int gear3Teeth = 11;
+        float gear3Dist = mainGearR + gear3R - 3f * density;
+        float gear3AnglePos = (float) Math.toRadians(215);
+        float g3x = cx + (float) Math.cos(gear3AnglePos) * gear3Dist;
+        float g3y = cy + (float) Math.sin(gear3AnglePos) * gear3Dist;
+        double gear3Rot = -mainAngle * (mainTeeth / (double) gear3Teeth);
+        drawSingleGear(canvas, g3x, g3y, gear3R, gear3Teeth, gear3Rot, themeAccent, themePrimary, density);
+
+        // Chronometer Dial Ring with Hour Tick Marks
+        ringPaint.setColor(themePrimary);
+        ringPaint.setStrokeWidth(2.2f * density);
+        ringPaint.setAlpha(220);
+        float dialR = mainGearR * 0.52f;
+        canvas.drawCircle(cx, cy, dialR, ringPaint);
+
+        for (int h = 0; h < 12; h++) {
+            double tickAngle = Math.toRadians(h * 30);
+            float t1 = dialR - 6f * density;
+            float t2 = dialR - 1f * density;
+            float x1 = cx + (float) Math.cos(tickAngle) * t1;
+            float y1 = cy + (float) Math.sin(tickAngle) * t1;
+            float x2 = cx + (float) Math.cos(tickAngle) * t2;
+            float y2 = cy + (float) Math.sin(tickAngle) * t2;
+
+            laserPaint.setColor(themeAccent);
+            laserPaint.setStrokeWidth((h % 3 == 0 ? 2.2f : 1.2f) * density);
+            laserPaint.setAlpha(240);
+            canvas.drawLine(x1, y1, x2, y2, laserPaint);
+        }
+
+        // Sweeping Chrono Hand
+        double handAngle = continuousTime * 3.5;
+        float handLen = dialR * 0.85f;
+        float hx = cx + (float) Math.cos(handAngle) * handLen;
+        float hy = cy + (float) Math.sin(handAngle) * handLen;
+        laserPaint.setColor(themeSecondary);
+        laserPaint.setStrokeWidth(2.5f * density);
+        laserPaint.setAlpha(255);
+        canvas.drawLine(cx, cy, hx, hy, laserPaint);
+
+        // Center jewel cap
+        particlePaint.setColor(Color.WHITE);
+        particlePaint.setAlpha(255);
+        canvas.drawCircle(cx, cy, 4.5f * density, particlePaint);
+
+        drawCoreProgressReadout(canvas, cx, cy, dialR * 0.65f, "CHRONO", density);
+    }
+
+    private void drawSingleGear(Canvas canvas, float gx, float gy, float radius, int teeth,
+                                double rotAngle, int primaryColor, int accentColor, float density) {
+        Path gearPath = new Path();
+        float outerR = radius;
+        float innerR = radius * 0.84f;
+        double step = (Math.PI * 2.0) / teeth;
+
+        for (int i = 0; i < teeth; i++) {
+            double a0 = rotAngle + i * step;
+            double a1 = a0 + step * 0.28;
+            double a2 = a0 + step * 0.50;
+            double a3 = a0 + step * 0.78;
+
+            float p0x = gx + (float) Math.cos(a0) * innerR;
+            float p0y = gy + (float) Math.sin(a0) * innerR;
+            float p1x = gx + (float) Math.cos(a1) * outerR;
+            float p1y = gy + (float) Math.sin(a1) * outerR;
+            float p2x = gx + (float) Math.cos(a2) * outerR;
+            float p2y = gy + (float) Math.sin(a2) * outerR;
+            float p3x = gx + (float) Math.cos(a3) * innerR;
+            float p3y = gy + (float) Math.sin(a3) * innerR;
+
+            if (i == 0) gearPath.moveTo(p0x, p0y);
+            else gearPath.lineTo(p0x, p0y);
+            gearPath.lineTo(p1x, p1y);
+            gearPath.lineTo(p2x, p2y);
+            gearPath.lineTo(p3x, p3y);
+        }
+        gearPath.close();
+
+        // Gear body fill
+        panelBgPaint.setColor((primaryColor & 0x00FFFFFF) | 0x44000000);
+        canvas.drawPath(gearPath, panelBgPaint);
+
+        // Gear tooth outline
+        ringPaint.setColor(primaryColor);
+        ringPaint.setStrokeWidth(1.6f * density);
+        ringPaint.setAlpha(220);
+        canvas.drawPath(gearPath, ringPaint);
+
+        // Circular mechanical axle cutouts
+        int cutouts = 4;
+        float cutDist = radius * 0.52f;
+        float cutR = radius * 0.16f;
+        for (int c = 0; c < cutouts; c++) {
+            double cAngle = rotAngle + c * (Math.PI * 2.0 / cutouts);
+            float cxCut = gx + (float) Math.cos(cAngle) * cutDist;
+            float cyCut = gy + (float) Math.sin(cAngle) * cutDist;
+            ringPaint.setColor(accentColor);
+            ringPaint.setStrokeWidth(1.2f * density);
+            ringPaint.setAlpha(160);
+            canvas.drawCircle(cxCut, cyCut, cutR, ringPaint);
+        }
+    }
+
+    // =========================================================================
+    // BACKWARD COMPATIBILITY ALIASES & ENGINE DRAW DISPATCHERS
+    // =========================================================================
+    private void drawCrystalPrismCenter(Canvas canvas, float leftEdge, float rightEdge,
+                                         float cx, float cy, float coreRadius, float density) {
+        drawSolarEclipseCenter(canvas, leftEdge, rightEdge, cx, cy, coreRadius, density);
+    }
+
+    private void drawVoxelSoundwaveCenter(Canvas canvas, float leftEdge, float rightEdge,
+                                          float cx, float cy, float coreRadius, float density) {
+        drawWireframePolyhedronCenter(canvas, leftEdge, rightEdge, cx, cy, coreRadius, density);
+    }
+
+    private void drawArcaneRunicCenter(Canvas canvas, float leftEdge, float rightEdge,
+                                       float cx, float cy, float coreRadius, float density) {
+        drawAuroraBorealisCenter(canvas, leftEdge, rightEdge, cx, cy, coreRadius, density);
+    }
+
+    private void drawSynthwaveHorizonCenter(Canvas canvas, float leftEdge, float rightEdge,
+                                            float cx, float cy, float coreRadius, float density) {
+        drawTeslaLightningCenter(canvas, leftEdge, rightEdge, cx, cy, coreRadius, density);
+    }
+
+    private void drawCyberDnaHelixCenter(Canvas canvas, float leftEdge, float rightEdge,
+                                         float cx, float cy, float coreRadius, float density) {
+        drawClockworkGearsCenter(canvas, leftEdge, rightEdge, cx, cy, coreRadius, density);
+    }
+
     private void drawCyberTerminalCenter(Canvas canvas, float leftEdge, float rightEdge,
                                          float cx, float cy, float coreRadius, float density) {
-        drawNeuralSynapseCenter(canvas, leftEdge, rightEdge, cx, cy, coreRadius, density);
+        drawWireframePolyhedronCenter(canvas, leftEdge, rightEdge, cx, cy, coreRadius, density);
     }
 
     private void drawAudioEqualizerCenter(Canvas canvas, float leftEdge, float rightEdge,
-                                          float cx, float cy, float coreRadius, float density) {
-        drawBioluminescentAbyssCenter(canvas, leftEdge, rightEdge, cx, cy, coreRadius, density);
+                                           float cx, float cy, float coreRadius, float density) {
+        drawWireframePolyhedronCenter(canvas, leftEdge, rightEdge, cx, cy, coreRadius, density);
     }
 
     private void drawAvionicsHudCenter(Canvas canvas, float leftEdge, float rightEdge,
-                                       float cx, float cy, float coreRadius, float density) {
-        drawTesseract4DCenter(canvas, leftEdge, rightEdge, cx, cy, coreRadius, density);
+                                        float cx, float cy, float coreRadius, float density) {
+        drawAuroraBorealisCenter(canvas, leftEdge, rightEdge, cx, cy, coreRadius, density);
     }
 
     private void drawCadBlueprintCenter(Canvas canvas, float leftEdge, float rightEdge,
-                                        float cx, float cy, float coreRadius, float density) {
-        drawLiquidMercuryCenter(canvas, leftEdge, rightEdge, cx, cy, coreRadius, density);
+                                         float cx, float cy, float coreRadius, float density) {
+        drawTeslaLightningCenter(canvas, leftEdge, rightEdge, cx, cy, coreRadius, density);
     }
 
     private void drawPixelArcadeCenter(Canvas canvas, float leftEdge, float rightEdge,
-                                       float cx, float cy, float coreRadius, float density) {
-        drawBlackHoleCenter(canvas, leftEdge, rightEdge, cx, cy, coreRadius, density);
+                                        float cx, float cy, float coreRadius, float density) {
+        drawClockworkGearsCenter(canvas, leftEdge, rightEdge, cx, cy, coreRadius, density);
     }
 
     // =========================================================================
-    // SHARED HELPER: CENTRAL PROGRESS SHIELD READOUT
+    // SHARED HELPER: SLEEK MINIMAL PROGRESS HALO READOUT
     // =========================================================================
     private void drawCoreProgressReadout(Canvas canvas, float cx, float cy, float shieldRadius,
                                          String subtitle, float density) {
-        coreInnerRect.set(cx - shieldRadius * 1.16f, cy - shieldRadius * 1.16f,
-                cx + shieldRadius * 1.16f, cy + shieldRadius * 1.16f);
-        arcPaint.setStrokeWidth(6.5f * density);
+        // Delicate, modern translucent halo ring
+        coreInnerRect.set(cx - shieldRadius, cy - shieldRadius,
+                cx + shieldRadius, cy + shieldRadius);
+        arcPaint.setStrokeWidth(2.5f * density);
         arcPaint.setShader(new LinearGradient(
                 coreInnerRect.left, coreInnerRect.top,
                 coreInnerRect.right, coreInnerRect.bottom,
@@ -1412,120 +1925,16 @@ public class ConversionAnimationView extends View {
         canvas.drawArc(coreInnerRect, -90f, sweepAngle, false, arcPaint);
         arcPaint.setShader(null);
 
-        panelBgPaint.setColor(0xEE070C1D);
-        canvas.drawCircle(cx, cy, shieldRadius, panelBgPaint);
-
-        percentPaint.setTextSize(19.5f * density);
-        percentPaint.setColor(progress >= 100 ? themeAccent : Color.WHITE);
-        canvas.drawText(progress + "%", cx, cy + 3.5f * density, percentPaint);
-
-        subTextPaint.setTextSize(7.8f * density);
-        subTextPaint.setColor(progress >= 100 ? themeAccent : themePrimary);
-        canvas.drawText(progress >= 100 ? "VERIFIED ✓" : subtitle, cx, cy + 17.5f * density, subTextPaint);
+        // Clean, minimal percentage in center
+        if (progress > 0) {
+            percentPaint.setTextSize(13.5f * density);
+            percentPaint.setColor(progress >= 100 ? themeAccent : Color.WHITE);
+            percentPaint.setAlpha(230);
+            canvas.drawText(progress + "%", cx, cy + 4.5f * density, percentPaint);
+        }
     }
 
     private void drawCompilerPipelineCard(Canvas canvas, int w, int h, float cx, float density) {
-        float cardMarginX = Math.max(14f * density, w * 0.045f);
-        float cardTop = h * 0.68f;
-        float cardBottom = Math.min(h - 10f * density, cardTop + 144f * density);
-        pipelineCardRect.set(cardMarginX, cardTop, w - cardMarginX, cardBottom);
-
-        panelBgPaint.setColor(0xE80A1126);
-        canvas.drawRoundRect(pipelineCardRect, 15f * density, 15f * density, panelBgPaint);
-
-        panelStrokePaint.setStrokeWidth(1.8f * density);
-        panelStrokePaint.setShader(new LinearGradient(
-                pipelineCardRect.left, pipelineCardRect.top,
-                pipelineCardRect.right, pipelineCardRect.bottom,
-                (themePrimary & 0x00FFFFFF) | 0xAA000000,
-                (themeSecondary & 0x00FFFFFF) | 0xAA000000,
-                Shader.TileMode.CLAMP
-        ));
-        canvas.drawRoundRect(pipelineCardRect, 15f * density, 15f * density, panelStrokePaint);
-        panelStrokePaint.setShader(null);
-
-        textPaint.setTextSize(13.5f * density);
-        textPaint.setColor(progress >= 100 ? themeAccent : themePrimary);
-        canvas.drawText(currentStepText, cx, pipelineCardRect.top + 24f * density, textPaint);
-
-        int stepCount = STEP_SHORT_LABELS.length;
-        float nodeStartX = pipelineCardRect.left + 24f * density;
-        float nodeEndX = pipelineCardRect.right - 24f * density;
-        float stepSpan = (nodeEndX - nodeStartX) / (stepCount - 1);
-        float nodeY = pipelineCardRect.top + 54f * density;
-
-        stepNodePaint.setStyle(Paint.Style.STROKE);
-        stepNodePaint.setStrokeWidth(2.2f * density);
-        stepNodePaint.setColor(0x33FFFFFF);
-        canvas.drawLine(nodeStartX, nodeY, nodeEndX, nodeY, stepNodePaint);
-
-        float activeEndX = nodeStartX + stepSpan * currentStepIndex;
-        stepNodePaint.setColor(themePrimary);
-        canvas.drawLine(nodeStartX, nodeY, activeEndX, nodeY, stepNodePaint);
-
-        badgeTextPaint.setTextSize(7.8f * density);
-        for (int i = 0; i < stepCount; i++) {
-            float nx = nodeStartX + i * stepSpan;
-            boolean completed = i < currentStepIndex || progress >= 100;
-            boolean active = (i == currentStepIndex) && progress < 100;
-
-            if (active) {
-                stepNodePaint.setStyle(Paint.Style.FILL);
-                stepNodePaint.setColor((themeSecondary & 0x00FFFFFF) | 0x44000000);
-                canvas.drawCircle(nx, nodeY, 10.5f * density, stepNodePaint);
-            }
-
-            stepNodePaint.setStyle(Paint.Style.FILL);
-            if (completed) {
-                stepNodePaint.setColor(themeAccent);
-            } else if (active) {
-                stepNodePaint.setColor(themeSecondary);
-            } else {
-                stepNodePaint.setColor(0xFF1E2949);
-            }
-            canvas.drawCircle(nx, nodeY, 6f * density, stepNodePaint);
-
-            badgeTextPaint.setColor(completed ? themeAccent : (active ? 0xFFFFFFFF : 0x77FFFFFF));
-            canvas.drawText(STEP_SHORT_LABELS[i], nx, nodeY + 17.5f * density, badgeTextPaint);
-        }
-
-        float barMargin = 20f * density;
-        float barTop = pipelineCardRect.bottom - 31f * density;
-        float barBottom = barTop + 8.5f * density;
-        progressTrackRect.set(
-                pipelineCardRect.left + barMargin,
-                barTop,
-                pipelineCardRect.right - barMargin,
-                barBottom
-        );
-        panelBgPaint.setColor(0xFF18223F);
-        canvas.drawRoundRect(progressTrackRect, 6f * density, 6f * density, panelBgPaint);
-
-        float fillW = progressTrackRect.width() * (progress / 100f);
-        if (fillW > 2f) {
-            progressFillRect.set(
-                    progressTrackRect.left,
-                    barTop,
-                    progressTrackRect.left + fillW,
-                    barBottom
-            );
-            glowPaint.setShader(new LinearGradient(
-                    progressFillRect.left, barTop,
-                    progressFillRect.right, barBottom,
-                    new int[]{themePrimary, themeSecondary, themeAccent},
-                    null,
-                    Shader.TileMode.CLAMP
-            ));
-            canvas.drawRoundRect(progressFillRect, 6f * density, 6f * density, glowPaint);
-
-            particlePaint.setColor(Color.WHITE);
-            particlePaint.setAlpha(240);
-            canvas.drawCircle(progressFillRect.right, (barTop + barBottom) * 0.5f, 5f * density, particlePaint);
-        }
-
-        subTextPaint.setTextSize(8.2f * density);
-        subTextPaint.setColor(0xAAFFFFFF);
-        String telemetry = "STYLE: " + activeStyleTitle.toUpperCase() + "  •  STEP " + (currentStepIndex + 1) + "/6";
-        canvas.drawText(telemetry, cx, pipelineCardRect.bottom - 9f * density, subTextPaint);
+        // Empty stub to prevent cards, extra buttons or redundant text from obscuring the animation canvas.
     }
 }

@@ -253,25 +253,25 @@ public class FullScreenGenerationOverlayHelper {
 
         String cleanTitle = optionName != null && !optionName.trim().isEmpty() ? optionName : "Toast Package";
         if (tvBadge != null) {
-            tvBadge.setText("⚡ MORSALIN TOAST ENGINE ⚡");
+            tvBadge.setText("⚡ MORSALIN ENGINE");
         }
         if (tvTitle != null) {
-            tvTitle.setText("⚡ " + cleanTitle.toUpperCase());
+            tvTitle.setText(cleanTitle.toUpperCase());
         }
         if (tvSubtitle != null) {
-            tvSubtitle.setText("Compiling Pure Dalvik classes.dex • Standalone Binary");
+            tvSubtitle.setText("Compiling Standalone Dalvik classes.dex");
         }
 
         // Configure animation HUD using user's selected animation from Settings
         if (animView != null) {
             animView.loadSelectedFromPrefs();
             animView.setLanguages(config != null && config.toastType != null ? config.toastType.toUpperCase() : "TOAST", "CLASSES.DEX");
-            animView.updateState(15, "Initializing Dalvik Compiler...");
+            animView.updateState(15, "Compiling...");
             animView.startAnimationLoop();
             if (tvBadge != null) {
                 String styleTitle = animView.getActiveStyleTitle();
                 if (styleTitle != null && !styleTitle.isEmpty()) {
-                    tvBadge.setText("⚡ " + styleTitle.toUpperCase());
+                    tvBadge.setText(styleTitle.toUpperCase());
                 }
             }
         }
@@ -279,11 +279,11 @@ public class FullScreenGenerationOverlayHelper {
         dialog.show();
 
         final String[] stages = new String[]{
-                "Stage 1/5 • Analyzing View Properties, Colors & Shapes...",
-                "Stage 2/5 • Generating Pure Java Bytecode & Dynamic Listeners...",
-                "Stage 3/5 • Compiling Dalvik classes.dex via D8 Engine...",
-                "Stage 4/5 • Verifying Adler32, SHA-1 Checksums & Magic Header...",
-                "Stage 5/5 • Generating hook.smali & Bundling Audio Assets..."
+                "Analyzing View Properties & Styles...",
+                "Generating Bytecode & Listeners...",
+                "Compiling classes.dex via D8...",
+                "Verifying Checksums & Integrity...",
+                "Bundling Standalone Package..."
         };
 
         final AtomicBoolean buildFinished = new AtomicBoolean(false);
@@ -311,7 +311,7 @@ public class FullScreenGenerationOverlayHelper {
         // Stage 1
         MAIN_HANDLER.postDelayed(() -> {
             if (!dialog.isShowing()) return;
-            if (tvStageCounter != null) tvStageCounter.setText("STAGE 1/5");
+            if (tvStageCounter != null) tvStageCounter.setText("STEP 1/5");
             if (tvPercentage != null) tvPercentage.setText("20%");
             if (progressBar != null) progressBar.setProgress(20);
             if (tvStatus != null) tvStatus.setText(stages[0]);
@@ -321,7 +321,7 @@ public class FullScreenGenerationOverlayHelper {
         // Stage 2
         MAIN_HANDLER.postDelayed(() -> {
             if (!dialog.isShowing()) return;
-            if (tvStageCounter != null) tvStageCounter.setText("STAGE 2/5");
+            if (tvStageCounter != null) tvStageCounter.setText("STEP 2/5");
             if (tvPercentage != null) tvPercentage.setText("45%");
             if (progressBar != null) progressBar.setProgress(45);
             if (tvStatus != null) tvStatus.setText(stages[1]);
@@ -331,7 +331,7 @@ public class FullScreenGenerationOverlayHelper {
         // Stage 3
         MAIN_HANDLER.postDelayed(() -> {
             if (!dialog.isShowing()) return;
-            if (tvStageCounter != null) tvStageCounter.setText("STAGE 3/5");
+            if (tvStageCounter != null) tvStageCounter.setText("STEP 3/5");
             if (tvPercentage != null) tvPercentage.setText("70%");
             if (progressBar != null) progressBar.setProgress(70);
             if (tvStatus != null) tvStatus.setText(stages[2]);
@@ -341,7 +341,7 @@ public class FullScreenGenerationOverlayHelper {
         // Stage 4
         MAIN_HANDLER.postDelayed(() -> {
             if (!dialog.isShowing()) return;
-            if (tvStageCounter != null) tvStageCounter.setText("STAGE 4/5");
+            if (tvStageCounter != null) tvStageCounter.setText("STEP 4/5");
             if (tvPercentage != null) tvPercentage.setText("90%");
             if (progressBar != null) progressBar.setProgress(90);
             if (tvStatus != null) tvStatus.setText(stages[3]);
@@ -351,11 +351,11 @@ public class FullScreenGenerationOverlayHelper {
         // Stage 5 (100% Completed)
         MAIN_HANDLER.postDelayed(() -> {
             if (!dialog.isShowing()) return;
-            if (tvStageCounter != null) tvStageCounter.setText("STAGE 5/5");
+            if (tvStageCounter != null) tvStageCounter.setText("READY");
             if (tvPercentage != null) tvPercentage.setText("100%");
             if (progressBar != null) progressBar.setProgress(100);
-            if (tvStatus != null) tvStatus.setText(stages[4]);
-            if (animView != null) animView.updateState(100, "✓ Complete: classes.dex & hook.smali Ready!");
+            if (tvStatus != null) tvStatus.setText("Package Ready!");
+            if (animView != null) animView.updateState(100, "Done");
 
             animFinished.set(true);
 
