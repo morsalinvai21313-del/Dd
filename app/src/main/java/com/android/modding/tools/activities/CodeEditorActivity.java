@@ -252,23 +252,39 @@ public class CodeEditorActivity extends AppCompatActivity {
         MorsalinToast.show(this, R.drawable.ic_code_convert, "Snippet Inserted", "Added to cursor position.");
     }
 
+    private int lastLineCount = -1;
+
     private void updateStatsAndLineNumbers() {
         String content = etCode.getText().toString();
         int lines = 1;
-        for (int i = 0; i < content.length(); i++) {
-            if (content.charAt(i) == '\n') lines++;
-        }
-
-        int words = content.trim().isEmpty() ? 0 : content.trim().split("\\s+").length;
+        int words = 0;
         int chars = content.length();
+        boolean inWord = false;
+
+        for (int i = 0; i < chars; i++) {
+            char c = content.charAt(i);
+            if (c == '\n') {
+                lines++;
+            }
+            if (Character.isWhitespace(c)) {
+                inWord = false;
+            } else if (!inWord) {
+                inWord = true;
+                words++;
+            }
+        }
 
         tvStats.setText("Lines: " + lines + " • Words: " + words + " • Chars: " + chars);
 
-        StringBuilder sb = new StringBuilder();
-        for (int i = 1; i <= lines; i++) {
-            sb.append(i).append("\n");
+        if (lines != lastLineCount) {
+            lastLineCount = lines;
+            StringBuilder sb = new StringBuilder(lines * 5);
+            for (int i = 1; i <= lines; i++) {
+                if (i > 1) sb.append("\n");
+                sb.append(i);
+            }
+            tvLineNumbers.setText(sb.toString());
         }
-        tvLineNumbers.setText(sb.toString().trim());
     }
 
     private void formatCurrentCode() {

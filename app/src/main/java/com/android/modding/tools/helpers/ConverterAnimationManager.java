@@ -39,27 +39,29 @@ public class ConverterAnimationManager {
     public static final int ENGINE_NEON_WARP_TUNNEL = 2;
     public static final int ENGINE_PHOENIX_INFERNO = 3;
     public static final int ENGINE_QUANTUM_COLLIDER = 4;
-    public static final int ENGINE_NEURAL_SYNAPSE = 5;
-    public static final int ENGINE_BIOLUMINESCENT_ABYSS = 6;
-    public static final int ENGINE_TESSERACT_4D = 7;
-    public static final int ENGINE_LIQUID_MERCURY = 8;
-    public static final int ENGINE_BLACK_HOLE = 9;
+    public static final int ENGINE_CRYSTAL_PRISM = 5;
+    public static final int ENGINE_VOXEL_SOUNDWAVE = 6;
+    public static final int ENGINE_ARCANE_RUNIC = 7;
+    public static final int ENGINE_SYNTHWAVE_HORIZON = 8;
+    public static final int ENGINE_CYBER_DNA_HELIX = 9;
 
     // Backward Compatibility Engine Aliases
-    public static final int ENGINE_CYBER_TERMINAL = ENGINE_NEURAL_SYNAPSE;
-    public static final int ENGINE_AUDIO_EQUALIZER = ENGINE_BIOLUMINESCENT_ABYSS;
-    public static final int ENGINE_AVIONICS_HUD = ENGINE_TESSERACT_4D;
-    public static final int ENGINE_CAD_BLUEPRINT = ENGINE_LIQUID_MERCURY;
-    public static final int ENGINE_PIXEL_ARCADE = ENGINE_BLACK_HOLE;
-    public static final int ENGINE_FERROFLUID_CORE = ENGINE_LIQUID_MERCURY;
-    public static final int ENGINE_ARCANE_RUNIC = ENGINE_TESSERACT_4D;
-    public static final int ENGINE_SYNTHWAVE_HORIZON = ENGINE_BLACK_HOLE;
-    public static final int ENGINE_CRYSTAL_PRISM = ENGINE_BIOLUMINESCENT_ABYSS;
+    public static final int ENGINE_NEURAL_SYNAPSE = ENGINE_CRYSTAL_PRISM;
+    public static final int ENGINE_BIOLUMINESCENT_ABYSS = ENGINE_VOXEL_SOUNDWAVE;
+    public static final int ENGINE_TESSERACT_4D = ENGINE_ARCANE_RUNIC;
+    public static final int ENGINE_LIQUID_MERCURY = ENGINE_SYNTHWAVE_HORIZON;
+    public static final int ENGINE_BLACK_HOLE = ENGINE_CYBER_DNA_HELIX;
+    public static final int ENGINE_CYBER_TERMINAL = ENGINE_VOXEL_SOUNDWAVE;
+    public static final int ENGINE_AUDIO_EQUALIZER = ENGINE_VOXEL_SOUNDWAVE;
+    public static final int ENGINE_AVIONICS_HUD = ENGINE_ARCANE_RUNIC;
+    public static final int ENGINE_CAD_BLUEPRINT = ENGINE_SYNTHWAVE_HORIZON;
+    public static final int ENGINE_PIXEL_ARCADE = ENGINE_SYNTHWAVE_HORIZON;
+    public static final int ENGINE_FERROFLUID_CORE = ENGINE_CYBER_DNA_HELIX;
     public static final int ENGINE_JARVIS_HUD = ENGINE_CYBER_HEX_SHIELD;
     public static final int ENGINE_MATRIX_RAIN = ENGINE_QUANTUM_COLLIDER;
     public static final int ENGINE_ORBITAL_RADAR = ENGINE_CYBER_HEX_SHIELD;
     public static final int ENGINE_HYPERSPACE_WARP = ENGINE_NEON_WARP_TUNNEL;
-    public static final int ENGINE_SYNTHWAVE_SPECTRUM = ENGINE_COSMIC_NEBULA;
+    public static final int ENGINE_SYNTHWAVE_SPECTRUM = ENGINE_SYNTHWAVE_HORIZON;
 
     // Color Palettes
     public static final int PALETTE_SIGNATURE = 0;
@@ -161,61 +163,61 @@ public class ConverterAnimationManager {
         ));
 
         BUILTIN_LIST.add(new ConverterAnimItem(
-                "conv_neural_synapse",
-                "6. Neural AI Synapse & Bio-Cortex",
-                "3D rotating neural network sphere, firing axon synapses, electricity spark pulses & cognitive brainwave rings",
-                CAT_HACKING,
-                "🧠 NEURAL AI SYNAPSE & BIO-CORTEX 🧠",
-                ENGINE_NEURAL_SYNAPSE,
+                "conv_crystal_prism",
+                "6. Crystal Diamond Prism & Rainbow Refraction",
+                "3D multifaceted diamond crystal prism, incident white laser beam, internal facet reflections, dispersion prism fan & prismatic sparkle flares",
+                CAT_CINEMATIC,
+                "💎 CRYSTAL PRISM & RAINBOW REFRACTION 💎",
+                ENGINE_CRYSTAL_PRISM,
                 PALETTE_CYBER_NEON,
                 true,
                 false
         ));
 
         BUILTIN_LIST.add(new ConverterAnimItem(
-                "conv_bioluminescent_abyss",
-                "7. Bioluminescent Deep Sea Abyss",
-                "Deep oceanic ethereal jellyfish, undulating translucent bell, shimmering fluid tentacles & floating marine spores",
+                "conv_voxel_soundwave",
+                "7. Cyber Voxel Soundwave & Audio Spectrum",
+                "Stereo audio oscillograph waveform, jumping 3D neon voxel equalizer bars with peak-hold physics, rhythmic decibel rings & frequency aura",
+                CAT_HACKING,
+                "🎧 CYBER VOXEL SOUNDWAVE & AUDIO SPECTRUM 🎧",
+                ENGINE_VOXEL_SOUNDWAVE,
+                PALETTE_MATRIX_GREEN,
+                true,
+                false
+        ));
+
+        BUILTIN_LIST.add(new ConverterAnimItem(
+                "conv_arcane_runic",
+                "8. Mystic Arcane Mana Seal & Celestial Runes",
+                "Ancient celestial magic circle, counter-rotating runic rings, sacred geometric star lattice, glowing mana sigils & ethereal summoning vortex",
                 CAT_CINEMATIC,
-                "🪼 BIOLUMINESCENT DEEP SEA ABYSS 🪼",
-                ENGINE_BIOLUMINESCENT_ABYSS,
+                "🔯 MYSTIC ARCANE MANA SEAL & RUNIC GLYPHS 🔯",
+                ENGINE_ARCANE_RUNIC,
                 PALETTE_QUANTUM_VIOLET,
                 true,
                 false
         ));
 
         BUILTIN_LIST.add(new ConverterAnimItem(
-                "conv_tesseract_4d",
-                "8. 4D Holographic Tesseract Matrix",
-                "True 4-dimensional hypercube rotation, mathematical perspective inversion, sacred geometry & prismatic vertex flares",
+                "conv_synthwave_horizon",
+                "9. Neon Synthwave Horizon & Outrun Highway",
+                "Retro 80s outrun perspective grid highway, massive striped sunset with scanlines, neon wireframe mountains & hyper-speed light streaks",
                 CAT_HACKING,
-                "🔮 4D HOLOGRAPHIC TESSERACT MATRIX 🔮",
-                ENGINE_TESSERACT_4D,
-                PALETTE_CYBER_NEON,
-                false,
-                false
-        ));
-
-        BUILTIN_LIST.add(new ConverterAnimItem(
-                "conv_liquid_mercury",
-                "9. Molten Chrome & Liquid Mercury",
-                "Organic morphing liquid metal metaball, specular chrome reflections, orbiting nano-droplets & magnetic ferrofluid loops",
-                CAT_CINEMATIC,
-                "💧 MOLTEN CHROME & LIQUID MERCURY 💧",
-                ENGINE_LIQUID_MERCURY,
-                PALETTE_SIGNATURE,
+                "🌅 NEON SYNTHWAVE HORIZON & OUTRUN HIGHWAY 🌅",
+                ENGINE_SYNTHWAVE_HORIZON,
+                PALETTE_SOLAR_GOLD,
                 true,
                 false
         ));
 
         BUILTIN_LIST.add(new ConverterAnimItem(
-                "conv_black_hole",
-                "10. Supermassive Black Hole & Lensing",
-                "Kerr black hole event horizon, relativistic gravitational lensing light arc, thermal accretion disk & polar plasma jets",
+                "conv_cyber_dna_helix",
+                "10. Cyber Genetic DNA Helix & Molecular Nanobots",
+                "3D perspective rotating double-helix strands, illuminated base-pair hydrogen rungs, orbiting molecular nano-spheres & genetic code data streams",
                 CAT_CINEMATIC,
-                "🕳️ BLACK HOLE GRAVITATIONAL LENSING 🕳️",
-                ENGINE_BLACK_HOLE,
-                PALETTE_SOLAR_GOLD,
+                "🧬 CYBER GENETIC DNA HELIX & NANOBOTS 🧬",
+                ENGINE_CYBER_DNA_HELIX,
+                PALETTE_SIGNATURE,
                 true,
                 false
         ));
@@ -315,11 +317,11 @@ public class ConverterAnimationManager {
         if (context == null) return BUILTIN_LIST.get(0);
         SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
         String id = sp.getString(KEY_SELECTED_CONV_ANIM, "conv_cosmic_nebula");
-        if ("conv_cyber_terminal".equals(id)) id = "conv_neural_synapse";
-        if ("conv_audio_equalizer".equals(id)) id = "conv_bioluminescent_abyss";
-        if ("conv_avionics_hud".equals(id)) id = "conv_tesseract_4d";
-        if ("conv_cad_blueprint".equals(id)) id = "conv_liquid_mercury";
-        if ("conv_pixel_arcade".equals(id)) id = "conv_black_hole";
+        if ("conv_neural_synapse".equals(id) || "conv_cyber_terminal".equals(id)) id = "conv_crystal_prism";
+        if ("conv_bioluminescent_abyss".equals(id) || "conv_audio_equalizer".equals(id)) id = "conv_voxel_soundwave";
+        if ("conv_tesseract_4d".equals(id) || "conv_avionics_hud".equals(id)) id = "conv_arcane_runic";
+        if ("conv_liquid_mercury".equals(id) || "conv_cad_blueprint".equals(id)) id = "conv_synthwave_horizon";
+        if ("conv_black_hole".equals(id) || "conv_pixel_arcade".equals(id)) id = "conv_cyber_dna_helix";
         for (ConverterAnimItem item : getAllAnimations(context)) {
             if (item.id.equals(id)) {
                 return item;
@@ -415,11 +417,11 @@ public class ConverterAnimationManager {
             case ENGINE_NEON_WARP_TUNNEL: return "Neon Hyperspace Warp";
             case ENGINE_PHOENIX_INFERNO: return "Phoenix Inferno Aura";
             case ENGINE_QUANTUM_COLLIDER: return "Quantum Particle Collider";
-            case ENGINE_NEURAL_SYNAPSE: return "Neural AI Synapse Core";
-            case ENGINE_BIOLUMINESCENT_ABYSS: return "Bioluminescent Deep Abyss";
-            case ENGINE_TESSERACT_4D: return "4D Holographic Tesseract";
-            case ENGINE_LIQUID_MERCURY: return "Molten Liquid Chrome";
-            case ENGINE_BLACK_HOLE: return "Black Hole Gravitational Lensing";
+            case ENGINE_CRYSTAL_PRISM: return "Crystal Diamond Prism";
+            case ENGINE_VOXEL_SOUNDWAVE: return "Cyber Voxel Soundwave";
+            case ENGINE_ARCANE_RUNIC: return "Mystic Arcane Mana Seal";
+            case ENGINE_SYNTHWAVE_HORIZON: return "Neon Synthwave Horizon";
+            case ENGINE_CYBER_DNA_HELIX: return "Cyber Genetic DNA Helix";
             default: return "Cosmic Nebula Vortex";
         }
     }

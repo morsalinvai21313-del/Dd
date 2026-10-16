@@ -89,11 +89,11 @@ public class ToastGenerationOverlayHelper {
         dialog.show();
 
         final String[] stages = new String[]{
-                "Stage 1/5 • Analyzing View Tree, Colors & Corner Radii...",
-                "Stage 2/5 • Generating Pure Java Bytecode & Dynamic Views...",
-                "Stage 3/5 • Compiling Dalvik classes.dex via D8 Engine...",
-                "Stage 4/5 • Verifying Adler32, SHA-1 Checksums & Magic Header...",
-                "Stage 5/5 • Generating hook.smali & Packaging Zero-XML Bundle..."
+                "Analyzing layouts & dimensions...",
+                "Generating Java bytecode...",
+                "Compiling classes.dex with D8...",
+                "Verifying checksums & headers...",
+                "Packaging standalone bundle..."
         };
 
         final AtomicBoolean taskDone = new AtomicBoolean(false);
@@ -133,7 +133,7 @@ public class ToastGenerationOverlayHelper {
                 if (stageIdx != currentStage[0]) {
                     currentStage[0] = stageIdx;
                     if (tvStageCounter != null) {
-                        tvStageCounter.setText("STAGE " + (stageIdx + 1) + " OF 5");
+                        tvStageCounter.setText("COMPILING");
                     }
                     if (tvStatus != null) {
                         tvStatus.setText(stages[stageIdx]);

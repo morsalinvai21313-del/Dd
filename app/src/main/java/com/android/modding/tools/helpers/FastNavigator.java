@@ -29,6 +29,7 @@ public class FastNavigator {
         if (!canClick()) return;
 
         try {
+            LightingTextHelper.pause();
             activity.startActivity(intent);
             if (TransitionAnimationManager.isTransitionsEnabled(activity)) {
                 TransitionAnimationManager.applyForward(activity);
@@ -48,6 +49,7 @@ public class FastNavigator {
         if (!canClick()) return;
 
         try {
+            LightingTextHelper.pause();
             activity.finish();
             if (TransitionAnimationManager.isTransitionsEnabled(activity)) {
                 TransitionAnimationManager.applyBackward(activity);

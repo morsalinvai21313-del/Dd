@@ -229,7 +229,14 @@ public class JavaKotlinConverterActivity extends AppCompatActivity {
             @Override
             public void afterTextChanged(Editable s) {
                 String text = s.toString();
-                updateLineNumbersView(tvOutputLineNumbers, text);
+                int lines = 1;
+                for (int i = 0; i < text.length(); i++) {
+                    if (text.charAt(i) == '\n') lines++;
+                }
+                if (lines != lastOutputLineCount) {
+                    lastOutputLineCount = lines;
+                    updateLineNumbersView(tvOutputLineNumbers, lines);
+                }
                 if (!suppressOutputHistory) {
                     pushOutputUndoState(text);
                 }
@@ -784,17 +791,27 @@ public class JavaKotlinConverterActivity extends AppCompatActivity {
         btnQualityStrict.setTextColor(isStrict ? Color.parseColor("#00E5FF") : Color.WHITE);
     }
 
+    private int lastInputLineCount = -1;
+    private int lastOutputLineCount = -1;
+
     private void updateInputCountersAndLines(String text) {
         int chars = text != null ? text.length() : 0;
-        int lines = (text == null || text.isEmpty()) ? 1 : text.split("\n", -1).length;
+        int lines = 1;
+        if (text != null && !text.isEmpty()) {
+            for (int i = 0; i < text.length(); i++) {
+                if (text.charAt(i) == '\n') lines++;
+            }
+        }
         tvInputCharCount.setText(String.format(Locale.US, "Chars: %,d", chars));
         tvInputLineCount.setText(String.format(Locale.US, "Lines: %,d", lines));
-        updateLineNumbersView(tvInputLineNumbers, text);
+        if (lines != lastInputLineCount) {
+            lastInputLineCount = lines;
+            updateLineNumbersView(tvInputLineNumbers, lines);
+        }
     }
 
-    private void updateLineNumbersView(TextView tvGutter, String text) {
-        int lines = (text == null || text.isEmpty()) ? 1 : text.split("\n", -1).length;
-        StringBuilder sb = new StringBuilder();
+    private void updateLineNumbersView(TextView tvGutter, int lines) {
+        StringBuilder sb = new StringBuilder(lines * 5);
         for (int i = 1; i <= lines; i++) {
             if (i > 1) sb.append("\n");
             sb.append(i);

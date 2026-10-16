@@ -104,11 +104,11 @@ public class FullScreenGenerationOverlayHelper {
         dialog.show();
 
         final String[] stages = new String[]{
-                "Stage 1/5 • Analyzing View Tree, Colors & Corner Radii...",
-                "Stage 2/5 • Generating Pure Java Bytecode & Dynamic Listeners...",
-                "Stage 3/5 • Compiling Dalvik classes.dex via D8 Engine...",
-                "Stage 4/5 • Verifying Adler32, SHA-1 Checksums & Magic Header...",
-                "Stage 5/5 • Generating hook.smali & Packaging Zero-XML Bundle..."
+                "Analyzing layouts & dimensions...",
+                "Generating Java bytecode...",
+                "Compiling classes.dex with D8...",
+                "Verifying checksums & headers...",
+                "Packaging standalone bundle..."
         };
 
         final AtomicBoolean buildFinished = new AtomicBoolean(false);
@@ -136,7 +136,7 @@ public class FullScreenGenerationOverlayHelper {
         // Stage 1
         MAIN_HANDLER.postDelayed(() -> {
             if (!dialog.isShowing()) return;
-            if (tvStageCounter != null) tvStageCounter.setText("STAGE 1/5");
+            if (tvStageCounter != null) tvStageCounter.setText("ANALYZING");
             if (tvPercentage != null) tvPercentage.setText("20%");
             if (progressBar != null) progressBar.setProgress(20);
             if (tvStatus != null) tvStatus.setText(stages[0]);
@@ -146,7 +146,7 @@ public class FullScreenGenerationOverlayHelper {
         // Stage 2
         MAIN_HANDLER.postDelayed(() -> {
             if (!dialog.isShowing()) return;
-            if (tvStageCounter != null) tvStageCounter.setText("STAGE 2/5");
+            if (tvStageCounter != null) tvStageCounter.setText("BYTECODE");
             if (tvPercentage != null) tvPercentage.setText("45%");
             if (progressBar != null) progressBar.setProgress(45);
             if (tvStatus != null) tvStatus.setText(stages[1]);
@@ -156,7 +156,7 @@ public class FullScreenGenerationOverlayHelper {
         // Stage 3
         MAIN_HANDLER.postDelayed(() -> {
             if (!dialog.isShowing()) return;
-            if (tvStageCounter != null) tvStageCounter.setText("STAGE 3/5");
+            if (tvStageCounter != null) tvStageCounter.setText("COMPILING D8");
             if (tvPercentage != null) tvPercentage.setText("70%");
             if (progressBar != null) progressBar.setProgress(70);
             if (tvStatus != null) tvStatus.setText(stages[2]);
@@ -166,7 +166,7 @@ public class FullScreenGenerationOverlayHelper {
         // Stage 4
         MAIN_HANDLER.postDelayed(() -> {
             if (!dialog.isShowing()) return;
-            if (tvStageCounter != null) tvStageCounter.setText("STAGE 4/5");
+            if (tvStageCounter != null) tvStageCounter.setText("VERIFYING");
             if (tvPercentage != null) tvPercentage.setText("90%");
             if (progressBar != null) progressBar.setProgress(90);
             if (tvStatus != null) tvStatus.setText(stages[3]);
@@ -176,11 +176,11 @@ public class FullScreenGenerationOverlayHelper {
         // Stage 5 (100% Completed)
         MAIN_HANDLER.postDelayed(() -> {
             if (!dialog.isShowing()) return;
-            if (tvStageCounter != null) tvStageCounter.setText("STAGE 5/5");
+            if (tvStageCounter != null) tvStageCounter.setText("COMPLETED");
             if (tvPercentage != null) tvPercentage.setText("100%");
             if (progressBar != null) progressBar.setProgress(100);
             if (tvStatus != null) tvStatus.setText(stages[4]);
-            if (animView != null) animView.updateState(100, "✓ Complete: classes.dex & hook.smali Ready!");
+            if (animView != null) animView.updateState(100, "Complete!");
 
             animFinished.set(true);
 

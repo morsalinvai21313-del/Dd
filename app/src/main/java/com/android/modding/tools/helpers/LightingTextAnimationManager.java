@@ -58,50 +58,50 @@ public class LightingTextAnimationManager {
     public static final String[] STYLE_DESCRIPTIONS = {
             "Laser cyan, electric blue, pure starlight white, and radiant azure",
             "Warm molten gold, amber honey, flaming coral, and neon magenta flare",
-            "Hot neon magenta, ultraviolet, vivid aquamarine, and cyberpunk neon pink",
-            "Luminous turquoise ice, spring emerald, deep oceanic cyan, and mint laser",
-            "Phosphor lime, high-tech cyber green, mint flare, and electric jade stream",
+            "White flare, neon hot pink, cyber ultraviolet, and electric purple stream",
+            "White flare, luminous turquoise cyan, vivid emerald, and deep oceanic teal",
+            "White flare, toxic high-tech lime, matrix jade, and dark emerald stream",
             "Solar white core, sunburst gold, molten lava orange, and blazing crimson",
-            "Stellar magenta, cosmic violet, royal indigo blue, and celestial cyan nebula",
-            "Pure diamond crystal white, glacial cyan, lavender lilac, and arctic ice blue",
-            "High-voltage neon lemon, laser turquoise, hot magenta, and electric lime plasma",
-            "Ultra high-saturation full chromatic spectral prism rainbow wave",
-            "Blazing flame gold, volcanic crimson, deep ruby fire, and amber ember glow",
-            "Deep oceanic abyss blue, glowing bioluminescent mint, and electric aqua cyan",
-            "Pastel blossom pink, neon rose, warm coral peach, and radiant petal white",
-            "Faceted crystal cyan, emerald prism laser, royal amethyst, and diamond white"
+            "White flare, cosmic magenta, electric violet, and deep midnight nebula",
+            "White diamond flare, glacial ice cyan, sky blue, and deep sapphire",
+            "White flare, high-voltage electric lemon, laser lime, and amber plasma",
+            "White flare with full chromatic spectral prism rainbow wave",
+            "White flare, blazing molten gold, volcanic scarlet, and charcoal ruby fire",
+            "White flare, glowing aqua mint, oceanic cyan, and deep abyssal navy",
+            "White flare, vivid sakura pink, hot neon rose, and royal plum glow",
+            "White diamond flare, crystal cyan, laser emerald, and royal amethyst"
     };
 
-    // Color definitions for each of the 14 styles (4 to 7 vibrant colors each)
+    // Color definitions for each of the 14 styles (Style 1 and 2 preserved; Styles 3-14 adopt the flowing flare motion of Style 6 with distinct color palettes)
     private static final int[][] STYLE_COLORS = {
-            // 1. Cyber Neon Pulse
+            // 1. Cyber Neon Pulse (Preserved)
             new int[]{0xFF00F5FF, 0xFF0066FF, 0xFFFFFFFF, 0xFF00D4FF, 0xFF00F5FF},
-            // 2. Royal Sunset Flare
+            // 2. Royal Sunset Flare (Preserved)
             new int[]{0xFFFFD600, 0xFFFF9100, 0xFFFF3D00, 0xFFFF007F, 0xFFFFD600},
-            // 3. Synthwave Cyberpunk
-            new int[]{0xFFFF007F, 0xFF9D4EDD, 0xFF00F5D4, 0xFF7928CA, 0xFFFF007F},
-            // 4. Mystic Aurora Borealis
-            new int[]{0xFF00F5D4, 0xFF00E676, 0xFF00B4D8, 0xFF69F0AE, 0xFF00F5D4},
-            // 5. Matrix Terminal Jade
-            new int[]{0xFF39FF14, 0xFF00E676, 0xFF00FFAA, 0xFF76FF03, 0xFF39FF14},
-            // 6. Supernova Solar Flare
+            // 3. Synthwave Cyberpunk (Flowing flare)
+            new int[]{0xFFFFFFFF, 0xFFFF007F, 0xFFB026FF, 0xFF6200EA, 0xFFB026FF},
+            // 4. Mystic Aurora Borealis (Flowing flare)
+            new int[]{0xFFFFFFFF, 0xFF00F5D4, 0xFF00E676, 0xFF007791, 0xFF00E676},
+            // 5. Matrix Terminal Jade (Flowing flare)
+            new int[]{0xFFFFFFFF, 0xFF39FF14, 0xFF00E676, 0xFF005018, 0xFF00E676},
+            // 6. Supernova Solar Flare (Reference travelling flare)
             new int[]{0xFFFFFFFF, 0xFFFFD700, 0xFFFF6A00, 0xFFFF1744, 0xFFFF6A00},
-            // 7. Deep Space Nebula
-            new int[]{0xFFD946EF, 0xFF8B5CF6, 0xFF3B82F6, 0xFF06B6D4, 0xFFD946EF},
-            // 8. Arctic Diamond Prism
-            new int[]{0xFFFFFFFF, 0xFF00E5FF, 0xFFC084FC, 0xFF93C5FD, 0xFFFFFFFF},
-            // 9. Hyper-Voltage Plasma
-            new int[]{0xFFFFFF00, 0xFF00FFFF, 0xFFFF0080, 0xFF00FF66, 0xFFFFFF00},
-            // 10. Chromatic Rainbow
-            new int[]{0xFFFF0055, 0xFFFF7700, 0xFFFFEA00, 0xFF00FF66, 0xFF00E5FF, 0xFF9900FF, 0xFFFF0055},
-            // 11. Molten Phoenix Blaze
-            new int[]{0xFFFFD000, 0xFFFF1E00, 0xFFD00000, 0xFFFF9500, 0xFFFFD000},
-            // 12. Bioluminescent Abyss
-            new int[]{0xFF0048BA, 0xFF00FFA3, 0xFF00E5FF, 0xFF3A0CA3, 0xFF00FFA3},
-            // 13. Neon Sakura Blossom
-            new int[]{0xFFFF85A2, 0xFFFF3385, 0xFFFFB4A2, 0xFFFFFFFF, 0xFFFF85A2},
-            // 14. Prismatic Diamond Core
-            new int[]{0xFF00F0FF, 0xFF00FF87, 0xFF7928CA, 0xFFFFFFFF, 0xFF00F0FF}
+            // 7. Deep Space Nebula (Flowing flare)
+            new int[]{0xFFFFFFFF, 0xFFD946EF, 0xFF8B5CF6, 0xFF1E1B4B, 0xFF8B5CF6},
+            // 8. Arctic Diamond Prism (Flowing flare)
+            new int[]{0xFFFFFFFF, 0xFF00E5FF, 0xFF60A5FA, 0xFF1E40AF, 0xFF60A5FA},
+            // 9. Hyper-Voltage Plasma (Flowing flare)
+            new int[]{0xFFFFFFFF, 0xFFFFFF00, 0xFF76FF03, 0xFFFF9100, 0xFF76FF03},
+            // 10. Chromatic Rainbow (Flowing flare)
+            new int[]{0xFFFFFFFF, 0xFFFF0055, 0xFFFFEA00, 0xFF00FF66, 0xFF00E5FF, 0xFF9900FF, 0xFFFF0055},
+            // 11. Molten Phoenix Blaze (Flowing flare)
+            new int[]{0xFFFFFFFF, 0xFFFFD000, 0xFFFF1E00, 0xFF7A0000, 0xFFFF1E00},
+            // 12. Bioluminescent Abyss (Flowing flare)
+            new int[]{0xFFFFFFFF, 0xFF00FFA3, 0xFF00B4D8, 0xFF03045E, 0xFF00B4D8},
+            // 13. Neon Sakura Blossom (Flowing flare)
+            new int[]{0xFFFFFFFF, 0xFFFF69B4, 0xFFFF1493, 0xFF6A0572, 0xFFFF1493},
+            // 14. Prismatic Diamond Core (Flowing flare)
+            new int[]{0xFFFFFFFF, 0xFF00F0FF, 0xFF00FF87, 0xFF581C87, 0xFF00FF87}
     };
 
     public interface OnLightingStyleChangeListener {
@@ -133,33 +133,52 @@ public class LightingTextAnimationManager {
         }
     }
 
+    private static volatile boolean sInitialized = false;
+    private static volatile int sCachedStyle = STYLE_CYBER_NEON;
+    private static volatile boolean sCachedEnabled = false;
+    private static volatile boolean sCachedGradient = true;
+    private static volatile int sCachedColor = 0xFF00E5FF;
+    private static volatile int sCachedSpeed = 1800;
+
+    private static synchronized void ensureInitialized(Context context) {
+        if (sInitialized || context == null) return;
+        try {
+            SharedPreferences sp = context.getApplicationContext().getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+            sCachedStyle = sp.getInt(KEY_LIGHTING_STYLE, STYLE_CYBER_NEON);
+            if (sCachedStyle < 0 || sCachedStyle >= TOTAL_STYLES) sCachedStyle = STYLE_CYBER_NEON;
+            sCachedEnabled = sp.getBoolean(KEY_LIGHTING_ENABLED, false);
+            sCachedGradient = sp.getBoolean(KEY_LIGHTING_GRADIENT, true);
+            sCachedColor = sp.getInt(KEY_LIGHTING_COLOR, 0xFF00E5FF);
+            sCachedSpeed = sp.getInt(KEY_LIGHTING_SPEED, 1800);
+            sInitialized = true;
+        } catch (Exception ignored) {}
+    }
+
     public static int getSavedStyle(Context context) {
-        if (context == null) return STYLE_CYBER_NEON;
-        SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
-        int style = sp.getInt(KEY_LIGHTING_STYLE, STYLE_CYBER_NEON);
-        if (style < 0 || style >= TOTAL_STYLES) {
-            style = STYLE_CYBER_NEON;
-        }
-        return style;
+        ensureInitialized(context);
+        return sCachedStyle;
     }
 
     public static void setSavedStyle(Context context, int style) {
-        if (context == null) return;
         if (style < 0 || style >= TOTAL_STYLES) {
             style = STYLE_CYBER_NEON;
         }
+        sCachedStyle = style;
+        sInitialized = true;
+        if (context == null) return;
         SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
         sp.edit().putInt(KEY_LIGHTING_STYLE, style).apply();
         notifyListeners(style, isEnabled(context));
     }
 
     public static boolean isEnabled(Context context) {
-        if (context == null) return false;
-        SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
-        return sp.getBoolean(KEY_LIGHTING_ENABLED, false);
+        ensureInitialized(context);
+        return sCachedEnabled;
     }
 
     public static void setEnabled(Context context, boolean enabled) {
+        sCachedEnabled = enabled;
+        sInitialized = true;
         if (context == null) return;
         SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
         sp.edit().putBoolean(KEY_LIGHTING_ENABLED, enabled).apply();
@@ -167,12 +186,13 @@ public class LightingTextAnimationManager {
     }
 
     public static boolean isGradientEnabled(Context context) {
-        if (context == null) return true;
-        SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
-        return sp.getBoolean(KEY_LIGHTING_GRADIENT, true);
+        ensureInitialized(context);
+        return sCachedGradient;
     }
 
     public static void setGradientEnabled(Context context, boolean enabled) {
+        sCachedGradient = enabled;
+        sInitialized = true;
         if (context == null) return;
         SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
         sp.edit().putBoolean(KEY_LIGHTING_GRADIENT, enabled).apply();
@@ -180,12 +200,13 @@ public class LightingTextAnimationManager {
     }
 
     public static int getSavedColor(Context context) {
-        if (context == null) return 0xFF00E5FF;
-        SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
-        return sp.getInt(KEY_LIGHTING_COLOR, 0xFF00E5FF);
+        ensureInitialized(context);
+        return sCachedColor;
     }
 
     public static void setSavedColor(Context context, int color) {
+        sCachedColor = color;
+        sInitialized = true;
         if (context == null) return;
         SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
         sp.edit().putInt(KEY_LIGHTING_COLOR, color).apply();
@@ -193,14 +214,15 @@ public class LightingTextAnimationManager {
     }
 
     public static int getSavedSpeed(Context context) {
-        if (context == null) return 1800;
-        SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
-        return sp.getInt(KEY_LIGHTING_SPEED, 1800);
+        ensureInitialized(context);
+        return sCachedSpeed;
     }
 
     public static void setSavedSpeed(Context context, int speedMs) {
-        if (context == null) return;
         int clamped = Math.max(600, Math.min(4500, speedMs));
+        sCachedSpeed = clamped;
+        sInitialized = true;
+        if (context == null) return;
         SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
         sp.edit().putInt(KEY_LIGHTING_SPEED, clamped).apply();
         notifyListeners(getSavedStyle(context), isEnabled(context));

@@ -90,6 +90,7 @@ public class LightingTextView extends AppCompatTextView implements LightingTextA
         if (!isLightingActive()) {
             linearGradient = null;
             getPaint().setShader(null);
+            setTextColor(android.graphics.Color.WHITE);
             return;
         }
 
@@ -178,6 +179,9 @@ public class LightingTextView extends AppCompatTextView implements LightingTextA
         } else {
             if (getPaint().getShader() != null) {
                 getPaint().setShader(null);
+            }
+            if (getCurrentTextColor() != android.graphics.Color.WHITE) {
+                setTextColor(android.graphics.Color.WHITE);
             }
         }
         super.onDraw(canvas);

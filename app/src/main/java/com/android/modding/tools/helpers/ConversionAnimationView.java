@@ -436,7 +436,7 @@ public class ConversionAnimationView extends View {
 
         float density = getResources().getDisplayMetrics().density;
         float cx = w / 2f;
-        float cy = h * 0.40f;
+        float cy = h * 0.50f;
 
         // 1. Deep Atmospheric Background
         bgPaint.setShader(new LinearGradient(
@@ -450,22 +450,11 @@ public class ConversionAnimationView extends View {
         // 2. Engine-Specific Background Layer
         drawEngineBackgroundLayer(canvas, w, h, cx, cy, density);
 
-        // 3. Top Header Banner
-        subTextPaint.setTextSize(10.5f * density);
-        subTextPaint.setColor(themePrimary);
-        subTextPaint.setLetterSpacing(0.08f);
-        canvas.drawText(activeHeaderBanner, cx, h * 0.072f, subTextPaint);
-        subTextPaint.setLetterSpacing(0f);
-
-        textPaint.setTextSize(13.5f * density);
-        textPaint.setColor(0xEEFFFFFF);
-        canvas.drawText(sourceLang + "  ━━━▶  " + targetLang, cx, h * 0.118f, textPaint);
-
-        float coreRadius = Math.min(w * 0.23f, 96f * density);
+        float coreRadius = Math.min(w * 0.28f, h * 0.38f);
         float leftBound = w * 0.05f;
         float rightBound = w * 0.95f;
 
-        // 4. Center Spectacle Engine (10 Distinct Engines)
+        // 3. Center Spectacle Engine (10 Distinct Engines)
         switch (activeEngineType) {
             case ConverterAnimationManager.ENGINE_CYBER_HEX_SHIELD:
                 drawCyberHexShieldCenter(canvas, leftBound, rightBound, cx, cy, coreRadius, density);
@@ -479,20 +468,20 @@ public class ConversionAnimationView extends View {
             case ConverterAnimationManager.ENGINE_QUANTUM_COLLIDER:
                 drawQuantumColliderCenter(canvas, leftBound, rightBound, cx, cy, coreRadius, density);
                 break;
-            case ConverterAnimationManager.ENGINE_NEURAL_SYNAPSE:
-                drawNeuralSynapseCenter(canvas, leftBound, rightBound, cx, cy, coreRadius, density);
+            case ConverterAnimationManager.ENGINE_CRYSTAL_PRISM:
+                drawCrystalPrismCenter(canvas, leftBound, rightBound, cx, cy, coreRadius, density);
                 break;
-            case ConverterAnimationManager.ENGINE_BIOLUMINESCENT_ABYSS:
-                drawBioluminescentAbyssCenter(canvas, leftBound, rightBound, cx, cy, coreRadius, density);
+            case ConverterAnimationManager.ENGINE_VOXEL_SOUNDWAVE:
+                drawVoxelSoundwaveCenter(canvas, leftBound, rightBound, cx, cy, coreRadius, density);
                 break;
-            case ConverterAnimationManager.ENGINE_TESSERACT_4D:
-                drawTesseract4DCenter(canvas, leftBound, rightBound, cx, cy, coreRadius, density);
+            case ConverterAnimationManager.ENGINE_ARCANE_RUNIC:
+                drawArcaneRunicCenter(canvas, leftBound, rightBound, cx, cy, coreRadius, density);
                 break;
-            case ConverterAnimationManager.ENGINE_LIQUID_MERCURY:
-                drawLiquidMercuryCenter(canvas, leftBound, rightBound, cx, cy, coreRadius, density);
+            case ConverterAnimationManager.ENGINE_SYNTHWAVE_HORIZON:
+                drawSynthwaveHorizonCenter(canvas, leftBound, rightBound, cx, cy, coreRadius, density);
                 break;
-            case ConverterAnimationManager.ENGINE_BLACK_HOLE:
-                drawBlackHoleCenter(canvas, leftBound, rightBound, cx, cy, coreRadius, density);
+            case ConverterAnimationManager.ENGINE_CYBER_DNA_HELIX:
+                drawCyberDnaHelixCenter(canvas, leftBound, rightBound, cx, cy, coreRadius, density);
                 break;
             case ConverterAnimationManager.ENGINE_COSMIC_NEBULA:
             default:
@@ -500,15 +489,12 @@ public class ConversionAnimationView extends View {
                 break;
         }
 
-        // 5. Ambient Sparks
+        // 4. Ambient Sparks
         for (SparkParticle sp : sparks) {
             particlePaint.setColor(sp.color);
             particlePaint.setAlpha((int) (sp.alpha * 220));
             canvas.drawCircle(sp.x, sp.y, sp.radius, particlePaint);
         }
-
-        // 6. Bottom 6-Stage Conversion Pipeline HUD Card
-        drawCompilerPipelineCard(canvas, w, h, cx, density);
     }
 
     private void drawEngineBackgroundLayer(Canvas canvas, int w, int h, float cx, float cy, float density) {

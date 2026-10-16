@@ -99,13 +99,35 @@ public class AnimatedDividerManager {
 
     public static final int DEFAULT_COLOR = 0xFF00E5FF; // Cyber Cyan
 
+    private static volatile boolean sInitialized = false;
+    private static volatile int sCachedColor = DEFAULT_COLOR;
+    private static volatile boolean sCachedGradientEnabled = false;
+    private static volatile int sCachedStyle = STYLE_LIGHT_SWEEP_LTR;
+    private static volatile boolean sCachedEnabled = true;
+    private static volatile int sCachedSpeed = 1500;
+
+    private static synchronized void ensureInitialized(Context context) {
+        if (sInitialized || context == null) return;
+        try {
+            SharedPreferences sp = context.getApplicationContext().getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+            sCachedColor = sp.getInt(KEY_DIVIDER_COLOR, DEFAULT_COLOR);
+            sCachedGradientEnabled = sp.getBoolean(KEY_DIVIDER_GRADIENT_ENABLED, false);
+            sCachedStyle = sp.getInt(KEY_DIVIDER_STYLE, STYLE_LIGHT_SWEEP_LTR);
+            if (sCachedStyle < 0 || sCachedStyle >= TOTAL_STYLES) sCachedStyle = STYLE_LIGHT_SWEEP_LTR;
+            sCachedEnabled = sp.getBoolean(KEY_DIVIDER_ENABLED, true);
+            sCachedSpeed = sp.getInt(KEY_DIVIDER_SPEED, 1500);
+            sInitialized = true;
+        } catch (Exception ignored) {}
+    }
+
     public static int getSavedColor(Context context) {
-        if (context == null) return DEFAULT_COLOR;
-        SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
-        return sp.getInt(KEY_DIVIDER_COLOR, DEFAULT_COLOR);
+        ensureInitialized(context);
+        return sCachedColor;
     }
 
     public static void setSavedColor(Context context, int color) {
+        sCachedColor = color;
+        sInitialized = true;
         if (context == null) return;
         SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
         sp.edit().putInt(KEY_DIVIDER_COLOR, color).apply();
@@ -113,12 +135,13 @@ public class AnimatedDividerManager {
     }
 
     public static boolean isGradientEnabled(Context context) {
-        if (context == null) return false;
-        SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
-        return sp.getBoolean(KEY_DIVIDER_GRADIENT_ENABLED, false);
+        ensureInitialized(context);
+        return sCachedGradientEnabled;
     }
 
     public static void setGradientEnabled(Context context, boolean enabled) {
+        sCachedGradientEnabled = enabled;
+        sInitialized = true;
         if (context == null) return;
         SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
         sp.edit().putBoolean(KEY_DIVIDER_GRADIENT_ENABLED, enabled).apply();
@@ -126,32 +149,30 @@ public class AnimatedDividerManager {
     }
 
     public static int getSavedStyle(Context context) {
-        if (context == null) return STYLE_LIGHT_SWEEP_LTR;
-        SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
-        int style = sp.getInt(KEY_DIVIDER_STYLE, STYLE_LIGHT_SWEEP_LTR);
-        if (style < 0 || style >= TOTAL_STYLES) {
-            style = STYLE_LIGHT_SWEEP_LTR;
-        }
-        return style;
+        ensureInitialized(context);
+        return sCachedStyle;
     }
 
     public static void setSavedStyle(Context context, int style) {
-        if (context == null) return;
         if (style < 0 || style >= TOTAL_STYLES) {
             style = STYLE_LIGHT_SWEEP_LTR;
         }
+        sCachedStyle = style;
+        sInitialized = true;
+        if (context == null) return;
         SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
         sp.edit().putInt(KEY_DIVIDER_STYLE, style).apply();
         notifyListeners(style);
     }
 
     public static boolean isEnabled(Context context) {
-        if (context == null) return true;
-        SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
-        return sp.getBoolean(KEY_DIVIDER_ENABLED, true);
+        ensureInitialized(context);
+        return sCachedEnabled;
     }
 
     public static void setEnabled(Context context, boolean enabled) {
+        sCachedEnabled = enabled;
+        sInitialized = true;
         if (context == null) return;
         SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
         sp.edit().putBoolean(KEY_DIVIDER_ENABLED, enabled).apply();
@@ -159,14 +180,15 @@ public class AnimatedDividerManager {
     }
 
     public static int getSavedSpeed(Context context) {
-        if (context == null) return 1500;
-        SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
-        return sp.getInt(KEY_DIVIDER_SPEED, 1500);
+        ensureInitialized(context);
+        return sCachedSpeed;
     }
 
     public static void setSavedSpeed(Context context, int speedMs) {
-        if (context == null) return;
         int clamped = Math.max(500, Math.min(4000, speedMs));
+        sCachedSpeed = clamped;
+        sInitialized = true;
+        if (context == null) return;
         SharedPreferences sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
         sp.edit().putInt(KEY_DIVIDER_SPEED, clamped).apply();
         notifyListeners(getSavedStyle(context));
