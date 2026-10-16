@@ -286,7 +286,40 @@
 
             <include layout="@layout/view_rainbow_separator" />
 
-            <!-- Option 5: About -->
+            <!-- Option 5: Import & Live Preview XML -->
+            <LinearLayout
+                android:id="@+id/btn_tool_import_xml"
+                android:layout_width="match_parent"
+                android:layout_height="58dp"
+                android:background="@drawable/morsalin_button_bg"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="14dp">
+
+                <ImageView
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:contentDescription="Import XML"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/hero_xml_creator" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/comic_neue"
+                    android:gravity="center"
+                    android:text="Import &amp; Live Preview XML"
+                    android:textColor="#00E5FF"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <include layout="@layout/view_rainbow_separator" />
+
+            <!-- Option 6: About -->
             <LinearLayout
                 android:id="@+id/btn_category_bottom_about"
                 android:layout_width="match_parent"

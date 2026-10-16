@@ -371,7 +371,10 @@ public class CodeEditorActivity extends AppCompatActivity {
         }
 
         if (currentMode == MODE_XML) {
-            com.android.modding.tools.dialogs.LiveXmlPreviewDialog.show(this, code);
+            com.android.modding.tools.dialogs.LiveXmlPreviewDialog.show(this, code, updatedXml -> {
+                etCode.setText(updatedXml);
+                updateStatsAndLineNumbers();
+            });
             return;
         }
 

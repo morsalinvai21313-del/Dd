@@ -17,6 +17,7 @@ import android.view.View;
 import android.view.Window;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -135,82 +136,21 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void showImportDialog() {
-        Dialog dialog = new Dialog(this, R.style.Theme_MyApplication_Dialog);
-        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
-        dialog.setContentView(R.layout.dialog_import_xml);
-
-        if (dialog.getWindow() != null) {
-            dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
-            dialog.getWindow().setLayout((int) (getResources().getDisplayMetrics().widthPixels * 0.90),
-                    LinearLayout.LayoutParams.WRAP_CONTENT);
-        }
-
-        EditText etXml = dialog.findViewById(R.id.et_import_xml_input);
-        Button btnPickFile = dialog.findViewById(R.id.btn_import_pick_file);
-        Button btnPaste = dialog.findViewById(R.id.btn_import_paste);
-        Button btnCancel = dialog.findViewById(R.id.btn_import_cancel);
-        Button btnConfirm = dialog.findViewById(R.id.btn_import_confirm);
-
-        if (btnPickFile != null) {
-            btnPickFile.setOnClickListener(v -> {
-                activeDialogXmlInput = etXml;
+        com.android.modding.tools.dialogs.ImportXmlDialogHelper.show(this, inputField -> {
+            activeDialogXmlInput = inputField;
+            try {
+                xmlFilePickerLauncher.launch(new String[]{"text/xml", "application/xml", "text/plain", "*/*"});
+            } catch (Exception e) {
+                Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+                intent.setType("*/*");
+                intent.addCategory(Intent.CATEGORY_OPENABLE);
                 try {
-                    xmlFilePickerLauncher.launch(new String[]{"text/xml", "application/xml", "text/plain", "*/*"});
-                } catch (Exception e) {
-                    Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
-                    intent.setType("*/*");
-                    intent.addCategory(Intent.CATEGORY_OPENABLE);
-                    try {
-                        startActivityForResult(Intent.createChooser(intent, "Choose XML File"), 2002);
-                    } catch (Exception ex) {
-                        Toast.makeText(this, "No file browser found: " + ex.getMessage(), Toast.LENGTH_SHORT).show();
-                    }
+                    startActivityForResult(Intent.createChooser(intent, "Choose XML File"), 2002);
+                } catch (Exception ex) {
+                    Toast.makeText(this, "No file browser found: " + ex.getMessage(), Toast.LENGTH_SHORT).show();
                 }
-            });
-        }
-
-        if (btnPaste != null) {
-            btnPaste.setOnClickListener(v -> {
-                android.content.ClipboardManager clipboard = (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
-                if (clipboard != null && clipboard.hasPrimaryClip() && clipboard.getPrimaryClip() != null
-                        && clipboard.getPrimaryClip().getItemCount() > 0) {
-                    CharSequence text = clipboard.getPrimaryClip().getItemAt(0).getText();
-                    if (text != null && text.length() > 0) {
-                        etXml.setText(text.toString());
-                        MorsalinToast.show(this, R.drawable.ic_content_copy, "Pasted", "XML code pasted from clipboard!");
-                    } else {
-                        Toast.makeText(this, "Clipboard is empty.", Toast.LENGTH_SHORT).show();
-                    }
-                } else {
-                    Toast.makeText(this, "Clipboard is empty.", Toast.LENGTH_SHORT).show();
-                }
-            });
-        }
-
-        Button btnPreview = dialog.findViewById(R.id.btn_import_preview);
-        if (btnPreview != null) {
-            btnPreview.setOnClickListener(v -> {
-                String xml = etXml.getText().toString().trim();
-                if (xml.isEmpty()) {
-                    Toast.makeText(this, "Please paste or choose XML code first.", Toast.LENGTH_SHORT).show();
-                    return;
-                }
-                com.android.modding.tools.dialogs.LiveXmlPreviewDialog.show(this, xml);
-            });
-        }
-
-        btnCancel.setOnClickListener(v -> dialog.dismiss());
-        btnConfirm.setOnClickListener(v -> {
-            String xml = etXml.getText().toString().trim();
-            if (xml.isEmpty()) {
-                Toast.makeText(this, "Please paste or choose XML code first.", Toast.LENGTH_SHORT).show();
-                return;
             }
-            dialog.dismiss();
-            com.android.modding.tools.dialogs.LiveXmlPreviewDialog.show(this, xml);
         });
-
-        dialog.show();
     }
 
     private void onXmlFileSelected(Uri uri) {
@@ -229,6 +169,9 @@ public class MainActivity extends AppCompatActivity {
                 }
             }
             String xmlContent = sb.toString().trim();
+            if (xmlContent.startsWith("\uFEFF")) {
+                xmlContent = xmlContent.substring(1).trim();
+            }
             if (xmlContent.isEmpty()) {
                 MorsalinToast.show(this, R.drawable.ic_download, "Empty File", "The selected file is empty.");
                 return;

@@ -44,10 +44,11 @@ public class XmlParser {
         }
 
         try {
+            String sanitized = com.android.modding.tools.helpers.UniversalXmlRenderer.sanitizeXml(xmlString);
             XmlPullParserFactory factory = XmlPullParserFactory.newInstance();
             factory.setNamespaceAware(true);
             XmlPullParser parser = factory.newPullParser();
-            parser.setInput(new StringReader(xmlString));
+            parser.setInput(new StringReader(sanitized));
 
             int eventType = parser.getEventType();
             LayerModel currentLayer = null;
@@ -173,9 +174,19 @@ public class XmlParser {
                         } else if ("true".equalsIgnoreCase(selected)) {
                             currentSelectorState = StateModel.STATE_SELECTED;
                             selectorItemDepth = currentDepth;
-                        } else if (pressed == null && checked == null && focused == null && selected == null && selectorItemDepth == -1) {
+                        } else {
                             currentSelectorState = StateModel.STATE_NORMAL;
                             selectorItemDepth = currentDepth;
+                        }
+
+                        // Direct color on item
+                        String itemColor = getAttribute(parser, "color");
+                        if (itemColor == null) itemColor = getAttribute(parser, "drawable");
+                        if (itemColor != null && itemColor.startsWith("#")) {
+                            if (currentLayer == null) {
+                                currentLayer = new LayerModel("Layer");
+                            }
+                            currentLayer.setSolidColor(itemColor);
                         }
 
                         // Check insets
@@ -213,6 +224,20 @@ public class XmlParser {
                             currentLayer = null;
                         }
                     } else if ("item".equals(tagName)) {
+                        if (currentLayer != null) {
+                            if (currentInsets != null) {
+                                currentLayer.setInsets(currentInsets);
+                            }
+                            StateModel state = result.selectorStates.get(currentSelectorState);
+                            if (state == null) {
+                                state = new StateModel(currentSelectorState);
+                                state.setActive(true);
+                                state.getLayers().clear();
+                                result.selectorStates.put(currentSelectorState, state);
+                            }
+                            state.getLayers().add(currentLayer);
+                            currentLayer = null;
+                        }
                         if (currentDepth == selectorItemDepth) {
                             currentSelectorState = StateModel.STATE_NORMAL;
                             selectorItemDepth = -1;
@@ -223,6 +248,10 @@ public class XmlParser {
                 }
 
                 eventType = parser.next();
+            }
+
+            if (!"selector".equalsIgnoreCase(result.rootTag)) {
+                result.selectorStates.clear();
             }
 
             result.success = true;
@@ -237,14 +266,30 @@ public class XmlParser {
     }
 
     private static String getAttribute(XmlPullParser parser, String name) {
+        if (parser == null || name == null) return null;
         String val = parser.getAttributeValue("http://schemas.android.com/apk/res/android", name);
+        if (val == null) {
+            val = parser.getAttributeValue("http://schemas.android.com/apk/res-auto", name);
+        }
         if (val == null) {
             val = parser.getAttributeValue(null, name);
         }
-        if (val == null) {
-            val = parser.getAttributeValue(null, "android:" + name);
+        if (val != null) return val;
+
+        int count = parser.getAttributeCount();
+        for (int i = 0; i < count; i++) {
+            String attrName = parser.getAttributeName(i);
+            if (name.equalsIgnoreCase(attrName)) {
+                return parser.getAttributeValue(i);
+            }
+            if (attrName != null && attrName.contains(":")) {
+                String local = attrName.substring(attrName.indexOf(':') + 1);
+                if (name.equalsIgnoreCase(local)) {
+                    return parser.getAttributeValue(i);
+                }
+            }
         }
-        return val;
+        return null;
     }
 
     private static int parseDp(String val) {

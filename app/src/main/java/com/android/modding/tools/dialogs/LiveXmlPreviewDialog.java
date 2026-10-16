@@ -45,14 +45,23 @@ import java.util.Map;
  * - Size Presets: Auto, Button, Card, Icon, Fill
  * - Stage Background Switchers: Dark, Black, White, Checkerboard Grid
  * - Interactive Selector state tester & isolated state inspector pills
+ * - Callback for syncing updated XML back to import dialog or code editor
  */
 public class LiveXmlPreviewDialog {
+
+    public interface OnXmlUpdatedListener {
+        void onXmlUpdated(String updatedXml);
+    }
 
     private static String currentXmlCode = "";
     private static String originalLoadedXml = "";
     private static UniversalXmlRenderer.RenderResult currentResult = null;
 
     public static void show(Activity activity, String xmlCode) {
+        show(activity, xmlCode, null);
+    }
+
+    public static void show(Activity activity, String xmlCode, OnXmlUpdatedListener listener) {
         if (activity == null || activity.isFinishing()) return;
         if (xmlCode == null || xmlCode.trim().isEmpty()) {
             Toast.makeText(activity, "XML code is empty.", Toast.LENGTH_SHORT).show();
@@ -126,7 +135,7 @@ public class LiveXmlPreviewDialog {
         // 1. Initial Render & Display Setup
         renderAndUpdateStage(activity, ivIcon, tvTitle, tvBadge, containerDrawable,
                 viewTarget, containerLayout, tvInteractiveHint, scrollStates,
-                containerStates, tvSpecs, currentXmlCode);
+                containerStates, tvSpecs, frameStage, currentXmlCode);
 
         // 2. Tab Navigation
         btnTabPreview.setOnClickListener(v -> {
@@ -149,7 +158,7 @@ public class LiveXmlPreviewDialog {
             String unformatted = etLiveCode.getText().toString();
             String formatted = XmlFormatter.formatXml(unformatted);
             etLiveCode.setText(formatted);
-            MorsalinToast.show(activity, R.drawable.ic_format_align, "XML Formatted", "Proper tags & indentation applied.");
+            MorsalinToast.show(activity, R.drawable.ic_code_convert, "XML Formatted", "Proper tags & indentation applied.");
         });
 
         btnEditClear.setOnClickListener(v -> {
@@ -170,7 +179,12 @@ public class LiveXmlPreviewDialog {
             currentXmlCode = updated;
             renderAndUpdateStage(activity, ivIcon, tvTitle, tvBadge, containerDrawable,
                     viewTarget, containerLayout, tvInteractiveHint, scrollStates,
-                    containerStates, tvSpecs, currentXmlCode);
+                    containerStates, tvSpecs, frameStage, currentXmlCode);
+
+            // Notify callback if caller wants updated XML
+            if (listener != null) {
+                listener.onXmlUpdated(currentXmlCode);
+            }
 
             // Switch back to preview tab to see results immediately
             layoutTabPreview.setVisibility(View.VISIBLE);
@@ -281,13 +295,18 @@ public class LiveXmlPreviewDialog {
                                              View viewTarget, FrameLayout containerLayout,
                                              TextView tvInteractiveHint, View scrollStates,
                                              LinearLayout containerStates, TextView tvSpecs,
-                                             String xmlToRender) {
+                                             FrameLayout frameStage, String xmlToRender) {
         currentResult = UniversalXmlRenderer.renderXml(activity, xmlToRender);
 
         tvBadge.setText("Detected: " + currentResult.detectedCategory);
         if ("vector".equalsIgnoreCase(currentResult.rootTag)) {
             ivIcon.setImageResource(R.drawable.ic_brush);
             tvTitle.setText("Vector Graphic Live Preview");
+
+            // Auto-contrast background for dark vector icons
+            if (currentResult.isDarkGraphic && frameStage != null) {
+                frameStage.setBackground(createCheckeredDrawable(activity));
+            }
         } else if ("shape".equalsIgnoreCase(currentResult.rootTag)) {
             ivIcon.setImageResource(R.drawable.ic_cat_drawable);
             tvTitle.setText("Shape Drawable Live Preview");
@@ -297,6 +316,12 @@ public class LiveXmlPreviewDialog {
         } else if ("layer-list".equalsIgnoreCase(currentResult.rootTag)) {
             ivIcon.setImageResource(R.drawable.ic_cat_3d);
             tvTitle.setText("Layer-List 3D Stack Preview");
+        } else if ("ripple".equalsIgnoreCase(currentResult.rootTag)) {
+            ivIcon.setImageResource(R.drawable.ic_touch_ripple);
+            tvTitle.setText("Ripple Effect Live Preview");
+        } else if ("animation-list".equalsIgnoreCase(currentResult.rootTag)) {
+            ivIcon.setImageResource(R.drawable.ic_settings_anim);
+            tvTitle.setText("Animation List Live Preview");
         } else if (currentResult.isLayout) {
             ivIcon.setImageResource(R.drawable.ic_cat_layout);
             tvTitle.setText("Layout XML Real-Time Preview");
@@ -307,12 +332,21 @@ public class LiveXmlPreviewDialog {
             containerLayout.setVisibility(View.VISIBLE);
             containerLayout.removeAllViews();
 
-            android.widget.ScrollView sv = new android.widget.ScrollView(activity);
-            sv.setLayoutParams(new ViewGroup.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-            sv.setFillViewport(true);
-            sv.addView(currentResult.layoutView);
-            containerLayout.addView(sv);
+            // Make sure layoutView has no previous parent
+            if (currentResult.layoutView.getParent() instanceof ViewGroup) {
+                ((ViewGroup) currentResult.layoutView.getParent()).removeView(currentResult.layoutView);
+            }
+
+            if (currentResult.layoutView instanceof android.widget.ScrollView || currentResult.layoutView instanceof android.widget.HorizontalScrollView) {
+                containerLayout.addView(currentResult.layoutView);
+            } else {
+                android.widget.ScrollView sv = new android.widget.ScrollView(activity);
+                sv.setLayoutParams(new ViewGroup.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+                sv.setFillViewport(true);
+                sv.addView(currentResult.layoutView);
+                containerLayout.addView(sv);
+            }
 
             tvInteractiveHint.setVisibility(View.GONE);
             if (scrollStates != null) scrollStates.setVisibility(View.GONE);
@@ -415,7 +449,7 @@ public class LiveXmlPreviewDialog {
         }
     }
 
-    private static Drawable createCheckeredDrawable(Context context) {
+    public static Drawable createCheckeredDrawable(Context context) {
         int size = (int) UniversalXmlRenderer.dpToPx(context, 16);
         Bitmap bitmap = Bitmap.createBitmap(size * 2, size * 2, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(bitmap);

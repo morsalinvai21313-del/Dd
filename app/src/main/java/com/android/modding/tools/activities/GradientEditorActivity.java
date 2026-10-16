@@ -128,30 +128,47 @@ public class GradientEditorActivity extends AppCompatActivity {
         XmlParser.ParseResult result = XmlParser.parseXml(rawImportedXml);
         if (!result.success) return;
 
-        if (result.selectorStates != null && !result.selectorStates.isEmpty()) {
-            stateMap.clear();
-            stateMap.putAll(result.selectorStates);
-            for (StateModel sm : stateMap.values()) {
+        initBlankStates();
+
+        boolean isSelector = "selector".equalsIgnoreCase(result.rootTag)
+                || (result.selectorStates != null && !result.selectorStates.isEmpty());
+
+        if (isSelector && result.selectorStates != null && !result.selectorStates.isEmpty()) {
+            for (Map.Entry<String, StateModel> entry : result.selectorStates.entrySet()) {
+                StateModel sm = entry.getValue();
                 sm.setActive(true);
                 for (LayerModel l : sm.getLayers()) {
                     l.setGradient(true);
                 }
+                stateMap.put(entry.getKey(), sm);
             }
-        } else if (result.singleLayer != null) {
+        } else {
             StateModel normal = new StateModel(StateModel.STATE_NORMAL);
             normal.setActive(true);
             normal.getLayers().clear();
-            result.singleLayer.setGradient(true);
-            normal.getLayers().add(result.singleLayer);
+
+            if (result.singleLayer != null) {
+                result.singleLayer.setGradient(true);
+                normal.getLayers().add(result.singleLayer);
+            } else if (result.layerList != null && !result.layerList.isEmpty()) {
+                for (LayerModel l : result.layerList) {
+                    l.setGradient(true);
+                    normal.getLayers().add(l);
+                }
+            } else {
+                LayerModel def = new LayerModel("Default");
+                def.setGradient(true);
+                normal.getLayers().add(def);
+            }
             stateMap.put(StateModel.STATE_NORMAL, normal);
-        } else if (result.layerList != null && !result.layerList.isEmpty()) {
-            StateModel normal = new StateModel(StateModel.STATE_NORMAL);
-            normal.setActive(true);
-            normal.getLayers().clear();
-            LayerModel l = result.layerList.get(0);
-            l.setGradient(true);
-            normal.getLayers().add(l);
-            stateMap.put(StateModel.STATE_NORMAL, normal);
+
+            StateModel chk = new StateModel(StateModel.STATE_CHECKED);
+            chk.setActive(false);
+            stateMap.put(StateModel.STATE_CHECKED, chk);
+
+            StateModel prs = new StateModel(StateModel.STATE_PRESSED);
+            prs.setActive(false);
+            stateMap.put(StateModel.STATE_PRESSED, prs);
         }
     }
 

@@ -260,5 +260,125 @@ class ExampleRobolectricTest {
     assertNotNull(zipBytes)
     assertTrue(zipBytes.size > 200)
   }
+
+  @Test
+  fun `verify UniversalXmlRenderer renders vector drawables with or without namespaces`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+
+    // Vector without explicit xmlns:android
+    val rawVector = """
+      <vector android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
+        <group android:rotation="45" android:pivotX="24" android:pivotY="24">
+          <path android:fillColor="#00E5FF" android:pathData="M 10 10 L 38 10 L 38 38 L 10 38 Z" />
+        </group>
+      </vector>
+    """.trimIndent()
+
+    val res = com.android.modding.tools.helpers.UniversalXmlRenderer.renderXml(context, rawVector)
+    assertTrue("Vector should render successfully: ${res.message}", res.success)
+    assertEquals("vector", res.rootTag.lowercase())
+    assertNotNull("Drawable should not be null", res.drawable)
+    assertEquals(48, res.intrinsicWidthDp)
+    assertEquals(48, res.intrinsicHeightDp)
+    assertEquals(1, res.pathCount)
+  }
+
+  @Test
+  fun `verify UniversalXmlRenderer handles UTF8 BOM and renders gradient shape with corners`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+
+    // Shape with UTF-8 BOM and individual corners
+    val shapeWithBom = "\uFEFF<shape xmlns:android=\"http://schemas.android.com/apk/res/android\" android:shape=\"rectangle\">\n" +
+            "  <gradient android:startColor=\"#FF007F\" android:endColor=\"#00E5FF\" android:angle=\"90\" android:type=\"linear\" />\n" +
+            "  <corners android:radius=\"12dp\" android:topLeftRadius=\"24dp\" />\n" +
+            "  <stroke android:width=\"2dp\" android:color=\"#FFFFFF\" android:dashWidth=\"6dp\" android:dashGap=\"4dp\" />\n" +
+            "</shape>"
+
+    val res = com.android.modding.tools.helpers.UniversalXmlRenderer.renderXml(context, shapeWithBom)
+    assertTrue("Shape with BOM must render cleanly: ${res.message}", res.success)
+    assertEquals("shape", res.rootTag.lowercase())
+    assertNotNull(res.drawable)
+  }
+
+  @Test
+  fun `verify UniversalXmlRenderer renders layer list and selector drawables`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+
+    // Layer-list
+    val layerListXml = """
+      <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+        <item android:top="6dp">
+          <shape android:shape="rectangle">
+            <solid android:color="#FF000000" />
+            <corners android:radius="8dp" />
+          </shape>
+        </item>
+        <item android:bottom="6dp">
+          <shape android:shape="rectangle">
+            <solid android:color="#FF00E5FF" />
+            <corners android:radius="8dp" />
+          </shape>
+        </item>
+      </layer-list>
+    """.trimIndent()
+
+    val resLayer = com.android.modding.tools.helpers.UniversalXmlRenderer.renderXml(context, layerListXml)
+    assertTrue("Layer-list should succeed: ${resLayer.message}", resLayer.success)
+    assertEquals("layer-list", resLayer.rootTag.lowercase())
+    assertEquals(2, resLayer.layerCount)
+    assertNotNull(resLayer.drawable)
+
+    // Selector
+    val selectorXml = """
+      <selector xmlns:android="http://schemas.android.com/apk/res/android">
+        <item android:state_pressed="true">
+          <shape android:shape="rectangle">
+            <solid android:color="#FFFF0055" />
+          </shape>
+        </item>
+        <item>
+          <shape android:shape="rectangle">
+            <solid android:color="#FF00E5FF" />
+          </shape>
+        </item>
+      </selector>
+    """.trimIndent()
+
+    val resSelector = com.android.modding.tools.helpers.UniversalXmlRenderer.renderXml(context, selectorXml)
+    assertTrue("Selector should succeed: ${resSelector.message}", resSelector.success)
+    assertEquals("selector", resSelector.rootTag.lowercase())
+    assertNotNull(resSelector.drawable)
+    assertTrue(resSelector.stateDrawables.containsKey("Pressed"))
+    assertTrue(resSelector.stateDrawables.containsKey("Default"))
+  }
+
+  @Test
+  fun `verify UniversalXmlRenderer renders real Android Layout XML`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+
+    val layoutXml = """
+      <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+        <TextView
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:text="Test Title"
+          android:textColor="#FFFFFF" />
+        <Button
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:text="Action Button" />
+      </LinearLayout>
+    """.trimIndent()
+
+    val res = com.android.modding.tools.helpers.UniversalXmlRenderer.renderXml(context, layoutXml)
+    assertTrue("Layout XML should succeed: ${res.message}", res.success)
+    assertTrue("Should be identified as layout", res.isLayout)
+    assertNotNull("layoutView should not be null", res.layoutView)
+  }
 }
+
 
