@@ -120,6 +120,27 @@ public class GradientEditorActivity extends AppCompatActivity {
     private String rawImportedXml = null;
     private boolean isVisualModifiedByUser = false;
 
+    private void blankOutState(StateModel sm) {
+        if (sm == null) return;
+        sm.setActive(false);
+        if (sm.getLayers().isEmpty()) {
+            sm.getLayers().add(new LayerModel("Default"));
+        }
+        for (LayerModel l : sm.getLayers()) {
+            l.setGradient(true);
+            GradientModel g = l.getGradient();
+            g.setType(GradientModel.TYPE_LINEAR);
+            g.setStartColor("#00000000");
+            g.setCenterColor("#00000000");
+            g.setEndColor("#00000000");
+            g.setUseCenterColor(false);
+            g.setAngle(270);
+            l.getCorners().setCorners(0, 0, 0, 0, false);
+            l.getStroke().setColor("#00000000");
+            l.getStroke().setWidthDp(0);
+        }
+    }
+
     private void loadImportedXml(String xml) {
         if (xml == null || xml.trim().isEmpty()) return;
         rawImportedXml = xml.trim();
@@ -142,6 +163,21 @@ public class GradientEditorActivity extends AppCompatActivity {
                 }
                 stateMap.put(entry.getKey(), sm);
             }
+            if (!stateMap.containsKey(StateModel.STATE_NORMAL)) {
+                StateModel norm = new StateModel(StateModel.STATE_NORMAL);
+                blankOutState(norm);
+                stateMap.put(StateModel.STATE_NORMAL, norm);
+            }
+            if (!stateMap.containsKey(StateModel.STATE_CHECKED)) {
+                StateModel chk = new StateModel(StateModel.STATE_CHECKED);
+                blankOutState(chk);
+                stateMap.put(StateModel.STATE_CHECKED, chk);
+            }
+            if (!stateMap.containsKey(StateModel.STATE_PRESSED)) {
+                StateModel prs = new StateModel(StateModel.STATE_PRESSED);
+                blankOutState(prs);
+                stateMap.put(StateModel.STATE_PRESSED, prs);
+            }
         } else {
             StateModel normal = new StateModel(StateModel.STATE_NORMAL);
             normal.setActive(true);
@@ -163,11 +199,11 @@ public class GradientEditorActivity extends AppCompatActivity {
             stateMap.put(StateModel.STATE_NORMAL, normal);
 
             StateModel chk = new StateModel(StateModel.STATE_CHECKED);
-            chk.setActive(false);
+            blankOutState(chk);
             stateMap.put(StateModel.STATE_CHECKED, chk);
 
             StateModel prs = new StateModel(StateModel.STATE_PRESSED);
-            prs.setActive(false);
+            blankOutState(prs);
             stateMap.put(StateModel.STATE_PRESSED, prs);
         }
     }
@@ -756,50 +792,110 @@ public class GradientEditorActivity extends AppCompatActivity {
     }
 
     private void updatePreviewAndXml() {
-        if (rawImportedXml != null && !isVisualModifiedByUser) {
-            etGeneratedXml.setText(rawImportedXml);
-            UniversalXmlRenderer.RenderResult res = UniversalXmlRenderer.renderXml(this, rawImportedXml);
-            if (res.drawable != null) {
-                cardNormal.setBackground(res.drawable);
-                if (res.stateDrawables != null && !res.stateDrawables.isEmpty()) {
-                    Drawable checkedD = res.stateDrawables.get("Checked");
-                    cardChecked.setBackground(checkedD != null ? checkedD : res.drawable);
-                    Drawable pressedD = res.stateDrawables.get("Pressed");
-                    cardPressed.setBackground(pressedD != null ? pressedD : res.drawable);
-                } else {
-                    cardChecked.setBackground(res.drawable);
-                    cardPressed.setBackground(res.drawable);
-                }
-                tvPreviewNormalLabel.setVisibility(View.GONE);
-                tvPreviewCheckedLabel.setVisibility(View.GONE);
-                tvPreviewPressedLabel.setVisibility(View.GONE);
-            }
-            return;
-        }
-
         StateModel sNormal = stateMap.get(StateModel.STATE_NORMAL);
         StateModel sChecked = stateMap.get(StateModel.STATE_CHECKED);
         StateModel sPressed = stateMap.get(StateModel.STATE_PRESSED);
 
+        if (rawImportedXml != null && !isVisualModifiedByUser) {
+            etGeneratedXml.setText(rawImportedXml);
+            UniversalXmlRenderer.RenderResult res = UniversalXmlRenderer.renderXml(this, rawImportedXml);
+
+            // 1. Normal State Preview
+            Drawable normalD = null;
+            if (res.stateDrawables != null && res.stateDrawables.containsKey("Normal")) {
+                normalD = res.stateDrawables.get("Normal");
+            } else if (res.drawable != null && !"selector".equalsIgnoreCase(res.rootTag)) {
+                normalD = res.drawable;
+            } else if (isStateConfigured(sNormal)) {
+                normalD = LiveDrawableRenderer.createLayerListDrawable(this, sNormal.getLayers());
+            }
+
+            if (normalD != null) {
+                cardNormal.setBackground(normalD);
+                tvPreviewNormalLabel.setVisibility(View.GONE);
+            } else {
+                cardNormal.setBackgroundResource(R.drawable.morsalin_preview_placeholder);
+                tvPreviewNormalLabel.setText("Normal\n(Not Set)");
+                tvPreviewNormalLabel.setVisibility(View.VISIBLE);
+            }
+
+            // 2. Checked State Preview: ONLY if Checked is present in the XML / configured!
+            boolean hasCheckedInXml = (res.hasCheckedState && res.stateDrawables != null && res.stateDrawables.containsKey("Checked"))
+                    || (sChecked != null && isStateConfigured(sChecked));
+
+            if (hasCheckedInXml) {
+                Drawable checkedD = (res.stateDrawables != null) ? res.stateDrawables.get("Checked") : null;
+                if (checkedD == null && sChecked != null && isStateConfigured(sChecked)) {
+                    checkedD = LiveDrawableRenderer.createLayerListDrawable(this, sChecked.getLayers());
+                }
+                if (checkedD != null) {
+                    cardChecked.setBackground(checkedD);
+                    tvPreviewCheckedLabel.setVisibility(View.GONE);
+                } else {
+                    cardChecked.setBackgroundResource(R.drawable.morsalin_preview_placeholder);
+                    tvPreviewCheckedLabel.setText("Checked\n(Not Set)");
+                    tvPreviewCheckedLabel.setVisibility(View.VISIBLE);
+                }
+            } else {
+                cardChecked.setBackgroundResource(R.drawable.morsalin_preview_placeholder);
+                tvPreviewCheckedLabel.setText("Checked\n(Not Set)");
+                tvPreviewCheckedLabel.setVisibility(View.VISIBLE);
+            }
+
+            // 3. Pressed State Preview: ONLY if Pressed is present in the XML / configured!
+            boolean hasPressedInXml = (res.hasPressedState && res.stateDrawables != null && res.stateDrawables.containsKey("Pressed"))
+                    || (sPressed != null && isStateConfigured(sPressed));
+
+            if (hasPressedInXml) {
+                Drawable pressedD = (res.stateDrawables != null) ? res.stateDrawables.get("Pressed") : null;
+                if (pressedD == null && sPressed != null && isStateConfigured(sPressed)) {
+                    pressedD = LiveDrawableRenderer.createLayerListDrawable(this, sPressed.getLayers());
+                }
+                if (pressedD != null) {
+                    cardPressed.setBackground(pressedD);
+                    tvPreviewPressedLabel.setVisibility(View.GONE);
+                } else {
+                    cardPressed.setBackgroundResource(R.drawable.morsalin_preview_placeholder);
+                    tvPreviewPressedLabel.setText("Pressed\n(Not Set)");
+                    tvPreviewPressedLabel.setVisibility(View.VISIBLE);
+                }
+            } else {
+                cardPressed.setBackgroundResource(R.drawable.morsalin_preview_placeholder);
+                tvPreviewPressedLabel.setText("Pressed\n(Not Set)");
+                tvPreviewPressedLabel.setVisibility(View.VISIBLE);
+            }
+
+            return;
+        }
+
         // Update Normal Preview Card
         if (isStateConfigured(sNormal)) {
             cardNormal.setBackground(LiveDrawableRenderer.createLayerListDrawable(this, sNormal.getLayers()));
+            tvPreviewNormalLabel.setVisibility(View.GONE);
         } else {
             cardNormal.setBackgroundResource(R.drawable.morsalin_preview_placeholder);
+            tvPreviewNormalLabel.setText("Normal\n(Not Set)");
+            tvPreviewNormalLabel.setVisibility(View.VISIBLE);
         }
 
         // Update Checked Preview Card
         if (isStateConfigured(sChecked)) {
             cardChecked.setBackground(LiveDrawableRenderer.createLayerListDrawable(this, sChecked.getLayers()));
+            tvPreviewCheckedLabel.setVisibility(View.GONE);
         } else {
             cardChecked.setBackgroundResource(R.drawable.morsalin_preview_placeholder);
+            tvPreviewCheckedLabel.setText("Checked\n(Not Set)");
+            tvPreviewCheckedLabel.setVisibility(View.VISIBLE);
         }
 
         // Update Pressed Preview Card
         if (isStateConfigured(sPressed)) {
             cardPressed.setBackground(LiveDrawableRenderer.createLayerListDrawable(this, sPressed.getLayers()));
+            tvPreviewPressedLabel.setVisibility(View.GONE);
         } else {
             cardPressed.setBackgroundResource(R.drawable.morsalin_preview_placeholder);
+            tvPreviewPressedLabel.setText("Pressed\n(Not Set)");
+            tvPreviewPressedLabel.setVisibility(View.VISIBLE);
         }
 
         // Generate XML

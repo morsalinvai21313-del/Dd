@@ -207,6 +207,29 @@
                 android:textSize="12sp"
                 android:textStyle="bold" />
         </LinearLayout>
+
+        <!-- State Action Bar (Clear/Remove State) -->
+        <LinearLayout
+            android:id="@+id/layout_state_action_bar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:gravity="center"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <Button
+                android:id="@+id/btn_clear_current_state"
+                android:layout_width="wrap_content"
+                android:layout_height="28dp"
+                android:background="@drawable/morsalin_button_bg"
+                app:backgroundTint="@null"
+                android:paddingHorizontal="14dp"
+                android:text="🗑️ Remove State"
+                android:textColor="#FF5252"
+                android:textSize="10.5sp"
+                android:textStyle="bold" />
+        </LinearLayout>
     </LinearLayout>
 
     <!-- Scrollable Main Content -->

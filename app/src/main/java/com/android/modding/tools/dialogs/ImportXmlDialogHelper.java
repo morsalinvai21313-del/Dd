@@ -109,6 +109,9 @@ public class ImportXmlDialogHelper {
             });
         }
 
+        LinearLayout layoutStatesBar = dialog.findViewById(R.id.layout_import_states_bar);
+        LinearLayout containerStatePills = dialog.findViewById(R.id.container_import_state_pills);
+
         // Real-time mini preview runner
         Runnable updateMiniPreview = () -> {
             String xml = etXml.getText().toString().trim();
@@ -116,6 +119,7 @@ public class ImportXmlDialogHelper {
                 if (tvEmpty != null) tvEmpty.setVisibility(View.VISIBLE);
                 if (viewMiniTarget != null) viewMiniTarget.setVisibility(View.GONE);
                 if (containerMiniLayout != null) containerMiniLayout.setVisibility(View.GONE);
+                if (layoutStatesBar != null) layoutStatesBar.setVisibility(View.GONE);
                 if (tvBadge != null) tvBadge.setText("⚡ Target: Select or Paste XML");
                 selectedDest[0] = DestinationType.NORMAL;
                 updateChipStyles.run();
@@ -129,8 +133,14 @@ public class ImportXmlDialogHelper {
             UniversalXmlRenderer.RenderResult res = UniversalXmlRenderer.renderXml(activity, xml);
 
             if (tvEmpty != null) tvEmpty.setVisibility(View.GONE);
+
+            boolean isSelector = (res.stateDrawables != null && res.stateDrawables.size() > 1);
             if (tvBadge != null) {
-                tvBadge.setText("✓ Detected: " + detected.title);
+                if (isSelector) {
+                    tvBadge.setText("✓ Detected: " + detected.title + " (Selector: " + res.stateDrawables.size() + " States)");
+                } else {
+                    tvBadge.setText("✓ Detected: " + detected.title + " (Single Shape)");
+                }
             }
 
             if (res.isDarkGraphic && frameMiniStage != null) {
@@ -141,6 +151,7 @@ public class ImportXmlDialogHelper {
 
             if (res.isLayout && res.layoutView != null) {
                 if (viewMiniTarget != null) viewMiniTarget.setVisibility(View.GONE);
+                if (layoutStatesBar != null) layoutStatesBar.setVisibility(View.GONE);
                 if (containerMiniLayout != null) {
                     containerMiniLayout.setVisibility(View.VISIBLE);
                     containerMiniLayout.removeAllViews();
@@ -155,6 +166,68 @@ public class ImportXmlDialogHelper {
                     viewMiniTarget.setVisibility(View.VISIBLE);
                     if (res.drawable != null) {
                         viewMiniTarget.setBackground(res.drawable);
+                    }
+
+                    // Selector states pills & touch handling
+                    if (isSelector && containerStatePills != null && layoutStatesBar != null) {
+                        layoutStatesBar.setVisibility(View.VISIBLE);
+                        containerStatePills.removeAllViews();
+
+                        final Button[] activePill = new Button[1];
+                        for (java.util.Map.Entry<String, android.graphics.drawable.Drawable> entry : res.stateDrawables.entrySet()) {
+                            String sName = entry.getKey();
+                            android.graphics.drawable.Drawable sDrawable = entry.getValue();
+
+                            Button pill = new Button(activity);
+                            pill.setText(sName);
+                            pill.setTextSize(10f);
+                            pill.setAllCaps(false);
+                            pill.setPadding(24, 0, 24, 0);
+                            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                                    (int) UniversalXmlRenderer.dpToPx(activity, 26));
+                            lp.setMarginEnd((int) UniversalXmlRenderer.dpToPx(activity, 4));
+                            pill.setLayoutParams(lp);
+
+                            boolean isDefaultState = "Normal".equalsIgnoreCase(sName) || "Default".equalsIgnoreCase(sName);
+                            if (isDefaultState && activePill[0] == null) {
+                                activePill[0] = pill;
+                                pill.setTextColor(Color.parseColor("#00E5FF"));
+                                pill.setBackgroundResource(R.drawable.morsalin_preview_frame);
+                            } else {
+                                pill.setTextColor(Color.WHITE);
+                                pill.setBackgroundResource(R.drawable.morsalin_button_bg);
+                            }
+
+                            pill.setOnClickListener(pv -> {
+                                for (int i = 0; i < containerStatePills.getChildCount(); i++) {
+                                    View child = containerStatePills.getChildAt(i);
+                                    if (child instanceof Button) {
+                                        ((Button) child).setTextColor(Color.WHITE);
+                                        child.setBackgroundResource(R.drawable.morsalin_button_bg);
+                                    }
+                                }
+                                pill.setTextColor(Color.parseColor("#00E5FF"));
+                                pill.setBackgroundResource(R.drawable.morsalin_preview_frame);
+                                viewMiniTarget.setBackground(sDrawable);
+                            });
+
+                            containerStatePills.addView(pill);
+                        }
+
+                        // Touch interaction to test pressed on StateListDrawable
+                        viewMiniTarget.setOnTouchListener((v, event) -> {
+                            if (event.getAction() == android.view.MotionEvent.ACTION_DOWN) {
+                                viewMiniTarget.setPressed(true);
+                            } else if (event.getAction() == android.view.MotionEvent.ACTION_UP
+                                    || event.getAction() == android.view.MotionEvent.ACTION_CANCEL) {
+                                viewMiniTarget.setPressed(false);
+                            }
+                            return false;
+                        });
+                    } else {
+                        if (layoutStatesBar != null) layoutStatesBar.setVisibility(View.GONE);
+                        viewMiniTarget.setOnTouchListener(null);
                     }
                 }
             }

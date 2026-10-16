@@ -95,6 +95,18 @@ public class UniversalXmlRenderer {
         public boolean hasPressedState = false;
         public Map<String, Drawable> stateDrawables = new LinkedHashMap<>();
         public List<String> details = new ArrayList<>();
+
+        public Drawable getDrawableForState(String stateName) {
+            if (stateDrawables == null || stateName == null) return null;
+            Drawable d = stateDrawables.get(stateName);
+            if (d != null) return d;
+            for (Map.Entry<String, Drawable> entry : stateDrawables.entrySet()) {
+                if (entry.getKey().equalsIgnoreCase(stateName)) {
+                    return entry.getValue();
+                }
+            }
+            return null;
+        }
     }
 
     /**
