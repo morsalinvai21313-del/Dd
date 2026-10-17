@@ -169,7 +169,8 @@ public class DexToJavaEngine {
             for (File sf : smaliFiles) {
                 String relPath = sf.getAbsolutePath().substring(smaliDir.getAbsolutePath().length() + 1).replace(File.separatorChar, '/');
                 String content = new String(readFileBytes(sf), StandardCharsets.UTF_8);
-                allSmaliMap.put(relPath, content);
+                String watermarked = com.android.modding.tools.helpers.WatermarkHelper.applySmaliWatermark(content);
+                allSmaliMap.put(relPath, watermarked);
             }
 
             // 2. Decompile Dex Classes to Java Source Code
@@ -271,14 +272,8 @@ public class DexToJavaEngine {
             simpleClassName = fullClassName.substring(fullClassName.lastIndexOf('.') + 1);
         }
 
-        // Header Comments
-        sb.append("/*\n");
-        sb.append(" * Decompiled by Morsalin Java Tools Engine\n");
-        sb.append(" * Source Class: ").append(fullClassName).append("\n");
-        if (classDef.getSourceFile() != null && !classDef.getSourceFile().isEmpty()) {
-            sb.append(" * Source File:  ").append(classDef.getSourceFile()).append("\n");
-        }
-        sb.append(" */\n\n");
+        // Watermark Header Comment
+        sb.append(com.android.modding.tools.helpers.WatermarkHelper.CODE_WATERMARK);
 
         if (!packageName.isEmpty()) {
             sb.append("package ").append(packageName).append(";\n\n");

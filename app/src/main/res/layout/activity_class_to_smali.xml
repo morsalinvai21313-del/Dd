@@ -88,29 +88,9 @@
                         android:fontFamily="@font/comic_neue"
                         android:text="JAVA CODE / FILE INPUT"
                         android:textColor="@color/morsalin_cyan"
-                        android:textSize="14.5sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/tv_input_type_badge"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:background="@drawable/dialog_step_button_bg"
-                        android:paddingHorizontal="8dp"
-                        android:paddingVertical="2dp"
-                        android:text="Java Source"
-                        android:textColor="@color/morsalin_green"
-                        android:textSize="11sp"
+                        android:textSize="15sp"
                         android:textStyle="bold" />
                 </LinearLayout>
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="Type/paste Java code below or choose from storage (.java, .class, .txt)."
-                    android:textColor="#B0BEC5"
-                    android:textSize="12sp" />
 
                 <!-- Action row with uniform button backgrounds -->
                 <LinearLayout
@@ -274,53 +254,6 @@
                 android:textSize="15.5sp"
                 android:textStyle="bold" />
 
-            <!-- Card 4: Processing Animation Panel -->
-            <LinearLayout
-                android:id="@+id/layout_pkg_anim_panel"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:background="@drawable/morsalin_preview_frame"
-                android:orientation="vertical"
-                android:padding="12dp"
-                android:visibility="gone">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:id="@+id/tv_pkg_anim_status"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="Generating Smali Bytecode..."
-                        android:textColor="@color/morsalin_cyan"
-                        android:textSize="12.5sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/tv_pkg_anim_badge"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:background="@drawable/dialog_step_button_bg"
-                        android:paddingHorizontal="6dp"
-                        android:paddingVertical="2dp"
-                        android:text="DALVIK COMPILER"
-                        android:textColor="@color/white"
-                        android:textSize="10sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-
-                <com.android.modding.tools.helpers.ConversionAnimationView
-                    android:id="@+id/view_pkg_conversion_anim"
-                    android:layout_width="match_parent"
-                    android:layout_height="210dp"
-                    android:layout_marginTop="8dp" />
-            </LinearLayout>
-
             <!-- Card 5: Success Result Card with Live Smali Preview & Action Buttons -->
             <LinearLayout
                 android:id="@+id/layout_cts_success_card"
@@ -404,7 +337,7 @@
                         android:textSize="11.5sp" />
                 </ScrollView>
 
-                <!-- Action Buttons Row with uniform morsalin_button_bg -->
+                <!-- Action Buttons: Row 1 (Copy Smali & Save Smali) -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -414,72 +347,85 @@
                     <Button
                         android:id="@+id/btn_result_copy"
                         android:layout_width="0dp"
-                        android:layout_height="44dp"
-                        android:layout_marginEnd="3dp"
+                        android:layout_height="46dp"
+                        android:layout_marginEnd="4dp"
                         android:layout_weight="1"
                         android:background="@drawable/morsalin_button_bg"
                         app:backgroundTint="@null"
                         android:drawableStart="@drawable/ic_content_copy"
-                        android:drawablePadding="4dp"
-                        android:paddingHorizontal="4dp"
+                        app:drawableTint="@color/white"
+                        android:drawablePadding="6dp"
+                        android:fontFamily="@font/comic_neue"
+                        android:paddingHorizontal="10dp"
                         android:singleLine="true"
-                        android:text="COPY"
+                        android:text="Copy Smali"
                         android:textColor="@color/white"
-                        android:textSize="11sp"
+                        android:textSize="12.5sp"
                         android:textStyle="bold" />
 
                     <Button
                         android:id="@+id/btn_result_save_smali"
                         android:layout_width="0dp"
-                        android:layout_height="44dp"
-                        android:layout_marginHorizontal="2dp"
-                        android:layout_weight="1.2"
+                        android:layout_height="46dp"
+                        android:layout_marginStart="4dp"
+                        android:layout_weight="1"
                         android:background="@drawable/morsalin_button_bg"
                         app:backgroundTint="@null"
                         android:drawableStart="@drawable/ic_save"
                         app:drawableTint="@color/morsalin_green"
-                        android:drawablePadding="4dp"
-                        android:paddingHorizontal="4dp"
+                        android:drawablePadding="6dp"
+                        android:fontFamily="@font/comic_neue"
+                        android:paddingHorizontal="10dp"
                         android:singleLine="true"
-                        android:text="EXPORT"
+                        android:text="Save Smali"
                         android:textColor="@color/morsalin_green"
-                        android:textSize="11sp"
+                        android:textSize="12.5sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <!-- Action Buttons: Row 2 (Preview Smali & Share Code) -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/btn_result_preview"
+                        android:layout_width="0dp"
+                        android:layout_height="46dp"
+                        android:layout_marginEnd="4dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/morsalin_button_bg"
+                        app:backgroundTint="@null"
+                        android:drawableStart="@drawable/ic_code_convert"
+                        app:drawableTint="@color/white"
+                        android:drawablePadding="6dp"
+                        android:fontFamily="@font/comic_neue"
+                        android:paddingHorizontal="10dp"
+                        android:singleLine="true"
+                        android:text="Preview Code"
+                        android:textColor="@color/white"
+                        android:textSize="12.5sp"
                         android:textStyle="bold" />
 
                     <Button
                         android:id="@+id/btn_result_share"
                         android:layout_width="0dp"
-                        android:layout_height="44dp"
-                        android:layout_marginHorizontal="2dp"
+                        android:layout_height="46dp"
+                        android:layout_marginStart="4dp"
                         android:layout_weight="1"
                         android:background="@drawable/morsalin_button_bg"
                         app:backgroundTint="@null"
                         android:drawableStart="@drawable/ic_share"
                         app:drawableTint="@color/morsalin_cyan"
-                        android:drawablePadding="4dp"
-                        android:paddingHorizontal="4dp"
+                        android:drawablePadding="6dp"
+                        android:fontFamily="@font/comic_neue"
+                        android:paddingHorizontal="10dp"
                         android:singleLine="true"
-                        android:text="SHARE"
+                        android:text="Share Smali"
                         android:textColor="@color/morsalin_cyan"
-                        android:textSize="11sp"
-                        android:textStyle="bold" />
-
-                    <Button
-                        android:id="@+id/btn_result_preview"
-                        android:layout_width="0dp"
-                        android:layout_height="44dp"
-                        android:layout_marginStart="3dp"
-                        android:layout_weight="1.1"
-                        android:background="@drawable/morsalin_button_bg"
-                        app:backgroundTint="@null"
-                        android:drawableStart="@drawable/ic_code_convert"
-                        app:drawableTint="@color/white"
-                        android:drawablePadding="4dp"
-                        android:paddingHorizontal="4dp"
-                        android:singleLine="true"
-                        android:text="PREVIEW"
-                        android:textColor="@color/white"
-                        android:textSize="11sp"
+                        android:textSize="12.5sp"
                         android:textStyle="bold" />
                 </LinearLayout>
 
@@ -487,31 +433,36 @@
                 <Button
                     android:id="@+id/btn_result_save_zip"
                     android:layout_width="match_parent"
-                    android:layout_height="40dp"
-                    android:layout_marginTop="6dp"
+                    android:layout_height="44dp"
+                    android:layout_marginTop="8dp"
                     android:background="@drawable/morsalin_button_bg"
                     app:backgroundTint="@null"
                     android:drawableStart="@drawable/ic_download"
+                    app:drawableTint="@color/morsalin_cyan"
                     android:drawablePadding="6dp"
+                    android:fontFamily="@font/comic_neue"
                     android:text="EXPORT ALL SMALI AS ZIP (.zip)"
                     android:textColor="@color/morsalin_cyan"
                     android:textSize="12sp"
+                    android:textStyle="bold"
                     android:visibility="gone" />
 
                 <!-- Export DEX Binary button -->
                 <Button
                     android:id="@+id/btn_result_save_dex"
                     android:layout_width="match_parent"
-                    android:layout_height="40dp"
-                    android:layout_marginTop="6dp"
+                    android:layout_height="44dp"
+                    android:layout_marginTop="8dp"
                     android:background="@drawable/morsalin_button_bg"
                     app:backgroundTint="@null"
                     android:drawableStart="@drawable/ic_download"
                     app:drawableTint="@color/morsalin_green"
                     android:drawablePadding="6dp"
+                    android:fontFamily="@font/comic_neue"
                     android:text="EXPORT COMPILED DEX (classes.dex)"
                     android:textColor="@color/morsalin_green"
                     android:textSize="12sp"
+                    android:textStyle="bold"
                     android:visibility="gone" />
             </LinearLayout>
 
@@ -586,10 +537,12 @@
 
             <!-- Card 7: Recent Exports -->
             <LinearLayout
+                android:id="@+id/layout_recent_exports_section"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="14dp"
-                android:orientation="vertical">
+                android:orientation="vertical"
+                android:visibility="gone">
 
                 <LinearLayout
                     android:layout_width="match_parent"

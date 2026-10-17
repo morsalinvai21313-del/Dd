@@ -81,11 +81,6 @@ public class ClassToSmaliActivity extends AppCompatActivity {
 
     private Button btnConvertToSmali;
 
-    // Processing animation panel (Reuses existing app's ConversionAnimationView)
-    private View layoutPkgAnimPanel;
-    private TextView tvPkgAnimBadge;
-    private TextView tvPkgAnimStatus;
-    private ConversionAnimationView viewPkgConversionAnim;
 
     // Success card
     private View layoutSuccessCard;
@@ -160,7 +155,7 @@ public class ClassToSmaliActivity extends AppCompatActivity {
                 new ActivityResultContracts.CreateDocument("text/plain"),
                 uri -> {
                     if (uri != null && latestConversionResult != null) {
-                        writeSmaliToUri(uri, latestConversionResult.smaliContent);
+                        writeSmaliToUri(uri, com.android.modding.tools.helpers.WatermarkHelper.applySmaliWatermark(latestConversionResult.smaliContent));
                     }
                 }
         );
@@ -251,11 +246,6 @@ public class ClassToSmaliActivity extends AppCompatActivity {
         btnConvertToSmali.setAlpha(0.6f);
         btnConvertToSmali.setOnClickListener(v -> startConversionPipeline());
 
-        // Processing Panel
-        layoutPkgAnimPanel = findViewById(R.id.layout_pkg_anim_panel);
-        tvPkgAnimBadge = findViewById(R.id.tv_pkg_anim_badge);
-        tvPkgAnimStatus = findViewById(R.id.tv_pkg_anim_status);
-        viewPkgConversionAnim = findViewById(R.id.view_pkg_conversion_anim);
 
         // Success Card
         layoutSuccessCard = findViewById(R.id.layout_cts_success_card);
@@ -607,7 +597,6 @@ public class ClassToSmaliActivity extends AppCompatActivity {
         btnConvertToSmali.setAlpha(1.0f);
         btnSelectClassFile.setEnabled(true);
 
-        layoutPkgAnimPanel.setVisibility(View.GONE);
 
         if (result.success) {
             layoutSuccessCard.setVisibility(View.VISIBLE);
@@ -736,7 +725,8 @@ public class ClassToSmaliActivity extends AppCompatActivity {
 
     private void copySmaliResult() {
         if (latestConversionResult == null) return;
-        String contentToCopy = tvSmaliPreviewCode != null ? tvSmaliPreviewCode.getText().toString() : latestConversionResult.smaliContent;
+        String raw = tvSmaliPreviewCode != null ? tvSmaliPreviewCode.getText().toString() : latestConversionResult.smaliContent;
+        String contentToCopy = com.android.modding.tools.helpers.WatermarkHelper.applySmaliWatermark(raw);
         String nameToCopy = activeSelectedSmaliClass != null ? activeSelectedSmaliClass : latestConversionResult.smaliFileName;
 
         ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
@@ -749,7 +739,8 @@ public class ClassToSmaliActivity extends AppCompatActivity {
 
     private void saveSmaliFile() {
         if (latestConversionResult == null) return;
-        String contentToSave = tvSmaliPreviewCode != null ? tvSmaliPreviewCode.getText().toString() : latestConversionResult.smaliContent;
+        String raw = tvSmaliPreviewCode != null ? tvSmaliPreviewCode.getText().toString() : latestConversionResult.smaliContent;
+        String contentToSave = com.android.modding.tools.helpers.WatermarkHelper.applySmaliWatermark(raw);
         String nameToSave = activeSelectedSmaliClass != null ? activeSelectedSmaliClass : latestConversionResult.smaliFileName;
 
         byte[] bytes = contentToSave.getBytes(StandardCharsets.UTF_8);
@@ -937,17 +928,13 @@ public class ClassToSmaliActivity extends AppCompatActivity {
         containerRecentExports.removeAllViews();
 
         List<ClassToSmaliRecentManager.RecentSmaliItem> list = ClassToSmaliRecentManager.getRecents(this);
-        tvRecentCount.setText(list.size() + (list.size() == 1 ? " file" : " files"));
-
+        View layoutSection = findViewById(R.id.layout_recent_exports_section);
         if (list.isEmpty()) {
-            TextView emptyTv = new TextView(this);
-            emptyTv.setText("No recent Smali exports yet. Converted files will appear here.");
-            emptyTv.setTextColor(Color.parseColor("#78909C"));
-            emptyTv.setTextSize(12f);
-            emptyTv.setPadding(0, 10, 0, 10);
-            containerRecentExports.addView(emptyTv);
+            if (layoutSection != null) layoutSection.setVisibility(View.GONE);
             return;
         }
+        if (layoutSection != null) layoutSection.setVisibility(View.VISIBLE);
+        tvRecentCount.setText(list.size() + (list.size() == 1 ? " file" : " files"));
 
         for (ClassToSmaliRecentManager.RecentSmaliItem item : list) {
             View itemView = buildRecentItemView(item);
@@ -1062,7 +1049,6 @@ public class ClassToSmaliActivity extends AppCompatActivity {
         cardSelectedFileInfo.setVisibility(View.GONE);
         layoutSuccessCard.setVisibility(View.GONE);
         layoutErrorCard.setVisibility(View.GONE);
-        layoutPkgAnimPanel.setVisibility(View.GONE);
 
         btnConvertToSmali.setEnabled(false);
         btnConvertToSmali.setAlpha(0.6f);

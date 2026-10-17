@@ -315,7 +315,8 @@ public class JavaToSmaliToolchain {
                 String relPath = sf.getAbsolutePath().substring(smaliDir.getAbsolutePath().length() + 1)
                         .replace(File.separatorChar, '/');
                 String content = new String(readFileBytes(sf), StandardCharsets.UTF_8);
-                allSmaliMap.put(relPath, content);
+                String watermarked = com.android.modding.tools.helpers.WatermarkHelper.applySmaliWatermark(content);
+                allSmaliMap.put(relPath, watermarked);
 
                 // Count methods and fields in smali
                 totalMethods += countOccurrences(content, ".method ");
@@ -324,7 +325,7 @@ public class JavaToSmaliToolchain {
                 // Identify primary file: matches primaryClassName.smali
                 if (sf.getName().equals(primaryClassName + ".smali")) {
                     primarySmaliKey = relPath;
-                    primarySmaliCode = content;
+                    primarySmaliCode = watermarked;
                 }
             }
 
@@ -471,7 +472,8 @@ public class JavaToSmaliToolchain {
             for (File sf : smaliFiles) {
                 String relPath = sf.getAbsolutePath().substring(smaliDir.getAbsolutePath().length() + 1).replace(File.separatorChar, '/');
                 String content = new String(readFileBytes(sf), StandardCharsets.UTF_8);
-                allSmaliMap.put(relPath, content);
+                String watermarked = com.android.modding.tools.helpers.WatermarkHelper.applySmaliWatermark(content);
+                allSmaliMap.put(relPath, watermarked);
                 totalMethods += countOccurrences(content, ".method ");
                 totalFields += countOccurrences(content, ".field ");
             }

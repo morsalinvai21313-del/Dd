@@ -61,11 +61,6 @@ public class DexToJavaActivity extends AppCompatActivity {
     private Button btnSampleDex;
     private Button btnProcess;
 
-    // Animation panel
-    private View layoutAnimPanel;
-    private TextView tvAnimStatus;
-    private TextView tvAnimBadge;
-    private ConversionAnimationView viewAnim;
 
     // Result card
     private View layoutResultCard;
@@ -114,12 +109,12 @@ public class DexToJavaActivity extends AppCompatActivity {
 
         saveJavaLauncher = registerForActivityResult(
                 new ActivityResultContracts.CreateDocument("text/x-java"),
-                uri -> writeContentToUri(uri, getActiveJavaCode())
+                uri -> writeContentToUri(uri, com.android.modding.tools.helpers.WatermarkHelper.applyJavaOrKotlinWatermark(getActiveJavaCode(), false))
         );
 
         saveSmaliLauncher = registerForActivityResult(
                 new ActivityResultContracts.CreateDocument("text/plain"),
-                uri -> writeContentToUri(uri, getActiveSmaliCode())
+                uri -> writeContentToUri(uri, com.android.modding.tools.helpers.WatermarkHelper.applySmaliWatermark(getActiveSmaliCode()))
         );
 
         saveZipLauncher = registerForActivityResult(
@@ -153,10 +148,6 @@ public class DexToJavaActivity extends AppCompatActivity {
         btnSampleDex = findViewById(R.id.btn_d2j_sample);
         btnProcess = findViewById(R.id.btn_d2j_process);
 
-        layoutAnimPanel = findViewById(R.id.layout_d2j_anim_panel);
-        tvAnimStatus = findViewById(R.id.tv_d2j_anim_status);
-        tvAnimBadge = findViewById(R.id.tv_d2j_anim_badge);
-        viewAnim = findViewById(R.id.view_d2j_anim);
 
         layoutResultCard = findViewById(R.id.layout_d2j_result_card);
         tvResultStatus = findViewById(R.id.tv_d2j_result_status);
@@ -296,12 +287,6 @@ public class DexToJavaActivity extends AppCompatActivity {
     }
 
     private void onDecompilationFinished(DexToJavaEngine.DecompileResult result) {
-        if (viewAnim != null) {
-            viewAnim.stopParticleAnimation();
-        }
-        if (layoutAnimPanel != null) {
-            layoutAnimPanel.setVisibility(View.GONE);
-        }
         latestResult = result;
 
         if (!result.success) {
@@ -453,7 +438,6 @@ public class DexToJavaActivity extends AppCompatActivity {
         latestResult = null;
         currentSelectedClass = "";
         cardFileInfo.setVisibility(View.GONE);
-        layoutAnimPanel.setVisibility(View.GONE);
         layoutResultCard.setVisibility(View.GONE);
         btnProcess.setEnabled(true);
         MorsalinToast.show(this, R.drawable.ic_refresh, "Reset Complete", "Ready for new DEX file.");

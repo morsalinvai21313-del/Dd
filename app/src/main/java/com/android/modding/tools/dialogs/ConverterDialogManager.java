@@ -96,8 +96,9 @@ public class ConverterDialogManager {
             if (base.isEmpty()) base = "ConvertedCode";
             String fullFileName = base + selectedExt[0];
             dialog.dismiss();
+            String watermarked = com.android.modding.tools.helpers.WatermarkHelper.applyWatermarkForFile(fullFileName, codeContent);
             if (safListener != null) {
-                safListener.onChooseFolderWithSaf(fullFileName, "text/plain", codeContent);
+                safListener.onChooseFolderWithSaf(fullFileName, "text/plain", watermarked);
             }
         });
 
@@ -115,7 +116,8 @@ public class ConverterDialogManager {
 
     public static void exportCodeToDownloads(Activity activity, String fileName, String codeContent) {
         try {
-            byte[] bytes = (codeContent != null ? codeContent : "").getBytes(StandardCharsets.UTF_8);
+            String cleanCode = com.android.modding.tools.helpers.WatermarkHelper.applyWatermarkForFile(fileName, codeContent);
+            byte[] bytes = (cleanCode != null ? cleanCode : "").getBytes(StandardCharsets.UTF_8);
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 ContentValues values = new ContentValues();
                 values.put(MediaStore.MediaColumns.DISPLAY_NAME, fileName);

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/morsalin_bg"
@@ -18,10 +19,12 @@
         android:orientation="horizontal">
 
         <Button
+            android:fontFamily="@font/comic_neue"
             android:id="@+id/btn_converter_back"
             android:layout_width="82dp"
             android:layout_height="36dp"
             android:background="@drawable/morsalin_button_bg"
+            app:backgroundTint="@null"
             android:drawableStart="@drawable/ic_arrow_back"
             android:drawablePadding="4dp"
             android:ellipsize="end"
@@ -57,22 +60,15 @@
                 android:textSize="15sp"
                 android:textStyle="bold" />
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:ellipsize="end"
-                android:gravity="center"
-                android:singleLine="true"
-                android:text="AST Parser • Type &amp; Nullability Verifier"
-                android:textColor="@color/morsalin_text_muted"
-                android:textSize="9.5sp" />
         </LinearLayout>
 
         <Button
+            android:fontFamily="@font/comic_neue"
             android:id="@+id/btn_converter_history_top"
             android:layout_width="82dp"
             android:layout_height="36dp"
             android:background="@drawable/morsalin_button_bg"
+            app:backgroundTint="@null"
             android:ellipsize="end"
             android:gravity="center"
             android:includeFontPadding="false"
@@ -106,11 +102,13 @@
             android:orientation="horizontal">
 
             <Button
+            android:fontFamily="@font/comic_neue"
                 android:id="@+id/btn_mode_java_to_kotlin"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_weight="1"
                 android:background="@drawable/morsalin_button_bg"
+            app:backgroundTint="@null"
                 android:ellipsize="end"
                 android:gravity="center"
                 android:includeFontPadding="false"
@@ -126,11 +124,13 @@
                 android:textStyle="bold" />
 
             <Button
+            android:fontFamily="@font/comic_neue"
                 android:id="@+id/btn_swap_direction"
                 android:layout_width="68dp"
                 android:layout_height="match_parent"
                 android:layout_marginHorizontal="5dp"
                 android:background="@drawable/morsalin_button_bg"
+            app:backgroundTint="@null"
                 android:gravity="center"
                 android:includeFontPadding="false"
                 android:minWidth="0dp"
@@ -144,11 +144,13 @@
                 android:textStyle="bold" />
 
             <Button
+            android:fontFamily="@font/comic_neue"
                 android:id="@+id/btn_mode_kotlin_to_java"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_weight="1"
                 android:background="@drawable/morsalin_button_bg"
+            app:backgroundTint="@null"
                 android:ellipsize="end"
                 android:gravity="center"
                 android:includeFontPadding="false"
@@ -172,12 +174,14 @@
             android:orientation="horizontal">
 
             <Button
+            android:fontFamily="@font/comic_neue"
                 android:id="@+id/btn_quality_fast"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_marginEnd="3dp"
                 android:layout_weight="1"
                 android:background="@drawable/morsalin_button_bg"
+            app:backgroundTint="@null"
                 android:gravity="center"
                 android:includeFontPadding="false"
                 android:minWidth="0dp"
@@ -191,12 +195,14 @@
                 android:textStyle="bold" />
 
             <Button
+            android:fontFamily="@font/comic_neue"
                 android:id="@+id/btn_quality_balanced"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_marginHorizontal="3dp"
                 android:layout_weight="1"
                 android:background="@drawable/morsalin_button_bg"
+            app:backgroundTint="@null"
                 android:gravity="center"
                 android:includeFontPadding="false"
                 android:minWidth="0dp"
@@ -210,12 +216,14 @@
                 android:textStyle="bold" />
 
             <Button
+            android:fontFamily="@font/comic_neue"
                 android:id="@+id/btn_quality_strict"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_marginHorizontal="3dp"
                 android:layout_weight="1"
                 android:background="@drawable/morsalin_button_bg"
+            app:backgroundTint="@null"
                 android:gravity="center"
                 android:includeFontPadding="false"
                 android:minWidth="0dp"
@@ -229,12 +237,14 @@
                 android:textStyle="bold" />
 
             <Button
+            android:fontFamily="@font/comic_neue"
                 android:id="@+id/btn_converter_sample"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_marginStart="3dp"
                 android:layout_weight="1"
                 android:background="@drawable/morsalin_button_bg"
+            app:backgroundTint="@null"
                 android:gravity="center"
                 android:includeFontPadding="false"
                 android:minWidth="0dp"
@@ -282,12 +292,14 @@
                     android:orientation="horizontal">
 
                     <Button
+            android:fontFamily="@font/comic_neue"
                         android:id="@+id/btn_import_source_file"
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
                         android:layout_marginEnd="3dp"
                         android:layout_weight="1"
                         android:background="@drawable/morsalin_button_bg"
+            app:backgroundTint="@null"
                         android:ellipsize="end"
                         android:gravity="center"
                         android:includeFontPadding="false"
@@ -303,12 +315,14 @@
                         android:textStyle="bold" />
 
                     <Button
+            android:fontFamily="@font/comic_neue"
                         android:id="@+id/btn_paste_source_code"
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
                         android:layout_marginHorizontal="3dp"
                         android:layout_weight="1"
                         android:background="@drawable/morsalin_button_bg"
+            app:backgroundTint="@null"
                         android:ellipsize="end"
                         android:gravity="center"
                         android:includeFontPadding="false"
@@ -324,12 +338,14 @@
                         android:textStyle="bold" />
 
                     <Button
+            android:fontFamily="@font/comic_neue"
                         android:id="@+id/btn_input_copy_all"
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
                         android:layout_marginHorizontal="3dp"
                         android:layout_weight="1"
                         android:background="@drawable/morsalin_button_bg"
+            app:backgroundTint="@null"
                         android:ellipsize="end"
                         android:gravity="center"
                         android:includeFontPadding="false"
@@ -345,12 +361,14 @@
                         android:textStyle="bold" />
 
                     <Button
+            android:fontFamily="@font/comic_neue"
                         android:id="@+id/btn_input_clear"
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
                         android:layout_marginStart="3dp"
                         android:layout_weight="1"
                         android:background="@drawable/morsalin_button_bg"
+            app:backgroundTint="@null"
                         android:ellipsize="end"
                         android:gravity="center"
                         android:includeFontPadding="false"
@@ -374,12 +392,14 @@
                     android:orientation="horizontal">
 
                     <Button
+            android:fontFamily="@font/comic_neue"
                         android:id="@+id/btn_input_undo"
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
                         android:layout_marginEnd="2dp"
                         android:layout_weight="1"
                         android:background="@drawable/morsalin_button_bg"
+            app:backgroundTint="@null"
                         android:ellipsize="end"
                         android:gravity="center"
                         android:includeFontPadding="false"
@@ -393,12 +413,14 @@
                         android:textSize="9.5sp" />
 
                     <Button
+            android:fontFamily="@font/comic_neue"
                         android:id="@+id/btn_input_redo"
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
                         android:layout_marginHorizontal="2dp"
                         android:layout_weight="1"
                         android:background="@drawable/morsalin_button_bg"
+            app:backgroundTint="@null"
                         android:ellipsize="end"
                         android:gravity="center"
                         android:includeFontPadding="false"
@@ -412,12 +434,14 @@
                         android:textSize="9.5sp" />
 
                     <Button
+            android:fontFamily="@font/comic_neue"
                         android:id="@+id/btn_input_search_toggle"
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
                         android:layout_marginHorizontal="2dp"
                         android:layout_weight="1"
                         android:background="@drawable/morsalin_button_bg"
+            app:backgroundTint="@null"
                         android:ellipsize="end"
                         android:gravity="center"
                         android:includeFontPadding="false"
@@ -431,12 +455,14 @@
                         android:textSize="9.5sp" />
 
                     <Button
+            android:fontFamily="@font/comic_neue"
                         android:id="@+id/btn_input_jump_line"
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
                         android:layout_marginHorizontal="2dp"
                         android:layout_weight="1"
                         android:background="@drawable/morsalin_button_bg"
+            app:backgroundTint="@null"
                         android:ellipsize="end"
                         android:gravity="center"
                         android:includeFontPadding="false"
@@ -450,12 +476,14 @@
                         android:textSize="9.5sp" />
 
                     <Button
+            android:fontFamily="@font/comic_neue"
                         android:id="@+id/btn_input_copy_line"
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
                         android:layout_marginHorizontal="2dp"
                         android:layout_weight="1"
                         android:background="@drawable/morsalin_button_bg"
+            app:backgroundTint="@null"
                         android:ellipsize="end"
                         android:gravity="center"
                         android:includeFontPadding="false"
@@ -469,12 +497,14 @@
                         android:textSize="9.5sp" />
 
                     <Button
+            android:fontFamily="@font/comic_neue"
                         android:id="@+id/btn_input_select_all"
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
                         android:layout_marginStart="2dp"
                         android:layout_weight="1"
                         android:background="@drawable/morsalin_button_bg"
+            app:backgroundTint="@null"
                         android:ellipsize="end"
                         android:gravity="center"
                         android:includeFontPadding="false"
@@ -559,11 +589,13 @@
                     android:textSize="12sp" />
 
                 <Button
+            android:fontFamily="@font/comic_neue"
                     android:id="@+id/btn_input_search_go"
                     android:layout_width="wrap_content"
                     android:layout_height="28dp"
                     android:layout_marginEnd="4dp"
                     android:background="@drawable/morsalin_button_bg"
+            app:backgroundTint="@null"
                     android:gravity="center"
                     android:includeFontPadding="false"
                     android:minWidth="52dp"
@@ -577,10 +609,12 @@
                     android:textSize="11sp" />
 
                 <Button
+            android:fontFamily="@font/comic_neue"
                     android:id="@+id/btn_input_search_close"
                     android:layout_width="32dp"
                     android:layout_height="28dp"
                     android:background="@drawable/morsalin_button_bg"
+            app:backgroundTint="@null"
                     android:gravity="center"
                     android:includeFontPadding="false"
                     android:minWidth="0dp"
@@ -649,11 +683,13 @@
 
             <!-- Primary Convert Code Button -->
             <Button
+            android:fontFamily="@font/comic_neue"
                 android:id="@+id/btn_convert_code_main"
                 android:layout_width="match_parent"
                 android:layout_height="46dp"
                 android:layout_marginTop="6dp"
                 android:background="@drawable/morsalin_button_bg"
+            app:backgroundTint="@null"
                 android:gravity="center"
                 android:includeFontPadding="false"
                 android:paddingVertical="0dp"
@@ -665,65 +701,6 @@
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- ========================================================= -->
-        <!-- PANEL B: PROFESSIONAL CONVERSION ANIMATION                -->
-        <!-- ========================================================= -->
-        <LinearLayout
-            android:id="@+id/layout_converter_anim_panel"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:background="@drawable/morsalin_bg"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:padding="12dp"
-            android:visibility="gone">
-
-            <TextView
-                android:id="@+id/tv_anim_step_badge"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:background="@drawable/morsalin_preview_frame"
-                android:paddingHorizontal="14dp"
-                android:paddingVertical="5dp"
-                android:singleLine="true"
-                android:text="STEP 1 OF 6"
-                android:textColor="@color/morsalin_magenta"
-                android:textSize="11sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tv_anim_step_status"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:ellipsize="end"
-                android:gravity="center"
-                android:singleLine="true"
-                android:text="Analyzing Source Code..."
-                android:textColor="@color/morsalin_cyan"
-                android:textSize="15sp"
-                android:textStyle="bold" />
-
-            <com.android.modding.tools.helpers.ConversionAnimationView
-                android:id="@+id/view_conversion_animation"
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:minHeight="220dp"
-                android:layout_marginTop="8dp"
-                android:layout_weight="1" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:ellipsize="end"
-                android:fontFamily="monospace"
-                android:gravity="center"
-                android:singleLine="true"
-                android:text="AST Parser • Nullable Type Checker • Auto-Fix Verifier"
-                android:textColor="@color/morsalin_text_muted"
-                android:textSize="10sp" />
-        </LinearLayout>
 
         <!-- ========================================================= -->
         <!-- PANEL C: ERROR PANEL                                      -->
@@ -785,13 +762,6 @@
                     android:textColor="@color/morsalin_green"
                     android:textSize="12sp" />
 
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:text="Possible reasons:\n• Invalid source syntax\n• Unbalanced curly braces '{ }' or parentheses '( )'\n• Unclosed string literal"
-                    android:textColor="@color/morsalin_text_muted"
-                    android:textSize="11sp" />
             </LinearLayout>
 
             <LinearLayout
@@ -801,12 +771,14 @@
                 android:orientation="horizontal">
 
                 <Button
+            android:fontFamily="@font/comic_neue"
                     android:id="@+id/btn_error_back_editor"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
                     android:layout_marginEnd="6dp"
                     android:layout_weight="1"
                     android:background="@drawable/morsalin_button_bg"
+            app:backgroundTint="@null"
                     android:gravity="center"
                     android:includeFontPadding="false"
                     android:paddingVertical="0dp"
@@ -818,12 +790,14 @@
                     android:textStyle="bold" />
 
                 <Button
+            android:fontFamily="@font/comic_neue"
                     android:id="@+id/btn_error_try_again"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
                     android:layout_marginStart="6dp"
                     android:layout_weight="1"
                     android:background="@drawable/morsalin_button_bg"
+            app:backgroundTint="@null"
                     android:gravity="center"
                     android:includeFontPadding="false"
                     android:paddingVertical="0dp"
@@ -867,11 +841,13 @@
                     android:textStyle="bold" />
 
                 <Button
+            android:fontFamily="@font/comic_neue"
                     android:id="@+id/btn_output_view_warnings"
                     android:layout_width="wrap_content"
                     android:layout_height="30dp"
                     android:layout_marginEnd="6dp"
                     android:background="@drawable/morsalin_button_bg"
+            app:backgroundTint="@null"
                     android:gravity="center"
                     android:includeFontPadding="false"
                     android:minWidth="0dp"
@@ -887,10 +863,12 @@
                     android:visibility="gone" />
 
                 <Button
+            android:fontFamily="@font/comic_neue"
                     android:id="@+id/btn_output_back_to_input"
                     android:layout_width="wrap_content"
                     android:layout_height="30dp"
                     android:background="@drawable/morsalin_button_bg"
+            app:backgroundTint="@null"
                     android:gravity="center"
                     android:includeFontPadding="false"
                     android:minWidth="74dp"
@@ -957,12 +935,14 @@
                 android:orientation="horizontal">
 
                 <Button
+            android:fontFamily="@font/comic_neue"
                     android:id="@+id/btn_output_select_all"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
                     android:layout_marginEnd="2dp"
                     android:layout_weight="1"
                     android:background="@drawable/morsalin_button_bg"
+            app:backgroundTint="@null"
                     android:ellipsize="end"
                     android:gravity="center"
                     android:includeFontPadding="false"
@@ -976,12 +956,14 @@
                     android:textSize="9.5sp" />
 
                 <Button
+            android:fontFamily="@font/comic_neue"
                     android:id="@+id/btn_output_search_toggle"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
                     android:layout_marginHorizontal="2dp"
                     android:layout_weight="1"
                     android:background="@drawable/morsalin_button_bg"
+            app:backgroundTint="@null"
                     android:ellipsize="end"
                     android:gravity="center"
                     android:includeFontPadding="false"
@@ -995,12 +977,14 @@
                     android:textSize="9.5sp" />
 
                 <Button
+            android:fontFamily="@font/comic_neue"
                     android:id="@+id/btn_output_jump_line"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
                     android:layout_marginHorizontal="2dp"
                     android:layout_weight="1"
                     android:background="@drawable/morsalin_button_bg"
+            app:backgroundTint="@null"
                     android:ellipsize="end"
                     android:gravity="center"
                     android:includeFontPadding="false"
@@ -1014,12 +998,14 @@
                     android:textSize="9.5sp" />
 
                 <Button
+            android:fontFamily="@font/comic_neue"
                     android:id="@+id/btn_output_copy_line"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
                     android:layout_marginHorizontal="2dp"
                     android:layout_weight="1"
                     android:background="@drawable/morsalin_button_bg"
+            app:backgroundTint="@null"
                     android:ellipsize="end"
                     android:gravity="center"
                     android:includeFontPadding="false"
@@ -1033,12 +1019,14 @@
                     android:textSize="9.5sp" />
 
                 <Button
+            android:fontFamily="@font/comic_neue"
                     android:id="@+id/btn_output_undo"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
                     android:layout_marginHorizontal="2dp"
                     android:layout_weight="1"
                     android:background="@drawable/morsalin_button_bg"
+            app:backgroundTint="@null"
                     android:ellipsize="end"
                     android:gravity="center"
                     android:includeFontPadding="false"
@@ -1052,12 +1040,14 @@
                     android:textSize="9.5sp" />
 
                 <Button
+            android:fontFamily="@font/comic_neue"
                     android:id="@+id/btn_output_redo"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
                     android:layout_marginStart="2dp"
                     android:layout_weight="1"
                     android:background="@drawable/morsalin_button_bg"
+            app:backgroundTint="@null"
                     android:ellipsize="end"
                     android:gravity="center"
                     android:includeFontPadding="false"
@@ -1098,11 +1088,13 @@
                     android:textSize="12sp" />
 
                 <Button
+            android:fontFamily="@font/comic_neue"
                     android:id="@+id/btn_output_search_go"
                     android:layout_width="wrap_content"
                     android:layout_height="28dp"
                     android:layout_marginEnd="4dp"
                     android:background="@drawable/morsalin_button_bg"
+            app:backgroundTint="@null"
                     android:gravity="center"
                     android:includeFontPadding="false"
                     android:minWidth="52dp"
@@ -1116,10 +1108,12 @@
                     android:textSize="11sp" />
 
                 <Button
+            android:fontFamily="@font/comic_neue"
                     android:id="@+id/btn_output_search_close"
                     android:layout_width="32dp"
                     android:layout_height="28dp"
                     android:background="@drawable/morsalin_button_bg"
+            app:backgroundTint="@null"
                     android:gravity="center"
                     android:includeFontPadding="false"
                     android:minWidth="0dp"
@@ -1193,12 +1187,14 @@
                 android:orientation="horizontal">
 
                 <Button
+            android:fontFamily="@font/comic_neue"
                     android:id="@+id/btn_output_copy"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
                     android:layout_marginEnd="4dp"
                     android:layout_weight="1"
                     android:background="@drawable/morsalin_button_bg"
+            app:backgroundTint="@null"
                     android:ellipsize="end"
                     android:gravity="center"
                     android:includeFontPadding="false"
@@ -1214,12 +1210,14 @@
                     android:textStyle="bold" />
 
                 <Button
+            android:fontFamily="@font/comic_neue"
                     android:id="@+id/btn_output_edit_toggle"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
                     android:layout_marginHorizontal="4dp"
                     android:layout_weight="1"
                     android:background="@drawable/morsalin_button_bg"
+            app:backgroundTint="@null"
                     android:ellipsize="end"
                     android:gravity="center"
                     android:includeFontPadding="false"
@@ -1235,12 +1233,14 @@
                     android:textStyle="bold" />
 
                 <Button
+            android:fontFamily="@font/comic_neue"
                     android:id="@+id/btn_output_save_device"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
                     android:layout_marginStart="4dp"
                     android:layout_weight="1"
                     android:background="@drawable/morsalin_button_bg"
+            app:backgroundTint="@null"
                     android:ellipsize="end"
                     android:gravity="center"
                     android:includeFontPadding="false"
@@ -1263,12 +1263,14 @@
                 android:orientation="horizontal">
 
                 <Button
+            android:fontFamily="@font/comic_neue"
                     android:id="@+id/btn_output_export"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
                     android:layout_marginEnd="4dp"
                     android:layout_weight="1"
                     android:background="@drawable/morsalin_button_bg"
+            app:backgroundTint="@null"
                     android:ellipsize="end"
                     android:gravity="center"
                     android:includeFontPadding="false"
@@ -1284,12 +1286,14 @@
                     android:textStyle="bold" />
 
                 <Button
+            android:fontFamily="@font/comic_neue"
                     android:id="@+id/btn_output_share"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
                     android:layout_marginHorizontal="4dp"
                     android:layout_weight="1"
                     android:background="@drawable/morsalin_button_bg"
+            app:backgroundTint="@null"
                     android:ellipsize="end"
                     android:gravity="center"
                     android:includeFontPadding="false"
@@ -1305,12 +1309,14 @@
                     android:textStyle="bold" />
 
                 <Button
+            android:fontFamily="@font/comic_neue"
                     android:id="@+id/btn_output_save_history"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
                     android:layout_marginStart="4dp"
                     android:layout_weight="1"
                     android:background="@drawable/morsalin_button_bg"
+            app:backgroundTint="@null"
                     android:ellipsize="end"
                     android:gravity="center"
                     android:includeFontPadding="false"

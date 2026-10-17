@@ -66,7 +66,6 @@ public class JavaKotlinConverterActivity extends AppCompatActivity {
 
     // Panels
     private LinearLayout panelInput;
-    private LinearLayout panelAnim;
     private LinearLayout panelError;
     private LinearLayout panelOutput;
 
@@ -82,10 +81,6 @@ public class JavaKotlinConverterActivity extends AppCompatActivity {
     private Button btnInputSearchGo;
     private boolean isInputJumpMode = false;
 
-    // Animation controls
-    private TextView tvAnimStepBadge;
-    private TextView tvAnimStepStatus;
-    private ConversionAnimationView viewConversionAnim;
 
     // Error controls
     private TextView tvErrorTitle;
@@ -165,7 +160,6 @@ public class JavaKotlinConverterActivity extends AppCompatActivity {
         btnQualityStrict = findViewById(R.id.btn_quality_strict);
 
         panelInput = findViewById(R.id.layout_converter_input_panel);
-        panelAnim = findViewById(R.id.layout_converter_anim_panel);
         panelError = findViewById(R.id.layout_converter_error_panel);
         panelOutput = findViewById(R.id.layout_converter_output_panel);
 
@@ -179,9 +173,6 @@ public class JavaKotlinConverterActivity extends AppCompatActivity {
         etInputSearchQuery = findViewById(R.id.et_input_search_query);
         btnInputSearchGo = findViewById(R.id.btn_input_search_go);
 
-        tvAnimStepBadge = findViewById(R.id.tv_anim_step_badge);
-        tvAnimStepStatus = findViewById(R.id.tv_anim_step_status);
-        viewConversionAnim = findViewById(R.id.view_conversion_animation);
 
         tvErrorTitle = findViewById(R.id.tv_error_title);
         tvErrorReason = findViewById(R.id.tv_error_reason);
@@ -502,13 +493,14 @@ public class JavaKotlinConverterActivity extends AppCompatActivity {
         isOutputEditable = false;
         applyOutputEditableState();
 
-        suppressOutputHistory = true;
-        outputUndoStack.clear();
-        outputUndoIndex = -1;
-        etOutputCode.setText(result.convertedCode);
+        String watermarked = com.android.modding.tools.helpers.WatermarkHelper.applyJavaOrKotlinWatermark(
+                result.convertedCode,
+                currentDirection == Direction.JAVA_TO_KOTLIN
+        );
+        etOutputCode.setText(watermarked);
         SyntaxHighlighter.applyHighlighting(etOutputCode.getText(), null);
         suppressOutputHistory = false;
-        pushOutputUndoState(result.convertedCode);
+        pushOutputUndoState(watermarked);
 
         showPanel(panelOutput);
     }
@@ -640,7 +632,11 @@ public class JavaKotlinConverterActivity extends AppCompatActivity {
         if (uri == null) return;
         try (OutputStream os = getContentResolver().openOutputStream(uri)) {
             if (os != null) {
-                os.write((pendingSafExportContent != null ? pendingSafExportContent : "").getBytes(StandardCharsets.UTF_8));
+                String contentToWrite = com.android.modding.tools.helpers.WatermarkHelper.applyWatermarkForFile(
+                        pendingSafExportFileName,
+                        pendingSafExportContent != null ? pendingSafExportContent : ""
+                );
+                os.write(contentToWrite.getBytes(StandardCharsets.UTF_8));
                 os.flush();
                 MorsalinToast.showDownload(this, "File exported successfully (" + pendingSafExportFileName + ")");
             }
@@ -945,7 +941,6 @@ public class JavaKotlinConverterActivity extends AppCompatActivity {
 
     private void showPanel(View targetPanel) {
         panelInput.setVisibility(targetPanel == panelInput ? View.VISIBLE : View.GONE);
-        panelAnim.setVisibility(targetPanel == panelAnim ? View.VISIBLE : View.GONE);
         panelError.setVisibility(targetPanel == panelError ? View.VISIBLE : View.GONE);
         panelOutput.setVisibility(targetPanel == panelOutput ? View.VISIBLE : View.GONE);
     }
