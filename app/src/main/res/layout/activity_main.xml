@@ -69,19 +69,19 @@
                         android:focusable="true"
                         android:gravity="center"
                         android:orientation="vertical"
-                        android:padding="12dp">
+                        android:padding="10dp">
 
                         <ImageView
-                            android:layout_width="62dp"
-                            android:layout_height="62dp"
+                            android:layout_width="68dp"
+                            android:layout_height="68dp"
                             android:contentDescription="XML Creator"
                             android:scaleType="fitCenter"
-                            android:src="@drawable/hero_xml_creator" />
+                            android:src="@drawable/cat_xml_creator_3d_1792164817115" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="12dp"
+                            android:layout_marginTop="10dp"
                             android:fontFamily="@font/comic_neue"
                             android:gravity="center"
                             android:text="XML Creator"
@@ -102,19 +102,19 @@
                         android:focusable="true"
                         android:gravity="center"
                         android:orientation="vertical"
-                        android:padding="12dp">
+                        android:padding="10dp">
 
                         <ImageView
-                            android:layout_width="62dp"
-                            android:layout_height="62dp"
+                            android:layout_width="68dp"
+                            android:layout_height="68dp"
                             android:contentDescription="Toast Maker"
                             android:scaleType="fitCenter"
-                            android:src="@drawable/hero_toast_maker_1790827342669" />
+                            android:src="@drawable/cat_toast_maker_3d_1792164833993" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="12dp"
+                            android:layout_marginTop="10dp"
                             android:fontFamily="@font/comic_neue"
                             android:gravity="center"
                             android:text="Toast Maker"
@@ -144,19 +144,19 @@
                         android:focusable="true"
                         android:gravity="center"
                         android:orientation="vertical"
-                        android:padding="12dp">
+                        android:padding="10dp">
 
                         <ImageView
-                            android:layout_width="62dp"
-                            android:layout_height="62dp"
+                            android:layout_width="68dp"
+                            android:layout_height="68dp"
                             android:contentDescription="Dialog Maker"
                             android:scaleType="fitCenter"
-                            android:src="@drawable/hero_tools_maker" />
+                            android:src="@drawable/cat_dialog_maker_3d_1792164848697" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="12dp"
+                            android:layout_marginTop="10dp"
                             android:fontFamily="@font/comic_neue"
                             android:gravity="center"
                             android:text="Dialog Maker"
@@ -177,19 +177,19 @@
                         android:focusable="true"
                         android:gravity="center"
                         android:orientation="vertical"
-                        android:padding="12dp">
+                        android:padding="10dp">
 
                         <ImageView
-                            android:layout_width="62dp"
-                            android:layout_height="62dp"
+                            android:layout_width="68dp"
+                            android:layout_height="68dp"
                             android:contentDescription="Encrypt Decrypt"
                             android:scaleType="fitCenter"
-                            android:src="@drawable/hero_encrypt_decrypt" />
+                            android:src="@drawable/cat_encrypt_decrypt_3d_1792164861463" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="12dp"
+                            android:layout_marginTop="10dp"
                             android:fontFamily="@font/comic_neue"
                             android:gravity="center"
                             android:text="Encrypt Decrypt"
@@ -219,19 +219,19 @@
                         android:focusable="true"
                         android:gravity="center"
                         android:orientation="vertical"
-                        android:padding="12dp">
+                        android:padding="10dp">
 
                         <ImageView
-                            android:layout_width="62dp"
-                            android:layout_height="62dp"
+                            android:layout_width="68dp"
+                            android:layout_height="68dp"
                             android:contentDescription="Code Editor"
                             android:scaleType="fitCenter"
-                            android:src="@drawable/hero_converter" />
+                            android:src="@drawable/cat_code_editor_3d_1792164877112" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="12dp"
+                            android:layout_marginTop="10dp"
                             android:fontFamily="@font/comic_neue"
                             android:gravity="center"
                             android:text="Code Editor"
@@ -252,19 +252,19 @@
                         android:focusable="true"
                         android:gravity="center"
                         android:orientation="vertical"
-                        android:padding="12dp">
+                        android:padding="10dp">
 
                         <ImageView
-                            android:layout_width="62dp"
-                            android:layout_height="62dp"
+                            android:layout_width="68dp"
+                            android:layout_height="68dp"
                             android:contentDescription="QR Scanner"
                             android:scaleType="fitCenter"
-                            android:src="@drawable/hero_qr_scanner" />
+                            android:src="@drawable/cat_qr_scanner_3d_1792164890672" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="12dp"
+                            android:layout_marginTop="10dp"
                             android:fontFamily="@font/comic_neue"
                             android:gravity="center"
                             android:text="QR Scanner"
@@ -274,7 +274,7 @@
                     </LinearLayout>
                 </LinearLayout>
 
-                <!-- Row 4: Java To Smali & App Utilities -->
+                <!-- Row 4: Java Tools & App Utilities -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -282,7 +282,7 @@
                     android:orientation="horizontal"
                     android:weightSum="2">
 
-                    <!-- Card 7: Java To Smali (Dex to Smali) -->
+                    <!-- Card 7: Java Tools -->
                     <LinearLayout
                         android:id="@+id/card_home_java_to_smali"
                         android:layout_width="0dp"
@@ -294,22 +294,22 @@
                         android:focusable="true"
                         android:gravity="center"
                         android:orientation="vertical"
-                        android:padding="12dp">
+                        android:padding="10dp">
 
                         <ImageView
-                            android:layout_width="62dp"
-                            android:layout_height="62dp"
-                            android:contentDescription="Java To Smali"
+                            android:layout_width="68dp"
+                            android:layout_height="68dp"
+                            android:contentDescription="Java Tools"
                             android:scaleType="fitCenter"
-                            android:src="@drawable/hero_converter" />
+                            android:src="@drawable/cat_java_tools_3d_1792164904995" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="12dp"
+                            android:layout_marginTop="10dp"
                             android:fontFamily="@font/comic_neue"
                             android:gravity="center"
-                            android:text="Java To Smali"
+                            android:text="Java Tools"
                             android:textColor="@color/morsalin_cyan"
                             android:textSize="15.5sp"
                             android:textStyle="bold" />
@@ -327,20 +327,19 @@
                         android:focusable="true"
                         android:gravity="center"
                         android:orientation="vertical"
-                        android:padding="12dp">
+                        android:padding="10dp">
 
                         <ImageView
-                            android:layout_width="62dp"
-                            android:layout_height="62dp"
+                            android:layout_width="68dp"
+                            android:layout_height="68dp"
                             android:contentDescription="App Utilities"
                             android:scaleType="fitCenter"
-                            android:src="@drawable/ic_settings_anim"
-                            app:tint="@color/morsalin_cyan" />
+                            android:src="@drawable/cat_about_app_3d_1792164919040" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="12dp"
+                            android:layout_marginTop="10dp"
                             android:fontFamily="@font/comic_neue"
                             android:gravity="center"
                             android:text="App Utilities"

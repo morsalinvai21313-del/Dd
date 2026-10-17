@@ -118,7 +118,7 @@ public class MainActivity extends AppCompatActivity {
 
         View cardJavaToSmali = findViewById(R.id.card_home_java_to_smali);
         if (cardJavaToSmali != null) {
-            cardJavaToSmali.setOnClickListener(v -> launchWithAnimation(v, new Intent(MainActivity.this, ClassToSmaliActivity.class)));
+            cardJavaToSmali.setOnClickListener(v -> launchWithAnimation(v, new Intent(MainActivity.this, JavaToolsCategoryActivity.class)));
         }
 
         View cardUtilities = findViewById(R.id.card_cat_app_utilities);

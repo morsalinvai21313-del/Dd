@@ -572,4 +572,362 @@ public class FullScreenGenerationOverlayHelper {
             }
         }, 400);
     }
+
+    public interface DexToJavaTask {
+        com.android.modding.tools.generators.DexToJavaEngine.DecompileResult execute(
+                com.android.modding.tools.generators.DexToJavaEngine.ProgressListener listener);
+    }
+
+    public interface OnDexToJavaCompleteListener {
+        void onComplete(com.android.modding.tools.generators.DexToJavaEngine.DecompileResult result);
+    }
+
+    public static void showAndExecuteDexToJava(
+            Activity activity,
+            String sourceName,
+            DexToJavaTask task,
+            OnDexToJavaCompleteListener listener
+    ) {
+        if (activity == null || activity.isFinishing()) return;
+
+        Dialog dialog = new Dialog(activity, android.R.style.Theme_Black_NoTitleBar_Fullscreen);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        dialog.setContentView(R.layout.dialog_fullscreen_generation);
+        dialog.setCancelable(false);
+
+        Window window = dialog.getWindow();
+        if (window != null) {
+            window.setBackgroundDrawable(new ColorDrawable(Color.argb(250, 3, 11, 18)));
+            window.setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT);
+            window.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN);
+        }
+
+        TextView tvBadge = dialog.findViewById(R.id.tv_gen_badge);
+        TextView tvTitle = dialog.findViewById(R.id.tv_gen_target_title);
+        TextView tvSubtitle = dialog.findViewById(R.id.tv_gen_subtitle);
+        ConversionAnimationView animView = dialog.findViewById(R.id.gen_anim_view);
+        TextView tvStageCounter = dialog.findViewById(R.id.tv_gen_stage_counter);
+        TextView tvPercentage = dialog.findViewById(R.id.tv_gen_percentage);
+        ProgressBar progressBar = dialog.findViewById(R.id.progress_bar_gen);
+        TextView tvStatus = dialog.findViewById(R.id.tv_gen_status);
+        View layoutSuccess = dialog.findViewById(R.id.layout_gen_success);
+
+        String cleanTitle = sourceName != null && !sourceName.trim().isEmpty() ? sourceName : "classes.dex";
+        if (tvBadge != null) {
+            tvBadge.setText("⚡ DALVIK DECOMPILER");
+        }
+        if (tvTitle != null) {
+            tvTitle.setText(cleanTitle.toUpperCase());
+        }
+        if (tvSubtitle != null) {
+            tvSubtitle.setText("Decompiling DEX Bytecode • Java & Smali Source");
+        }
+
+        if (animView != null) {
+            animView.loadSelectedFromPrefs();
+            animView.setLanguages("DEX", "JAVA");
+            animView.updateState(15, "Initializing decompiler engine...");
+            animView.startAnimationLoop();
+            if (tvBadge != null) {
+                String styleTitle = animView.getActiveStyleTitle();
+                if (styleTitle != null && !styleTitle.isEmpty()) {
+                    tvBadge.setText(styleTitle.toUpperCase());
+                }
+            }
+        }
+
+        dialog.show();
+
+        final String[] stages = new String[]{
+                "Analyzing DEX Bytecode & Class Headers...",
+                "Disassembling Dalvik Instructions...",
+                "Reconstructing Java Syntax Trees...",
+                "Formatting Methods & Field Signatures...",
+                "Finalizing Java Source Code & Smali..."
+        };
+
+        final AtomicBoolean buildFinished = new AtomicBoolean(false);
+        final AtomicBoolean animFinished = new AtomicBoolean(false);
+        final com.android.modding.tools.generators.DexToJavaEngine.DecompileResult[] resultHolder =
+                new com.android.modding.tools.generators.DexToJavaEngine.DecompileResult[1];
+
+        new Thread(() -> {
+            try {
+                if (task != null) {
+                    resultHolder[0] = task.execute((percent, stageDescription) -> {
+                        MAIN_HANDLER.post(() -> {
+                            if (tvStatus != null) tvStatus.setText(stageDescription);
+                        });
+                    });
+                }
+            } catch (Throwable t) {
+                resultHolder[0] = com.android.modding.tools.generators.DexToJavaEngine.DecompileResult.failure("Decompilation error: " + t.getMessage());
+            }
+            buildFinished.set(true);
+            MAIN_HANDLER.post(() -> {
+                if (animFinished.get()) {
+                    finishAndDismissDexToJava(dialog, animView, layoutSuccess, resultHolder[0], listener);
+                }
+            });
+        }).start();
+
+        // Stage 1
+        MAIN_HANDLER.postDelayed(() -> {
+            if (!dialog.isShowing()) return;
+            if (tvStageCounter != null) tvStageCounter.setText("STAGE 1/5");
+            if (tvPercentage != null) tvPercentage.setText("20%");
+            if (progressBar != null) progressBar.setProgress(20);
+            if (tvStatus != null) tvStatus.setText(stages[0]);
+            if (animView != null) animView.updateState(20, stages[0]);
+        }, 150);
+
+        // Stage 2
+        MAIN_HANDLER.postDelayed(() -> {
+            if (!dialog.isShowing()) return;
+            if (tvStageCounter != null) tvStageCounter.setText("STAGE 2/5");
+            if (tvPercentage != null) tvPercentage.setText("45%");
+            if (progressBar != null) progressBar.setProgress(45);
+            if (tvStatus != null) tvStatus.setText(stages[1]);
+            if (animView != null) animView.updateState(45, stages[1]);
+        }, 500);
+
+        // Stage 3
+        MAIN_HANDLER.postDelayed(() -> {
+            if (!dialog.isShowing()) return;
+            if (tvStageCounter != null) tvStageCounter.setText("STAGE 3/5");
+            if (tvPercentage != null) tvPercentage.setText("70%");
+            if (progressBar != null) progressBar.setProgress(70);
+            if (tvStatus != null) tvStatus.setText(stages[2]);
+            if (animView != null) animView.updateState(70, stages[2]);
+        }, 850);
+
+        // Stage 4
+        MAIN_HANDLER.postDelayed(() -> {
+            if (!dialog.isShowing()) return;
+            if (tvStageCounter != null) tvStageCounter.setText("STAGE 4/5");
+            if (tvPercentage != null) tvPercentage.setText("90%");
+            if (progressBar != null) progressBar.setProgress(90);
+            if (tvStatus != null) tvStatus.setText(stages[3]);
+            if (animView != null) animView.updateState(90, stages[3]);
+        }, 1250);
+
+        // Stage 5
+        MAIN_HANDLER.postDelayed(() -> {
+            if (!dialog.isShowing()) return;
+            if (tvStageCounter != null) tvStageCounter.setText("STAGE 5/5");
+            if (tvPercentage != null) tvPercentage.setText("100%");
+            if (progressBar != null) progressBar.setProgress(100);
+            if (tvStatus != null) tvStatus.setText(stages[4]);
+            if (animView != null) animView.updateState(100, "✓ Complete: Java & Smali Ready!");
+            animFinished.set(true);
+            if (buildFinished.get()) {
+                finishAndDismissDexToJava(dialog, animView, layoutSuccess, resultHolder[0], listener);
+            }
+        }, 1600);
+    }
+
+    private static void finishAndDismissDexToJava(
+            Dialog dialog,
+            ConversionAnimationView animView,
+            View layoutSuccess,
+            com.android.modding.tools.generators.DexToJavaEngine.DecompileResult result,
+            OnDexToJavaCompleteListener listener
+    ) {
+        if (layoutSuccess != null) {
+            layoutSuccess.setVisibility(View.VISIBLE);
+            layoutSuccess.setAlpha(0f);
+            layoutSuccess.animate().alpha(1f).setDuration(200).start();
+        }
+        MAIN_HANDLER.postDelayed(() -> {
+            try {
+                if (animView != null) {
+                    animView.stopAnimationLoop();
+                }
+                if (dialog.isShowing()) {
+                    dialog.dismiss();
+                }
+            } catch (Throwable ignored) {}
+            if (listener != null) {
+                listener.onComplete(result);
+            }
+        }, 400);
+    }
+
+    public interface JavaKotlinTask {
+        com.android.modding.tools.generators.JavaKotlinConverterEngine.ConversionResult execute();
+    }
+
+    public interface OnJavaKotlinCompleteListener {
+        void onComplete(com.android.modding.tools.generators.JavaKotlinConverterEngine.ConversionResult result);
+    }
+
+    public static void showAndExecuteJavaKotlin(
+            Activity activity,
+            String srcLang,
+            String dstLang,
+            JavaKotlinTask task,
+            OnJavaKotlinCompleteListener listener
+    ) {
+        if (activity == null || activity.isFinishing()) return;
+
+        Dialog dialog = new Dialog(activity, android.R.style.Theme_Black_NoTitleBar_Fullscreen);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        dialog.setContentView(R.layout.dialog_fullscreen_generation);
+        dialog.setCancelable(false);
+
+        Window window = dialog.getWindow();
+        if (window != null) {
+            window.setBackgroundDrawable(new ColorDrawable(Color.argb(250, 3, 11, 18)));
+            window.setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT);
+            window.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN);
+        }
+
+        TextView tvBadge = dialog.findViewById(R.id.tv_gen_badge);
+        TextView tvTitle = dialog.findViewById(R.id.tv_gen_target_title);
+        TextView tvSubtitle = dialog.findViewById(R.id.tv_gen_subtitle);
+        ConversionAnimationView animView = dialog.findViewById(R.id.gen_anim_view);
+        TextView tvStageCounter = dialog.findViewById(R.id.tv_gen_stage_counter);
+        TextView tvPercentage = dialog.findViewById(R.id.tv_gen_percentage);
+        ProgressBar progressBar = dialog.findViewById(R.id.progress_bar_gen);
+        TextView tvStatus = dialog.findViewById(R.id.tv_gen_status);
+        View layoutSuccess = dialog.findViewById(R.id.layout_gen_success);
+
+        if (tvBadge != null) {
+            tvBadge.setText("⚡ CODE CONVERTER");
+        }
+        if (tvTitle != null) {
+            tvTitle.setText(srcLang.toUpperCase() + " ↔ " + dstLang.toUpperCase());
+        }
+        if (tvSubtitle != null) {
+            tvSubtitle.setText("Transforming Syntax • AST Validation");
+        }
+
+        if (animView != null) {
+            animView.loadSelectedFromPrefs();
+            animView.setLanguages(srcLang.toUpperCase(), dstLang.toUpperCase());
+            animView.updateState(15, "Parsing code structure...");
+            animView.startAnimationLoop();
+            if (tvBadge != null) {
+                String styleTitle = animView.getActiveStyleTitle();
+                if (styleTitle != null && !styleTitle.isEmpty()) {
+                    tvBadge.setText(styleTitle.toUpperCase());
+                }
+            }
+        }
+
+        dialog.show();
+
+        final String[] stages = new String[]{
+                "Analyzing Source Syntax & Classes...",
+                "Building Abstract Syntax Tree (AST)...",
+                "Converting Language Constructs...",
+                "Optimizing Idiomatic Expressions...",
+                "Validating Output Code Structure..."
+        };
+
+        final AtomicBoolean buildFinished = new AtomicBoolean(false);
+        final AtomicBoolean animFinished = new AtomicBoolean(false);
+        final com.android.modding.tools.generators.JavaKotlinConverterEngine.ConversionResult[] resultHolder =
+                new com.android.modding.tools.generators.JavaKotlinConverterEngine.ConversionResult[1];
+
+        new Thread(() -> {
+            try {
+                if (task != null) {
+                    resultHolder[0] = task.execute();
+                }
+            } catch (Throwable t) {
+                resultHolder[0] = new com.android.modding.tools.generators.JavaKotlinConverterEngine.ConversionResult(
+                        false, "", "Conversion Error", t.getMessage(), "Exception: " + t.toString(),
+                        new java.util.ArrayList<>(), 0, 0, 0L
+                );
+            }
+            buildFinished.set(true);
+            MAIN_HANDLER.post(() -> {
+                if (animFinished.get()) {
+                    finishAndDismissJavaKotlin(dialog, animView, layoutSuccess, resultHolder[0], listener);
+                }
+            });
+        }).start();
+
+        // Stage 1
+        MAIN_HANDLER.postDelayed(() -> {
+            if (!dialog.isShowing()) return;
+            if (tvStageCounter != null) tvStageCounter.setText("STAGE 1/5");
+            if (tvPercentage != null) tvPercentage.setText("20%");
+            if (progressBar != null) progressBar.setProgress(20);
+            if (tvStatus != null) tvStatus.setText(stages[0]);
+            if (animView != null) animView.updateState(20, stages[0]);
+        }, 150);
+
+        // Stage 2
+        MAIN_HANDLER.postDelayed(() -> {
+            if (!dialog.isShowing()) return;
+            if (tvStageCounter != null) tvStageCounter.setText("STAGE 2/5");
+            if (tvPercentage != null) tvPercentage.setText("45%");
+            if (progressBar != null) progressBar.setProgress(45);
+            if (tvStatus != null) tvStatus.setText(stages[1]);
+            if (animView != null) animView.updateState(45, stages[1]);
+        }, 500);
+
+        // Stage 3
+        MAIN_HANDLER.postDelayed(() -> {
+            if (!dialog.isShowing()) return;
+            if (tvStageCounter != null) tvStageCounter.setText("STAGE 3/5");
+            if (tvPercentage != null) tvPercentage.setText("70%");
+            if (progressBar != null) progressBar.setProgress(70);
+            if (tvStatus != null) tvStatus.setText(stages[2]);
+            if (animView != null) animView.updateState(70, stages[2]);
+        }, 850);
+
+        // Stage 4
+        MAIN_HANDLER.postDelayed(() -> {
+            if (!dialog.isShowing()) return;
+            if (tvStageCounter != null) tvStageCounter.setText("STAGE 4/5");
+            if (tvPercentage != null) tvPercentage.setText("90%");
+            if (progressBar != null) progressBar.setProgress(90);
+            if (tvStatus != null) tvStatus.setText(stages[3]);
+            if (animView != null) animView.updateState(90, stages[3]);
+        }, 1250);
+
+        // Stage 5
+        MAIN_HANDLER.postDelayed(() -> {
+            if (!dialog.isShowing()) return;
+            if (tvStageCounter != null) tvStageCounter.setText("STAGE 5/5");
+            if (tvPercentage != null) tvPercentage.setText("100%");
+            if (progressBar != null) progressBar.setProgress(100);
+            if (tvStatus != null) tvStatus.setText(stages[4]);
+            if (animView != null) animView.updateState(100, "✓ Complete: Code Converted!");
+            animFinished.set(true);
+            if (buildFinished.get()) {
+                finishAndDismissJavaKotlin(dialog, animView, layoutSuccess, resultHolder[0], listener);
+            }
+        }, 1600);
+    }
+
+    private static void finishAndDismissJavaKotlin(
+            Dialog dialog,
+            ConversionAnimationView animView,
+            View layoutSuccess,
+            com.android.modding.tools.generators.JavaKotlinConverterEngine.ConversionResult result,
+            OnJavaKotlinCompleteListener listener
+    ) {
+        if (layoutSuccess != null) {
+            layoutSuccess.setVisibility(View.VISIBLE);
+            layoutSuccess.setAlpha(0f);
+            layoutSuccess.animate().alpha(1f).setDuration(200).start();
+        }
+        MAIN_HANDLER.postDelayed(() -> {
+            try {
+                if (animView != null) {
+                    animView.stopAnimationLoop();
+                }
+                if (dialog.isShowing()) {
+                    dialog.dismiss();
+                }
+            } catch (Throwable ignored) {}
+            if (listener != null) {
+                listener.onComplete(result);
+            }
+        }, 400);
+    }
 }

@@ -450,7 +450,7 @@
                     android:layout_weight="1"
                     android:ellipsize="end"
                     android:singleLine="true"
-                    android:text="About Developer"
+                    android:text="About"
                     android:textColor="@color/white"
                     android:textSize="15sp"
                     android:textStyle="bold" />

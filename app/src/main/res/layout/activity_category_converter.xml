@@ -152,82 +152,134 @@
             <include layout="@layout/view_rainbow_separator" />
 
             <!-- Tool 0: Pro Code Editor -->
-            <Button
+            <LinearLayout
                 android:id="@+id/btn_tool_code_editor"
                 android:layout_width="match_parent"
-                android:layout_height="52dp"
+                android:layout_height="58dp"
                 android:background="@drawable/morsalin_button_bg"
-                app:backgroundTint="@null"
-                android:drawableStart="@drawable/ic_code_convert"
-                app:drawableTint="@color/morsalin_green"
-                android:drawablePadding="12dp"
-                android:gravity="start|center_vertical"
-                android:paddingHorizontal="16dp"
-                android:text="★ Real Code Editor (XML • HTML • Notepad)"
-                android:textAllCaps="false"
-                android:textColor="@color/morsalin_green"
-                android:textSize="14.5sp"
-                android:textStyle="bold" />
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="14dp">
+
+                <ImageView
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:contentDescription="Code Editor"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/cat_code_editor_3d_1792164877112" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/comic_neue"
+                    android:gravity="center"
+                    android:text="Pro Code Editor"
+                    android:textColor="@color/white"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
 
             <include layout="@layout/view_rainbow_separator" />
 
             <!-- Tool 1: Java <-> Kotlin Converter -->
-            <Button
+            <LinearLayout
                 android:id="@+id/btn_tool_java_kotlin"
                 android:layout_width="match_parent"
-                android:layout_height="52dp"
+                android:layout_height="58dp"
                 android:background="@drawable/morsalin_button_bg"
-                app:backgroundTint="@null"
-                android:drawableStart="@drawable/ic_code_convert"
-                app:drawableTint="@color/morsalin_cyan"
-                android:drawablePadding="12dp"
-                android:gravity="start|center_vertical"
-                android:paddingHorizontal="16dp"
-                android:text="Java ↔ Kotlin Converter"
-                android:textAllCaps="false"
-                android:textColor="@color/white"
-                android:textSize="15sp"
-                android:textStyle="bold" />
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="14dp">
+
+                <ImageView
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:contentDescription="Java To Kotlin"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/hero_converter" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/comic_neue"
+                    android:gravity="center"
+                    android:text="Java ↔ Kotlin Converter"
+                    android:textColor="@color/white"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
 
             <include layout="@layout/view_rainbow_separator" />
 
             <!-- Tool 2: Class -> Smali Exporter -->
-            <Button
+            <LinearLayout
                 android:id="@+id/btn_tool_class_to_smali"
                 android:layout_width="match_parent"
-                android:layout_height="52dp"
+                android:layout_height="58dp"
                 android:background="@drawable/morsalin_button_bg"
-                app:backgroundTint="@null"
-                android:drawableStart="@drawable/ic_download"
-                app:drawableTint="@color/morsalin_cyan"
-                android:drawablePadding="12dp"
-                android:gravity="start|center_vertical"
-                android:paddingHorizontal="16dp"
-                android:text="⚡ Class → Smali Exporter"
-                android:textAllCaps="false"
-                android:textColor="@color/white"
-                android:textSize="15sp"
-                android:textStyle="bold" />
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="14dp">
+
+                <ImageView
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:contentDescription="Class To Smali"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/cat_java_tools_3d_1792164904995" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/comic_neue"
+                    android:gravity="center"
+                    android:text="Class → Smali Exporter"
+                    android:textColor="@color/white"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
 
             <include layout="@layout/view_rainbow_separator" />
 
             <!-- Bottom About Button -->
-            <Button
+            <LinearLayout
                 android:id="@+id/btn_category_bottom_about"
                 android:layout_width="match_parent"
-                android:layout_height="48dp"
+                android:layout_height="58dp"
                 android:background="@drawable/morsalin_button_bg"
-                app:backgroundTint="@null"
-                android:drawableStart="@drawable/ic_about_dev"
-                app:drawableTint="@color/morsalin_cyan"
-                android:drawablePadding="12dp"
-                android:gravity="start|center_vertical"
-                android:paddingHorizontal="16dp"
-                android:text="About Developer &amp; App"
-                android:textAllCaps="false"
-                android:textColor="@color/morsalin_cyan"
-                android:textSize="14sp"
-                android:textStyle="bold" />
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="14dp">
+
+                <ImageView
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:contentDescription="About"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/img_about_badge_1790824627125" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/comic_neue"
+                    android:gravity="center"
+                    android:text="About"
+                    android:textColor="@color/white"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
 
             <include layout="@layout/view_rainbow_separator" />
 

@@ -198,6 +198,17 @@
             android:label="Pro Code &amp; Review Studio"
             android:windowSoftInputMode="adjustResize" />
 
+        <activity
+            android:name=".activities.JavaToolsCategoryActivity"
+            android:exported="false"
+            android:label="Java Tools" />
+
+        <activity
+            android:name=".activities.DexToJavaActivity"
+            android:exported="false"
+            android:label="DEX To Java / Smali"
+            android:windowSoftInputMode="adjustResize" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

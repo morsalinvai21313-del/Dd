@@ -446,70 +446,24 @@ public class JavaKotlinConverterActivity extends AppCompatActivity {
             return;
         }
 
-        // Auto-detect if user forgot to switch tab when importing/pasting obvious file
         final Direction activeDirection = currentDirection;
         final String srcLang = (activeDirection == Direction.JAVA_TO_KOTLIN) ? "Java" : "Kotlin";
         final String dstLang = (activeDirection == Direction.JAVA_TO_KOTLIN) ? "Kotlin" : "Java";
 
-        showPanel(panelAnim);
-        viewConversionAnim.loadSelectedFromPrefs();
-        viewConversionAnim.setLanguages(srcLang, dstLang);
-        viewConversionAnim.setProgressAndStage(8f, "ANALYZING");
-        viewConversionAnim.startParticleAnimation();
-
-        // Run actual conversion engine
-        final ConversionResult result = JavaKotlinConverterEngine.convert(sourceCode, activeDirection, currentQualityMode);
-        lastConversionResult = result;
-
-        final String[] stepTitles = {
-                "Analyzing Source Code...",
-                "Parsing Code Structure...",
-                "Converting Syntax...",
-                "Optimizing Android Code...",
-                "Generating Output...",
-                "Conversion Complete ✓"
-        };
-        final String[] stageBadges = {
-                "ANALYZING",
-                "PARSING AST",
-                "CONVERTING",
-                "OPTIMIZING",
-                "GENERATING",
-                "COMPLETE ✓"
-        };
-        final float[] stepProgress = {16f, 34f, 55f, 74f, 90f, 100f};
-        android.content.SharedPreferences sp = getSharedPreferences("morsalin_app_settings", MODE_PRIVATE);
-        int speedPref = sp.getInt(SettingsActivity.KEY_CONVERTER_SPEED, 1);
-        final long stepDelayMs = (speedPref == 0) ? 140L : (speedPref == 1 ? 240L : 360L);
-
-        for (int s = 0; s < stepTitles.length; s++) {
-            final int stepIndex = s;
-            mainHandler.postDelayed(() -> {
-                if (isFinishing() || isDestroyed()) return;
-                tvAnimStepBadge.setText("STEP " + (stepIndex + 1) + " OF 6");
-                tvAnimStepStatus.setText(stepTitles[stepIndex]);
-                viewConversionAnim.setProgressAndStage(stepProgress[stepIndex], stepTitles[stepIndex]);
-
-                // If conversion failed, stop at Step 2 (Parsing Code Structure) and show Error Panel
-                if (!result.success && stepIndex == 1) {
-                    mainHandler.postDelayed(() -> {
-                        viewConversionAnim.stopParticleAnimation();
+        com.android.modding.tools.dialogmaker.FullScreenGenerationOverlayHelper.showAndExecuteJavaKotlin(
+                JavaKotlinConverterActivity.this,
+                srcLang,
+                dstLang,
+                () -> JavaKotlinConverterEngine.convert(sourceCode, activeDirection, currentQualityMode),
+                result -> {
+                    lastConversionResult = result;
+                    if (!result.success) {
                         displayErrorPanel(result);
-                    }, 260);
+                    } else {
+                        displayOutputPanel(result, srcLang, dstLang);
+                    }
                 }
-            }, s * stepDelayMs);
-
-            if (!result.success && s == 1) {
-                return;
-            }
-        }
-
-        // Transition to Output Panel immediately after Step 6 completes
-        mainHandler.postDelayed(() -> {
-            if (isFinishing() || isDestroyed()) return;
-            viewConversionAnim.stopParticleAnimation();
-            displayOutputPanel(result, srcLang, dstLang);
-        }, stepTitles.length * stepDelayMs + 180L);
+        );
     }
 
     private void displayErrorPanel(ConversionResult result) {
