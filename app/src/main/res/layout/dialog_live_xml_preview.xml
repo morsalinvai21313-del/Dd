@@ -42,7 +42,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Detected: Android XML"
-                android:textColor="#00E5FF"
+                android:textColor="@color/white"
                 android:textSize="11.5sp" />
         </LinearLayout>
 
@@ -78,7 +78,7 @@
             android:drawablePadding="6dp"
             android:paddingHorizontal="10dp"
             android:text="👁 LIVE PREVIEW"
-            android:textColor="#00E5FF"
+            android:textColor="@color/white"
             android:textSize="11sp"
             android:textStyle="bold" />
 
@@ -153,7 +153,7 @@
                 android:paddingHorizontal="10dp"
                 android:paddingVertical="4dp"
                 android:text="👆 Tap &amp; hold preview to test Pressed / Checked states"
-                android:textColor="#00FF9D"
+                android:textColor="@color/white"
                 android:textSize="10.5sp"
                 android:visibility="gone" />
         </FrameLayout>
@@ -188,7 +188,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Stage:"
-                android:textColor="@color/morsalin_text_muted"
+                android:textColor="@color/white"
                 android:textSize="11sp" />
 
             <Button
@@ -200,7 +200,7 @@
                 app:backgroundTint="@null"
                 android:paddingHorizontal="8dp"
                 android:text="Dark"
-                android:textColor="#00E5FF"
+                android:textColor="@color/white"
                 android:textSize="10sp" />
 
             <Button
@@ -253,7 +253,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Size:"
-                android:textColor="@color/morsalin_text_muted"
+                android:textColor="@color/white"
                 android:textSize="11sp" />
 
             <Button
@@ -265,7 +265,7 @@
                 app:backgroundTint="@null"
                 android:paddingHorizontal="8dp"
                 android:text="Auto"
-                android:textColor="#00E5FF"
+                android:textColor="@color/white"
                 android:textSize="10sp" />
 
             <Button
@@ -327,7 +327,7 @@
             android:fontFamily="monospace"
             android:padding="8dp"
             android:text="• Verified Android XML\n• Real-Time Native Canvas Rendering"
-            android:textColor="#90CAF9"
+            android:textColor="@color/white"
             android:textSize="11sp" />
     </LinearLayout>
 
@@ -346,7 +346,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:text="Live In-Memory XML Editor - Modify and update preview instantly:"
-            android:textColor="@color/morsalin_text_muted"
+            android:textColor="@color/white"
             android:textSize="11sp" />
 
         <EditText
@@ -391,7 +391,7 @@
                 android:background="@drawable/morsalin_button_bg"
                 app:backgroundTint="@null"
                 android:text="Clear"
-                android:textColor="@color/morsalin_text_muted"
+                android:textColor="@color/white"
                 android:textSize="10.5sp" />
 
             <Button
@@ -419,7 +419,7 @@
             android:drawablePadding="8dp"
             android:paddingHorizontal="16dp"
             android:text="🔄 APPLY &amp; UPDATE PREVIEW"
-            android:textColor="#00FF88"
+            android:textColor="@color/white"
             android:textSize="12.5sp"
             android:textStyle="bold" />
     </LinearLayout>
@@ -457,7 +457,7 @@
             android:drawablePadding="6dp"
             android:paddingHorizontal="8dp"
             android:text="Pro Code Studio"
-            android:textColor="#00E5FF"
+            android:textColor="@color/white"
             android:textSize="11.5sp"
             android:textStyle="bold" />
 
@@ -473,7 +473,7 @@
             android:drawablePadding="6dp"
             android:paddingHorizontal="8dp"
             android:text="Visual Designer"
-            android:textColor="@color/morsalin_green"
+            android:textColor="@color/white"
             android:textSize="11.5sp"
             android:textStyle="bold" />
     </LinearLayout>

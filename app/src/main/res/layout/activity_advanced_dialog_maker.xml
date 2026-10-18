@@ -34,7 +34,7 @@
             android:fontFamily="@font/comic_neue"
             android:gravity="center"
             android:text="Dialog Maker"
-            android:textColor="@color/morsalin_cyan"
+            android:textColor="@color/white"
             android:textSize="22sp"
             android:textStyle="bold" />
 
@@ -129,7 +129,7 @@
                         android:fontFamily="@font/comic_neue"
                         android:gravity="center"
                         android:text="Dialog Maker Studio"
-                        android:textColor="@color/morsalin_cyan"
+                        android:textColor="@color/white"
                         android:textSize="17.5sp"
                         android:textStyle="bold" />
 
@@ -140,7 +140,7 @@
                         android:fontFamily="@font/comic_neue"
                         android:gravity="center"
                         android:text="Real Dalvik DEX • Pure Zero-XML Architecture"
-                        android:textColor="@color/morsalin_green"
+                        android:textColor="@color/white"
                         android:textSize="11.5sp" />
                 </LinearLayout>
 
@@ -185,14 +185,14 @@
                 android:background="@drawable/morsalin_button_bg"
                 app:backgroundTint="@null"
                 android:drawableStart="@drawable/ic_code_convert"
-                app:drawableTint="@color/morsalin_cyan"
+                app:drawableTint="@color/white"
                 android:drawablePadding="12dp"
                 android:gravity="center"
                 android:paddingHorizontal="16dp"
                 android:fontFamily="@font/comic_neue"
                 android:text="Simple Smali Dialog Maker"
                 android:textAllCaps="false"
-                android:textColor="@color/morsalin_cyan"
+                android:textColor="@color/white"
                 android:textSize="16.5sp"
                 android:textStyle="bold" />
 
@@ -206,14 +206,14 @@
                 android:background="@drawable/morsalin_button_bg"
                 app:backgroundTint="@null"
                 android:drawableStart="@drawable/ic_toast_palette"
-                app:drawableTint="@color/morsalin_cyan"
+                app:drawableTint="@color/white"
                 android:drawablePadding="12dp"
                 android:gravity="center"
                 android:paddingHorizontal="16dp"
                 android:fontFamily="@font/comic_neue"
                 android:text="Colorful Dialog Maker"
                 android:textAllCaps="false"
-                android:textColor="@color/morsalin_cyan"
+                android:textColor="@color/white"
                 android:textSize="16.5sp"
                 android:textStyle="bold" />
 
@@ -227,14 +227,14 @@
                 android:background="@drawable/morsalin_button_bg"
                 app:backgroundTint="@null"
                 android:drawableStart="@drawable/ic_dialog_profile"
-                app:drawableTint="@color/morsalin_cyan"
+                app:drawableTint="@color/white"
                 android:drawablePadding="12dp"
                 android:gravity="center"
                 android:paddingHorizontal="16dp"
                 android:fontFamily="@font/comic_neue"
                 android:text="Profile Dialog Maker"
                 android:textAllCaps="false"
-                android:textColor="@color/morsalin_cyan"
+                android:textColor="@color/white"
                 android:textSize="16.5sp"
                 android:textStyle="bold" />
 
@@ -248,14 +248,14 @@
                 android:background="@drawable/morsalin_button_bg"
                 app:backgroundTint="@null"
                 android:drawableStart="@drawable/ic_dialog_notice"
-                app:drawableTint="@color/morsalin_cyan"
+                app:drawableTint="@color/white"
                 android:drawablePadding="12dp"
                 android:gravity="center"
                 android:paddingHorizontal="16dp"
                 android:fontFamily="@font/comic_neue"
                 android:text="Notice Dialog Maker"
                 android:textAllCaps="false"
-                android:textColor="@color/morsalin_cyan"
+                android:textColor="@color/white"
                 android:textSize="16.5sp"
                 android:textStyle="bold" />
 
@@ -269,14 +269,14 @@
                 android:background="@drawable/morsalin_button_bg"
                 app:backgroundTint="@null"
                 android:drawableStart="@drawable/ic_settings_anim"
-                app:drawableTint="@color/morsalin_cyan"
+                app:drawableTint="@color/white"
                 android:drawablePadding="12dp"
                 android:gravity="center"
                 android:paddingHorizontal="16dp"
                 android:fontFamily="@font/comic_neue"
                 android:text="Custom Dialog Maker"
                 android:textAllCaps="false"
-                android:textColor="@color/morsalin_cyan"
+                android:textColor="@color/white"
                 android:textSize="16.5sp"
                 android:textStyle="bold" />
 
@@ -295,7 +295,7 @@
                     android:layout_height="wrap_content"
                     android:fontFamily="@font/comic_neue"
                     android:text="Apps By Morsalin 16. Copyright 2025"
-                    android:textColor="@color/morsalin_cyan"
+                    android:textColor="@color/white"
                     android:textSize="13.5sp"
                     android:textStyle="bold" />
             </LinearLayout>

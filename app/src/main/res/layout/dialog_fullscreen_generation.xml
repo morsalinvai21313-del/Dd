@@ -28,7 +28,7 @@
             android:paddingHorizontal="16dp"
             android:paddingVertical="5dp"
             android:text="⚡ MORSALIN COMPILER"
-            android:textColor="@color/morsalin_cyan"
+            android:textColor="@color/white"
             android:textSize="11sp"
             android:textStyle="bold" />
 
@@ -52,7 +52,7 @@
             android:layout_marginTop="2dp"
             android:gravity="center"
             android:text="Compiling Standalone Dalvik classes.dex"
-            android:textColor="#94A3B8"
+            android:textColor="@color/white"
             android:textSize="12sp" />
 
         <!-- Large Cinematic Conversion Animation View -->
@@ -84,7 +84,7 @@
                 android:layout_weight="1"
                 android:fontFamily="monospace"
                 android:text="COMPILING"
-                android:textColor="@color/morsalin_cyan"
+                android:textColor="@color/white"
                 android:textSize="11.5sp"
                 android:textStyle="bold" />
 
@@ -94,7 +94,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="monospace"
                 android:text="0%"
-                android:textColor="#00FF88"
+                android:textColor="@color/white"
                 android:textSize="13sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -146,7 +146,7 @@
                 android:layout_marginStart="8dp"
                 android:fontFamily="monospace"
                 android:text="100% COMPILED &amp; VERIFIED!"
-                android:textColor="#00FF88"
+                android:textColor="@color/white"
                 android:textSize="12sp"
                 android:textStyle="bold" />
         </LinearLayout>

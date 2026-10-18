@@ -33,7 +33,7 @@
             android:layout_weight="1"
             android:gravity="center"
             android:text="Text Encrypt / Decrypt"
-            android:textColor="@color/morsalin_cyan"
+            android:textColor="@color/white"
             android:textSize="18sp"
             android:textStyle="bold" />
 
@@ -44,7 +44,7 @@
             android:background="@drawable/morsalin_button_bg"
             app:backgroundTint="@null"
             android:drawableStart="@drawable/ic_refresh_reset"
-            app:drawableTint="@color/morsalin_cyan"
+            app:drawableTint="@color/white"
             android:drawablePadding="4dp"
             android:paddingHorizontal="10dp"
             android:text="Clear"
@@ -77,7 +77,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="ENTER TEXT"
-                    android:textColor="@color/morsalin_cyan"
+                    android:textColor="@color/white"
                     android:textSize="13sp"
                     android:textStyle="bold" />
 
@@ -108,7 +108,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="SECURITY KEY (PASSPHRASE)"
-                    android:textColor="@color/morsalin_cyan"
+                    android:textColor="@color/white"
                     android:textSize="13sp"
                     android:textStyle="bold" />
 
@@ -139,7 +139,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="ALGORITHM"
-                        android:textColor="#90A4AE"
+                        android:textColor="@color/white"
                         android:textSize="11.5sp"
                         android:textStyle="bold" />
 
@@ -153,7 +153,7 @@
                         android:minHeight="0dp"
                         android:paddingHorizontal="10dp"
                         android:text="★ SAMPLE"
-                        android:textColor="@color/morsalin_cyan"
+                        android:textColor="@color/white"
                         android:textSize="11sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -182,7 +182,7 @@
                             android:minHeight="0dp"
                             android:paddingHorizontal="16dp"
                             android:text="AES-256"
-                            android:textColor="@color/morsalin_cyan"
+                            android:textColor="@color/white"
                             android:textSize="12.5sp"
                             android:textStyle="bold" />
 
@@ -266,7 +266,7 @@
                     android:singleLine="true"
                     android:text="🔓 DECRYPT"
                     android:textAllCaps="false"
-                    android:textColor="@color/morsalin_cyan"
+                    android:textColor="@color/white"
                     android:textSize="13.5sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -294,7 +294,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="RESULT: ENCRYPTED"
-                        android:textColor="@color/morsalin_green"
+                        android:textColor="@color/white"
                         android:textSize="13sp"
                         android:textStyle="bold" />
 
@@ -303,7 +303,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="AES-256 • 48 chars"
-                        android:textColor="@color/morsalin_cyan"
+                        android:textColor="@color/white"
                         android:textSize="11.5sp" />
                 </LinearLayout>
 
@@ -349,7 +349,7 @@
                         android:background="@drawable/morsalin_button_bg"
                         app:backgroundTint="@null"
                         android:text="SHARE"
-                        android:textColor="@color/morsalin_cyan"
+                        android:textColor="@color/white"
                         android:textSize="12sp"
                         android:textStyle="bold" />
 
@@ -362,7 +362,7 @@
                         android:background="@drawable/morsalin_button_bg"
                         app:backgroundTint="@null"
                         android:text="SAVE"
-                        android:textColor="@color/morsalin_green"
+                        android:textColor="@color/white"
                         android:textSize="12sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -380,7 +380,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Morsalin XML Creator • Morsalin • Copyright 2026"
-                    android:textColor="@color/morsalin_cyan"
+                    android:textColor="@color/white"
                     android:textSize="11sp"
                     android:textStyle="bold" />
             </LinearLayout>

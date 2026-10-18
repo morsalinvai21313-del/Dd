@@ -258,10 +258,16 @@ public class LightingTextHelper {
     public static void attach(TextView textView) {
         if (textView == null) return;
         if (textView instanceof EditText) return; // Strictly exclude user editable inputs
-        if (isCodeView(textView)) {
-            // Strictly exclude code and ensure clean green text rendering
+        if (textView instanceof Button) {
+            // Buttons always have crisp white text
             textView.getPaint().setShader(null);
-            textView.setTextColor(0xFF00FF88);
+            textView.setTextColor(Color.WHITE);
+            return;
+        }
+        if (isCodeView(textView)) {
+            // Strictly exclude code and ensure clean white text rendering
+            textView.getPaint().setShader(null);
+            textView.setTextColor(Color.WHITE);
             return;
         }
 
@@ -391,6 +397,7 @@ public class LightingTextHelper {
      */
     public static boolean isCodeView(TextView tv) {
         if (tv == null) return false;
+        if (tv instanceof Button) return false;
 
         // Explicit tag check
         Object tag = tv.getTag();
@@ -407,20 +414,21 @@ public class LightingTextHelper {
                 boolean isCode = false;
                 try {
                     String name = tv.getResources().getResourceEntryName(id).toLowerCase();
-                    if (name.contains("code_output") ||
-                        name.contains("xml_output") ||
-                        name.contains("generated_code") ||
-                        name.contains("generated_xml") ||
-                        name.contains("code_preview") ||
-                        name.contains("preview_code") ||
-                        name.contains("editor_code") ||
-                        name.contains("code_content") ||
-                        name.contains("xml_content") ||
-                        name.contains("tv_code") ||
-                        name.contains("et_code") ||
-                        name.contains("syntax") ||
-                        name.contains("source") ||
-                        name.contains("smali")) {
+                    if (!name.startsWith("btn") && !name.contains("button") &&
+                        (name.contains("code_output") ||
+                         name.contains("xml_output") ||
+                         name.contains("generated_code") ||
+                         name.contains("generated_xml") ||
+                         name.contains("code_preview") ||
+                         name.contains("preview_code") ||
+                         name.contains("editor_code") ||
+                         name.contains("code_content") ||
+                         name.contains("xml_content") ||
+                         name.contains("tv_code") ||
+                         name.contains("et_code") ||
+                         name.contains("syntax_code") ||
+                         name.contains("smali_code") ||
+                         name.contains("smali_preview"))) {
                         isCode = true;
                     }
                 } catch (Exception ignored) {}

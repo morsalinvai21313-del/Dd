@@ -22,7 +22,7 @@
             app:backgroundTint="@null"
             android:drawableStart="@drawable/ic_arrow_back"
             android:drawablePadding="4dp"
-            app:drawableTint="@color/morsalin_cyan"
+            app:drawableTint="@color/white"
             android:paddingHorizontal="12dp"
             android:text="Back"
             android:textColor="@color/white"
@@ -35,7 +35,7 @@
             android:fontFamily="@font/comic_neue"
             android:gravity="center"
             android:text="Colorful Toast Maker"
-            android:textColor="@color/morsalin_cyan"
+            android:textColor="@color/white"
             android:textSize="18sp"
             android:textStyle="bold" />
 
@@ -47,7 +47,7 @@
             app:backgroundTint="@null"
             android:drawableStart="@drawable/ic_refresh"
             android:drawablePadding="4dp"
-            app:drawableTint="@color/morsalin_cyan"
+            app:drawableTint="@color/white"
             android:paddingHorizontal="12dp"
             android:text="Reset"
             android:textColor="@color/white"
@@ -77,7 +77,7 @@
                 android:layout_weight="1"
                 android:fontFamily="@font/comic_neue"
                 android:text="LIVE COLORFUL PREVIEW"
-                android:textColor="@color/morsalin_cyan"
+                android:textColor="@color/white"
                 android:textSize="12sp"
                 android:textStyle="bold" />
 
@@ -89,7 +89,7 @@
                 android:paddingHorizontal="6dp"
                 android:paddingVertical="2dp"
                 android:text="TAP TO TEST"
-                android:textColor="@color/morsalin_cyan"
+                android:textColor="@color/white"
                 android:textSize="10sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -129,7 +129,7 @@
                         android:id="@+id/tv_live_preview_title"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:textColor="@color/morsalin_cyan"
+                        android:textColor="@color/white"
                         android:textSize="12sp"
                         android:textStyle="bold"
                         android:visibility="gone" />
@@ -176,7 +176,7 @@
                     android:layout_height="wrap_content"
                     android:fontFamily="@font/comic_neue"
                     android:text="COLORFUL TOAST STYLING"
-                    android:textColor="@color/morsalin_cyan"
+                    android:textColor="@color/white"
                     android:textSize="14sp"
                     android:textStyle="bold" />
 
@@ -259,7 +259,7 @@
                         android:background="@drawable/dialog_step_button_bg"
                         app:backgroundTint="@null"
                         android:text="BORDER"
-                        android:textColor="@color/morsalin_cyan"
+                        android:textColor="@color/white"
                         android:textSize="11sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -311,7 +311,7 @@
                         android:background="@drawable/morsalin_button_bg"
                         app:backgroundTint="@null"
                         android:text="Pill (28dp)"
-                        android:textColor="@color/morsalin_cyan"
+                        android:textColor="@color/white"
                         android:textSize="11sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -322,7 +322,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
                     android:text="DURATION:"
-                    android:textColor="@color/morsalin_cyan"
+                    android:textColor="@color/white"
                     android:textSize="11.5sp"
                     android:textStyle="bold" />
 
@@ -354,7 +354,7 @@
                         android:background="@drawable/morsalin_button_bg"
                         app:backgroundTint="@null"
                         android:text="LONG (3.5s)"
-                        android:textColor="@color/morsalin_cyan"
+                        android:textColor="@color/white"
                         android:textSize="11.5sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -375,7 +375,7 @@
                         android:background="@drawable/morsalin_button_bg"
                         app:backgroundTint="@null"
                         android:drawableStart="@drawable/ic_about_dev"
-                        app:drawableTint="@color/morsalin_cyan"
+                        app:drawableTint="@color/white"
                         android:drawablePadding="6dp"
                         android:ellipsize="none"
                         android:paddingHorizontal="8dp"
@@ -394,13 +394,13 @@
                         android:background="@drawable/morsalin_button_bg"
                         app:backgroundTint="@null"
                         android:drawableStart="@drawable/ic_code_convert"
-                        app:drawableTint="@color/morsalin_cyan"
+                        app:drawableTint="@color/white"
                         android:drawablePadding="6dp"
                         android:ellipsize="none"
                         android:paddingHorizontal="8dp"
                         android:singleLine="true"
                         android:text="⚡ COMPILE &amp; BUILD"
-                        android:textColor="@color/morsalin_cyan"
+                        android:textColor="@color/white"
                         android:textSize="12sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -431,7 +431,7 @@
                         android:layout_weight="1"
                         android:fontFamily="@font/comic_neue"
                         android:text="SMALI ONCREATE HOOK"
-                        android:textColor="@color/morsalin_cyan"
+                        android:textColor="@color/white"
                         android:textSize="14sp"
                         android:textStyle="bold" />
 
@@ -443,7 +443,7 @@
                         android:paddingHorizontal="8dp"
                         android:paddingVertical="2dp"
                         android:text="CUSTOM THEME"
-                        android:textColor="@color/morsalin_cyan"
+                        android:textColor="@color/white"
                         android:textSize="10.5sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -453,7 +453,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="3dp"
                     android:text="Full custom colored bubble with rounded corners and stroke."
-                    android:textColor="#B0BEC5"
+                    android:textColor="@color/white"
                     android:textSize="11.5sp" />
 
                 <!-- Code View -->
@@ -470,7 +470,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="monospace"
                         android:lineSpacingExtra="2dp"
-                        android:textColor="#80D8FF"
+                        android:textColor="@color/white"
                         android:textSize="11.5sp" />
                 </ScrollView>
 
@@ -490,7 +490,7 @@
                         android:background="@drawable/morsalin_button_bg"
                         app:backgroundTint="@null"
                         android:drawableStart="@drawable/ic_content_copy"
-                        app:drawableTint="@color/morsalin_cyan"
+                        app:drawableTint="@color/white"
                         android:drawablePadding="4dp"
                         android:text="COPY"
                         android:textColor="@color/white"
@@ -506,7 +506,7 @@
                         android:background="@drawable/morsalin_button_bg"
                         app:backgroundTint="@null"
                         android:drawableStart="@drawable/ic_download"
-                        app:drawableTint="@color/morsalin_cyan"
+                        app:drawableTint="@color/white"
                         android:drawablePadding="4dp"
                         android:text="SAVE"
                         android:textColor="@color/white"
@@ -522,7 +522,7 @@
                         android:background="@drawable/morsalin_button_bg"
                         app:backgroundTint="@null"
                         android:drawableStart="@drawable/ic_share"
-                        app:drawableTint="@color/morsalin_cyan"
+                        app:drawableTint="@color/white"
                         android:drawablePadding="4dp"
                         android:text="SHARE"
                         android:textColor="@color/white"

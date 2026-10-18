@@ -33,7 +33,7 @@
             android:layout_weight="1"
             android:gravity="center"
             android:text="Image Encrypt / Decrypt"
-            android:textColor="@color/morsalin_cyan"
+            android:textColor="@color/white"
             android:textSize="18sp"
             android:textStyle="bold" />
 
@@ -44,7 +44,7 @@
             android:background="@drawable/morsalin_button_bg"
             app:backgroundTint="@null"
             android:drawableStart="@drawable/ic_refresh_reset"
-            app:drawableTint="@color/morsalin_cyan"
+            app:drawableTint="@color/white"
             android:drawablePadding="4dp"
             android:paddingHorizontal="10dp"
             android:text="Reset"
@@ -78,7 +78,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="SELECT IMAGE FILE"
-                    android:textColor="@color/morsalin_cyan"
+                    android:textColor="@color/white"
                     android:textSize="13sp"
                     android:textStyle="bold" />
 
@@ -87,7 +87,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
                     android:text="Choose an image to securely encrypt, or an encrypted file to decrypt."
-                    android:textColor="#90A4AE"
+                    android:textColor="@color/white"
                     android:textSize="11.5sp" />
 
                 <LinearLayout
@@ -105,7 +105,7 @@
                         android:background="@drawable/morsalin_button_bg"
                         app:backgroundTint="@null"
                         android:drawableStart="@drawable/ic_cat_layout"
-                        app:drawableTint="@color/morsalin_cyan"
+                        app:drawableTint="@color/white"
                         android:drawablePadding="6dp"
                         android:paddingHorizontal="8dp"
                         android:singleLine="true"
@@ -125,7 +125,7 @@
                         android:paddingHorizontal="10dp"
                         android:singleLine="true"
                         android:text="★ IMAGE"
-                        android:textColor="@color/morsalin_cyan"
+                        android:textColor="@color/white"
                         android:textSize="11.5sp"
                         android:textStyle="bold" />
 
@@ -139,7 +139,7 @@
                         android:paddingHorizontal="10dp"
                         android:singleLine="true"
                         android:text="★ CIPHER"
-                        android:textColor="@color/morsalin_green"
+                        android:textColor="@color/white"
                         android:textSize="11.5sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -161,7 +161,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Selected Image Preview"
-                    android:textColor="@color/morsalin_green"
+                    android:textColor="@color/white"
                     android:textSize="13sp"
                     android:textStyle="bold" />
 
@@ -179,7 +179,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:text="image.png • 120 KB • Ready"
-                    android:textColor="@color/morsalin_cyan"
+                    android:textColor="@color/white"
                     android:textSize="12sp" />
             </LinearLayout>
 
@@ -196,7 +196,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="SECURITY ENCRYPTION KEY"
-                    android:textColor="@color/morsalin_cyan"
+                    android:textColor="@color/white"
                     android:textSize="13sp"
                     android:textStyle="bold" />
 
@@ -252,7 +252,7 @@
                     android:singleLine="true"
                     android:text="🔓 DECRYPT FILE"
                     android:textAllCaps="false"
-                    android:textColor="@color/morsalin_cyan"
+                    android:textColor="@color/white"
                     android:textSize="13sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -274,7 +274,7 @@
                     android:layout_height="wrap_content"
                     android:gravity="center"
                     android:text="ENGINE: AES-256 IMAGE CIPHER"
-                    android:textColor="@color/morsalin_cyan"
+                    android:textColor="@color/white"
                     android:textSize="11sp"
                     android:textStyle="bold" />
 
@@ -285,7 +285,7 @@
                     android:layout_marginTop="2dp"
                     android:gravity="center"
                     android:text="Encrypting Image..."
-                    android:textColor="@color/morsalin_green"
+                    android:textColor="@color/white"
                     android:textSize="11sp" />
 
                 <com.android.modding.tools.helpers.ConversionAnimationView
@@ -311,7 +311,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="✓ IMAGE PROCESSED"
-                    android:textColor="@color/morsalin_green"
+                    android:textColor="@color/white"
                     android:textSize="14sp"
                     android:textStyle="bold" />
 
@@ -347,7 +347,7 @@
                         android:background="@drawable/morsalin_button_bg"
                         app:backgroundTint="@null"
                         android:text="SAVE FILE"
-                        android:textColor="@color/morsalin_cyan"
+                        android:textColor="@color/white"
                         android:textSize="13sp"
                         android:textStyle="bold" />
 
@@ -378,7 +378,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Morsalin XML Creator • Morsalin • Copyright 2026"
-                    android:textColor="@color/morsalin_cyan"
+                    android:textColor="@color/white"
                     android:textSize="11sp"
                     android:textStyle="bold" />
             </LinearLayout>

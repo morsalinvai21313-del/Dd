@@ -348,7 +348,7 @@ public class TextAnimationMakerActivity extends AppCompatActivity {
         for (int i = 0; i < effectButtons.size(); i++) {
             Button b = effectButtons.get(i);
             boolean active = EFFECTS[i].equals(currentEffect);
-            b.setTextColor(active ? cyan : white);
+            b.setTextColor(Color.WHITE);
         }
     }
 

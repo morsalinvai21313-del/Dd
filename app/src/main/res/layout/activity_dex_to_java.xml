@@ -34,7 +34,7 @@
             android:fontFamily="@font/comic_neue"
             android:gravity="center"
             android:text="DEX To Java / Smali"
-            android:textColor="@color/morsalin_cyan"
+            android:textColor="@color/white"
             android:textSize="18sp"
             android:textStyle="bold" />
 
@@ -87,7 +87,7 @@
                         android:layout_weight="1"
                         android:fontFamily="@font/comic_neue"
                         android:text="DEX / CLASS FILE INPUT"
-                        android:textColor="@color/morsalin_cyan"
+                        android:textColor="@color/white"
                         android:textSize="15sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -108,12 +108,12 @@
                         android:background="@drawable/morsalin_button_bg"
                         app:backgroundTint="@null"
                         android:drawableStart="@drawable/ic_folder_open"
-                        app:drawableTint="@color/morsalin_cyan"
+                        app:drawableTint="@color/white"
                         android:drawablePadding="6dp"
                         android:paddingHorizontal="10dp"
                         android:singleLine="true"
                         android:text="CHOOSE DEX / CLASS"
-                        android:textColor="@color/morsalin_cyan"
+                        android:textColor="@color/white"
                         android:textSize="12sp"
                         android:textStyle="bold" />
 
@@ -126,12 +126,12 @@
                         android:background="@drawable/morsalin_button_bg"
                         app:backgroundTint="@null"
                         android:drawableStart="@drawable/ic_code_convert"
-                        app:drawableTint="@color/morsalin_cyan"
+                        app:drawableTint="@color/white"
                         android:drawablePadding="6dp"
                         android:paddingHorizontal="10dp"
                         android:singleLine="true"
                         android:text="SAMPLE DEX"
-                        android:textColor="@color/morsalin_cyan"
+                        android:textColor="@color/white"
                         android:textSize="12sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -161,7 +161,7 @@
                         android:layout_weight="1"
                         android:fontFamily="@font/comic_neue"
                         android:text="SELECTED FILE DETAILS"
-                        android:textColor="@color/morsalin_green"
+                        android:textColor="@color/white"
                         android:textSize="12sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -181,7 +181,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Size: 0 KB"
-                    android:textColor="#90A4AE"
+                    android:textColor="@color/white"
                     android:textSize="11sp" />
             </LinearLayout>
 
@@ -194,11 +194,11 @@
                 android:background="@drawable/morsalin_button_bg"
                 app:backgroundTint="@null"
                 android:drawableStart="@drawable/ic_code_convert"
-                app:drawableTint="@color/morsalin_cyan"
+                app:drawableTint="@color/white"
                 android:drawablePadding="10dp"
                 android:text="⚡ DECOMPILE DEX FILE"
                 android:textAllCaps="false"
-                android:textColor="@color/morsalin_cyan"
+                android:textColor="@color/white"
                 android:textSize="15.5sp"
                 android:textStyle="bold" />
 
@@ -225,21 +225,15 @@
                         android:layout_weight="1"
                         android:fontFamily="@font/comic_neue"
                         android:text="DECOMPILED CODE"
-                        android:textColor="@color/morsalin_green"
+                        android:textColor="@color/white"
                         android:textSize="14sp"
                         android:textStyle="bold" />
 
                     <TextView
                         android:id="@+id/tv_d2j_result_status"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:background="@drawable/dialog_step_button_bg"
-                        android:paddingHorizontal="8dp"
-                        android:paddingVertical="2dp"
-                        android:text="✓ 100% READY"
-                        android:textColor="@color/morsalin_green"
-                        android:textSize="11sp"
-                        android:textStyle="bold" />
+                        android:layout_width="0dp"
+                        android:layout_height="0dp"
+                        android:visibility="gone" />
                 </LinearLayout>
 
                 <!-- Stats line -->
@@ -249,7 +243,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
                     android:text="Class: MyClass • 1 Class • 4 Methods"
-                    android:textColor="#90A4AE"
+                    android:textColor="@color/white"
                     android:textSize="11.5sp" />
 
                 <!-- Tabs: Java Code vs Smali Code -->
@@ -281,7 +275,7 @@
                         android:background="@drawable/tab_unselected_bg"
                         app:backgroundTint="@null"
                         android:text="SMALI CODE"
-                        android:textColor="#90A4AE"
+                        android:textColor="@color/white"
                         android:textSize="12sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -300,7 +294,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Class: "
-                        android:textColor="@color/morsalin_cyan"
+                        android:textColor="@color/white"
                         android:textSize="11.5sp"
                         android:textStyle="bold" />
 
@@ -325,7 +319,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="monospace"
                         android:lineSpacingExtra="2dp"
-                        android:textColor="#80D8FF"
+                        android:textColor="@color/white"
                         android:textSize="11.5sp" />
                 </ScrollView>
 
@@ -364,13 +358,13 @@
                         android:background="@drawable/morsalin_button_bg"
                         app:backgroundTint="@null"
                         android:drawableStart="@drawable/ic_save"
-                        app:drawableTint="@color/morsalin_cyan"
+                        app:drawableTint="@color/white"
                         android:drawablePadding="6dp"
                         android:fontFamily="@font/comic_neue"
                         android:paddingHorizontal="10dp"
                         android:singleLine="true"
                         android:text="Save Java"
-                        android:textColor="@color/morsalin_cyan"
+                        android:textColor="@color/white"
                         android:textSize="12.5sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -391,13 +385,13 @@
                         android:background="@drawable/morsalin_button_bg"
                         app:backgroundTint="@null"
                         android:drawableStart="@drawable/ic_save"
-                        app:drawableTint="@color/morsalin_green"
+                        app:drawableTint="@color/white"
                         android:drawablePadding="6dp"
                         android:fontFamily="@font/comic_neue"
                         android:paddingHorizontal="10dp"
                         android:singleLine="true"
                         android:text="Save Smali"
-                        android:textColor="@color/morsalin_green"
+                        android:textColor="@color/white"
                         android:textSize="12.5sp"
                         android:textStyle="bold" />
 
@@ -430,13 +424,13 @@
                     android:background="@drawable/morsalin_button_bg"
                     app:backgroundTint="@null"
                     android:drawableStart="@drawable/ic_share"
-                    app:drawableTint="@color/morsalin_cyan"
+                    app:drawableTint="@color/white"
                     android:drawablePadding="6dp"
                     android:fontFamily="@font/comic_neue"
                     android:gravity="center"
                     android:paddingHorizontal="14dp"
                     android:text="Share Decompiled Code"
-                    android:textColor="@color/morsalin_cyan"
+                    android:textColor="@color/white"
                     android:textSize="13sp"
                     android:textStyle="bold" />
 

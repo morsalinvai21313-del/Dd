@@ -34,7 +34,7 @@
             android:layout_weight="1"
             android:gravity="center"
             android:text="Pro Code Studio"
-            android:textColor="@color/morsalin_cyan"
+            android:textColor="@color/white"
             android:textSize="17.5sp"
             android:textStyle="bold" />
 
@@ -45,7 +45,7 @@
             android:background="@drawable/morsalin_button_bg"
             app:backgroundTint="@null"
             android:drawableStart="@drawable/ic_refresh_reset"
-            app:drawableTint="@color/morsalin_cyan"
+            app:drawableTint="@color/white"
             android:drawablePadding="4dp"
             android:paddingHorizontal="10dp"
             android:text="Clear"
@@ -68,7 +68,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="Lines: 1 • Words: 0 • Chars: 0"
-            android:textColor="#90A4AE"
+            android:textColor="@color/white"
             android:textSize="11.5sp" />
 
         <!-- Quick Action Buttons -->
@@ -98,7 +98,7 @@
             android:paddingHorizontal="9dp"
             android:text="Templates"
             android:textAllCaps="false"
-            android:textColor="@color/morsalin_cyan"
+            android:textColor="@color/white"
             android:textSize="11sp" />
 
         <Button
@@ -113,7 +113,7 @@
             android:paddingHorizontal="11dp"
             android:text="👁 LIVE REVIEW"
             android:textAllCaps="false"
-            android:textColor="@color/morsalin_green"
+            android:textColor="@color/white"
             android:textSize="11.5sp"
             android:textStyle="bold" />
     </LinearLayout>
@@ -166,7 +166,7 @@
                 android:paddingTop="10dp"
                 android:paddingBottom="20dp"
                 android:text="1\n2\n3"
-                android:textColor="#546E7A"
+                android:textColor="@color/white"
                 android:textSize="12.5sp" />
         </ScrollView>
 
@@ -246,14 +246,14 @@
             android:background="@drawable/morsalin_button_bg"
             app:backgroundTint="@null"
             android:drawableStart="@drawable/ic_share"
-            app:drawableTint="@color/morsalin_cyan"
+            app:drawableTint="@color/white"
             android:drawablePadding="6dp"
             android:paddingHorizontal="10dp"
             android:singleLine="true"
             android:maxLines="1"
             android:ellipsize="none"
             android:text="SHARE"
-            android:textColor="@color/morsalin_cyan"
+            android:textColor="@color/white"
             android:textSize="12.5sp"
             android:textStyle="bold" />
 
@@ -266,14 +266,14 @@
             android:background="@drawable/morsalin_button_bg"
             app:backgroundTint="@null"
             android:drawableStart="@drawable/ic_download"
-            app:drawableTint="@color/morsalin_green"
+            app:drawableTint="@color/white"
             android:drawablePadding="6dp"
             android:paddingHorizontal="12dp"
             android:singleLine="true"
             android:maxLines="1"
             android:ellipsize="none"
             android:text="EXPORT"
-            android:textColor="@color/morsalin_green"
+            android:textColor="@color/white"
             android:textSize="12.5sp"
             android:textStyle="bold" />
     </LinearLayout>

@@ -34,7 +34,7 @@
             android:fontFamily="@font/comic_neue"
             android:gravity="center"
             android:text="XML Creator"
-            android:textColor="@color/morsalin_cyan"
+            android:textColor="@color/white"
             android:textSize="26sp"
             android:textStyle="bold" />
 
@@ -312,7 +312,7 @@
                     android:fontFamily="@font/comic_neue"
                     android:gravity="center"
                     android:text="Import &amp; Live Preview XML"
-                    android:textColor="#00E5FF"
+                    android:textColor="@color/white"
                     android:textSize="17sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -365,7 +365,7 @@
                     android:layout_height="wrap_content"
                     android:fontFamily="@font/comic_neue"
                     android:text="Morsalin. Copyright 2025"
-                    android:textColor="@color/morsalin_cyan"
+                    android:textColor="@color/white"
                     android:textSize="13.5sp"
                     android:textStyle="bold" />
             </LinearLayout>

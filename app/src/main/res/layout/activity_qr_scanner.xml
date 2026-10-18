@@ -33,7 +33,7 @@
             android:layout_weight="1"
             android:gravity="center"
             android:text="QR Scanner"
-            android:textColor="@color/morsalin_cyan"
+            android:textColor="@color/white"
             android:textSize="18sp"
             android:textStyle="bold" />
 
@@ -44,7 +44,7 @@
             android:background="@drawable/morsalin_button_bg"
             app:backgroundTint="@null"
             android:drawableStart="@drawable/ic_settings_anim"
-            app:drawableTint="@color/morsalin_cyan"
+            app:drawableTint="@color/white"
             android:drawablePadding="4dp"
             android:paddingHorizontal="12dp"
             android:text="Flash"
@@ -94,7 +94,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="SMART QR SCANNER"
-                        android:textColor="@color/morsalin_cyan"
+                        android:textColor="@color/white"
                         android:textSize="14.5sp"
                         android:textStyle="bold" />
 
@@ -103,7 +103,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="3dp"
                         android:text="Real-time camera barcode scanner &amp; image QR decoder."
-                        android:textColor="#B0BEC5"
+                        android:textColor="@color/white"
                         android:textSize="11.5sp" />
                 </LinearLayout>
             </LinearLayout>
@@ -154,7 +154,7 @@
                             android:paddingHorizontal="8dp"
                             android:paddingVertical="3dp"
                             android:text="ALIGN QR CODE HERE"
-                            android:textColor="#00E5FF"
+                            android:textColor="@color/white"
                             android:textSize="10.5sp"
                             android:textStyle="bold" />
                     </RelativeLayout>
@@ -185,7 +185,7 @@
                         android:layout_marginTop="6dp"
                         android:gravity="center"
                         android:text="Please allow camera access to scan QR codes with live viewfinder, or scan an image from gallery."
-                        android:textColor="#90A4AE"
+                        android:textColor="@color/white"
                         android:textSize="12sp" />
 
                     <Button
@@ -197,7 +197,7 @@
                         app:backgroundTint="@null"
                         android:paddingHorizontal="20dp"
                         android:text="GRANT PERMISSION"
-                        android:textColor="@color/morsalin_cyan"
+                        android:textColor="@color/white"
                         android:textSize="12.5sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -220,7 +220,7 @@
                     android:background="@drawable/morsalin_button_bg"
                     app:backgroundTint="@null"
                     android:drawableStart="@drawable/ic_cat_layout"
-                    app:drawableTint="@color/morsalin_cyan"
+                    app:drawableTint="@color/white"
                     android:drawablePadding="6dp"
                     android:gravity="center"
                     android:singleLine="true"
@@ -239,7 +239,7 @@
                     android:background="@drawable/morsalin_button_bg"
                     app:backgroundTint="@null"
                     android:drawableStart="@drawable/ic_code_convert"
-                    app:drawableTint="@color/morsalin_cyan"
+                    app:drawableTint="@color/white"
                     android:drawablePadding="6dp"
                     android:gravity="center"
                     android:singleLine="true"
@@ -266,7 +266,7 @@
                     android:background="@drawable/morsalin_button_bg"
                     app:backgroundTint="@null"
                     android:drawableStart="@drawable/ic_refresh"
-                    app:drawableTint="@color/morsalin_cyan"
+                    app:drawableTint="@color/white"
                     android:drawablePadding="6dp"
                     android:gravity="center"
                     android:singleLine="true"
@@ -285,7 +285,7 @@
                     android:background="@drawable/morsalin_button_bg"
                     app:backgroundTint="@null"
                     android:drawableStart="@drawable/ic_settings_anim"
-                    app:drawableTint="@color/morsalin_cyan"
+                    app:drawableTint="@color/white"
                     android:drawablePadding="6dp"
                     android:gravity="center"
                     android:singleLine="true"
@@ -319,7 +319,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="QR CODE DETECTED"
-                        android:textColor="@color/morsalin_green"
+                        android:textColor="@color/white"
                         android:textSize="13sp"
                         android:textStyle="bold" />
 
@@ -334,7 +334,7 @@
                         android:paddingHorizontal="12dp"
                         android:text="Scan Again"
                         android:textAllCaps="false"
-                        android:textColor="@color/morsalin_cyan"
+                        android:textColor="@color/white"
                         android:textSize="11.5sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -368,7 +368,7 @@
                         app:backgroundTint="@null"
                         android:text="OPEN URL"
                         android:textAllCaps="false"
-                        android:textColor="@color/morsalin_green"
+                        android:textColor="@color/white"
                         android:textSize="12sp"
                         android:textStyle="bold" />
 
@@ -396,7 +396,7 @@
                         app:backgroundTint="@null"
                         android:text="SHARE"
                         android:textAllCaps="false"
-                        android:textColor="@color/morsalin_cyan"
+                        android:textColor="@color/white"
                         android:textSize="12sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -414,7 +414,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Morsalin XML Creator • Morsalin • Copyright 2026"
-                    android:textColor="@color/morsalin_cyan"
+                    android:textColor="@color/white"
                     android:textSize="11sp"
                     android:textStyle="bold" />
             </LinearLayout>

@@ -232,7 +232,7 @@ public class ProgrammaticDialogSourceGenerator {
             sb.append("            TextView tvSub = new TextView(context);\n");
             sb.append("            tvSub.setText(\"").append(escape(config.subtitleText)).append("\");\n");
             sb.append("            tvSub.setTextSize(TypedValue.COMPLEX_UNIT_SP, ").append(config.subtitleSizeSp).append(");\n");
-            sb.append("            tvSub.setTextColor(parseColor(\"").append(escape(config.subtitleColorHex)).append("\", 0xFF00FF88));\n");
+            sb.append("            tvSub.setTextColor(parseColor(\"").append(escape(config.subtitleColorHex)).append("\", 0xFFFFFFFF));\n");
             sb.append("            tvSub.setGravity(Gravity.CENTER);\n");
             sb.append("            LinearLayout.LayoutParams subLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);\n");
             sb.append("            subLp.topMargin = dpToPx(context, 4);\n");

@@ -335,7 +335,7 @@ public class DialogPreviewHelper {
             TextView tvSub = new TextView(activity);
             tvSub.setText(config.subtitleText);
             tvSub.setTextSize(config.subtitleSizeSp);
-            tvSub.setTextColor(parseColorSafe(config.subtitleColorHex, 0xFF00FF88));
+            tvSub.setTextColor(parseColorSafe(config.subtitleColorHex, Color.WHITE));
             tvSub.setGravity(Gravity.CENTER);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);

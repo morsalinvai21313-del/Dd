@@ -34,7 +34,7 @@
             android:fontFamily="@font/comic_neue"
             android:gravity="center"
             android:text="Profile Dialog Maker"
-            android:textColor="@color/morsalin_cyan"
+            android:textColor="@color/white"
             android:textSize="17.5sp"
             android:textStyle="bold" />
 
@@ -87,7 +87,7 @@
                     android:paddingHorizontal="8dp"
                     android:paddingVertical="2dp"
                     android:text="👑 VIP MODDER"
-                    android:textColor="#00FFB2"
+                    android:textColor="@color/white"
                     android:textSize="11sp"
                     android:textStyle="bold" />
 
@@ -117,7 +117,7 @@
                     android:layout_marginTop="2dp"
                     android:gravity="center"
                     android:text="Android Security &amp; Reverse Engineer"
-                    android:textColor="#00FFB2"
+                    android:textColor="@color/white"
                     android:textSize="12sp" />
 
                 <TextView
@@ -127,7 +127,7 @@
                     android:layout_marginTop="6dp"
                     android:gravity="center"
                     android:text="Follow official channels for the latest APK modding tools and XML creators."
-                    android:textColor="#CBD5E1"
+                    android:textColor="@color/white"
                     android:textSize="12sp" />
 
                 <LinearLayout
@@ -143,9 +143,13 @@
                         android:layout_height="match_parent"
                         android:layout_marginEnd="3dp"
                         android:layout_weight="1"
+                        android:background="@drawable/morsalin_button_bg"
+                        app:backgroundTint="@null"
+                        android:fontFamily="@font/comic_neue"
                         android:text="Close"
                         android:textColor="@color/white"
-                        android:textSize="11sp" />
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
 
                     <Button
                         android:id="@+id/btn_prev_2"
@@ -153,9 +157,13 @@
                         android:layout_height="match_parent"
                         android:layout_marginHorizontal="2dp"
                         android:layout_weight="1"
+                        android:background="@drawable/morsalin_button_bg"
+                        app:backgroundTint="@null"
+                        android:fontFamily="@font/comic_neue"
                         android:text="Facebook"
                         android:textColor="@color/white"
-                        android:textSize="11sp" />
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
 
                     <Button
                         android:id="@+id/btn_prev_confirm"
@@ -163,9 +171,13 @@
                         android:layout_height="match_parent"
                         android:layout_marginStart="3dp"
                         android:layout_weight="1"
+                        android:background="@drawable/morsalin_button_bg"
+                        app:backgroundTint="@null"
+                        android:fontFamily="@font/comic_neue"
                         android:text="Telegram"
-                        android:textColor="#00FFB2"
-                        android:textSize="11sp" />
+                        android:textColor="@color/white"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
                 </LinearLayout>
             </LinearLayout>
         </FrameLayout>
@@ -179,7 +191,7 @@
             android:background="@drawable/morsalin_button_bg"
             app:backgroundTint="@null"
             android:text="⚡ TEST INTERACTIVE DIALOG ON SCREEN"
-            android:textColor="@color/morsalin_cyan"
+            android:textColor="@color/white"
             android:textSize="12.5sp"
             android:textStyle="bold" />
     </LinearLayout>
@@ -206,7 +218,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/comic_neue"
                 android:text="AVATAR PHOTO &amp; PRESET"
-                android:textColor="@color/morsalin_cyan"
+                android:textColor="@color/white"
                 android:textSize="14sp"
                 android:textStyle="bold" />
 
@@ -261,7 +273,7 @@
                     android:background="@drawable/morsalin_button_bg"
                     app:backgroundTint="@null"
                     android:text="Gallery"
-                    android:textColor="@color/morsalin_cyan"
+                    android:textColor="@color/white"
                     android:textSize="11sp" />
             </LinearLayout>
 
@@ -273,7 +285,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/comic_neue"
                 android:text="PROFILE INFORMATION"
-                android:textColor="@color/morsalin_cyan"
+                android:textColor="@color/white"
                 android:textSize="14sp"
                 android:textStyle="bold" />
 
@@ -338,7 +350,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/comic_neue"
                 android:text="SOCIAL LINKS &amp; ACTIONS"
-                android:textColor="@color/morsalin_cyan"
+                android:textColor="@color/white"
                 android:textSize="14sp"
                 android:textStyle="bold" />
 
@@ -447,7 +459,7 @@
                 app:backgroundTint="@null"
                 android:fontFamily="@font/comic_neue"
                 android:text="⚡ BUILD REAL PROFILE DEX &amp; XML"
-                android:textColor="@color/morsalin_cyan"
+                android:textColor="@color/white"
                 android:textSize="16sp"
                 android:textStyle="bold" />
 
@@ -474,7 +486,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:text="PACKAGING PROFILE CARD..."
-                    android:textColor="@color/morsalin_cyan"
+                    android:textColor="@color/white"
                     android:textSize="13sp"
                     android:textStyle="bold" />
 
@@ -484,7 +496,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
                     android:text="Compiling Dalvik DEX binary &amp; minimal profile XML"
-                    android:textColor="@color/morsalin_text_gray"
+                    android:textColor="@color/white"
                     android:textSize="11.5sp" />
             </LinearLayout>
 
@@ -507,7 +519,7 @@
                     android:fontFamily="monospace"
                     android:padding="10dp"
                     android:text="DEX: classes.dex (100% Validated)"
-                    android:textColor="@color/morsalin_green"
+                    android:textColor="@color/white"
                     android:textSize="11.5sp" />
 
                 <!-- Download Actions (Strictly Necessary Files Only) -->
@@ -519,10 +531,10 @@
                     android:background="@drawable/morsalin_button_bg"
                     app:backgroundTint="@null"
                     android:drawableStart="@drawable/ic_download"
-                    app:drawableTint="@color/morsalin_green"
+                    app:drawableTint="@color/white"
                     android:drawablePadding="8dp"
                     android:text="📦 Download Clean ZIP (classes.dex + hook.smali)"
-                    android:textColor="@color/morsalin_green"
+                    android:textColor="@color/white"
                     android:textSize="12.5sp"
                     android:textStyle="bold" />
 
@@ -541,11 +553,11 @@
                         android:background="@drawable/morsalin_button_bg"
                         app:backgroundTint="@null"
                         android:drawableStart="@drawable/ic_download"
-                        app:drawableTint="@color/morsalin_cyan"
+                        app:drawableTint="@color/white"
                         android:drawablePadding="6dp"
                         android:paddingHorizontal="10dp"
                         android:text="⚡ classes.dex"
-                        android:textColor="@color/morsalin_cyan"
+                        android:textColor="@color/white"
                         android:textSize="12sp"
                         android:textStyle="bold" />
 
@@ -598,10 +610,10 @@
                         android:background="@drawable/morsalin_button_bg"
                         app:backgroundTint="@null"
                         android:drawableStart="@drawable/ic_share"
-                        app:drawableTint="@color/morsalin_cyan"
+                        app:drawableTint="@color/white"
                         android:drawablePadding="6dp"
                         android:text="Share Hook"
-                        android:textColor="@color/morsalin_cyan"
+                        android:textColor="@color/white"
                         android:textSize="12sp"
                         android:textStyle="bold" />
                 </LinearLayout>

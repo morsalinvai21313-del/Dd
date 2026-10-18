@@ -36,7 +36,7 @@
             android:singleLine="true"
             android:ellipsize="middle"
             android:text="MainActivity.smali"
-            android:textColor="@color/morsalin_cyan"
+            android:textColor="@color/white"
             android:textSize="15sp"
             android:textStyle="bold" />
 
@@ -110,11 +110,12 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="6dp"
                 android:text="0 matches"
-                android:textColor="@color/morsalin_cyan"
+                android:textColor="@color/white"
                 android:textSize="11sp"
                 android:textStyle="bold" />
 
             <Button
+            app:backgroundTint="@null"
                 android:id="@+id/btn_smali_prev"
                 android:layout_width="32dp"
                 android:layout_height="30dp"
@@ -125,6 +126,7 @@
                 android:textStyle="bold" />
 
             <Button
+            app:backgroundTint="@null"
                 android:id="@+id/btn_smali_next"
                 android:layout_width="32dp"
                 android:layout_height="30dp"
@@ -150,6 +152,7 @@
                 android:orientation="horizontal">
 
                 <Button
+            app:backgroundTint="@null"
                     android:id="@+id/btn_smali_select_all"
                     android:layout_width="wrap_content"
                     android:layout_height="28dp"
@@ -167,11 +170,12 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="10dp"
                     android:text="QUICK:"
-                    android:textColor="#90A4AE"
+                    android:textColor="@color/white"
                     android:textSize="10.5sp"
                     android:textStyle="bold" />
 
                 <Button
+            app:backgroundTint="@null"
                     android:id="@+id/chip_search_method"
                     android:layout_width="wrap_content"
                     android:layout_height="28dp"
@@ -182,10 +186,11 @@
                     android:paddingHorizontal="8dp"
                     android:text=".method"
                     android:textAllCaps="false"
-                    android:textColor="@color/morsalin_cyan"
+                    android:textColor="@color/white"
                     android:textSize="11sp" />
 
                 <Button
+            app:backgroundTint="@null"
                     android:id="@+id/chip_search_class"
                     android:layout_width="wrap_content"
                     android:layout_height="28dp"
@@ -196,10 +201,11 @@
                     android:paddingHorizontal="8dp"
                     android:text=".class"
                     android:textAllCaps="false"
-                    android:textColor="@color/morsalin_cyan"
+                    android:textColor="@color/white"
                     android:textSize="11sp" />
 
                 <Button
+            app:backgroundTint="@null"
                     android:id="@+id/chip_search_invoke"
                     android:layout_width="wrap_content"
                     android:layout_height="28dp"
@@ -210,10 +216,11 @@
                     android:paddingHorizontal="8dp"
                     android:text="invoke"
                     android:textAllCaps="false"
-                    android:textColor="@color/morsalin_cyan"
+                    android:textColor="@color/white"
                     android:textSize="11sp" />
 
                 <Button
+            app:backgroundTint="@null"
                     android:id="@+id/chip_search_const"
                     android:layout_width="wrap_content"
                     android:layout_height="28dp"
@@ -224,10 +231,11 @@
                     android:paddingHorizontal="8dp"
                     android:text="const"
                     android:textAllCaps="false"
-                    android:textColor="@color/morsalin_cyan"
+                    android:textColor="@color/white"
                     android:textSize="11sp" />
 
                 <Button
+            app:backgroundTint="@null"
                     android:id="@+id/chip_search_return"
                     android:layout_width="wrap_content"
                     android:layout_height="28dp"
@@ -238,10 +246,11 @@
                     android:paddingHorizontal="8dp"
                     android:text="return"
                     android:textAllCaps="false"
-                    android:textColor="@color/morsalin_cyan"
+                    android:textColor="@color/white"
                     android:textSize="11sp" />
 
                 <Button
+            app:backgroundTint="@null"
                     android:id="@+id/chip_search_new_instance"
                     android:layout_width="wrap_content"
                     android:layout_height="28dp"
@@ -252,7 +261,7 @@
                     android:paddingHorizontal="8dp"
                     android:text="new-instance"
                     android:textAllCaps="false"
-                    android:textColor="@color/morsalin_cyan"
+                    android:textColor="@color/white"
                     android:textSize="11sp" />
             </LinearLayout>
         </HorizontalScrollView>
@@ -289,7 +298,7 @@
                     android:paddingStart="12dp"
                     android:paddingEnd="10dp"
                     android:text="1\n2\n3"
-                    android:textColor="#546E7A"
+                    android:textColor="@color/white"
                     android:fontFamily="monospace"
                     android:textSize="12.5sp" />
 

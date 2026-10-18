@@ -32,7 +32,7 @@
             android:layout_weight="1"
             android:gravity="center"
             android:text="@string/title_layout_xml"
-            android:textColor="@color/morsalin_cyan"
+            android:textColor="@color/white"
             android:textSize="18sp"
             android:textStyle="bold" />
 
@@ -230,7 +230,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:text="Select Layer to Edit"
-                android:textColor="@color/morsalin_cyan"
+                android:textColor="@color/white"
                 android:textSize="14sp"
                 android:textStyle="bold" />
 
@@ -295,7 +295,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Layer Properties"
-                    android:textColor="@color/morsalin_cyan"
+                    android:textColor="@color/white"
                     android:textSize="14sp"
                     android:textStyle="bold" />
 
@@ -321,7 +321,7 @@
                             android:layout_height="wrap_content"
                             android:gravity="center"
                             android:text="Start Color"
-                            android:textColor="@color/morsalin_cyan"
+                            android:textColor="@color/white"
                             android:textSize="11sp"
                             android:textStyle="bold" />
 
@@ -333,7 +333,7 @@
                             android:background="@drawable/morsalin_code_bg"
                             android:gravity="center"
                             android:text="#00000000"
-                            android:textColor="@color/morsalin_text_muted"
+                            android:textColor="@color/white"
                             android:textSize="10sp" />
 
                         <Button
@@ -365,7 +365,7 @@
                             android:layout_height="wrap_content"
                             android:gravity="center"
                             android:text="Center Color"
-                            android:textColor="@color/morsalin_cyan"
+                            android:textColor="@color/white"
                             android:textSize="11sp"
                             android:textStyle="bold" />
 
@@ -377,7 +377,7 @@
                             android:background="@drawable/morsalin_code_bg"
                             android:gravity="center"
                             android:text="Disabled"
-                            android:textColor="@color/morsalin_text_muted"
+                            android:textColor="@color/white"
                             android:textSize="10sp" />
 
                         <Button
@@ -408,7 +408,7 @@
                             android:layout_height="wrap_content"
                             android:gravity="center"
                             android:text="End Color"
-                            android:textColor="@color/morsalin_cyan"
+                            android:textColor="@color/white"
                             android:textSize="11sp"
                             android:textStyle="bold" />
 
@@ -420,7 +420,7 @@
                             android:background="@drawable/morsalin_code_bg"
                             android:gravity="center"
                             android:text="#00000000"
-                            android:textColor="@color/morsalin_text_muted"
+                            android:textColor="@color/white"
                             android:textSize="10sp" />
 
                         <Button
@@ -445,7 +445,7 @@
                     android:layout_marginTop="10dp"
                     android:buttonTint="@color/morsalin_cyan"
                     android:text="3-Color Gradient (Center Color Active)"
-                    android:textColor="@color/morsalin_cyan"
+                    android:textColor="@color/white"
                     android:textSize="13sp" />
 
                 <!-- Gradient Type Title -->
@@ -454,7 +454,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
                     android:text="Gradient Type"
-                    android:textColor="@color/morsalin_cyan"
+                    android:textColor="@color/white"
                     android:textSize="13sp"
                     android:textStyle="bold" />
 
@@ -523,7 +523,7 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:text="Angle (degrees)"
-                            android:textColor="@color/morsalin_magenta"
+                            android:textColor="@color/white"
                             android:textSize="13sp"
                             android:textStyle="bold" />
 
@@ -532,7 +532,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="90°"
-                            android:textColor="@color/morsalin_magenta"
+                            android:textColor="@color/white"
                             android:textSize="14sp"
                             android:textStyle="bold" />
                     </LinearLayout>
@@ -599,7 +599,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
                                 android:text="Gradient Radius"
-                                android:textColor="@color/morsalin_cyan"
+                                android:textColor="@color/white"
                                 android:textSize="13sp" />
 
                             <TextView
@@ -607,7 +607,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="100dp"
-                                android:textColor="@color/morsalin_cyan"
+                                android:textColor="@color/white"
                                 android:textSize="13sp" />
                         </LinearLayout>
 
@@ -657,7 +657,7 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:text="Center X"
-                            android:textColor="@color/morsalin_cyan"
+                            android:textColor="@color/white"
                             android:textSize="13sp" />
 
                         <TextView
@@ -665,7 +665,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="0.50"
-                            android:textColor="@color/morsalin_cyan"
+                            android:textColor="@color/white"
                             android:textSize="13sp" />
                     </LinearLayout>
 
@@ -688,7 +688,7 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:text="Center Y"
-                            android:textColor="@color/morsalin_cyan"
+                            android:textColor="@color/white"
                             android:textSize="13sp" />
 
                         <TextView
@@ -696,7 +696,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="0.50"
-                            android:textColor="@color/morsalin_cyan"
+                            android:textColor="@color/white"
                             android:textSize="13sp" />
                     </LinearLayout>
 
@@ -722,7 +722,7 @@
                         android:layout_height="wrap_content"
                         android:gravity="center"
                         android:text="Stroke Color &amp; Outline"
-                        android:textColor="@color/morsalin_cyan"
+                        android:textColor="@color/white"
                         android:textSize="13sp"
                         android:textStyle="bold" />
 
@@ -734,7 +734,7 @@
                         android:background="@drawable/morsalin_code_bg"
                         android:gravity="center"
                         android:text="None (0dp)"
-                        android:textColor="@color/morsalin_text_muted"
+                        android:textColor="@color/white"
                         android:textSize="14sp" />
 
                     <Button
@@ -797,7 +797,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Generated XML Code"
-                    android:textColor="@color/morsalin_cyan"
+                    android:textColor="@color/white"
                     android:textSize="14sp"
                     android:textStyle="bold" />
 
@@ -828,7 +828,7 @@
                             android:gravity="top|start"
                             android:padding="12dp"
                             android:text="@string/xml_placeholder"
-                            android:textColor="@color/morsalin_code_text"
+                            android:textColor="@color/white"
                             android:textSize="12sp"
                             android:clickable="false"
                             android:focusable="false"

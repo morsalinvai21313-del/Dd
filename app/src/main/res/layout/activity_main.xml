@@ -27,7 +27,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/comic_neue"
                 android:text="Morsalin XML Creator"
-                android:textColor="@color/morsalin_cyan"
+                android:textColor="@color/white"
                 android:textSize="34sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -85,7 +85,7 @@
                             android:fontFamily="@font/comic_neue"
                             android:gravity="center"
                             android:text="XML Creator"
-                            android:textColor="@color/morsalin_cyan"
+                            android:textColor="@color/white"
                             android:textSize="15.5sp"
                             android:textStyle="bold" />
                     </LinearLayout>
@@ -118,7 +118,7 @@
                             android:fontFamily="@font/comic_neue"
                             android:gravity="center"
                             android:text="Toast Maker"
-                            android:textColor="@color/morsalin_cyan"
+                            android:textColor="@color/white"
                             android:textSize="15.5sp"
                             android:textStyle="bold" />
                     </LinearLayout>
@@ -160,7 +160,7 @@
                             android:fontFamily="@font/comic_neue"
                             android:gravity="center"
                             android:text="Dialog Maker"
-                            android:textColor="@color/morsalin_cyan"
+                            android:textColor="@color/white"
                             android:textSize="15.5sp"
                             android:textStyle="bold" />
                     </LinearLayout>
@@ -193,7 +193,7 @@
                             android:fontFamily="@font/comic_neue"
                             android:gravity="center"
                             android:text="Encrypt Decrypt"
-                            android:textColor="@color/morsalin_cyan"
+                            android:textColor="@color/white"
                             android:textSize="15.5sp"
                             android:textStyle="bold" />
                     </LinearLayout>
@@ -235,7 +235,7 @@
                             android:fontFamily="@font/comic_neue"
                             android:gravity="center"
                             android:text="Code Editor"
-                            android:textColor="@color/morsalin_cyan"
+                            android:textColor="@color/white"
                             android:textSize="15.5sp"
                             android:textStyle="bold" />
                     </LinearLayout>
@@ -268,7 +268,7 @@
                             android:fontFamily="@font/comic_neue"
                             android:gravity="center"
                             android:text="QR Scanner"
-                            android:textColor="@color/morsalin_cyan"
+                            android:textColor="@color/white"
                             android:textSize="15.5sp"
                             android:textStyle="bold" />
                     </LinearLayout>
@@ -310,7 +310,7 @@
                             android:fontFamily="@font/comic_neue"
                             android:gravity="center"
                             android:text="Java Tools"
-                            android:textColor="@color/morsalin_cyan"
+                            android:textColor="@color/white"
                             android:textSize="15.5sp"
                             android:textStyle="bold" />
                     </LinearLayout>
@@ -343,7 +343,7 @@
                             android:fontFamily="@font/comic_neue"
                             android:gravity="center"
                             android:text="App Utilities"
-                            android:textColor="@color/morsalin_cyan"
+                            android:textColor="@color/white"
                             android:textSize="15.5sp"
                             android:textStyle="bold" />
                     </LinearLayout>

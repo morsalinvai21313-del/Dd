@@ -50,6 +50,7 @@ public class MorsalinDialogHelper {
         Button btnConfirm = dialog.findViewById(R.id.btn_dialog_confirm);
 
         ivIcon.setImageResource(R.drawable.ic_refresh);
+        ivIcon.setColorFilter(Color.WHITE);
         if (title != null) tvTitle.setText(title);
         if (message != null) tvMsg.setText(message);
         btnConfirm.setText("Reset Now");
@@ -237,11 +238,10 @@ public class MorsalinDialogHelper {
             if (btnGradientToggle != null) {
                 if (gradientOn) {
                     btnGradientToggle.setText("🌈 Flowing Rainbow Gradient: ON");
-                    btnGradientToggle.setTextColor(Color.parseColor("#00E5FF"));
                 } else {
                     btnGradientToggle.setText("🌈 Flowing Rainbow Gradient: OFF");
-                    btnGradientToggle.setTextColor(Color.parseColor("#CCCCCC"));
                 }
+                btnGradientToggle.setTextColor(Color.WHITE);
             }
 
             if (viewColorIndicator != null) {
@@ -395,7 +395,7 @@ public class MorsalinDialogHelper {
                 TextView tv = new TextView(context);
                 tv.setText(styleName);
                 tv.setTextSize(13f);
-                tv.setTextColor(isSelected ? Color.parseColor("#00E5FF") : Color.WHITE);
+                tv.setTextColor(Color.WHITE);
                 tv.setTypeface(null, android.graphics.Typeface.BOLD);
                 textCol.addView(tv);
 
@@ -403,7 +403,7 @@ public class MorsalinDialogHelper {
                     TextView tvDesc = new TextView(context);
                     tvDesc.setText(styleDesc);
                     tvDesc.setTextSize(10.5f);
-                    tvDesc.setTextColor(Color.parseColor("#CCFFFFFF"));
+                    tvDesc.setTextColor(Color.WHITE);
                     textCol.addView(tvDesc);
                 }
 
@@ -413,7 +413,7 @@ public class MorsalinDialogHelper {
                 tvBadge.setText(isSelected ? "✓ ACTIVE" : "SELECT");
                 tvBadge.setTextSize(10.5f);
                 tvBadge.setTypeface(null, android.graphics.Typeface.BOLD);
-                tvBadge.setTextColor(isSelected ? Color.parseColor("#00E5FF") : Color.WHITE);
+                tvBadge.setTextColor(Color.WHITE);
                 tvBadge.setBackgroundResource(R.drawable.dialog_step_button_bg);
                 tvBadge.setPadding(dp10, (int)(3 * density), dp10, (int)(3 * density));
                 card.addView(tvBadge);
@@ -529,11 +529,10 @@ public class MorsalinDialogHelper {
             if (btnGradientToggle != null) {
                 if (gradientOn) {
                     btnGradientToggle.setText("🌈 Flowing Rainbow Gradient: ON");
-                    btnGradientToggle.setTextColor(Color.parseColor("#00E5FF"));
                 } else {
                     btnGradientToggle.setText("🌈 Flowing Rainbow Gradient: OFF");
-                    btnGradientToggle.setTextColor(Color.parseColor("#CCCCCC"));
                 }
+                btnGradientToggle.setTextColor(Color.WHITE);
             }
 
             if (viewColorIndicator != null) {
@@ -626,7 +625,7 @@ public class MorsalinDialogHelper {
             boolean on = com.android.modding.tools.helpers.AnimatedDividerManager.isEnabled(context);
             if (btnToggle != null) {
                 btnToggle.setText(on ? "⚡ Divider Animation: ON" : "⚪ Divider Animation: OFF");
-                btnToggle.setTextColor(on ? Color.parseColor("#00E5FF") : Color.parseColor("#AAAAAA"));
+                btnToggle.setTextColor(Color.WHITE);
             }
             if (previewDivider != null) {
                 previewDivider.setPreviewStyle(on ? com.android.modding.tools.helpers.AnimatedDividerManager.getSavedStyle(context) : -1);
@@ -680,7 +679,7 @@ public class MorsalinDialogHelper {
                 TextView tv = new TextView(context);
                 tv.setText(styleName);
                 tv.setTextSize(13f);
-                tv.setTextColor(isSelected ? Color.parseColor("#00E5FF") : Color.WHITE);
+                tv.setTextColor(Color.WHITE);
                 tv.setTypeface(null, android.graphics.Typeface.BOLD);
                 LinearLayout.LayoutParams tvLp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
                 tv.setLayoutParams(tvLp);
@@ -690,7 +689,7 @@ public class MorsalinDialogHelper {
                 tvBadge.setText(isSelected ? "✓ ACTIVE" : "SELECT");
                 tvBadge.setTextSize(10.5f);
                 tvBadge.setTypeface(null, android.graphics.Typeface.BOLD);
-                tvBadge.setTextColor(isSelected ? Color.parseColor("#00E5FF") : Color.WHITE);
+                tvBadge.setTextColor(Color.WHITE);
                 tvBadge.setBackgroundResource(R.drawable.dialog_step_button_bg);
                 tvBadge.setPadding(dp10, (int)(3 * density), dp10, (int)(3 * density));
                 topRow.addView(tvBadge);
@@ -701,7 +700,7 @@ public class MorsalinDialogHelper {
                     TextView tvDesc = new TextView(context);
                     tvDesc.setText(styleDesc);
                     tvDesc.setTextSize(10.5f);
-                    tvDesc.setTextColor(Color.parseColor("#CCFFFFFF"));
+                    tvDesc.setTextColor(Color.WHITE);
                     LinearLayout.LayoutParams descLp = new LinearLayout.LayoutParams(
                             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
                     descLp.setMargins(0, (int)(2 * density), 0, (int)(4 * density));

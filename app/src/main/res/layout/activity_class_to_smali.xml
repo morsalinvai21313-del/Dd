@@ -34,7 +34,7 @@
             android:fontFamily="@font/comic_neue"
             android:gravity="center"
             android:text="Java → Smali Generator"
-            android:textColor="@color/morsalin_cyan"
+            android:textColor="@color/white"
             android:textSize="18sp"
             android:textStyle="bold" />
 
@@ -87,7 +87,7 @@
                         android:layout_weight="1"
                         android:fontFamily="@font/comic_neue"
                         android:text="JAVA CODE / FILE INPUT"
-                        android:textColor="@color/morsalin_cyan"
+                        android:textColor="@color/white"
                         android:textSize="15sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -129,7 +129,7 @@
                         android:paddingHorizontal="6dp"
                         android:singleLine="true"
                         android:text="STORAGE"
-                        android:textColor="@color/morsalin_cyan"
+                        android:textColor="@color/white"
                         android:textSize="11.5sp"
                         android:textStyle="bold" />
 
@@ -146,7 +146,7 @@
                         android:paddingHorizontal="6dp"
                         android:singleLine="true"
                         android:text="SAMPLE"
-                        android:textColor="@color/morsalin_green"
+                        android:textColor="@color/white"
                         android:textSize="11.5sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -193,21 +193,15 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="FILE DETAILS"
-                        android:textColor="@color/morsalin_green"
+                        android:textColor="@color/white"
                         android:textSize="12sp"
                         android:textStyle="bold" />
 
                     <TextView
                         android:id="@+id/tv_file_status_badge"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:background="@drawable/dialog_step_button_bg"
-                        android:paddingHorizontal="6dp"
-                        android:paddingVertical="2dp"
-                        android:text="Status: Ready"
-                        android:textColor="@color/morsalin_green"
-                        android:textSize="10.5sp"
-                        android:textStyle="bold" />
+                        android:layout_width="0dp"
+                        android:layout_height="0dp"
+                        android:visibility="gone" />
                 </LinearLayout>
 
                 <TextView
@@ -225,7 +219,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Size: 0 KB"
-                    android:textColor="#90A4AE"
+                    android:textColor="@color/white"
                     android:textSize="11sp" />
 
                 <!-- Hidden details preserved for .class analysis -->
@@ -246,11 +240,11 @@
                 android:background="@drawable/morsalin_button_bg"
                 app:backgroundTint="@null"
                 android:drawableStart="@drawable/ic_code_convert"
-                app:drawableTint="@color/morsalin_cyan"
+                app:drawableTint="@color/white"
                 android:drawablePadding="10dp"
                 android:text="⚡ GENERATE SMALI CODE"
                 android:textAllCaps="false"
-                android:textColor="@color/morsalin_cyan"
+                android:textColor="@color/white"
                 android:textSize="15.5sp"
                 android:textStyle="bold" />
 
@@ -277,21 +271,15 @@
                         android:layout_weight="1"
                         android:fontFamily="@font/comic_neue"
                         android:text="GENERATED SMALI CODE"
-                        android:textColor="@color/morsalin_green"
+                        android:textColor="@color/white"
                         android:textSize="14sp"
                         android:textStyle="bold" />
 
                     <TextView
                         android:id="@+id/tv_result_status"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:background="@drawable/dialog_step_button_bg"
-                        android:paddingHorizontal="8dp"
-                        android:paddingVertical="2dp"
-                        android:text="✓ 100% READY"
-                        android:textColor="@color/morsalin_green"
-                        android:textSize="11sp"
-                        android:textStyle="bold" />
+                        android:layout_width="0dp"
+                        android:layout_height="0dp"
+                        android:visibility="gone" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -315,7 +303,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="1.2 KB"
-                        android:textColor="#90A4AE"
+                        android:textColor="@color/white"
                         android:textSize="11sp" />
                 </LinearLayout>
 
@@ -333,7 +321,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="monospace"
                         android:lineSpacingExtra="2dp"
-                        android:textColor="#80D8FF"
+                        android:textColor="@color/white"
                         android:textSize="11.5sp" />
                 </ScrollView>
 
@@ -372,13 +360,13 @@
                         android:background="@drawable/morsalin_button_bg"
                         app:backgroundTint="@null"
                         android:drawableStart="@drawable/ic_save"
-                        app:drawableTint="@color/morsalin_green"
+                        app:drawableTint="@color/white"
                         android:drawablePadding="6dp"
                         android:fontFamily="@font/comic_neue"
                         android:paddingHorizontal="10dp"
                         android:singleLine="true"
                         android:text="Save Smali"
-                        android:textColor="@color/morsalin_green"
+                        android:textColor="@color/white"
                         android:textSize="12.5sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -418,13 +406,13 @@
                         android:background="@drawable/morsalin_button_bg"
                         app:backgroundTint="@null"
                         android:drawableStart="@drawable/ic_share"
-                        app:drawableTint="@color/morsalin_cyan"
+                        app:drawableTint="@color/white"
                         android:drawablePadding="6dp"
                         android:fontFamily="@font/comic_neue"
                         android:paddingHorizontal="10dp"
                         android:singleLine="true"
                         android:text="Share Smali"
-                        android:textColor="@color/morsalin_cyan"
+                        android:textColor="@color/white"
                         android:textSize="12.5sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -438,11 +426,11 @@
                     android:background="@drawable/morsalin_button_bg"
                     app:backgroundTint="@null"
                     android:drawableStart="@drawable/ic_download"
-                    app:drawableTint="@color/morsalin_cyan"
+                    app:drawableTint="@color/white"
                     android:drawablePadding="6dp"
                     android:fontFamily="@font/comic_neue"
                     android:text="EXPORT ALL SMALI AS ZIP (.zip)"
-                    android:textColor="@color/morsalin_cyan"
+                    android:textColor="@color/white"
                     android:textSize="12sp"
                     android:textStyle="bold"
                     android:visibility="gone" />
@@ -456,11 +444,11 @@
                     android:background="@drawable/morsalin_button_bg"
                     app:backgroundTint="@null"
                     android:drawableStart="@drawable/ic_download"
-                    app:drawableTint="@color/morsalin_green"
+                    app:drawableTint="@color/white"
                     android:drawablePadding="6dp"
                     android:fontFamily="@font/comic_neue"
                     android:text="EXPORT COMPILED DEX (classes.dex)"
-                    android:textColor="@color/morsalin_green"
+                    android:textColor="@color/white"
                     android:textSize="12sp"
                     android:textStyle="bold"
                     android:visibility="gone" />
@@ -482,7 +470,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Generation Error"
-                    android:textColor="#FF5252"
+                    android:textColor="@color/white"
                     android:textSize="14sp"
                     android:textStyle="bold" />
 
@@ -499,7 +487,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:textColor="#B0BEC5"
+                    android:textColor="@color/white"
                     android:textSize="11sp"
                     android:visibility="gone" />
 
@@ -530,7 +518,7 @@
                         android:background="@drawable/morsalin_button_bg"
                         app:backgroundTint="@null"
                         android:text="VIEW DETAILS"
-                        android:textColor="@color/morsalin_cyan"
+                        android:textColor="@color/white"
                         android:textSize="12sp" />
                 </LinearLayout>
             </LinearLayout>
@@ -556,7 +544,7 @@
                         android:layout_weight="1"
                         android:fontFamily="@font/comic_neue"
                         android:text="RECENT GENERATIONS"
-                        android:textColor="@color/morsalin_cyan"
+                        android:textColor="@color/white"
                         android:textSize="13sp"
                         android:textStyle="bold" />
 
@@ -564,7 +552,7 @@
                         android:id="@+id/tv_recent_count"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:textColor="#90A4AE"
+                        android:textColor="@color/white"
                         android:textSize="11sp" />
                 </LinearLayout>
 

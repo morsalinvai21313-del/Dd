@@ -42,7 +42,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:text="Paste or choose any XML from storage. It will open directly in its matching XML Creator (3D, Gradient, Advance, Normal) ready for live preview and editing."
-            android:textColor="@color/morsalin_text_muted"
+            android:textColor="@color/white"
             android:textSize="11.5sp" />
 
         <!-- Source Pickers: File Picker + Paste -->
@@ -73,7 +73,7 @@
                 android:background="@drawable/morsalin_button_bg"
                 app:backgroundTint="@null"
                 android:text="📋 PASTE XML"
-                android:textColor="#00E5FF"
+                android:textColor="@color/white"
                 android:textSize="11sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -89,7 +89,7 @@
             android:gravity="top|start"
             android:hint="Paste XML here or pick a file...\n\n• 3D Layered XML\n• Gradient XML\n• Advance / Layout XML\n• Normal / Ripple / Shape XML"
             android:padding="10dp"
-            android:textColor="@color/morsalin_code_text"
+            android:textColor="@color/white"
             android:textColorHint="@color/morsalin_text_muted"
             android:textSize="11.5sp" />
 
@@ -115,7 +115,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="⚡ Target Creator: Normal XML"
-                    android:textColor="#00E5FF"
+                    android:textColor="@color/white"
                     android:textSize="12sp"
                     android:textStyle="bold" />
 
@@ -124,7 +124,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Tap preview to open creator"
-                    android:textColor="@color/morsalin_text_muted"
+                    android:textColor="@color/white"
                     android:textSize="10.5sp" />
             </LinearLayout>
 
@@ -159,7 +159,7 @@
                     android:layout_gravity="center"
                     android:gravity="center"
                     android:text="Paste or choose XML to preview immediately"
-                    android:textColor="#607D8B"
+                    android:textColor="@color/white"
                     android:textSize="11sp" />
             </FrameLayout>
 
@@ -178,7 +178,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginEnd="6dp"
                     android:text="DETECTED STATES:"
-                    android:textColor="@color/morsalin_text_muted"
+                    android:textColor="@color/white"
                     android:textSize="9.5sp"
                     android:textStyle="bold" />
 
@@ -202,7 +202,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:text="DESTINATION CREATOR:"
-                android:textColor="@color/morsalin_text_muted"
+                android:textColor="@color/white"
                 android:textSize="10sp"
                 android:letterSpacing="0.08"
                 android:textStyle="bold" />
@@ -291,7 +291,7 @@
                 android:background="@drawable/morsalin_button_bg"
                 app:backgroundTint="@null"
                 android:text="Cancel"
-                android:textColor="@color/morsalin_text_muted"
+                android:textColor="@color/white"
                 android:textSize="11.5sp" />
 
             <Button
@@ -302,7 +302,7 @@
                 android:background="@drawable/morsalin_button_bg"
                 app:backgroundTint="@null"
                 android:text="🚀 OPEN &amp; EDIT IN CREATOR"
-                android:textColor="#00E5FF"
+                android:textColor="@color/white"
                 android:textSize="11.5sp"
                 android:textStyle="bold" />
         </LinearLayout>

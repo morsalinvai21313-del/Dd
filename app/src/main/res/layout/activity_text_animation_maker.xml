@@ -33,7 +33,7 @@
             android:layout_weight="1"
             android:gravity="center"
             android:text="Text Animation Maker"
-            android:textColor="@color/morsalin_cyan"
+            android:textColor="@color/white"
             android:textSize="17sp"
             android:textStyle="bold" />
 
@@ -89,7 +89,7 @@
                 android:background="@drawable/morsalin_button_bg"
                 app:backgroundTint="@null"
                 android:text="REPLAY"
-                android:textColor="@color/morsalin_cyan"
+                android:textColor="@color/white"
                 android:textSize="11sp"
                 android:textStyle="bold" />
 
@@ -115,7 +115,7 @@
                 android:background="@drawable/morsalin_button_bg"
                 app:backgroundTint="@null"
                 android:text="STYLE: BOLD"
-                android:textColor="@color/morsalin_green"
+                android:textColor="@color/white"
                 android:textSize="11sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -148,7 +148,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Custom Text Input"
-                    android:textColor="@color/morsalin_cyan"
+                    android:textColor="@color/white"
                     android:textSize="14sp"
                     android:textStyle="bold" />
 
@@ -180,7 +180,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Select Text Animation Effect"
-                    android:textColor="@color/morsalin_cyan"
+                    android:textColor="@color/white"
                     android:textSize="14sp"
                     android:textStyle="bold" />
 
@@ -200,7 +200,7 @@
                         android:background="@drawable/morsalin_button_bg"
                         app:backgroundTint="@null"
                         android:text="Typing"
-                        android:textColor="@color/morsalin_cyan"
+                        android:textColor="@color/white"
                         android:textSize="10sp"
                         android:textStyle="bold" />
 
@@ -438,7 +438,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Size, Speed, Stroke &amp; Glow"
-                    android:textColor="@color/morsalin_cyan"
+                    android:textColor="@color/white"
                     android:textSize="14sp"
                     android:textStyle="bold" />
 
@@ -462,7 +462,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="22 sp"
-                        android:textColor="@color/morsalin_cyan"
+                        android:textColor="@color/white"
                         android:textSize="13sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -497,7 +497,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="1600 ms"
-                        android:textColor="@color/morsalin_cyan"
+                        android:textColor="@color/white"
                         android:textSize="13sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -532,7 +532,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="0 px"
-                        android:textColor="@color/morsalin_cyan"
+                        android:textColor="@color/white"
                         android:textSize="13sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -567,7 +567,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="12 px"
-                        android:textColor="@color/morsalin_cyan"
+                        android:textColor="@color/white"
                         android:textSize="13sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -598,7 +598,7 @@
                         android:background="@drawable/morsalin_button_bg"
                         app:backgroundTint="@null"
                         android:text="TEXT COLOR"
-                        android:textColor="@color/morsalin_cyan"
+                        android:textColor="@color/white"
                         android:textSize="11sp"
                         android:textStyle="bold" />
 
@@ -611,7 +611,7 @@
                         android:background="@drawable/morsalin_button_bg"
                         app:backgroundTint="@null"
                         android:text="GRADIENT COLOR"
-                        android:textColor="@color/morsalin_magenta"
+                        android:textColor="@color/white"
                         android:textSize="11sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -645,7 +645,7 @@
                         android:background="@drawable/morsalin_button_bg"
                         app:backgroundTint="@null"
                         android:text="GLOW COLOR"
-                        android:textColor="@color/morsalin_green"
+                        android:textColor="@color/white"
                         android:textSize="11sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -658,7 +658,7 @@
                     android:background="@drawable/morsalin_button_bg"
                     app:backgroundTint="@null"
                     android:text="GRADIENT SHADER: ON"
-                    android:textColor="@color/morsalin_cyan"
+                    android:textColor="@color/white"
                     android:textSize="12sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -676,7 +676,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Build &amp; Export Package (classes.dex + XML + Guide)"
-                    android:textColor="@color/morsalin_cyan"
+                    android:textColor="@color/white"
                     android:textSize="14sp"
                     android:textStyle="bold" />
 
@@ -685,7 +685,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
                     android:text="Tap GENERATE below to compile standalone classes.dex (MorsalinAnimatedTextView), layout XML, and Text Animation GUIDE.txt into a ZIP package."
-                    android:textColor="@color/morsalin_text_muted"
+                    android:textColor="@color/white"
                     android:textSize="11sp" />
 
                 <Button
@@ -697,7 +697,7 @@
                     app:backgroundTint="@null"
                     android:text="⚡ Generate Package"
                     android:textAllCaps="false"
-                    android:textColor="@color/morsalin_cyan"
+                    android:textColor="@color/white"
                     android:textSize="13sp"
                     android:textStyle="bold" />
 
@@ -718,7 +718,7 @@
                         android:layout_height="wrap_content"
                         android:gravity="center"
                         android:text="ENGINE: QUANTUM CORE REACTOR"
-                        android:textColor="@color/morsalin_cyan"
+                        android:textColor="@color/white"
                         android:textSize="11sp"
                         android:textStyle="bold" />
 
@@ -729,7 +729,7 @@
                         android:layout_marginTop="2dp"
                         android:gravity="center"
                         android:text="Compiling classes.dex &amp; XML resources..."
-                        android:textColor="@color/morsalin_green"
+                        android:textColor="@color/white"
                         android:textSize="11sp" />
 
                     <com.android.modding.tools.helpers.ConversionAnimationView
@@ -755,7 +755,7 @@
                         android:layout_height="wrap_content"
                         android:gravity="center"
                         android:text="✓ Text Animation Package Ready"
-                        android:textColor="@color/morsalin_green"
+                        android:textColor="@color/white"
                         android:textSize="14sp"
                         android:textStyle="bold" />
 
@@ -765,7 +765,7 @@
                         android:layout_marginTop="4dp"
                         android:gravity="center"
                         android:text="• classes.dex (Dalvik Binary)  • morsalin_animated_text_view.xml  • colors.xml  • TEXT_ANIMATION_GUIDE.txt"
-                        android:textColor="@color/morsalin_cyan"
+                        android:textColor="@color/white"
                         android:textSize="11sp" />
 
                     <Button
@@ -777,7 +777,7 @@
                         app:backgroundTint="@null"
                         android:text="⚡ Download classes.dex"
                         android:textAllCaps="false"
-                        android:textColor="@color/morsalin_green"
+                        android:textColor="@color/white"
                         android:textSize="13sp"
                         android:textStyle="bold" />
 
@@ -790,7 +790,7 @@
                         app:backgroundTint="@null"
                         android:text="📦 Download Complete ZIP"
                         android:textAllCaps="false"
-                        android:textColor="@color/morsalin_cyan"
+                        android:textColor="@color/white"
                         android:textSize="13sp"
                         android:textStyle="bold" />
 

@@ -833,7 +833,7 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
             btnToggleDontShow.setOnClickListener(v -> {
                 config.hasDontShowAgain = !config.hasDontShowAgain;
                 btnToggleDontShow.setText(config.hasDontShowAgain ? "Checkbox: ON" : "Checkbox: OFF");
-                btnToggleDontShow.setTextColor(config.hasDontShowAgain ? Color.CYAN : Color.WHITE);
+                btnToggleDontShow.setTextColor(Color.WHITE);
                 refreshPreview();
             });
         }
@@ -991,9 +991,9 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
 
     protected void setButtonCount(int count) {
         config.buttonCount = count;
-        if (btnCount1 != null) btnCount1.setTextColor(count == 1 ? Color.CYAN : Color.WHITE);
-        if (btnCount2 != null) btnCount2.setTextColor(count == 2 ? Color.CYAN : Color.WHITE);
-        if (btnCount3 != null) btnCount3.setTextColor(count == 3 ? Color.CYAN : Color.WHITE);
+        if (btnCount1 != null) btnCount1.setTextColor(Color.WHITE);
+        if (btnCount2 != null) btnCount2.setTextColor(Color.WHITE);
+        if (btnCount3 != null) btnCount3.setTextColor(Color.WHITE);
 
         if (layoutBtn1 != null) layoutBtn1.setVisibility(count >= 2 ? View.VISIBLE : View.GONE);
         if (layoutBtn2 != null) layoutBtn2.setVisibility(count == 3 ? View.VISIBLE : View.GONE);
@@ -1095,9 +1095,7 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
                     "DOTTED".equalsIgnoreCase(config.avatarBorderStyle) ? "⁝⁝ Dotted" :
                     "DASHED".equalsIgnoreCase(config.avatarBorderStyle) ? "╌╌ Dashed" : "✨ Neon Glow";
             btnAvatarBorderStyle.setText("Border Style: " + styleText);
-            btnAvatarBorderStyle.setTextColor(
-                    "DOTTED".equalsIgnoreCase(config.avatarBorderStyle) ? Color.CYAN :
-                    "GLOW".equalsIgnoreCase(config.avatarBorderStyle) ? Color.MAGENTA : Color.GREEN);
+            btnAvatarBorderStyle.setTextColor(Color.WHITE);
         }
         if (btnAvatarPreset != null) {
             btnAvatarPreset.setText("Preset: " + config.avatarPreset);
@@ -1112,13 +1110,13 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
             btnToggleForceUpdate.setText(config.isForceUpdate
                     ? "🔒 Force Update: ON (No Exit)"
                     : "🔒 Force Update: OFF (Allows Exit)");
-            btnToggleForceUpdate.setTextColor(config.isForceUpdate ? Color.RED : Color.WHITE);
+            btnToggleForceUpdate.setTextColor(Color.WHITE);
         }
         if (btnToggleCountdown != null) {
             btnToggleCountdown.setText(config.hasCountdownTimer
                     ? "⏱️ Countdown Timer: " + config.countdownSeconds + "s"
                     : "⏱️ Countdown Timer: OFF");
-            btnToggleCountdown.setTextColor(config.hasCountdownTimer ? Color.CYAN : Color.WHITE);
+            btnToggleCountdown.setTextColor(Color.WHITE);
         }
     }
 
@@ -1157,7 +1155,7 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
 
         if (btnToggleDontShow != null) {
             btnToggleDontShow.setText(config.hasDontShowAgain ? "Checkbox: ON" : "Checkbox: OFF");
-            btnToggleDontShow.setTextColor(config.hasDontShowAgain ? Color.CYAN : Color.WHITE);
+            btnToggleDontShow.setTextColor(Color.WHITE);
         }
         if (etDontShowText != null) {
             etDontShowText.setText(config.dontShowAgainText);
@@ -1196,7 +1194,7 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
         }
         if (btnAnimOpen != null) {
             btnAnimOpen.setText("Enter: " + config.openAnimMode + " ▾");
-            btnAnimOpen.setTextColor(isAnimEnabled ? Color.parseColor("#00E5FF") : Color.parseColor("#FF6E6E"));
+            btnAnimOpen.setTextColor(Color.WHITE);
         }
         if (btnAnimDuration != null) {
             btnAnimDuration.setText(config.animDurationMs + "ms");
@@ -1343,7 +1341,7 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
             if (config.subtitleVisible && config.subtitleText != null && !config.subtitleText.isEmpty()) {
                 tvPreviewSubtitle.setVisibility(View.VISIBLE);
                 tvPreviewSubtitle.setText(config.subtitleText);
-                tvPreviewSubtitle.setTextColor(DialogPreviewHelper.parseColorSafe(config.subtitleColorHex, 0xFF00FF88));
+                tvPreviewSubtitle.setTextColor(DialogPreviewHelper.parseColorSafe(config.subtitleColorHex, Color.WHITE));
             } else {
                 tvPreviewSubtitle.setVisibility(View.GONE);
             }
@@ -1403,6 +1401,7 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
             btnPrev1.setEllipsize(android.text.TextUtils.TruncateAt.END);
             btnPrev1.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, responsiveSp);
             btnPrev1.setTextColor(DialogPreviewHelper.parseColorSafe(config.btn1ColorHex, Color.WHITE));
+            btnPrev1.setBackgroundTintList(null);
             btnPrev1.setBackground(DialogPreviewHelper.buildButtonDrawable(config, config.btn1BgHex, config.btn1BorderHex, config.btn1BorderWidthDp, this));
             btnPrev1.setPadding(DialogPreviewHelper.dpToPx(this, 6), 0, DialogPreviewHelper.dpToPx(this, 6), 0);
             if (isVertical) {
@@ -1423,6 +1422,7 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
             btnPrev2.setEllipsize(android.text.TextUtils.TruncateAt.END);
             btnPrev2.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, responsiveSp);
             btnPrev2.setTextColor(DialogPreviewHelper.parseColorSafe(config.btn2ColorHex, Color.WHITE));
+            btnPrev2.setBackgroundTintList(null);
             btnPrev2.setBackground(DialogPreviewHelper.buildButtonDrawable(config, config.btn2BgHex, config.btn2BorderHex, config.btn2BorderWidthDp, this));
             btnPrev2.setPadding(DialogPreviewHelper.dpToPx(this, 6), 0, DialogPreviewHelper.dpToPx(this, 6), 0);
             if (isVertical) {
@@ -1445,6 +1445,7 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
             btnPrevConfirm.setSingleLine(true);
             btnPrevConfirm.setEllipsize(android.text.TextUtils.TruncateAt.END);
             btnPrevConfirm.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, responsiveSp);
+            btnPrevConfirm.setBackgroundTintList(null);
             btnPrevConfirm.setBackground(DialogPreviewHelper.buildButtonDrawable(config,
                     forceMode ? (config.borderHex != null ? config.borderHex : "#FF1744") : config.btn3BgHex,
                     config.btn3BorderHex, config.btn3BorderWidthDp, this));

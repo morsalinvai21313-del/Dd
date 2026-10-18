@@ -58,6 +58,7 @@ public class MorsalinToast {
 
             if (iconRes != 0) {
                 ivIcon.setImageResource(iconRes);
+                ivIcon.setColorFilter(android.graphics.Color.WHITE);
             }
             tvTitle.setText(title != null ? title : "Notification");
             tvMessage.setText(message != null ? message : "");

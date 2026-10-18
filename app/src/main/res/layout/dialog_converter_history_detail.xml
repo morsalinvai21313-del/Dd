@@ -25,7 +25,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/comic_neue"
                 android:text="Java → Kotlin"
-                android:textColor="@color/morsalin_cyan"
+                android:textColor="@color/white"
                 android:textSize="16sp"
                 android:textStyle="bold" />
 
@@ -34,7 +34,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="MyActivity.java • Today, 6:21 PM"
-                android:textColor="@color/morsalin_text_muted"
+                android:textColor="@color/white"
                 android:textSize="11sp" />
         </LinearLayout>
 
@@ -48,7 +48,7 @@
             android:fontFamily="@font/comic_neue"
             android:paddingHorizontal="10dp"
             android:text="Load in Editor"
-            android:textColor="@color/morsalin_green"
+            android:textColor="@color/white"
             android:textSize="11sp"
             android:textStyle="bold" />
 
@@ -70,7 +70,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:text="Original Code (Java)"
-        android:textColor="@color/morsalin_cyan"
+        android:textColor="@color/white"
         android:textSize="12sp"
         android:textStyle="bold" />
 
@@ -98,7 +98,7 @@
         android:layout_marginVertical="4dp"
         android:gravity="center"
         android:text="↓ Converted Code ↓"
-        android:textColor="@color/morsalin_magenta"
+        android:textColor="@color/white"
         android:textSize="12sp"
         android:textStyle="bold" />
 
@@ -148,7 +148,7 @@
             app:backgroundTint="@null"
             android:fontFamily="@font/comic_neue"
             android:text="Copy Converted"
-            android:textColor="@color/morsalin_cyan"
+            android:textColor="@color/white"
             android:textSize="11sp"
             android:textStyle="bold" />
     </LinearLayout>
@@ -169,7 +169,7 @@
             app:backgroundTint="@null"
             android:fontFamily="@font/comic_neue"
             android:text="Export"
-            android:textColor="@color/morsalin_green"
+            android:textColor="@color/white"
             android:textSize="11sp"
             android:textStyle="bold" />
 
@@ -196,7 +196,7 @@
             app:backgroundTint="@null"
             android:fontFamily="@font/comic_neue"
             android:text="Delete"
-            android:textColor="@color/morsalin_magenta"
+            android:textColor="@color/white"
             android:textSize="11sp" />
     </LinearLayout>
 

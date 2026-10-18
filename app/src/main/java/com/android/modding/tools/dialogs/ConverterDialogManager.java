@@ -96,10 +96,7 @@ public class ConverterDialogManager {
             if (base.isEmpty()) base = "ConvertedCode";
             String fullFileName = base + selectedExt[0];
             dialog.dismiss();
-            String watermarked = com.android.modding.tools.helpers.WatermarkHelper.applyWatermarkForFile(fullFileName, codeContent);
-            if (safListener != null) {
-                safListener.onChooseFolderWithSaf(fullFileName, "text/plain", watermarked);
-            }
+            exportCodeToDownloads(activity, fullFileName, codeContent);
         });
 
         btnQuickDownloads.setOnClickListener(v -> {
@@ -122,7 +119,7 @@ public class ConverterDialogManager {
                 ContentValues values = new ContentValues();
                 values.put(MediaStore.MediaColumns.DISPLAY_NAME, fileName);
                 values.put(MediaStore.MediaColumns.MIME_TYPE, "text/plain");
-                values.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/MorsalinConverter");
+                values.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/MorsalinTools/Converter");
 
                 Uri uri = activity.getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
                 if (uri != null) {
@@ -130,7 +127,7 @@ public class ConverterDialogManager {
                         if (os != null) {
                             os.write(bytes);
                             os.flush();
-                            MorsalinToast.showDownload(activity, "File exported successfully: Downloads/MorsalinConverter/" + fileName);
+                            MorsalinToast.showDownload(activity, "Downloaded directly: Downloads/MorsalinTools/Converter/" + fileName);
                             return;
                         }
                     }
@@ -144,7 +141,7 @@ public class ConverterDialogManager {
                 fos.write(bytes);
                 fos.flush();
             }
-            MorsalinToast.showDownload(activity, "File exported successfully: " + outFile.getName());
+            MorsalinToast.showDownload(activity, "Downloaded directly: " + outFile.getName());
         } catch (Exception e) {
             MorsalinToast.show(activity, R.drawable.ic_download, "Export Error", "Could not save file: " + e.getMessage());
         }

@@ -43,7 +43,7 @@
         android:fontFamily="monospace"
         android:padding="10dp"
         android:text="• classes.dex\n• hook.smali\n• assets/..."
-        android:textColor="@color/morsalin_cyan"
+        android:textColor="@color/white"
         android:textSize="11sp" />
 
     <View
@@ -61,7 +61,7 @@
         android:background="@drawable/morsalin_button_bg"
         android:text="📦 Download ZIP Package"
         android:textAllCaps="false"
-        android:textColor="@color/morsalin_cyan"
+        android:textColor="@color/white"
         android:textSize="13sp"
         android:textStyle="bold"
         app:backgroundTint="@null" />
@@ -75,7 +75,7 @@
         android:background="@drawable/morsalin_button_bg"
         android:text="⚡ Download classes.dex"
         android:textAllCaps="false"
-        android:textColor="@color/morsalin_green"
+        android:textColor="@color/white"
         android:textSize="13sp"
         android:textStyle="bold"
         app:backgroundTint="@null" />
@@ -103,7 +103,7 @@
         android:background="@drawable/morsalin_button_bg"
         android:text="📋 Copy Smali Hook"
         android:textAllCaps="false"
-        android:textColor="@color/morsalin_magenta"
+        android:textColor="@color/white"
         android:textSize="13sp"
         android:textStyle="bold"
         app:backgroundTint="@null" />

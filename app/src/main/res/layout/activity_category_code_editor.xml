@@ -34,7 +34,7 @@
             android:gravity="center"
             android:fontFamily="@font/comic_neue"
             android:text="Code Editor"
-            android:textColor="@color/morsalin_cyan"
+            android:textColor="@color/white"
             android:textSize="22sp"
             android:textStyle="bold" />
 
@@ -155,14 +155,14 @@
                 android:background="@drawable/morsalin_button_bg"
                 app:backgroundTint="@null"
                 android:drawableStart="@drawable/ic_code_convert"
-                app:drawableTint="@color/morsalin_cyan"
+                app:drawableTint="@color/white"
                 android:drawablePadding="12dp"
                 android:gravity="center"
                 android:paddingHorizontal="16dp"
                 android:fontFamily="@font/comic_neue"
                 android:text="Text Editor"
                 android:textAllCaps="false"
-                android:textColor="@color/morsalin_cyan"
+                android:textColor="@color/white"
                 android:textSize="16.5sp"
                 android:textStyle="bold" />
 
@@ -176,14 +176,14 @@
                 android:background="@drawable/morsalin_button_bg"
                 app:backgroundTint="@null"
                 android:drawableStart="@drawable/ic_content_copy"
-                app:drawableTint="@color/morsalin_cyan"
+                app:drawableTint="@color/white"
                 android:drawablePadding="12dp"
                 android:gravity="center"
                 android:paddingHorizontal="16dp"
                 android:fontFamily="@font/comic_neue"
                 android:text="Note Pad"
                 android:textAllCaps="false"
-                android:textColor="@color/morsalin_cyan"
+                android:textColor="@color/white"
                 android:textSize="16.5sp"
                 android:textStyle="bold" />
 
@@ -197,14 +197,14 @@
                 android:background="@drawable/morsalin_button_bg"
                 app:backgroundTint="@null"
                 android:drawableStart="@drawable/ic_download"
-                app:drawableTint="@color/morsalin_cyan"
+                app:drawableTint="@color/white"
                 android:drawablePadding="12dp"
                 android:gravity="center"
                 android:paddingHorizontal="16dp"
                 android:fontFamily="@font/comic_neue"
                 android:text="HTML Editor"
                 android:textAllCaps="false"
-                android:textColor="@color/morsalin_cyan"
+                android:textColor="@color/white"
                 android:textSize="16.5sp"
                 android:textStyle="bold" />
 
@@ -218,14 +218,14 @@
                 android:background="@drawable/morsalin_button_bg"
                 app:backgroundTint="@null"
                 android:drawableStart="@drawable/ic_cat_layout"
-                app:drawableTint="@color/morsalin_cyan"
+                app:drawableTint="@color/white"
                 android:drawablePadding="12dp"
                 android:gravity="center"
                 android:paddingHorizontal="16dp"
                 android:fontFamily="@font/comic_neue"
                 android:text="XML Editor"
                 android:textAllCaps="false"
-                android:textColor="@color/morsalin_cyan"
+                android:textColor="@color/white"
                 android:textSize="16.5sp"
                 android:textStyle="bold" />
 
@@ -239,14 +239,14 @@
                 android:background="@drawable/morsalin_button_bg"
                 app:backgroundTint="@null"
                 android:drawableStart="@drawable/ic_settings_anim"
-                app:drawableTint="@color/morsalin_cyan"
+                app:drawableTint="@color/white"
                 android:drawablePadding="12dp"
                 android:gravity="center"
                 android:paddingHorizontal="16dp"
                 android:fontFamily="@font/comic_neue"
                 android:text="Dex Editor"
                 android:textAllCaps="false"
-                android:textColor="@color/morsalin_cyan"
+                android:textColor="@color/white"
                 android:textSize="16.5sp"
                 android:textStyle="bold" />
 
@@ -262,7 +262,7 @@
                 android:paddingVertical="10dp"
                 android:fontFamily="@font/comic_neue"
                 android:text="Editor Apps By Morsalin. Copyright 2025"
-                android:textColor="@color/morsalin_cyan"
+                android:textColor="@color/white"
                 android:textSize="13sp"
                 android:textStyle="bold" />
         </LinearLayout>

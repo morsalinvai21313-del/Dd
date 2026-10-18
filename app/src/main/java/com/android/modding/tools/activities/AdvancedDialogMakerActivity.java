@@ -1,9 +1,11 @@
 package com.android.modding.tools.activities;
 
 import android.content.Intent;
+import android.graphics.Color;
 import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -52,28 +54,33 @@ public class AdvancedDialogMakerActivity extends AppCompatActivity {
         SocialButtonAnimationHelper.bindSocialButtons(findViewById(android.R.id.content), this);
 
         // 5 Dedicated Dialog Builders
-        View btnSimple = findViewById(R.id.btn_tool_simple_smali_dialog);
+        Button btnSimple = findViewById(R.id.btn_tool_simple_smali_dialog);
         if (btnSimple != null) {
+            btnSimple.setTextColor(Color.WHITE);
             btnSimple.setOnClickListener(v -> launchTool(SimpleSmaliDialogMakerActivity.class));
         }
 
-        View btnColorful = findViewById(R.id.btn_tool_colorful_dialog);
+        Button btnColorful = findViewById(R.id.btn_tool_colorful_dialog);
         if (btnColorful != null) {
+            btnColorful.setTextColor(Color.WHITE);
             btnColorful.setOnClickListener(v -> launchTool(ColorfulDialogMakerActivity.class));
         }
 
-        View btnProfile = findViewById(R.id.btn_tool_profile_dialog);
+        Button btnProfile = findViewById(R.id.btn_tool_profile_dialog);
         if (btnProfile != null) {
+            btnProfile.setTextColor(Color.WHITE);
             btnProfile.setOnClickListener(v -> launchTool(ProfileDialogMakerActivity.class));
         }
 
-        View btnNotice = findViewById(R.id.btn_tool_notice_dialog);
+        Button btnNotice = findViewById(R.id.btn_tool_notice_dialog);
         if (btnNotice != null) {
+            btnNotice.setTextColor(Color.WHITE);
             btnNotice.setOnClickListener(v -> launchTool(NoticeDialogMakerActivity.class));
         }
 
-        View btnCustom = findViewById(R.id.btn_tool_custom_dialog);
+        Button btnCustom = findViewById(R.id.btn_tool_custom_dialog);
         if (btnCustom != null) {
+            btnCustom.setTextColor(Color.WHITE);
             btnCustom.setOnClickListener(v -> launchTool(CustomDialogMakerActivity.class));
         }
     }

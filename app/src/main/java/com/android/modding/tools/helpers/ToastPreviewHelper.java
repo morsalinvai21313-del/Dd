@@ -79,7 +79,7 @@ public class ToastPreviewHelper {
 
         TextView badge = new TextView(activity);
         badge.setText("🔒 DECODED BASE64 HOOK");
-        badge.setTextColor(0xFF00E5FF);
+        badge.setTextColor(Color.WHITE);
         badge.setTextSize(10f);
         badge.setTypeface(Typeface.DEFAULT_BOLD);
         badge.setGravity(Gravity.CENTER);
@@ -124,7 +124,7 @@ public class ToastPreviewHelper {
 
         TextView tv = new TextView(activity);
         tv.setText("✦ " + message + " ✦");
-        tv.setTextColor(0xFF00E5FF);
+        tv.setTextColor(Color.WHITE);
         tv.setTextSize(14f);
         tv.setTypeface(Typeface.DEFAULT_BOLD);
         tv.setPadding(dp(activity, 24), dp(activity, 12), dp(activity, 24), dp(activity, 12));
@@ -165,7 +165,7 @@ public class ToastPreviewHelper {
         if (title != null && !title.isEmpty()) {
             TextView titleTv = new TextView(activity);
             titleTv.setText(title);
-            titleTv.setTextColor(0xFF00E5FF);
+            titleTv.setTextColor(Color.WHITE);
             titleTv.setTextSize(12.5f);
             titleTv.setTypeface(Typeface.DEFAULT_BOLD);
             textLayout.addView(titleTv);

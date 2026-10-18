@@ -30,6 +30,8 @@ import com.android.modding.tools.generators.DexToJavaEngine;
 import com.android.modding.tools.helpers.ConversionAnimationView;
 import com.android.modding.tools.helpers.ConverterAnimationManager;
 import com.android.modding.tools.helpers.FastNavigator;
+import com.android.modding.tools.helpers.FileExporter;
+import com.android.modding.tools.helpers.GeneratedPackageExporter;
 import com.android.modding.tools.helpers.GlobalTouchParticleManager;
 import com.android.modding.tools.helpers.MorsalinToast;
 
@@ -172,18 +174,9 @@ public class DexToJavaActivity extends AppCompatActivity {
         btnTabSmali.setOnClickListener(v -> selectTab(false));
 
         btnCopy.setOnClickListener(v -> copyActiveCode());
-        btnSaveJava.setOnClickListener(v -> {
-            String fname = (currentSelectedClass.isEmpty() ? "Decompiled" : currentSelectedClass) + ".java";
-            saveJavaLauncher.launch(fname);
-        });
-        btnSaveSmali.setOnClickListener(v -> {
-            String fname = (currentSelectedClass.isEmpty() ? "Decompiled" : currentSelectedClass) + ".smali";
-            saveSmaliLauncher.launch(fname);
-        });
-        btnSaveZip.setOnClickListener(v -> {
-            String fname = (currentSelectedClass.isEmpty() ? "Decompiled_Sources" : currentSelectedClass) + "_bundle.zip";
-            saveZipLauncher.launch(fname);
-        });
+        btnSaveJava.setOnClickListener(v -> downloadJavaDirectly());
+        btnSaveSmali.setOnClickListener(v -> downloadSmaliDirectly());
+        btnSaveZip.setOnClickListener(v -> downloadZipDirectly());
         btnShare.setOnClickListener(v -> shareActiveCode());
     }
 
@@ -346,12 +339,12 @@ public class DexToJavaActivity extends AppCompatActivity {
             btnTabJava.setBackgroundResource(R.drawable.tab_selected_bg);
             btnTabJava.setTextColor(Color.WHITE);
             btnTabSmali.setBackgroundResource(R.drawable.tab_unselected_bg);
-            btnTabSmali.setTextColor(Color.parseColor("#90A4AE"));
+            btnTabSmali.setTextColor(Color.WHITE);
         } else {
             btnTabSmali.setBackgroundResource(R.drawable.tab_selected_bg);
             btnTabSmali.setTextColor(Color.WHITE);
             btnTabJava.setBackgroundResource(R.drawable.tab_unselected_bg);
-            btnTabJava.setTextColor(Color.parseColor("#90A4AE"));
+            btnTabJava.setTextColor(Color.WHITE);
         }
         updateDisplayedCode();
     }
@@ -362,7 +355,7 @@ public class DexToJavaActivity extends AppCompatActivity {
             String code = latestResult.allJavaFiles.get(currentSelectedClass);
             if (code == null || code.isEmpty()) code = latestResult.primaryJavaCode;
             tvCodePreview.setText(code);
-            tvCodePreview.setTextColor(Color.parseColor("#80D8FF")); // Cyan hue for Java
+            tvCodePreview.setTextColor(Color.WHITE);
         } else {
             String smaliKey = currentSelectedClass.replace(".java", ".smali");
             String code = latestResult.allSmaliFiles.get(smaliKey);
@@ -376,7 +369,7 @@ public class DexToJavaActivity extends AppCompatActivity {
             }
             if (code == null || code.isEmpty()) code = latestResult.primarySmaliCode;
             tvCodePreview.setText(code);
-            tvCodePreview.setTextColor(Color.parseColor("#B9F6CA")); // Light green hue for Smali
+            tvCodePreview.setTextColor(Color.WHITE);
         }
     }
 
@@ -429,6 +422,59 @@ public class DexToJavaActivity extends AppCompatActivity {
             }
         } catch (Exception e) {
             MorsalinToast.show(this, R.drawable.ic_close, "Save Failed", e.getMessage());
+        }
+    }
+
+    private void downloadJavaDirectly() {
+        String code = getActiveJavaCode();
+        if (code == null || code.trim().isEmpty()) {
+            MorsalinToast.show(this, R.drawable.ic_download, "No Code", "Please decompile a DEX file first.");
+            return;
+        }
+        String fname = (currentSelectedClass == null || currentSelectedClass.isEmpty() ? "Decompiled" : currentSelectedClass);
+        if (!fname.endsWith(".java")) fname += ".java";
+        String content = com.android.modding.tools.helpers.WatermarkHelper.applyJavaOrKotlinWatermark(code, false);
+        byte[] bytes = content.getBytes(StandardCharsets.UTF_8);
+        FileExporter.ExportResult res = GeneratedPackageExporter.saveSingleFileToDownloads(
+                this, "MorsalinTools/DexToJava", fname, "text/x-java", bytes);
+        if (res.success) {
+            MorsalinToast.show(this, R.drawable.ic_download, "Java Downloaded Directly", "Saved to " + res.filePath);
+        } else {
+            MorsalinToast.show(this, R.drawable.ic_close, "Download Failed", res.message);
+        }
+    }
+
+    private void downloadSmaliDirectly() {
+        String code = getActiveSmaliCode();
+        if (code == null || code.trim().isEmpty()) {
+            MorsalinToast.show(this, R.drawable.ic_download, "No Code", "Please decompile a DEX file first.");
+            return;
+        }
+        String fname = (currentSelectedClass == null || currentSelectedClass.isEmpty() ? "Decompiled" : currentSelectedClass);
+        if (!fname.endsWith(".smali")) fname += ".smali";
+        String content = com.android.modding.tools.helpers.WatermarkHelper.applySmaliWatermark(code);
+        byte[] bytes = content.getBytes(StandardCharsets.UTF_8);
+        FileExporter.ExportResult res = GeneratedPackageExporter.saveSingleFileToDownloads(
+                this, "MorsalinTools/DexToJava", fname, "text/plain", bytes);
+        if (res.success) {
+            MorsalinToast.show(this, R.drawable.ic_download, "Smali Downloaded Directly", "Saved to " + res.filePath);
+        } else {
+            MorsalinToast.show(this, R.drawable.ic_close, "Download Failed", res.message);
+        }
+    }
+
+    private void downloadZipDirectly() {
+        if (latestResult == null || latestResult.zipBytes == null) {
+            MorsalinToast.show(this, R.drawable.ic_download, "No ZIP", "Please decompile a DEX file first.");
+            return;
+        }
+        String fname = (currentSelectedClass == null || currentSelectedClass.isEmpty() ? "Decompiled_Sources" : currentSelectedClass) + "_bundle.zip";
+        FileExporter.ExportResult res = GeneratedPackageExporter.saveSingleFileToDownloads(
+                this, "MorsalinTools/DexToJava", fname, "application/zip", latestResult.zipBytes);
+        if (res.success) {
+            MorsalinToast.show(this, R.drawable.ic_download, "ZIP Downloaded Directly", "Saved to " + res.filePath);
+        } else {
+            MorsalinToast.show(this, R.drawable.ic_close, "Download Failed", res.message);
         }
     }
 

@@ -23,7 +23,7 @@
             android:layout_weight="1"
             android:fontFamily="@font/comic_neue"
             android:text="⚡ DALVIK EXECUTABLE READY"
-            android:textColor="@color/morsalin_cyan"
+            android:textColor="@color/white"
             android:textSize="14.5sp"
             android:textStyle="bold" />
 
@@ -35,7 +35,7 @@
             android:paddingHorizontal="10dp"
             android:paddingVertical="4dp"
             android:text="100% VERIFIED"
-            android:textColor="@color/morsalin_green"
+            android:textColor="@color/white"
             android:textSize="11sp"
             android:textStyle="bold" />
     </LinearLayout>
@@ -51,7 +51,7 @@
         android:lineSpacingExtra="3dp"
         android:padding="12dp"
         android:text="⚡ DALVIK EXECUTABLE: classes.dex (VERIFIED)\n• Output Files: classes.dex + hook.smali (ZERO XML)\n• Clean MT Manager Drag &amp; Drop Ready"
-        android:textColor="@color/morsalin_green"
+        android:textColor="@color/white"
         android:textSize="11.5sp" />
 
     <!-- PRIMARY ACTION: Clean ZIP Package Download (Strictly Necessary Files Only) -->
@@ -63,10 +63,10 @@
         android:background="@drawable/morsalin_button_bg"
         app:backgroundTint="@null"
         android:drawableStart="@drawable/ic_download"
-        app:drawableTint="@color/morsalin_green"
+        app:drawableTint="@color/white"
         android:drawablePadding="8dp"
         android:text="📦 Download Clean ZIP (classes.dex + hook.smali)"
-        android:textColor="@color/morsalin_green"
+        android:textColor="@color/white"
         android:textSize="12.5sp"
         android:textStyle="bold" />
 
@@ -86,11 +86,11 @@
             android:background="@drawable/morsalin_button_bg"
             app:backgroundTint="@null"
             android:drawableStart="@drawable/ic_download"
-            app:drawableTint="@color/morsalin_cyan"
+            app:drawableTint="@color/white"
             android:drawablePadding="6dp"
             android:paddingHorizontal="10dp"
             android:text="⚡ classes.dex"
-            android:textColor="@color/morsalin_cyan"
+            android:textColor="@color/white"
             android:textSize="12sp"
             android:textStyle="bold" />
 
@@ -128,7 +128,7 @@
             android:background="@drawable/morsalin_button_bg"
             app:backgroundTint="@null"
             android:drawableStart="@drawable/ic_content_copy"
-            app:drawableTint="@color/morsalin_cyan"
+            app:drawableTint="@color/white"
             android:drawablePadding="4dp"
             android:paddingHorizontal="6dp"
             android:text="COPY"
@@ -145,7 +145,7 @@
             android:background="@drawable/morsalin_button_bg"
             app:backgroundTint="@null"
             android:drawableStart="@drawable/ic_about_dev"
-            app:drawableTint="@color/morsalin_cyan"
+            app:drawableTint="@color/white"
             android:drawablePadding="4dp"
             android:paddingHorizontal="6dp"
             android:text="TEST"
@@ -179,11 +179,11 @@
             android:background="@drawable/morsalin_button_bg"
             app:backgroundTint="@null"
             android:drawableStart="@drawable/ic_share"
-            app:drawableTint="@color/morsalin_cyan"
+            app:drawableTint="@color/white"
             android:drawablePadding="4dp"
             android:paddingHorizontal="6dp"
             android:text="SHARE"
-            android:textColor="@color/morsalin_cyan"
+            android:textColor="@color/white"
             android:textSize="11.5sp"
             android:textStyle="bold" />
     </LinearLayout>
@@ -223,7 +223,7 @@
             android:layout_marginStart="8dp"
             android:layout_weight="1"
             android:text="MT Manager Tip: Add classes.dex into APK (rename to classes2.dex or classes3.dex if existing) and call via hook.smali!"
-            android:textColor="@color/morsalin_cyan"
+            android:textColor="@color/white"
             android:textSize="11.5sp" />
     </LinearLayout>
 

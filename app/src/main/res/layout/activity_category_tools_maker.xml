@@ -34,7 +34,7 @@
             android:fontFamily="@font/comic_neue"
             android:gravity="center"
             android:text="Toast Maker"
-            android:textColor="@color/morsalin_cyan"
+            android:textColor="@color/white"
             android:textSize="22sp"
             android:textStyle="bold" />
 
@@ -128,7 +128,7 @@
                         android:fontFamily="@font/comic_neue"
                         android:gravity="center"
                         android:text="Toast Maker Studio"
-                        android:textColor="@color/morsalin_cyan"
+                        android:textColor="@color/white"
                         android:textSize="17.5sp"
                         android:textStyle="bold" />
 
@@ -139,7 +139,7 @@
                         android:fontFamily="@font/comic_neue"
                         android:gravity="center"
                         android:text="Dalvik Executable • Clean Zero-XML Architecture"
-                        android:textColor="@color/morsalin_green"
+                        android:textColor="@color/white"
                         android:textSize="11.5sp" />
                 </LinearLayout>
 
@@ -184,14 +184,14 @@
                 android:background="@drawable/morsalin_button_bg"
                 app:backgroundTint="@null"
                 android:drawableStart="@drawable/ic_code_convert"
-                app:drawableTint="@color/morsalin_cyan"
+                app:drawableTint="@color/white"
                 android:drawablePadding="12dp"
                 android:gravity="center"
                 android:paddingHorizontal="16dp"
                 android:fontFamily="@font/comic_neue"
                 android:text="Simple Smali Toast"
                 android:textAllCaps="false"
-                android:textColor="@color/morsalin_cyan"
+                android:textColor="@color/white"
                 android:textSize="16.5sp"
                 android:textStyle="bold" />
 
@@ -205,14 +205,14 @@
                 android:background="@drawable/morsalin_button_bg"
                 app:backgroundTint="@null"
                 android:drawableStart="@drawable/ic_toast_base64"
-                app:drawableTint="@color/morsalin_cyan"
+                app:drawableTint="@color/white"
                 android:drawablePadding="12dp"
                 android:gravity="center"
                 android:paddingHorizontal="16dp"
                 android:fontFamily="@font/comic_neue"
                 android:text="Base64 Smali Toast"
                 android:textAllCaps="false"
-                android:textColor="@color/morsalin_cyan"
+                android:textColor="@color/white"
                 android:textSize="16.5sp"
                 android:textStyle="bold" />
 
@@ -226,14 +226,14 @@
                 android:background="@drawable/morsalin_button_bg"
                 app:backgroundTint="@null"
                 android:drawableStart="@drawable/ic_toast_palette"
-                app:drawableTint="@color/morsalin_cyan"
+                app:drawableTint="@color/white"
                 android:drawablePadding="12dp"
                 android:gravity="center"
                 android:paddingHorizontal="16dp"
                 android:fontFamily="@font/comic_neue"
                 android:text="Colorful Toast Maker"
                 android:textAllCaps="false"
-                android:textColor="@color/morsalin_cyan"
+                android:textColor="@color/white"
                 android:textSize="16.5sp"
                 android:textStyle="bold" />
 
@@ -247,14 +247,14 @@
                 android:background="@drawable/morsalin_button_bg"
                 app:backgroundTint="@null"
                 android:drawableStart="@drawable/ic_toast_anim"
-                app:drawableTint="@color/morsalin_cyan"
+                app:drawableTint="@color/white"
                 android:drawablePadding="12dp"
                 android:gravity="center"
                 android:paddingHorizontal="16dp"
                 android:fontFamily="@font/comic_neue"
                 android:text="Animated Toast Maker"
                 android:textAllCaps="false"
-                android:textColor="@color/morsalin_cyan"
+                android:textColor="@color/white"
                 android:textSize="16.5sp"
                 android:textStyle="bold" />
 
@@ -268,14 +268,14 @@
                 android:background="@drawable/morsalin_button_bg"
                 app:backgroundTint="@null"
                 android:drawableStart="@drawable/ic_toast_image"
-                app:drawableTint="@color/morsalin_cyan"
+                app:drawableTint="@color/white"
                 android:drawablePadding="12dp"
                 android:gravity="center"
                 android:paddingHorizontal="16dp"
                 android:fontFamily="@font/comic_neue"
                 android:text="Image Toast Maker"
                 android:textAllCaps="false"
-                android:textColor="@color/morsalin_cyan"
+                android:textColor="@color/white"
                 android:textSize="16.5sp"
                 android:textStyle="bold" />
 
@@ -294,7 +294,7 @@
                     android:layout_height="wrap_content"
                     android:fontFamily="@font/comic_neue"
                     android:text="Apps By Morsalin 16. Copyright 2025"
-                    android:textColor="@color/morsalin_cyan"
+                    android:textColor="@color/white"
                     android:textSize="13.5sp"
                     android:textStyle="bold" />
             </LinearLayout>

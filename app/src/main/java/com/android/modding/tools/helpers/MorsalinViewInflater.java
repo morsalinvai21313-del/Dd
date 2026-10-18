@@ -69,11 +69,18 @@ public class MorsalinViewInflater extends AppCompatViewInflater {
     public static void applyStylingAndTextColor(TextView tv) {
         if (tv == null) return;
         applyCustomFont(tv);
-        if (LightingTextHelper.isCodeView(tv)) {
-            tv.setTextColor(0xFF00FF88);
+        if (tv instanceof Button) {
+            tv.setTextColor(android.graphics.Color.WHITE);
+        } else if (LightingTextHelper.isCodeView(tv)) {
+            tv.setTextColor(android.graphics.Color.WHITE);
         } else if (!(tv instanceof AppCompatEditText)) {
             tv.setTextColor(android.graphics.Color.WHITE);
         }
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
+                tv.setCompoundDrawableTintList(android.content.res.ColorStateList.valueOf(android.graphics.Color.WHITE));
+            }
+        } catch (Throwable ignored) {}
     }
 
     @NonNull
@@ -89,6 +96,14 @@ public class MorsalinViewInflater extends AppCompatViewInflater {
     protected AppCompatButton createButton(Context context, AttributeSet attrs) {
         AppCompatButton view = super.createButton(context, attrs);
         applyStylingAndTextColor(view);
+        try {
+            view.setSupportBackgroundTintList(null);
+            if (view.getBackground() == null) {
+                view.setBackgroundResource(com.android.modding.tools.R.drawable.morsalin_button_bg);
+            }
+            view.setTextColor(android.graphics.Color.WHITE);
+            view.setSupportCompoundDrawablesTintList(android.content.res.ColorStateList.valueOf(android.graphics.Color.WHITE));
+        } catch (Throwable ignored) {}
         return view;
     }
 

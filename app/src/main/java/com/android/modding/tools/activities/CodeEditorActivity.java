@@ -433,7 +433,7 @@ public class CodeEditorActivity extends AppCompatActivity {
             XmlParser.ParseResult parseRes = XmlParser.parseXml(code);
             if (parseRes.success) {
                 tvStatus.setText("✓ Valid XML Structure • Active Render Engine");
-                tvStatus.setTextColor(Color.parseColor("#00E5FF"));
+                tvStatus.setTextColor(Color.WHITE);
 
                 try {
                     Drawable d = null;
@@ -457,7 +457,7 @@ public class CodeEditorActivity extends AppCompatActivity {
                 }
             } else {
                 tvStatus.setText("⚠️ XML Parse Issue: " + parseRes.message);
-                tvStatus.setTextColor(Color.parseColor("#FF5252"));
+                tvStatus.setTextColor(Color.WHITE);
             }
 
         } else if (currentMode == MODE_HTML) {
@@ -467,7 +467,7 @@ public class CodeEditorActivity extends AppCompatActivity {
             layoutNotepad.setVisibility(View.GONE);
 
             tvStatus.setText("✓ WebView DOM Engine Active • JavaScript Enabled");
-            tvStatus.setTextColor(Color.parseColor("#69F0AE"));
+            tvStatus.setTextColor(Color.WHITE);
 
             WebSettings ws = webView.getSettings();
             ws.setJavaScriptEnabled(true);
@@ -484,7 +484,7 @@ public class CodeEditorActivity extends AppCompatActivity {
             layoutNotepad.setVisibility(View.VISIBLE);
 
             tvStatus.setText("✓ Plain Text Verified • Ready for Export");
-            tvStatus.setTextColor(Color.parseColor("#00E5FF"));
+            tvStatus.setTextColor(Color.WHITE);
 
             int words = code.split("\\s+").length;
             int readingSeconds = Math.max(1, (words / 200) * 60);

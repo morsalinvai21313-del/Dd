@@ -393,13 +393,8 @@ public class JavaKotlinConverterActivity extends AppCompatActivity {
         });
 
         findViewById(R.id.btn_output_save_device).setOnClickListener(v -> {
-            pendingSafExportContent = etOutputCode.getText().toString();
-            pendingSafExportFileName = currentOutputFileName;
-            try {
-                createDocumentLauncher.launch(currentOutputFileName);
-            } catch (Exception e) {
-                ConverterDialogManager.exportCodeToDownloads(this, currentOutputFileName, pendingSafExportContent);
-            }
+            String out = etOutputCode.getText().toString();
+            ConverterDialogManager.exportCodeToDownloads(this, currentOutputFileName, out);
         });
 
         findViewById(R.id.btn_output_export).setOnClickListener(v -> {
@@ -411,13 +406,7 @@ public class JavaKotlinConverterActivity extends AppCompatActivity {
                     defaultExt,
                     out,
                     (fullFileName, mimeType, codeContent) -> {
-                        pendingSafExportFileName = fullFileName;
-                        pendingSafExportContent = codeContent;
-                        try {
-                            createDocumentLauncher.launch(fullFileName);
-                        } catch (Exception e) {
-                            ConverterDialogManager.exportCodeToDownloads(this, fullFileName, codeContent);
-                        }
+                        ConverterDialogManager.exportCodeToDownloads(this, fullFileName, codeContent);
                     }
             );
         });
@@ -521,7 +510,7 @@ public class JavaKotlinConverterActivity extends AppCompatActivity {
         etOutputCode.setFocusableInTouchMode(isOutputEditable);
         etOutputCode.setCursorVisible(isOutputEditable);
         btnOutputEditToggle.setText(isOutputEditable ? "🔒 Lock" : "✎ Edit");
-        btnOutputEditToggle.setTextColor(isOutputEditable ? Color.parseColor("#00FF88") : Color.parseColor("#00E5FF"));
+        btnOutputEditToggle.setTextColor(Color.WHITE);
     }
 
     private void saveCurrentConversionToHistory() {
@@ -580,13 +569,7 @@ public class JavaKotlinConverterActivity extends AppCompatActivity {
                     MorsalinToast.showSuccess(this, "History Loaded", "Opened " + item.getOriginalFileName() + " conversion.");
                 },
                 (fullFileName, mimeType, codeContent) -> {
-                    pendingSafExportFileName = fullFileName;
-                    pendingSafExportContent = codeContent;
-                    try {
-                        createDocumentLauncher.launch(fullFileName);
-                    } catch (Exception e) {
-                        ConverterDialogManager.exportCodeToDownloads(this, fullFileName, codeContent);
-                    }
+                    ConverterDialogManager.exportCodeToDownloads(this, fullFileName, codeContent);
                 }
         );
     }

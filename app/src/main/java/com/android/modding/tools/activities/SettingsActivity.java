@@ -767,12 +767,12 @@ public class SettingsActivity extends AppCompatActivity {
             boolean dividerOn = AnimatedDividerManager.isEnabled(this);
             if (!dividerOn) {
                 tvMenuAnimatedDivider.setText("OFF ›");
-                tvMenuAnimatedDivider.setTextColor(Color.parseColor("#AAAAAA"));
+                tvMenuAnimatedDivider.setTextColor(Color.WHITE);
             } else {
                 int dStyle = AnimatedDividerManager.getSavedStyle(this);
                 String dName = AnimatedDividerManager.getStyleShortName(dStyle);
                 tvMenuAnimatedDivider.setText(dName + " ›");
-                tvMenuAnimatedDivider.setTextColor(Color.parseColor("#00E5FF"));
+                tvMenuAnimatedDivider.setTextColor(Color.WHITE);
             }
         }
     }

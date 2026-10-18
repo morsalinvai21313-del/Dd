@@ -141,7 +141,7 @@ public class LiveXmlPreviewDialog {
         btnTabPreview.setOnClickListener(v -> {
             layoutTabPreview.setVisibility(View.VISIBLE);
             layoutTabEdit.setVisibility(View.GONE);
-            btnTabPreview.setTextColor(Color.parseColor("#00E5FF"));
+            btnTabPreview.setTextColor(Color.WHITE);
             btnTabEdit.setTextColor(Color.WHITE);
         });
 
@@ -149,7 +149,7 @@ public class LiveXmlPreviewDialog {
             layoutTabPreview.setVisibility(View.GONE);
             layoutTabEdit.setVisibility(View.VISIBLE);
             btnTabPreview.setTextColor(Color.WHITE);
-            btnTabEdit.setTextColor(Color.parseColor("#00E5FF"));
+            btnTabEdit.setTextColor(Color.WHITE);
             etLiveCode.setText(currentXmlCode);
         });
 
@@ -189,7 +189,7 @@ public class LiveXmlPreviewDialog {
             // Switch back to preview tab to see results immediately
             layoutTabPreview.setVisibility(View.VISIBLE);
             layoutTabEdit.setVisibility(View.GONE);
-            btnTabPreview.setTextColor(Color.parseColor("#00E5FF"));
+            btnTabPreview.setTextColor(Color.WHITE);
             btnTabEdit.setTextColor(Color.WHITE);
 
             MorsalinToast.show(activity, R.drawable.ic_visibility, "Preview Updated!",

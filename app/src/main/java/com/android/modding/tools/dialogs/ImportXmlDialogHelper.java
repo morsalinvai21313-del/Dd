@@ -192,7 +192,7 @@ public class ImportXmlDialogHelper {
                             boolean isDefaultState = "Normal".equalsIgnoreCase(sName) || "Default".equalsIgnoreCase(sName);
                             if (isDefaultState && activePill[0] == null) {
                                 activePill[0] = pill;
-                                pill.setTextColor(Color.parseColor("#00E5FF"));
+                                pill.setTextColor(Color.WHITE);
                                 pill.setBackgroundResource(R.drawable.morsalin_preview_frame);
                             } else {
                                 pill.setTextColor(Color.WHITE);
@@ -207,7 +207,7 @@ public class ImportXmlDialogHelper {
                                         child.setBackgroundResource(R.drawable.morsalin_button_bg);
                                     }
                                 }
-                                pill.setTextColor(Color.parseColor("#00E5FF"));
+                                pill.setTextColor(Color.WHITE);
                                 pill.setBackgroundResource(R.drawable.morsalin_preview_frame);
                                 viewMiniTarget.setBackground(sDrawable);
                             });
@@ -303,11 +303,10 @@ public class ImportXmlDialogHelper {
 
     private static void updateChip(Button chip, boolean isSelected) {
         if (chip == null) return;
+        chip.setTextColor(Color.WHITE);
         if (isSelected) {
-            chip.setTextColor(Color.parseColor("#00E5FF"));
             chip.setBackgroundResource(R.drawable.morsalin_preview_frame);
         } else {
-            chip.setTextColor(Color.parseColor("#B0BEC5"));
             chip.setBackgroundResource(R.drawable.morsalin_button_bg);
         }
     }

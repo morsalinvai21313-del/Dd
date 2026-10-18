@@ -745,14 +745,14 @@ public class ClassToSmaliActivity extends AppCompatActivity {
 
         byte[] bytes = contentToSave.getBytes(StandardCharsets.UTF_8);
         FileExporter.ExportResult res = GeneratedPackageExporter.saveSingleFileToDownloads(
-                this, "MorsalinXML/ClassToSmali/Exports",
+                this, "MorsalinTools/ClassToSmali",
                 nameToSave, "text/plain", bytes);
 
-        try {
-            createSmaliDocumentLauncher.launch(nameToSave);
-        } catch (Exception e) {
+        if (res.success) {
             MorsalinToast.show(this, R.drawable.ic_download,
-                    res.success ? "Saved to Downloads" : "Export Error", res.message);
+                    "Downloaded Directly", "Saved to " + res.filePath);
+        } else {
+            MorsalinToast.show(this, R.drawable.ic_download, "Download Failed", res.message);
         }
     }
 
@@ -769,14 +769,14 @@ public class ClassToSmaliActivity extends AppCompatActivity {
         }
 
         FileExporter.ExportResult res = GeneratedPackageExporter.saveSingleFileToDownloads(
-                this, "MorsalinXML/ClassToSmali/Exports",
+                this, "MorsalinTools/ClassToSmali",
                 latestConversionResult.zipFileName, "application/zip", zipBytes);
 
-        try {
-            createZipDocumentLauncher.launch(latestConversionResult.zipFileName);
-        } catch (Exception e) {
+        if (res.success) {
             MorsalinToast.show(this, R.drawable.ic_download,
-                    res.success ? "ZIP Saved to Downloads" : "Export Error", res.message);
+                    "ZIP Downloaded Directly", "Saved to " + res.filePath);
+        } else {
+            MorsalinToast.show(this, R.drawable.ic_download, "Download Failed", res.message);
         }
     }
 
@@ -789,14 +789,14 @@ public class ClassToSmaliActivity extends AppCompatActivity {
         String dexFileName = "classes.dex";
 
         FileExporter.ExportResult res = GeneratedPackageExporter.saveSingleFileToDownloads(
-                this, "MorsalinXML/ClassToSmali/Exports",
+                this, "MorsalinTools/ClassToSmali",
                 dexFileName, "application/octet-stream", latestConversionResult.dexBytes);
 
-        try {
-            createDexDocumentLauncher.launch(dexFileName);
-        } catch (Exception e) {
+        if (res.success) {
             MorsalinToast.show(this, R.drawable.ic_download,
-                    res.success ? "DEX Saved to Downloads" : "Export Error", res.message);
+                    "DEX Downloaded Directly", "Saved to " + res.filePath);
+        } else {
+            MorsalinToast.show(this, R.drawable.ic_download, "Download Failed", res.message);
         }
     }
 

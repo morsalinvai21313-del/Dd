@@ -953,7 +953,7 @@ public abstract class BaseToastMakerActivity extends AppCompatActivity {
         final Runnable updateMasterToggleBtn = () -> {
             if (btnMasterToggle != null) {
                 btnMasterToggle.setText(toastAnimEnabled ? "⚡ Toast Animation: ON" : "💤 Toast Animation: OFF");
-                btnMasterToggle.setTextColor(toastAnimEnabled ? Color.parseColor("#00E5FF") : Color.parseColor("#FF6E6E"));
+                btnMasterToggle.setTextColor(Color.WHITE);
             }
         };
         updateMasterToggleBtn.run();
@@ -1067,7 +1067,7 @@ public abstract class BaseToastMakerActivity extends AppCompatActivity {
                     TextView tvDesc = new TextView(this);
                     tvDesc.setText(modeDesc);
                     tvDesc.setTextSize(11f);
-                    tvDesc.setTextColor(Color.parseColor("#B0BEC5"));
+                    tvDesc.setTextColor(Color.WHITE);
                     textCol.addView(tvDesc);
                 }
 
@@ -1077,7 +1077,7 @@ public abstract class BaseToastMakerActivity extends AppCompatActivity {
                 badge.setText(isSelected ? "ACTIVE" : "SELECT");
                 badge.setTextSize(10f);
                 badge.setTypeface(null, android.graphics.Typeface.BOLD);
-                badge.setTextColor(isSelected ? Color.parseColor("#00E5FF") : Color.parseColor("#80D8FF"));
+                badge.setTextColor(Color.WHITE);
                 badge.setBackgroundResource(R.drawable.dialog_step_button_bg);
                 badge.setPadding(Math.round(10 * density), Math.round(4 * density), Math.round(10 * density), Math.round(4 * density));
                 card.addView(badge);

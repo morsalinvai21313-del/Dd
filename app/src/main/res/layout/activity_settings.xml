@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/morsalin_bg"
@@ -14,6 +15,7 @@
         android:paddingHorizontal="12dp">
 
         <Button
+            app:backgroundTint="@null"
             android:id="@+id/btn_settings_back"
             android:layout_width="wrap_content"
             android:layout_height="38dp"
@@ -545,11 +547,12 @@
                             android:ellipsize="end"
                             android:singleLine="true"
                             android:text="Active: 1. Slide Horizontal (Classic)"
-                            android:textColor="@color/morsalin_cyan"
+                            android:textColor="@color/white"
                             android:textSize="12sp"
                             android:textStyle="bold" />
 
                         <Button
+            app:backgroundTint="@null"
                             android:id="@+id/btn_trans_replay_preview"
                             android:layout_width="wrap_content"
                             android:layout_height="28dp"
@@ -586,7 +589,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="SCREEN A • HOME DASHBOARD"
-                                android:textColor="#90CAF9"
+                                android:textColor="@color/white"
                                 android:textSize="11sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
@@ -618,6 +621,7 @@
                     android:orientation="horizontal">
 
                     <Button
+            app:backgroundTint="@null"
                         android:id="@+id/btn_trans_shuffle_off"
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
@@ -635,6 +639,7 @@
                         android:textStyle="bold" />
 
                     <Button
+            app:backgroundTint="@null"
                         android:id="@+id/btn_trans_shuffle_all"
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
@@ -652,6 +657,7 @@
                         android:textStyle="bold" />
 
                     <Button
+            app:backgroundTint="@null"
                         android:id="@+id/btn_trans_shuffle_cyber"
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
@@ -708,6 +714,7 @@
                     android:orientation="horizontal">
 
                     <Button
+            app:backgroundTint="@null"
                         android:id="@+id/btn_pick_trans_forward"
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
@@ -726,6 +733,7 @@
                         android:textStyle="bold" />
 
                     <Button
+            app:backgroundTint="@null"
                         android:id="@+id/btn_pick_trans_backward"
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
@@ -745,6 +753,7 @@
                 </LinearLayout>
 
                 <Button
+            app:backgroundTint="@null"
                     android:id="@+id/btn_save_custom_transition"
                     android:layout_width="match_parent"
                     android:layout_height="36dp"
@@ -767,6 +776,7 @@
                 android:orientation="horizontal">
 
                 <Button
+            app:backgroundTint="@null"
                     android:id="@+id/btn_trans_filter_all"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
@@ -784,6 +794,7 @@
                     android:textStyle="bold" />
 
                 <Button
+            app:backgroundTint="@null"
                     android:id="@+id/btn_trans_filter_hacking"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
@@ -801,6 +812,7 @@
                     android:textStyle="bold" />
 
                 <Button
+            app:backgroundTint="@null"
                     android:id="@+id/btn_trans_filter_cinematic"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
@@ -818,6 +830,7 @@
                     android:textStyle="bold" />
 
                 <Button
+            app:backgroundTint="@null"
                     android:id="@+id/btn_trans_filter_classic"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
@@ -901,7 +914,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
                             android:text="Show live 60FPS HUD animations during APK / DEX / XML conversions"
-                            android:textColor="#CCFFFFFF"
+                            android:textColor="@color/white"
                             android:textSize="10.5sp" />
                     </LinearLayout>
 
@@ -958,6 +971,7 @@
                     android:orientation="horizontal">
 
                     <Button
+            app:backgroundTint="@null"
                         android:id="@+id/btn_conv_preview_replay"
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
@@ -975,6 +989,7 @@
                         android:textStyle="bold" />
 
                     <Button
+            app:backgroundTint="@null"
                         android:id="@+id/btn_conv_preview_swap_dir"
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
@@ -992,6 +1007,7 @@
                         android:textStyle="bold" />
 
                     <Button
+            app:backgroundTint="@null"
                         android:id="@+id/btn_conv_preview_speed"
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
@@ -1017,6 +1033,7 @@
                     android:orientation="horizontal">
 
                     <Button
+            app:backgroundTint="@null"
                         android:id="@+id/btn_conv_shuffle_off"
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
@@ -1034,6 +1051,7 @@
                         android:textStyle="bold" />
 
                     <Button
+            app:backgroundTint="@null"
                         android:id="@+id/btn_conv_shuffle_all"
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
@@ -1051,6 +1069,7 @@
                         android:textStyle="bold" />
 
                     <Button
+            app:backgroundTint="@null"
                         android:id="@+id/btn_conv_shuffle_hacking"
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
@@ -1107,6 +1126,7 @@
                     android:orientation="horizontal">
 
                     <Button
+            app:backgroundTint="@null"
                         android:id="@+id/btn_pick_conv_engine"
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
@@ -1125,6 +1145,7 @@
                         android:textStyle="bold" />
 
                     <Button
+            app:backgroundTint="@null"
                         android:id="@+id/btn_pick_conv_palette"
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
@@ -1150,6 +1171,7 @@
                     android:orientation="horizontal">
 
                     <Button
+            app:backgroundTint="@null"
                         android:id="@+id/btn_toggle_conv_overdrive"
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
@@ -1167,6 +1189,7 @@
                         android:textStyle="bold" />
 
                     <Button
+            app:backgroundTint="@null"
                         android:id="@+id/btn_save_custom_conv_anim"
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
@@ -1193,6 +1216,7 @@
                 android:orientation="horizontal">
 
                 <Button
+            app:backgroundTint="@null"
                     android:id="@+id/btn_conv_filter_all"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
@@ -1210,6 +1234,7 @@
                     android:textStyle="bold" />
 
                 <Button
+            app:backgroundTint="@null"
                     android:id="@+id/btn_conv_filter_hacking"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
@@ -1227,6 +1252,7 @@
                     android:textStyle="bold" />
 
                 <Button
+            app:backgroundTint="@null"
                     android:id="@+id/btn_conv_filter_cinematic"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
@@ -1244,6 +1270,7 @@
                     android:textStyle="bold" />
 
                 <Button
+            app:backgroundTint="@null"
                     android:id="@+id/btn_conv_filter_custom"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
@@ -1403,6 +1430,7 @@
 
             <!-- ROW 3: 4 Full-Width Social Media Link Buttons Matching Screenshot 2 -->
             <Button
+            app:backgroundTint="@null"
                 android:id="@+id/btn_about_github"
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
@@ -1416,6 +1444,7 @@
                 android:textStyle="bold" />
 
             <Button
+            app:backgroundTint="@null"
                 android:id="@+id/btn_about_telegram_channel"
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
@@ -1430,6 +1459,7 @@
                 android:textStyle="bold" />
 
             <Button
+            app:backgroundTint="@null"
                 android:id="@+id/btn_about_youtube"
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
@@ -1444,6 +1474,7 @@
                 android:textStyle="bold" />
 
             <Button
+            app:backgroundTint="@null"
                 android:id="@+id/btn_about_facebook"
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
