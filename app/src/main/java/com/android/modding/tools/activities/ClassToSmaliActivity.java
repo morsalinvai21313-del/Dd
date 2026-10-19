@@ -969,7 +969,7 @@ public class ClassToSmaliActivity extends AppCompatActivity {
 
         TextView tvSize = new TextView(this);
         tvSize.setText(item.formattedSize);
-        tvSize.setTextColor(Color.parseColor("#00E5FF"));
+        tvSize.setTextColor(Color.WHITE);
         tvSize.setTextSize(11.5f);
         tvSize.setTypeface(null, android.graphics.Typeface.BOLD);
         row1.addView(tvSize);
@@ -979,7 +979,7 @@ public class ClassToSmaliActivity extends AppCompatActivity {
         // Subtitle: Timestamp
         TextView tvTime = new TextView(this);
         tvTime.setText(item.timestamp);
-        tvTime.setTextColor(Color.parseColor("#90A4AE"));
+        tvTime.setTextColor(Color.WHITE);
         tvTime.setTextSize(11f);
         tvTime.setPadding(0, dpToPx(2), 0, dpToPx(6));
         card.addView(tvTime);
@@ -989,7 +989,7 @@ public class ClassToSmaliActivity extends AppCompatActivity {
         rowBtns.setOrientation(LinearLayout.HORIZONTAL);
         rowBtns.setGravity(android.view.Gravity.CENTER_VERTICAL);
 
-        Button btnOpen = createSmallButton("OPEN", Color.parseColor("#00E5FF"), () -> {
+        Button btnOpen = createSmallButton("OPEN", Color.WHITE, () -> {
             Intent intent = new Intent(this, SmaliPreviewActivity.class);
             intent.putExtra(SmaliPreviewActivity.EXTRA_SMALI_CONTENT, item.smaliContent);
             intent.putExtra(SmaliPreviewActivity.EXTRA_SMALI_FILE_NAME, item.fileName);
@@ -1005,7 +1005,7 @@ public class ClassToSmaliActivity extends AppCompatActivity {
             startActivity(Intent.createChooser(sendIntent, "Share Smali via"));
         });
 
-        Button btnDelete = createSmallButton("DELETE", Color.parseColor("#FF5252"), () -> {
+        Button btnDelete = createSmallButton("DELETE", Color.WHITE, () -> {
             ClassToSmaliRecentManager.deleteRecent(this, item.id);
             refreshRecentExports();
             MorsalinToast.show(this, R.drawable.ic_refresh_reset, "Deleted", item.fileName + " removed.");

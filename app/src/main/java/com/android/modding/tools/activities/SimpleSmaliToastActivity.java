@@ -312,7 +312,7 @@ public class SimpleSmaliToastActivity extends AppCompatActivity {
 
         // 2. Update Hex labels
         tvFontColorHex.setText(fontColorHex);
-        tvFontColorHex.setTextColor(parseColorSafe(fontColorHex, 0xFFFF00E6));
+        tvFontColorHex.setTextColor(Color.WHITE);
 
         int bgInt = parseColorSafe(bgColorHex, Color.WHITE);
         if (bgInt == -1 || "#FFFFFF".equalsIgnoreCase(bgColorHex)) {

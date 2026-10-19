@@ -59,7 +59,7 @@ public class DialogConfig implements Serializable {
     // 2. Title
     public boolean titleVisible = true;
     public String titleText = "Dialog Title";
-    public String titleColorHex = "#00E5FF";
+    public String titleColorHex = "#FFFFFF";
     public int titleSizeSp = 18;
     public String titleFont = "DEFAULT"; // DEFAULT, MONOSPACE, SANS_SERIF, SERIF, COMIC_NEUE
     public String titleAlignment = "CENTER"; // CENTER, LEFT, RIGHT
@@ -69,7 +69,7 @@ public class DialogConfig implements Serializable {
     // Subtitle / Bio / Badge
     public boolean subtitleVisible = true;
     public String subtitleText = "Version 2.5 Pro";
-    public String subtitleColorHex = "#00FF88";
+    public String subtitleColorHex = "#FFFFFF";
     public int subtitleSizeSp = 13;
 
     // 3. Message
@@ -107,7 +107,7 @@ public class DialogConfig implements Serializable {
     // Don't Show Again Checkbox Feature
     public boolean hasDontShowAgain = false;
     public String dontShowAgainText = "Don't show this again";
-    public String dontShowAgainColorHex = "#94A3B8";
+    public String dontShowAgainColorHex = "#FFFFFF";
 
     // Notice Badge
     public boolean hasNoticeBadge = false;
@@ -198,13 +198,13 @@ public class DialogConfig implements Serializable {
         c.dialogPosition = "CENTER";
         c.titleVisible = true;
         c.titleText = "Notice";
-        c.titleColorHex = "#00E5FF";
+        c.titleColorHex = "#FFFFFF";
         c.titleFont = "SANS_SERIF";
         c.subtitleVisible = false;
         c.subtitleText = "";
         c.messageVisible = true;
         c.messageText = "Operation finished successfully. Press OK to proceed.";
-        c.messageColorHex = "#E2E8F0";
+        c.messageColorHex = "#FFFFFF";
         c.hasImage = true;
         c.iconName = "SHIELD";
         c.iconResIndex = 0;

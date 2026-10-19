@@ -400,8 +400,7 @@ public class AnimationMakerActivity extends AppCompatActivity {
         int white = Color.WHITE;
         for (int i = 0; i < typeButtons.size(); i++) {
             Button b = typeButtons.get(i);
-            boolean active = ANIM_TYPES[i].equals(currentType);
-            b.setTextColor(active ? cyan : white);
+            b.setTextColor(Color.WHITE);
         }
         tvTargetSub.setText(currentType + " • " + currentDuration + "ms");
     }
@@ -415,12 +414,10 @@ public class AnimationMakerActivity extends AppCompatActivity {
 
     private void switchCodeTab(int tabIndex) {
         activeCodeTab = tabIndex;
-        int cyan = getResources().getColor(R.color.morsalin_cyan);
-        int white = Color.WHITE;
-        if (tabJava != null) tabJava.setTextColor(tabIndex == 0 ? cyan : white);
-        if (tabXml != null) tabXml.setTextColor(tabIndex == 1 ? cyan : white);
-        if (tabUsage != null) tabUsage.setTextColor(tabIndex == 2 ? cyan : white);
-        if (tabGuide != null) tabGuide.setTextColor(tabIndex == 3 ? cyan : white);
+        if (tabJava != null) tabJava.setTextColor(Color.WHITE);
+        if (tabXml != null) tabXml.setTextColor(Color.WHITE);
+        if (tabUsage != null) tabUsage.setTextColor(Color.WHITE);
+        if (tabGuide != null) tabGuide.setTextColor(Color.WHITE);
         displayActiveTabCode();
     }
 

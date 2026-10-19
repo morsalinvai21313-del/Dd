@@ -38,7 +38,7 @@ public class ToastConfig implements Serializable {
     public int gradientOrientation = 0; // 0=LEFT_RIGHT, 1=TOP_BOTTOM, 2=TL_BR
 
     public String textColorHex = "#FFFFFF";
-    public String titleColorHex = "#00E5FF";
+    public String titleColorHex = "#FFFFFF";
     public String borderHex = "#00E5FF";
     public int borderWidthDp = 2;
     public int cornerRadiusDp = 18;

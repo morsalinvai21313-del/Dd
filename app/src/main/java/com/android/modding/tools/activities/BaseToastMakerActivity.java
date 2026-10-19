@@ -788,7 +788,7 @@ public abstract class BaseToastMakerActivity extends AppCompatActivity {
         if (config.isTitleVisible && config.titleText != null && !config.titleText.trim().isEmpty()) {
             tvPreviewTitle.setVisibility(View.VISIBLE);
             tvPreviewTitle.setText(config.titleText);
-            tvPreviewTitle.setTextColor(parseColorSafe(config.titleColorHex, 0xFF00E5FF));
+            tvPreviewTitle.setTextColor(parseColorSafe(config.titleColorHex, Color.WHITE));
         } else {
             tvPreviewTitle.setVisibility(View.GONE);
         }
@@ -1178,7 +1178,7 @@ public abstract class BaseToastMakerActivity extends AppCompatActivity {
         if (config.isTitleVisible && config.titleText != null && !config.titleText.trim().isEmpty()) {
             TextView tvT = new TextView(this);
             tvT.setText(config.titleText);
-            tvT.setTextColor(parseColorSafe(config.titleColorHex, 0xFF00E5FF));
+            tvT.setTextColor(parseColorSafe(config.titleColorHex, Color.WHITE));
             tvT.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
             tvT.setTypeface(null, android.graphics.Typeface.BOLD);
             textContainer.addView(tvT);

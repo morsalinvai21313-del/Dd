@@ -318,7 +318,7 @@ public class DialogPreviewHelper {
             TextView tvTitle = new TextView(activity);
             tvTitle.setText(config.titleText);
             tvTitle.setTextSize(config.titleSizeSp);
-            tvTitle.setTextColor(parseColorSafe(config.titleColorHex, Color.CYAN));
+            tvTitle.setTextColor(parseColorSafe(config.titleColorHex, Color.WHITE));
             tvTitle.setGravity(resolveGravity(config.titleAlignment));
             tvTitle.setTypeface(resolveFontTypeface(config.titleFont), config.titleBold ? Typeface.BOLD : Typeface.NORMAL);
             if (config.titleBgHex != null && !config.titleBgHex.trim().isEmpty()) {
@@ -364,7 +364,7 @@ public class DialogPreviewHelper {
             android.widget.CheckBox cb = new android.widget.CheckBox(activity);
             cb.setText(config.dontShowAgainText != null && !config.dontShowAgainText.isEmpty()
                     ? config.dontShowAgainText : "Don't show this again");
-            cb.setTextColor(parseColorSafe(config.dontShowAgainColorHex, 0xFF94A3B8));
+            cb.setTextColor(parseColorSafe(config.dontShowAgainColorHex, Color.WHITE));
             cb.setTextSize(12.5f);
             LinearLayout.LayoutParams cbLp = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -436,7 +436,7 @@ public class DialogPreviewHelper {
         b3.setSingleLine(true);
         b3.setEllipsize(android.text.TextUtils.TruncateAt.END);
         b3.setTextSize(TypedValue.COMPLEX_UNIT_SP, responsiveSp);
-        b3.setTextColor(parseColorSafe(config.btn3ColorHex, Color.CYAN));
+        b3.setTextColor(parseColorSafe(config.btn3ColorHex, Color.WHITE));
         b3.setTypeface(resolveFontTypeface(config.btn3Font), Typeface.BOLD);
         b3.setBackground(buildButtonDrawable(config, config.btn3BgHex, config.btn3BorderHex, config.btn3BorderWidthDp, activity));
         b3.setPadding(dpToPx(activity, 8), 0, dpToPx(activity, 8), 0);

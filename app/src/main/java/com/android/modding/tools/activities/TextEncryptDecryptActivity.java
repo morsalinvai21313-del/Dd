@@ -107,11 +107,10 @@ public class TextEncryptDecryptActivity extends AppCompatActivity {
     private void styleAlgoBtn(Button btn, boolean selected) {
         if (btn == null) return;
         btn.setBackgroundResource(R.drawable.morsalin_button_bg);
+        btn.setTextColor(Color.WHITE);
         if (selected) {
-            btn.setTextColor(Color.parseColor("#00E5FF"));
             btn.setAlpha(1.0f);
         } else {
-            btn.setTextColor(Color.WHITE);
             btn.setAlpha(0.65f);
         }
     }
@@ -154,7 +153,7 @@ public class TextEncryptDecryptActivity extends AppCompatActivity {
 
             cardResult.setVisibility(View.VISIBLE);
             tvResultBadge.setText(encrypt ? "RESULT: ENCRYPTED" : "RESULT: DECRYPTED");
-            tvResultBadge.setTextColor(Color.parseColor(encrypt ? "#69F0AE" : "#00E5FF"));
+            tvResultBadge.setTextColor(Color.WHITE);
             tvResultStats.setText(algoName + " • " + result.length() + " chars");
             etOutput.setText(result);
 

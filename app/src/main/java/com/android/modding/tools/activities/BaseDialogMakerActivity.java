@@ -1331,7 +1331,7 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
         // Title
         if (tvPreviewTitle != null) {
             tvPreviewTitle.setText(config.titleText);
-            tvPreviewTitle.setTextColor(DialogPreviewHelper.parseColorSafe(config.titleColorHex, Color.CYAN));
+            tvPreviewTitle.setTextColor(DialogPreviewHelper.parseColorSafe(config.titleColorHex, Color.WHITE));
             tvPreviewTitle.setTypeface(DialogPreviewHelper.resolveFontTypeface(config.titleFont), config.titleBold ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
             tvPreviewTitle.setGravity(DialogPreviewHelper.resolveGravity(config.titleAlignment));
         }
@@ -1376,7 +1376,7 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
                 cbPreviewDontShow.setVisibility(View.VISIBLE);
                 cbPreviewDontShow.setText(config.dontShowAgainText != null && !config.dontShowAgainText.isEmpty()
                         ? config.dontShowAgainText : "Don't show this again");
-                cbPreviewDontShow.setTextColor(DialogPreviewHelper.parseColorSafe(config.dontShowAgainColorHex, 0xFF94A3B8));
+                cbPreviewDontShow.setTextColor(DialogPreviewHelper.parseColorSafe(config.dontShowAgainColorHex, Color.WHITE));
             } else {
                 cbPreviewDontShow.setVisibility(View.GONE);
             }
@@ -1449,7 +1449,7 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
             btnPrevConfirm.setBackground(DialogPreviewHelper.buildButtonDrawable(config,
                     forceMode ? (config.borderHex != null ? config.borderHex : "#FF1744") : config.btn3BgHex,
                     config.btn3BorderHex, config.btn3BorderWidthDp, this));
-            btnPrevConfirm.setTextColor(DialogPreviewHelper.parseColorSafe(forceMode ? "#FFFFFF" : config.btn3ColorHex, Color.CYAN));
+            btnPrevConfirm.setTextColor(DialogPreviewHelper.parseColorSafe(forceMode ? "#FFFFFF" : config.btn3ColorHex, Color.WHITE));
             btnPrevConfirm.setPadding(DialogPreviewHelper.dpToPx(this, 6), 0, DialogPreviewHelper.dpToPx(this, 6), 0);
             if (forceMode || config.buttonCount == 1 || isVertical) {
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(

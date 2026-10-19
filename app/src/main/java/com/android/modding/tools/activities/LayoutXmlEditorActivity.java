@@ -764,7 +764,7 @@ public class LayoutXmlEditorActivity extends AppCompatActivity {
             tv.setTextColor(getColor(R.color.morsalin_text_muted));
         } else {
             tv.setText(hexColor);
-            tv.setTextColor(getColor(R.color.morsalin_cyan));
+            tv.setTextColor(Color.WHITE);
         }
     }
 
