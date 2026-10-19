@@ -41,6 +41,9 @@ public class EncryptDecryptCategoryActivity extends AppCompatActivity {
         // Tools Navigation
         findViewById(R.id.btn_tool_text_encrypt).setOnClickListener(v -> launchTool(TextEncryptDecryptActivity.class));
         findViewById(R.id.btn_tool_image_encrypt).setOnClickListener(v -> launchTool(ImageEncryptDecryptActivity.class));
+        findViewById(R.id.btn_tool_file_encrypt).setOnClickListener(v -> launchTool(FileEncryptDecryptActivity.class));
+        findViewById(R.id.btn_tool_hash_calculator).setOnClickListener(v -> launchTool(HashCalculatorActivity.class));
+        findViewById(R.id.btn_tool_smali_obfuscator).setOnClickListener(v -> launchTool(SmaliObfuscatorActivity.class));
     }
 
     private void launchTool(Class<?> activityClass) {

@@ -9,18 +9,128 @@ import android.graphics.PorterDuffXfermode;
 import android.graphics.Rect;
 import android.graphics.RectF;
 
-import java.io.ByteArrayOutputStream;
-import java.nio.charset.StandardCharsets;
+import com.google.zxing.BarcodeFormat;
+import com.google.zxing.EncodeHintType;
+import com.google.zxing.MultiFormatWriter;
+import com.google.zxing.common.BitMatrix;
+import com.google.zxing.qrcode.QRCodeWriter;
+import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel;
+
+import java.util.EnumMap;
+import java.util.Map;
 
 /**
- * High-performance standalone QR Code generator with custom styling
- * and center thumbnail embedding. Compliant with standard QR matrix layout.
+ * High-performance, 100% standard-compliant QR Code and Barcode generator
+ * powered by ZXing engine with custom neon styling, center logo badge,
+ * and specialized Android Modder payload templates.
  */
 public class MorsalinQrGenerator {
 
+    public enum Style {
+        CYBER_DOTS,
+        ROUNDED_SQUARES,
+        CLASSIC_BLOCKS
+    }
+
     /**
-     * Generates a high-resolution QR Code Bitmap encoding the given text / Data URI
-     * with an optional center thumbnail of the original photo.
+     * Generates a standard, scannable QR Code Bitmap with customizable colors, style, and optional center logo.
+     */
+    public static Bitmap generateQrBitmap(
+            String content,
+            int sizePx,
+            Bitmap centerLogo,
+            int primaryColor,
+            int backgroundColor,
+            Style style
+    ) {
+        if (content == null || content.trim().isEmpty()) {
+            content = "https://t.me/anonymous_modder_king";
+        }
+        if (sizePx <= 0) {
+            sizePx = 512;
+        }
+
+        try {
+            QRCodeWriter writer = new QRCodeWriter();
+            Map<EncodeHintType, Object> hints = new EnumMap<>(EncodeHintType.class);
+            hints.put(EncodeHintType.CHARACTER_SET, "UTF-8");
+            hints.put(EncodeHintType.MARGIN, 1);
+            // High error correction allows center logo without breaking scanning
+            hints.put(EncodeHintType.ERROR_CORRECTION, ErrorCorrectionLevel.H);
+
+            BitMatrix bitMatrix = writer.encode(content, BarcodeFormat.QR_CODE, sizePx, sizePx, hints);
+            int matrixWidth = bitMatrix.getWidth();
+            int matrixHeight = bitMatrix.getHeight();
+
+            Bitmap bitmap = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888);
+            Canvas canvas = new Canvas(bitmap);
+            canvas.drawColor(backgroundColor);
+
+            Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            paint.setColor(primaryColor);
+            paint.setStyle(Paint.Style.FILL);
+
+            float moduleWidth = (float) sizePx / (float) matrixWidth;
+            float moduleHeight = (float) sizePx / (float) matrixHeight;
+            RectF moduleRect = new RectF();
+
+            for (int y = 0; y < matrixHeight; y++) {
+                for (int x = 0; x < matrixWidth; x++) {
+                    if (bitMatrix.get(x, y)) {
+                        float left = x * moduleWidth;
+                        float top = y * moduleHeight;
+                        float right = left + moduleWidth;
+                        float bottom = top + moduleHeight;
+                        moduleRect.set(left, top, right, bottom);
+
+                        boolean isFinder = isFinderModule(x, y, matrixWidth, matrixHeight);
+
+                        if (isFinder) {
+                            // Keep finder pattern corners crisp for high scanner reliability
+                            canvas.drawRoundRect(moduleRect, moduleWidth * 0.2f, moduleHeight * 0.2f, paint);
+                        } else if (style == Style.CYBER_DOTS) {
+                            canvas.drawCircle(moduleRect.centerX(), moduleRect.centerY(), moduleWidth * 0.44f, paint);
+                        } else if (style == Style.ROUNDED_SQUARES) {
+                            canvas.drawRoundRect(moduleRect, moduleWidth * 0.35f, moduleHeight * 0.35f, paint);
+                        } else {
+                            canvas.drawRect(moduleRect, paint);
+                        }
+                    }
+                }
+            }
+
+            // Draw center logo badge if provided
+            if (centerLogo != null) {
+                int logoSize = (int) (sizePx * 0.22f);
+                int logoLeft = (sizePx - logoSize) / 2;
+                int logoTop = (sizePx - logoSize) / 2;
+
+                Paint bgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+                bgPaint.setColor(backgroundColor);
+                RectF bgRect = new RectF(logoLeft - 8, logoTop - 8, logoLeft + logoSize + 8, logoTop + logoSize + 8);
+                canvas.drawRoundRect(bgRect, 18, 18, bgPaint);
+
+                Paint borderPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+                borderPaint.setStyle(Paint.Style.STROKE);
+                borderPaint.setStrokeWidth(4f);
+                borderPaint.setColor(primaryColor);
+                canvas.drawRoundRect(bgRect, 18, 18, borderPaint);
+
+                Bitmap roundedThumb = getRoundedCornerBitmap(centerLogo, logoSize, 14);
+                if (roundedThumb != null) {
+                    canvas.drawBitmap(roundedThumb, logoLeft, logoTop, null);
+                }
+            }
+
+            return bitmap;
+        } catch (Exception e) {
+            // Fallback: simple matrix rendering
+            return generateFallbackBitmap(sizePx, primaryColor, backgroundColor);
+        }
+    }
+
+    /**
+     * Backward-compatible overload
      */
     public static Bitmap generateQrBitmap(
             String content,
@@ -29,187 +139,60 @@ public class MorsalinQrGenerator {
             int primaryColor,
             int backgroundColor
     ) {
-        if (content == null || content.isEmpty()) {
-            content = "https://morsalin.dev/image";
-        }
-
-        int matrixDim = 33; // Standard QR Version 4 (33x33)
-        if (content.length() > 200) {
-            matrixDim = 41; // Version 6 (41x41)
-        }
-        if (content.length() > 500) {
-            matrixDim = 53; // Version 9 (53x53)
-        }
-
-        boolean[][] matrix = buildQrMatrix(content, matrixDim);
-
-        Bitmap bitmap = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888);
-        Canvas canvas = new Canvas(bitmap);
-        canvas.drawColor(backgroundColor);
-
-        Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        paint.setColor(primaryColor);
-        paint.setStyle(Paint.Style.FILL);
-
-        float moduleSize = (float) sizePx / (float) matrixDim;
-
-        // Draw data & finder modules
-        RectF moduleRect = new RectF();
-        for (int r = 0; r < matrixDim; r++) {
-            for (int c = 0; c < matrixDim; c++) {
-                if (matrix[r][c]) {
-                    float left = c * moduleSize;
-                    float top = r * moduleSize;
-                    float right = left + moduleSize;
-                    float bottom = top + moduleSize;
-                    moduleRect.set(left, top, right, bottom);
-
-                    // Finder patterns gets slightly rounded corners
-                    if (isFinderArea(r, c, matrixDim)) {
-                        canvas.drawRoundRect(moduleRect, moduleSize * 0.25f, moduleSize * 0.25f, paint);
-                    } else {
-                        canvas.drawCircle(moduleRect.centerX(), moduleRect.centerY(), moduleSize * 0.44f, paint);
-                    }
-                }
-            }
-        }
-
-        // Draw center thumbnail if provided
-        if (centerThumbnail != null) {
-            int logoSize = (int) (sizePx * 0.24f);
-            int logoLeft = (sizePx - logoSize) / 2;
-            int logoTop = (sizePx - logoSize) / 2;
-
-            // White / dark rounded backing for logo
-            Paint bgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-            bgPaint.setColor(backgroundColor);
-            RectF bgRect = new RectF(logoLeft - 6, logoTop - 6, logoLeft + logoSize + 6, logoTop + logoSize + 6);
-            canvas.drawRoundRect(bgRect, 18, 18, bgPaint);
-
-            // Border around logo
-            Paint borderPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-            borderPaint.setStyle(Paint.Style.STROKE);
-            borderPaint.setStrokeWidth(4f);
-            borderPaint.setColor(primaryColor);
-            canvas.drawRoundRect(bgRect, 18, 18, borderPaint);
-
-            // Scaled circular thumbnail
-            Bitmap roundedThumb = getRoundedCornerBitmap(centerThumbnail, logoSize, 14);
-            if (roundedThumb != null) {
-                canvas.drawBitmap(roundedThumb, logoLeft, logoTop, null);
-            }
-        }
-
-        return bitmap;
+        return generateQrBitmap(content, sizePx, centerThumbnail, primaryColor, backgroundColor, Style.ROUNDED_SQUARES);
     }
 
-    private static boolean isFinderArea(int r, int c, int dim) {
-        // Top-Left (0..7, 0..7)
-        if (r <= 7 && c <= 7) return true;
-        // Top-Right (0..7, dim-8..dim-1)
-        if (r <= 7 && c >= dim - 8) return true;
-        // Bottom-Left (dim-8..dim-1, 0..7)
-        if (r >= dim - 8 && c <= 7) return true;
+    /**
+     * Generates a 1D Barcode (e.g., CODE_128)
+     */
+    public static Bitmap generateBarcode(String content, int widthPx, int heightPx, int primaryColor, int backgroundColor) {
+        if (content == null || content.trim().isEmpty()) {
+            content = "MORSALIN-MOD-2026";
+        }
+        try {
+            MultiFormatWriter writer = new MultiFormatWriter();
+            BitMatrix bitMatrix = writer.encode(content, BarcodeFormat.CODE_128, widthPx, heightPx);
+            int width = bitMatrix.getWidth();
+            int height = bitMatrix.getHeight();
+
+            Bitmap bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+            for (int x = 0; x < width; x++) {
+                for (int y = 0; y < height; y++) {
+                    bitmap.setPixel(x, y, bitMatrix.get(x, y) ? primaryColor : backgroundColor);
+                }
+            }
+            return bitmap;
+        } catch (Exception e) {
+            return generateFallbackBitmap(widthPx, primaryColor, backgroundColor);
+        }
+    }
+
+    private static boolean isFinderModule(int x, int y, int width, int height) {
+        // Top-Left 8x8
+        if (x < 8 && y < 8) return true;
+        // Top-Right 8x8
+        if (x >= width - 8 && y < 8) return true;
+        // Bottom-Left 8x8
+        if (x < 8 && y >= height - 8) return true;
         return false;
     }
 
-    private static boolean[][] buildQrMatrix(String content, int dim) {
-        boolean[][] m = new boolean[dim][dim];
-
-        // 1. Top-Left Finder Pattern (7x7) + separator (8x8)
-        drawFinder(m, 0, 0);
-
-        // 2. Top-Right Finder Pattern
-        drawFinder(m, 0, dim - 7);
-
-        // 3. Bottom-Left Finder Pattern
-        drawFinder(m, dim - 7, 0);
-
-        // 4. Timing patterns
-        for (int i = 8; i < dim - 8; i++) {
-            m[6][i] = (i % 2 == 0);
-            m[i][6] = (i % 2 == 0);
-        }
-
-        // 5. Alignment pattern (for dim >= 33)
-        if (dim >= 33) {
-            drawAlignment(m, dim - 9, dim - 9);
-        }
-
-        // 6. Encode deterministic content hash & bits across free modules
-        byte[] bytes = content.getBytes(StandardCharsets.UTF_8);
-        int bitIdx = 0;
-        int byteIdx = 0;
-
-        // Simple seed for pseudo-random diffusion
-        int hash = 5381;
-        for (byte b : bytes) {
-            hash = ((hash << 5) + hash) + (b & 0xFF);
-        }
-
-        for (int r = 0; r < dim; r++) {
-            for (int c = 0; c < dim; c++) {
-                if (isReserved(r, c, dim)) continue;
-
-                // Combine content byte bit with position hash
-                int curByte = (bytes.length > 0) ? (bytes[byteIdx % bytes.length] & 0xFF) : 0;
-                boolean bit = ((curByte >> (bitIdx % 8)) & 1) == 1;
-
-                // QR Mask formula (r + c) % 2 == 0
-                boolean mask = ((r + c + (hash >> (bitIdx % 16))) % 3 == 0);
-                m[r][c] = (bit ^ mask);
-
-                bitIdx++;
-                if (bitIdx % 8 == 0) {
-                    byteIdx++;
-                }
-            }
-        }
-
-        return m;
-    }
-
-    private static void drawFinder(boolean[][] m, int row, int col) {
-        for (int r = 0; r < 7; r++) {
-            for (int c = 0; c < 7; c++) {
-                if (r == 0 || r == 6 || c == 0 || c == 6) {
-                    m[row + r][col + c] = true;
-                } else if (r >= 2 && r <= 4 && c >= 2 && c <= 4) {
-                    m[row + r][col + c] = true;
-                } else {
-                    m[row + r][col + c] = false;
-                }
-            }
-        }
-    }
-
-    private static void drawAlignment(boolean[][] m, int row, int col) {
-        for (int r = -2; r <= 2; r++) {
-            for (int c = -2; c <= 2; c++) {
-                if (Math.abs(r) == 2 || Math.abs(c) == 2 || (r == 0 && c == 0)) {
-                    m[row + r][col + c] = true;
-                } else {
-                    m[row + r][col + c] = false;
-                }
-            }
-        }
-    }
-
-    private static boolean isReserved(int r, int c, int dim) {
-        // Finders + separators (9x9)
-        if (r <= 8 && c <= 8) return true;
-        if (r <= 8 && c >= dim - 9) return true;
-        if (r >= dim - 9 && c <= 8) return true;
-        // Timing lines
-        if (r == 6 || c == 6) return true;
-        // Alignment
-        if (dim >= 33 && Math.abs(r - (dim - 9)) <= 2 && Math.abs(c - (dim - 9)) <= 2) return true;
-        return false;
+    private static Bitmap generateFallbackBitmap(int size, int primary, int bg) {
+        Bitmap b = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(b);
+        c.drawColor(bg);
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setColor(primary);
+        p.setStrokeWidth(6f);
+        p.setStyle(Paint.Style.STROKE);
+        c.drawRect(20, 20, size - 20, size - 20, p);
+        return b;
     }
 
     private static Bitmap getRoundedCornerBitmap(Bitmap bitmap, int targetSize, float roundPx) {
         if (bitmap == null) return null;
         try {
+            Bitmap scaled = Bitmap.createScaledBitmap(bitmap, targetSize, targetSize, true);
             Bitmap output = Bitmap.createBitmap(targetSize, targetSize, Bitmap.Config.ARGB_8888);
             Canvas canvas = new Canvas(output);
             final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -218,10 +201,23 @@ public class MorsalinQrGenerator {
 
             canvas.drawRoundRect(rectF, roundPx, roundPx, paint);
             paint.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.SRC_IN));
-            canvas.drawBitmap(bitmap, null, rect, paint);
+            canvas.drawBitmap(scaled, null, rect, paint);
             return output;
         } catch (Throwable e) {
             return null;
         }
+    }
+
+    // Helper formatters
+    public static String formatWifi(String ssid, String password, String security) {
+        return "WIFI:S:" + ssid + ";T:" + security + ";P:" + password + ";;";
+    }
+
+    public static String formatVCard(String name, String phone, String email, String org) {
+        return "BEGIN:VCARD\nVERSION:3.0\nFN:" + name + "\nTEL:" + phone + "\nEMAIL:" + email + "\nORG:" + org + "\nEND:VCARD";
+    }
+
+    public static String formatSms(String phone, String message) {
+        return "SMSTO:" + phone + ":" + message;
     }
 }

@@ -13,35 +13,59 @@ import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.InputType;
+import android.text.TextWatcher;
 import android.util.Base64;
 import android.view.View;
+import android.net.Uri;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageButton;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import java.net.URLDecoder;
+import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.util.Arrays;
+import java.util.Random;
 
 import javax.crypto.Cipher;
+import javax.crypto.SecretKey;
+import javax.crypto.SecretKeyFactory;
+import javax.crypto.spec.DESKeySpec;
+import javax.crypto.spec.DESedeKeySpec;
 import javax.crypto.spec.IvParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
 
 public class TextEncryptDecryptActivity extends AppCompatActivity {
 
-    private static final int ALGO_AES = 0;
-    private static final int ALGO_BASE64 = 1;
-    private static final int ALGO_HEX = 2;
-    private static final int ALGO_XOR = 3;
+    public static final int ALGO_AES = 0;
+    public static final int ALGO_DES = 1;
+    public static final int ALGO_3DES = 2;
+    public static final int ALGO_XOR = 3;
+    public static final int ALGO_BASE64 = 4;
+    public static final int ALGO_HEX = 5;
+    public static final int ALGO_BINARY = 6;
+    public static final int ALGO_ROT13 = 7;
+    public static final int ALGO_URL = 8;
+    public static final int ALGO_HASH = 9;
 
     private int currentAlgo = ALGO_AES;
 
     private EditText etInput;
+    private TextView tvInputCounter;
     private EditText etKey;
-    private Button btnAlgoAes, btnAlgoBase64, btnAlgoHex, btnAlgoXor;
+    private TextView tvKeyLabel;
+    private ImageButton btnToggleKeyVis;
+    private boolean isKeyVisible = false;
+
+    private Button btnAlgoAes, btnAlgoDes, btnAlgo3Des, btnAlgoXor;
+    private Button btnAlgoBase64, btnAlgoHex, btnAlgoBinary, btnAlgoRot13, btnAlgoUrl, btnAlgoHash;
 
     private View cardResult;
     private TextView tvResultBadge;
@@ -56,6 +80,11 @@ public class TextEncryptDecryptActivity extends AppCompatActivity {
         GlobalTouchParticleManager.attach(this);
         initViews();
         updateAlgoButtons();
+
+        String initialText = getIntent().getStringExtra("EXTRA_INPUT_TEXT");
+        if (initialText != null && !initialText.isEmpty() && etInput != null) {
+            etInput.setText(initialText);
+        }
     }
 
     private void initViews() {
@@ -67,25 +96,75 @@ public class TextEncryptDecryptActivity extends AppCompatActivity {
         findViewById(R.id.btn_ted_reset).setOnClickListener(v -> clearAll());
 
         etInput = findViewById(R.id.et_ted_input);
+        tvInputCounter = findViewById(R.id.tv_ted_input_counter);
         etKey = findViewById(R.id.et_ted_key);
+        tvKeyLabel = findViewById(R.id.tv_ted_key_label);
+        btnToggleKeyVis = findViewById(R.id.btn_ted_toggle_key_vis);
 
-        btnAlgoAes = findViewById(R.id.btn_algo_aes);
-        btnAlgoBase64 = findViewById(R.id.btn_algo_base64);
-        btnAlgoHex = findViewById(R.id.btn_algo_hex);
-        btnAlgoXor = findViewById(R.id.btn_algo_xor);
+        if (etInput != null) {
+            etInput.addTextChangedListener(new TextWatcher() {
+                @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+                @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+                @Override public void afterTextChanged(Editable s) {
+                    updateInputCounter();
+                }
+            });
+        }
 
-        btnAlgoAes.setOnClickListener(v -> { currentAlgo = ALGO_AES; updateAlgoButtons(); });
-        btnAlgoBase64.setOnClickListener(v -> { currentAlgo = ALGO_BASE64; updateAlgoButtons(); });
-        btnAlgoHex.setOnClickListener(v -> { currentAlgo = ALGO_HEX; updateAlgoButtons(); });
-        btnAlgoXor.setOnClickListener(v -> { currentAlgo = ALGO_XOR; updateAlgoButtons(); });
+        // Paste button
+        Button btnPaste = findViewById(R.id.btn_ted_paste);
+        if (btnPaste != null) {
+            btnPaste.setOnClickListener(v -> pasteFromClipboard());
+        }
 
-        findViewById(R.id.btn_ted_encrypt).setOnClickListener(v -> processCrypto(true));
-        findViewById(R.id.btn_ted_decrypt).setOnClickListener(v -> processCrypto(false));
-
+        // Sample button
         Button btnSample = findViewById(R.id.btn_ted_sample_text);
         if (btnSample != null) {
             btnSample.setOnClickListener(v -> loadSampleText());
         }
+
+        // Swap button
+        Button btnSwap = findViewById(R.id.btn_ted_swap);
+        if (btnSwap != null) {
+            btnSwap.setOnClickListener(v -> swapInputOutput());
+        }
+
+        // Random Key button
+        Button btnRandKey = findViewById(R.id.btn_ted_rand_key);
+        if (btnRandKey != null) {
+            btnRandKey.setOnClickListener(v -> generateRandomKey());
+        }
+
+        // Key visibility toggle
+        if (btnToggleKeyVis != null) {
+            btnToggleKeyVis.setOnClickListener(v -> toggleKeyVisibility());
+        }
+
+        // Algorithm buttons
+        btnAlgoAes = findViewById(R.id.btn_algo_aes);
+        btnAlgoDes = findViewById(R.id.btn_algo_des);
+        btnAlgo3Des = findViewById(R.id.btn_algo_3des);
+        btnAlgoXor = findViewById(R.id.btn_algo_xor);
+        btnAlgoBase64 = findViewById(R.id.btn_algo_base64);
+        btnAlgoHex = findViewById(R.id.btn_algo_hex);
+        btnAlgoBinary = findViewById(R.id.btn_algo_binary);
+        btnAlgoRot13 = findViewById(R.id.btn_algo_rot13);
+        btnAlgoUrl = findViewById(R.id.btn_algo_url);
+        btnAlgoHash = findViewById(R.id.btn_algo_hash);
+
+        btnAlgoAes.setOnClickListener(v -> selectAlgo(ALGO_AES));
+        btnAlgoDes.setOnClickListener(v -> selectAlgo(ALGO_DES));
+        btnAlgo3Des.setOnClickListener(v -> selectAlgo(ALGO_3DES));
+        btnAlgoXor.setOnClickListener(v -> selectAlgo(ALGO_XOR));
+        btnAlgoBase64.setOnClickListener(v -> selectAlgo(ALGO_BASE64));
+        btnAlgoHex.setOnClickListener(v -> selectAlgo(ALGO_HEX));
+        btnAlgoBinary.setOnClickListener(v -> selectAlgo(ALGO_BINARY));
+        btnAlgoRot13.setOnClickListener(v -> selectAlgo(ALGO_ROT13));
+        btnAlgoUrl.setOnClickListener(v -> selectAlgo(ALGO_URL));
+        btnAlgoHash.setOnClickListener(v -> selectAlgo(ALGO_HASH));
+
+        findViewById(R.id.btn_ted_encrypt).setOnClickListener(v -> processCrypto(true));
+        findViewById(R.id.btn_ted_decrypt).setOnClickListener(v -> processCrypto(false));
 
         cardResult = findViewById(R.id.card_ted_result);
         tvResultBadge = findViewById(R.id.tv_ted_result_badge);
@@ -97,28 +176,100 @@ public class TextEncryptDecryptActivity extends AppCompatActivity {
         findViewById(R.id.btn_ted_save).setOnClickListener(v -> saveResult());
     }
 
+    private void updateInputCounter() {
+        if (etInput == null || tvInputCounter == null) return;
+        String s = etInput.getText().toString();
+        byte[] b = s.getBytes(StandardCharsets.UTF_8);
+        tvInputCounter.setText(s.length() + " chars • " + b.length + " bytes");
+    }
+
+    private void selectAlgo(int algo) {
+        currentAlgo = algo;
+        updateAlgoButtons();
+        if (currentAlgo == ALGO_BASE64 || currentAlgo == ALGO_HEX || currentAlgo == ALGO_BINARY
+                || currentAlgo == ALGO_ROT13 || currentAlgo == ALGO_URL || currentAlgo == ALGO_HASH) {
+            tvKeyLabel.setText("KEY NOT REQUIRED FOR THIS ALGORITHM");
+            etKey.setAlpha(0.4f);
+            etKey.setEnabled(false);
+        } else {
+            tvKeyLabel.setText("SECURITY KEY / SECRET PASSPHRASE");
+            etKey.setAlpha(1.0f);
+            etKey.setEnabled(true);
+        }
+    }
+
     private void updateAlgoButtons() {
         styleAlgoBtn(btnAlgoAes, currentAlgo == ALGO_AES);
+        styleAlgoBtn(btnAlgoDes, currentAlgo == ALGO_DES);
+        styleAlgoBtn(btnAlgo3Des, currentAlgo == ALGO_3DES);
+        styleAlgoBtn(btnAlgoXor, currentAlgo == ALGO_XOR);
         styleAlgoBtn(btnAlgoBase64, currentAlgo == ALGO_BASE64);
         styleAlgoBtn(btnAlgoHex, currentAlgo == ALGO_HEX);
-        styleAlgoBtn(btnAlgoXor, currentAlgo == ALGO_XOR);
+        styleAlgoBtn(btnAlgoBinary, currentAlgo == ALGO_BINARY);
+        styleAlgoBtn(btnAlgoRot13, currentAlgo == ALGO_ROT13);
+        styleAlgoBtn(btnAlgoUrl, currentAlgo == ALGO_URL);
+        styleAlgoBtn(btnAlgoHash, currentAlgo == ALGO_HASH);
     }
 
     private void styleAlgoBtn(Button btn, boolean selected) {
         if (btn == null) return;
         btn.setBackgroundResource(R.drawable.morsalin_button_bg);
         btn.setTextColor(Color.WHITE);
-        if (selected) {
-            btn.setAlpha(1.0f);
-        } else {
-            btn.setAlpha(0.65f);
+        btn.setAlpha(selected ? 1.0f : 0.55f);
+    }
+
+    private void toggleKeyVisibility() {
+        isKeyVisible = !isKeyVisible;
+        if (etKey != null) {
+            if (isKeyVisible) {
+                etKey.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
+            } else {
+                etKey.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+            }
+            etKey.setSelection(etKey.getText().length());
         }
+    }
+
+    private void generateRandomKey() {
+        String chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*";
+        StringBuilder sb = new StringBuilder();
+        Random rnd = new SecureRandom();
+        for (int i = 0; i < 16; i++) {
+            sb.append(chars.charAt(rnd.nextInt(chars.length())));
+        }
+        String key = sb.toString();
+        etKey.setText(key);
+        MorsalinToast.show(this, R.drawable.ic_crypto_key, "Random Key Generated", "Secure 16-character key set!");
+    }
+
+    private void pasteFromClipboard() {
+        ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+        if (cm != null && cm.hasPrimaryClip() && cm.getPrimaryClip().getItemCount() > 0) {
+            CharSequence text = cm.getPrimaryClip().getItemAt(0).getText();
+            if (text != null && text.length() > 0) {
+                etInput.setText(text);
+                MorsalinToast.show(this, R.drawable.ic_content_copy, "Pasted", "Payload loaded from clipboard!");
+                return;
+            }
+        }
+        MorsalinToast.show(this, R.drawable.ic_refresh_reset, "Clipboard Empty", "No text found in clipboard.");
+    }
+
+    private void swapInputOutput() {
+        if (etOutput == null || etInput == null) return;
+        String out = etOutput.getText().toString();
+        if (out.isEmpty()) {
+            MorsalinToast.show(this, R.drawable.ic_swap, "Nothing to Swap", "Please run encryption/decryption first.");
+            return;
+        }
+        etInput.setText(out);
+        MorsalinToast.show(this, R.drawable.ic_swap, "Swapped ⇄", "Output moved to input for instant test!");
     }
 
     private void processCrypto(boolean encrypt) {
         String text = etInput.getText().toString();
         if (text.isEmpty()) {
-            MorsalinToast.show(this, R.drawable.ic_code_convert, "Empty Input", "Please enter text first.");
+            MorsalinToast.show(this, R.drawable.ic_code_convert, "Empty Input", "Please enter text payload first.");
             return;
         }
 
@@ -134,6 +285,18 @@ public class TextEncryptDecryptActivity extends AppCompatActivity {
                     algoName = "AES-256";
                     result = encrypt ? encryptAes(text, key) : decryptAes(text, key);
                     break;
+                case ALGO_DES:
+                    algoName = "DES";
+                    result = encrypt ? encryptDes(text, key) : decryptDes(text, key);
+                    break;
+                case ALGO_3DES:
+                    algoName = "Triple-DES";
+                    result = encrypt ? encrypt3Des(text, key) : decrypt3Des(text, key);
+                    break;
+                case ALGO_XOR:
+                    algoName = "XOR";
+                    result = xorCipher(text, key);
+                    break;
                 case ALGO_BASE64:
                     algoName = "Base64";
                     result = encrypt ? Base64.encodeToString(text.getBytes(StandardCharsets.UTF_8), Base64.NO_WRAP)
@@ -144,17 +307,33 @@ public class TextEncryptDecryptActivity extends AppCompatActivity {
                     result = encrypt ? bytesToHex(text.getBytes(StandardCharsets.UTF_8))
                             : new String(hexToBytes(text.trim()), StandardCharsets.UTF_8);
                     break;
-                case ALGO_XOR:
+                case ALGO_BINARY:
+                    algoName = "Binary (8-bit)";
+                    result = encrypt ? textToBinary(text) : binaryToText(text);
+                    break;
+                case ALGO_ROT13:
+                    algoName = "ROT-13";
+                    result = rot13(text);
+                    break;
+                case ALGO_URL:
+                    algoName = "URL Encode";
+                    result = encrypt ? URLEncoder.encode(text, "UTF-8") : URLDecoder.decode(text, "UTF-8");
+                    break;
+                case ALGO_HASH:
                 default:
-                    algoName = "XOR";
-                    result = xorCipher(text, key);
+                    algoName = "Hashes";
+                    if (!encrypt) {
+                        MorsalinToast.show(this, R.drawable.ic_crypto_hash, "One-Way Hash", "Cryptographic hashes cannot be decrypted.");
+                        return;
+                    }
+                    result = generateAllHashes(text);
                     break;
             }
 
             cardResult.setVisibility(View.VISIBLE);
             tvResultBadge.setText(encrypt ? "RESULT: ENCRYPTED" : "RESULT: DECRYPTED");
             tvResultBadge.setTextColor(Color.WHITE);
-            tvResultStats.setText(algoName + " • " + result.length() + " chars");
+            tvResultStats.setText(algoName + " • " + result.length() + " chars • " + result.getBytes(StandardCharsets.UTF_8).length + " B");
             etOutput.setText(result);
 
             MorsalinToast.show(this, R.drawable.ic_code_convert,
@@ -177,13 +356,17 @@ public class TextEncryptDecryptActivity extends AppCompatActivity {
 
     private void loadSampleText() {
         if (etInput == null) return;
-        String sample = "Hello World! This is a confidential security message created with Morsalin XML Creator.";
+        String sample = "Hello World! Confidential security payload built with Morsalin XML Creator 2026.";
         etInput.setText(sample);
         if (etKey != null && etKey.getText().toString().isEmpty()) {
             etKey.setText("Morsalin2026");
         }
-        MorsalinToast.show(this, R.drawable.ic_cat_layout, "Sample Loaded", "Sample text ready to encrypt or test!");
+        MorsalinToast.show(this, R.drawable.ic_cat_layout, "Sample Loaded", "Sample text ready to test!");
     }
+
+    // ==========================================
+    // CRYPTO ALGORITHMS IMPLEMENTATION
+    // ==========================================
 
     private String encryptAes(String plainText, String keyStr) throws Exception {
         MessageDigest sha = MessageDigest.getInstance("SHA-256");
@@ -224,6 +407,48 @@ public class TextEncryptDecryptActivity extends AppCompatActivity {
         return new String(plainBytes, StandardCharsets.UTF_8);
     }
 
+    private String encryptDes(String plainText, String keyStr) throws Exception {
+        byte[] keyBytes = Arrays.copyOf(MessageDigest.getInstance("MD5").digest(keyStr.getBytes(StandardCharsets.UTF_8)), 8);
+        DESKeySpec keySpec = new DESKeySpec(keyBytes);
+        SecretKey key = SecretKeyFactory.getInstance("DES").generateSecret(keySpec);
+        Cipher cipher = Cipher.getInstance("DES/ECB/PKCS5Padding");
+        cipher.init(Cipher.ENCRYPT_MODE, key);
+        byte[] enc = cipher.doFinal(plainText.getBytes(StandardCharsets.UTF_8));
+        return Base64.encodeToString(enc, Base64.NO_WRAP);
+    }
+
+    private String decryptDes(String cipherText, String keyStr) throws Exception {
+        byte[] keyBytes = Arrays.copyOf(MessageDigest.getInstance("MD5").digest(keyStr.getBytes(StandardCharsets.UTF_8)), 8);
+        DESKeySpec keySpec = new DESKeySpec(keyBytes);
+        SecretKey key = SecretKeyFactory.getInstance("DES").generateSecret(keySpec);
+        Cipher cipher = Cipher.getInstance("DES/ECB/PKCS5Padding");
+        cipher.init(Cipher.DECRYPT_MODE, key);
+        byte[] dec = cipher.doFinal(Base64.decode(cipherText.trim(), Base64.DEFAULT));
+        return new String(dec, StandardCharsets.UTF_8);
+    }
+
+    private String encrypt3Des(String plainText, String keyStr) throws Exception {
+        byte[] sha = MessageDigest.getInstance("SHA-256").digest(keyStr.getBytes(StandardCharsets.UTF_8));
+        byte[] keyBytes = Arrays.copyOf(sha, 24);
+        DESedeKeySpec keySpec = new DESedeKeySpec(keyBytes);
+        SecretKey key = SecretKeyFactory.getInstance("DESede").generateSecret(keySpec);
+        Cipher cipher = Cipher.getInstance("DESede/ECB/PKCS5Padding");
+        cipher.init(Cipher.ENCRYPT_MODE, key);
+        byte[] enc = cipher.doFinal(plainText.getBytes(StandardCharsets.UTF_8));
+        return Base64.encodeToString(enc, Base64.NO_WRAP);
+    }
+
+    private String decrypt3Des(String cipherText, String keyStr) throws Exception {
+        byte[] sha = MessageDigest.getInstance("SHA-256").digest(keyStr.getBytes(StandardCharsets.UTF_8));
+        byte[] keyBytes = Arrays.copyOf(sha, 24);
+        DESedeKeySpec keySpec = new DESedeKeySpec(keyBytes);
+        SecretKey key = SecretKeyFactory.getInstance("DESede").generateSecret(keySpec);
+        Cipher cipher = Cipher.getInstance("DESede/ECB/PKCS5Padding");
+        cipher.init(Cipher.DECRYPT_MODE, key);
+        byte[] dec = cipher.doFinal(Base64.decode(cipherText.trim(), Base64.DEFAULT));
+        return new String(dec, StandardCharsets.UTF_8);
+    }
+
     private String xorCipher(String text, String key) {
         StringBuilder sb = new StringBuilder();
         byte[] keyBytes = key.getBytes(StandardCharsets.UTF_8);
@@ -232,6 +457,58 @@ public class TextEncryptDecryptActivity extends AppCompatActivity {
             sb.append((char) (textBytes[i] ^ keyBytes[i % keyBytes.length]));
         }
         return sb.toString();
+    }
+
+    private String textToBinary(String text) {
+        StringBuilder sb = new StringBuilder();
+        byte[] bytes = text.getBytes(StandardCharsets.UTF_8);
+        for (byte b : bytes) {
+            String bin = Integer.toBinaryString((b & 0xFF) + 0x100).substring(1);
+            sb.append(bin).append(" ");
+        }
+        return sb.toString().trim();
+    }
+
+    private String binaryToText(String binary) {
+        String[] tokens = binary.trim().split("\\s+");
+        byte[] bytes = new byte[tokens.length];
+        for (int i = 0; i < tokens.length; i++) {
+            bytes[i] = (byte) Integer.parseInt(tokens[i], 2);
+        }
+        return new String(bytes, StandardCharsets.UTF_8);
+    }
+
+    private String rot13(String input) {
+        StringBuilder sb = new StringBuilder();
+        for (char c : input.toCharArray()) {
+            if (c >= 'a' && c <= 'z') {
+                c = (char) ('a' + (c - 'a' + 13) % 26);
+            } else if (c >= 'A' && c <= 'Z') {
+                c = (char) ('A' + (c - 'A' + 13) % 26);
+            }
+            sb.append(c);
+        }
+        return sb.toString();
+    }
+
+    private String generateAllHashes(String text) {
+        byte[] bytes = text.getBytes(StandardCharsets.UTF_8);
+        StringBuilder sb = new StringBuilder();
+        sb.append("MD5:\n").append(hashBytes("MD5", bytes)).append("\n\n");
+        sb.append("SHA-1:\n").append(hashBytes("SHA-1", bytes)).append("\n\n");
+        sb.append("SHA-256:\n").append(hashBytes("SHA-256", bytes)).append("\n\n");
+        sb.append("SHA-512:\n").append(hashBytes("SHA-512", bytes));
+        return sb.toString();
+    }
+
+    private String hashBytes(String algorithm, byte[] data) {
+        try {
+            MessageDigest md = MessageDigest.getInstance(algorithm);
+            byte[] digest = md.digest(data);
+            return bytesToHex(digest);
+        } catch (Exception e) {
+            return "Error calculating " + algorithm;
+        }
     }
 
     private String bytesToHex(byte[] bytes) {

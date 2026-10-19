@@ -38,18 +38,33 @@
             android:textStyle="bold" />
 
         <Button
-            android:id="@+id/btn_qr_torch"
+            android:id="@+id/btn_qr_open_generator"
+            android:layout_width="wrap_content"
+            android:layout_height="38dp"
+            android:layout_marginEnd="6dp"
+            android:background="@drawable/morsalin_button_bg"
+            app:backgroundTint="@null"
+            android:drawableStart="@drawable/ic_qr_code"
+            app:drawableTint="@color/white"
+            android:drawablePadding="4dp"
+            android:paddingHorizontal="10dp"
+            android:text="Studio"
+            android:textColor="@color/white"
+            android:textSize="11.5sp" />
+
+        <Button
+            android:id="@+id/btn_qr_open_history"
             android:layout_width="wrap_content"
             android:layout_height="38dp"
             android:background="@drawable/morsalin_button_bg"
             app:backgroundTint="@null"
-            android:drawableStart="@drawable/ic_settings_anim"
+            android:drawableStart="@drawable/ic_history"
             app:drawableTint="@color/white"
             android:drawablePadding="4dp"
-            android:paddingHorizontal="12dp"
-            android:text="Flash"
+            android:paddingHorizontal="10dp"
+            android:text="History"
             android:textColor="@color/white"
-            android:textSize="12.5sp" />
+            android:textSize="11.5sp" />
     </LinearLayout>
 
     <ScrollView
@@ -63,13 +78,13 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:paddingHorizontal="14dp"
-            android:paddingBottom="30dp">
+            android:paddingBottom="36dp">
 
             <!-- Hero Image Banner & Header -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="6dp"
                 android:background="@drawable/morsalin_hero_card_bg"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
@@ -77,8 +92,8 @@
                 android:paddingVertical="14dp">
 
                 <ImageView
-                    android:layout_width="74dp"
-                    android:layout_height="74dp"
+                    android:layout_width="72dp"
+                    android:layout_height="72dp"
                     android:contentDescription="QR Scanner"
                     android:scaleType="fitCenter"
                     android:src="@drawable/hero_qr_scanner" />
@@ -93,7 +108,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="SMART QR SCANNER"
+                        android:text="SMART QR &amp; BARCODE LENS"
                         android:textColor="@color/white"
                         android:textSize="14.5sp"
                         android:textStyle="bold" />
@@ -102,7 +117,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="3dp"
-                        android:text="Real-time camera barcode scanner &amp; image QR decoder."
+                        android:text="Real-time camera barcode reader &amp; image decoder with modder payload integrations."
                         android:textColor="@color/white"
                         android:textSize="11.5sp" />
                 </LinearLayout>
@@ -110,18 +125,56 @@
 
             <include layout="@layout/view_rainbow_separator" />
 
-            <!-- Camera ViewFinder Card with Cyan Holographic Scanner Frame -->
+            <!-- Camera ViewFinder Card -->
             <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="300dp"
+                android:layout_height="310dp"
                 android:background="@drawable/morsalin_preview_frame">
 
-                <!-- Camera Preview with black background -->
+                <!-- Dark Camera Background Backdrop with Loading Status -->
+                <LinearLayout
+                    android:id="@+id/layout_camera_backdrop"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="#040E17"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <ProgressBar
+                        android:id="@+id/pb_camera_loading"
+                        android:layout_width="38dp"
+                        android:layout_height="38dp"
+                        android:indeterminateTint="@color/morsalin_cyan" />
+
+                    <TextView
+                        android:id="@+id/tv_camera_status"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:gravity="center"
+                        android:text="Connecting Camera Lens..."
+                        android:textColor="@color/white"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tv_camera_substatus"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:gravity="center"
+                        android:text="If using emulator without physical camera, you can scan images directly from Gallery or test Sample QR."
+                        android:textColor="@color/white"
+                        android:textSize="11sp" />
+                </LinearLayout>
+
+                <!-- Camera PreviewView (NO background drawable so frames draw cleanly) -->
                 <androidx.camera.view.PreviewView
                     android:id="@+id/camera_preview_view"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:background="#000000" />
+                    app:scaleType="fillCenter" />
 
                 <!-- Holographic Scanning Frame Overlay -->
                 <LinearLayout
@@ -150,14 +203,52 @@
                             android:layout_alignParentBottom="true"
                             android:layout_centerHorizontal="true"
                             android:layout_marginBottom="8dp"
-                            android:background="#99040E17"
-                            android:paddingHorizontal="8dp"
+                            android:background="#AA040E17"
+                            android:paddingHorizontal="10dp"
                             android:paddingVertical="3dp"
-                            android:text="ALIGN QR CODE HERE"
+                            android:text="ALIGN QR / BARCODE"
                             android:textColor="@color/white"
                             android:textSize="10.5sp"
                             android:textStyle="bold" />
                     </RelativeLayout>
+                </LinearLayout>
+
+                <!-- Floating Lens HUD Controls inside ViewFinder -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="top"
+                    android:orientation="horizontal"
+                    android:padding="10dp">
+
+                    <TextView
+                        android:id="@+id/tv_hud_lens_mode"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="#AA040E17"
+                        android:paddingHorizontal="8dp"
+                        android:paddingVertical="3dp"
+                        android:text="LENS: BACK"
+                        android:textColor="@color/white"
+                        android:textSize="10.5sp"
+                        android:textStyle="bold" />
+
+                    <View
+                        android:layout_width="0dp"
+                        android:layout_height="0dp"
+                        android:layout_weight="1" />
+
+                    <TextView
+                        android:id="@+id/tv_hud_zoom_level"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="#AA040E17"
+                        android:paddingHorizontal="8dp"
+                        android:paddingVertical="3dp"
+                        android:text="ZOOM: 1.0x"
+                        android:textColor="@color/white"
+                        android:textSize="10.5sp"
+                        android:textStyle="bold" />
                 </LinearLayout>
 
                 <!-- Permission Denied Warning Overlay -->
@@ -165,7 +256,7 @@
                     android:id="@+id/layout_camera_permission_denied"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:background="#DD040E17"
+                    android:background="#F0040E17"
                     android:gravity="center"
                     android:orientation="vertical"
                     android:padding="20dp"
@@ -184,7 +275,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
                         android:gravity="center"
-                        android:text="Please allow camera access to scan QR codes with live viewfinder, or scan an image from gallery."
+                        android:text="Please grant camera access to scan live QR codes with viewfinder, or scan an image from gallery."
                         android:textColor="@color/white"
                         android:textSize="12sp" />
 
@@ -203,50 +294,123 @@
                 </LinearLayout>
             </FrameLayout>
 
-            <!-- Gallery Image Scan & Switch Camera Controls (Clean 2x2 Grid) -->
+            <!-- Real-Time Camera Hardware Controls (4-Pill Row) -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
+                android:layout_marginTop="12dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btn_qr_torch"
+                    android:layout_width="0dp"
+                    android:layout_height="42dp"
+                    android:layout_marginEnd="3dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/morsalin_button_bg"
+                    app:backgroundTint="@null"
+                    android:drawableStart="@drawable/ic_flash_toggle"
+                    app:drawableTint="@color/white"
+                    android:drawablePadding="2dp"
+                    android:text="Flash"
+                    android:textColor="@color/white"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <Button
+                    android:id="@+id/btn_qr_flip_camera"
+                    android:layout_width="0dp"
+                    android:layout_height="42dp"
+                    android:layout_marginHorizontal="3dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/morsalin_button_bg"
+                    app:backgroundTint="@null"
+                    android:drawableStart="@drawable/ic_refresh"
+                    app:drawableTint="@color/white"
+                    android:drawablePadding="2dp"
+                    android:text="Flip"
+                    android:textColor="@color/white"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <Button
+                    android:id="@+id/btn_qr_zoom_toggle"
+                    android:layout_width="0dp"
+                    android:layout_height="42dp"
+                    android:layout_marginHorizontal="3dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/morsalin_button_bg"
+                    app:backgroundTint="@null"
+                    android:drawableStart="@drawable/ic_cat_3d"
+                    app:drawableTint="@color/white"
+                    android:drawablePadding="2dp"
+                    android:text="Zoom"
+                    android:textColor="@color/white"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <Button
+                    android:id="@+id/btn_qr_batch_mode"
+                    android:layout_width="0dp"
+                    android:layout_height="42dp"
+                    android:layout_marginStart="3dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/morsalin_button_bg"
+                    app:backgroundTint="@null"
+                    android:drawableStart="@drawable/ic_settings_anim"
+                    app:drawableTint="@color/white"
+                    android:drawablePadding="2dp"
+                    android:text="Batch: OFF"
+                    android:textColor="@color/white"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- Feature Controls: Gallery, Studio, Samples, History (2x2 Grid) -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
                 android:orientation="horizontal"
                 android:weightSum="2">
 
                 <Button
                     android:id="@+id/btn_qr_scan_gallery"
                     android:layout_width="0dp"
-                    android:layout_height="48dp"
+                    android:layout_height="46dp"
                     android:layout_marginEnd="5dp"
                     android:layout_weight="1"
                     android:background="@drawable/morsalin_button_bg"
                     app:backgroundTint="@null"
-                    android:drawableStart="@drawable/ic_cat_layout"
+                    android:drawableStart="@drawable/ic_folder_open"
                     app:drawableTint="@color/white"
                     android:drawablePadding="6dp"
                     android:gravity="center"
                     android:singleLine="true"
-                    android:text="Gallery Scan"
+                    android:text="Scan Gallery"
                     android:textAllCaps="false"
                     android:textColor="@color/white"
-                    android:textSize="12.5sp"
+                    android:textSize="12sp"
                     android:textStyle="bold" />
 
                 <Button
-                    android:id="@+id/btn_qr_sample_code"
+                    android:id="@+id/btn_qr_open_studio_card"
                     android:layout_width="0dp"
-                    android:layout_height="48dp"
+                    android:layout_height="46dp"
                     android:layout_marginStart="5dp"
                     android:layout_weight="1"
                     android:background="@drawable/morsalin_button_bg"
                     app:backgroundTint="@null"
-                    android:drawableStart="@drawable/ic_code_convert"
+                    android:drawableStart="@drawable/ic_qr_code"
                     app:drawableTint="@color/white"
                     android:drawablePadding="6dp"
                     android:gravity="center"
                     android:singleLine="true"
-                    android:text="Sample QR"
+                    android:text="Create QR"
                     android:textAllCaps="false"
                     android:textColor="@color/white"
-                    android:textSize="12.5sp"
+                    android:textSize="12sp"
                     android:textStyle="bold" />
             </LinearLayout>
 
@@ -258,41 +422,41 @@
                 android:weightSum="2">
 
                 <Button
-                    android:id="@+id/btn_qr_flip_camera"
+                    android:id="@+id/btn_qr_sample_code"
                     android:layout_width="0dp"
-                    android:layout_height="48dp"
+                    android:layout_height="46dp"
                     android:layout_marginEnd="5dp"
                     android:layout_weight="1"
                     android:background="@drawable/morsalin_button_bg"
                     app:backgroundTint="@null"
-                    android:drawableStart="@drawable/ic_refresh"
+                    android:drawableStart="@drawable/ic_code_convert"
                     app:drawableTint="@color/white"
                     android:drawablePadding="6dp"
                     android:gravity="center"
                     android:singleLine="true"
-                    android:text="Flip Camera"
+                    android:text="Sample Tests"
                     android:textAllCaps="false"
                     android:textColor="@color/white"
-                    android:textSize="12.5sp"
+                    android:textSize="12sp"
                     android:textStyle="bold" />
 
                 <Button
-                    android:id="@+id/btn_qr_torch_bottom"
+                    android:id="@+id/btn_qr_history_card"
                     android:layout_width="0dp"
-                    android:layout_height="48dp"
+                    android:layout_height="46dp"
                     android:layout_marginStart="5dp"
                     android:layout_weight="1"
                     android:background="@drawable/morsalin_button_bg"
                     app:backgroundTint="@null"
-                    android:drawableStart="@drawable/ic_settings_anim"
+                    android:drawableStart="@drawable/ic_history"
                     app:drawableTint="@color/white"
                     android:drawablePadding="6dp"
                     android:gravity="center"
                     android:singleLine="true"
-                    android:text="Torch Light"
+                    android:text="History Logs"
                     android:textAllCaps="false"
                     android:textColor="@color/white"
-                    android:textSize="12.5sp"
+                    android:textSize="12sp"
                     android:textStyle="bold" />
             </LinearLayout>
 
@@ -351,11 +515,11 @@
                     android:textColor="@color/white"
                     android:textSize="13sp" />
 
-                <!-- Action Buttons: Open URL, Copy, Share -->
+                <!-- Contextual Smart Action Buttons -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
+                    android:layout_marginTop="10dp"
                     android:orientation="horizontal">
 
                     <Button
@@ -369,21 +533,79 @@
                         android:text="OPEN URL"
                         android:textAllCaps="false"
                         android:textColor="@color/white"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
+                        android:textSize="11.5sp"
+                        android:textStyle="bold"
+                        android:visibility="gone" />
+
+                    <Button
+                        android:id="@+id/btn_qr_action_wifi"
+                        android:layout_width="0dp"
+                        android:layout_height="44dp"
+                        android:layout_marginEnd="4dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/morsalin_button_bg"
+                        app:backgroundTint="@null"
+                        android:drawableStart="@drawable/ic_wifi"
+                        app:drawableTint="@color/white"
+                        android:drawablePadding="2dp"
+                        android:text="WIFI DETAILS"
+                        android:textAllCaps="false"
+                        android:textColor="@color/white"
+                        android:textSize="11sp"
+                        android:textStyle="bold"
+                        android:visibility="gone" />
+
+                    <Button
+                        android:id="@+id/btn_qr_action_editor"
+                        android:layout_width="0dp"
+                        android:layout_height="44dp"
+                        android:layout_marginEnd="4dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/morsalin_button_bg"
+                        app:backgroundTint="@null"
+                        android:drawableStart="@drawable/ic_cat_code"
+                        app:drawableTint="@color/white"
+                        android:drawablePadding="2dp"
+                        android:text="CODE STUDIO"
+                        android:textAllCaps="false"
+                        android:textColor="@color/white"
+                        android:textSize="11sp"
+                        android:textStyle="bold"
+                        android:visibility="gone" />
+
+                    <Button
+                        android:id="@+id/btn_qr_action_decrypt"
+                        android:layout_width="0dp"
+                        android:layout_height="44dp"
+                        android:layout_marginEnd="4dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/morsalin_button_bg"
+                        app:backgroundTint="@null"
+                        android:drawableStart="@drawable/ic_crypto_lock"
+                        app:drawableTint="@color/white"
+                        android:drawablePadding="2dp"
+                        android:text="DECRYPT TOOL"
+                        android:textAllCaps="false"
+                        android:textColor="@color/white"
+                        android:textSize="11sp"
+                        android:textStyle="bold"
+                        android:visibility="gone" />
 
                     <Button
                         android:id="@+id/btn_qr_action_copy"
                         android:layout_width="0dp"
                         android:layout_height="44dp"
-                        android:layout_marginHorizontal="4dp"
+                        android:layout_marginHorizontal="2dp"
                         android:layout_weight="1"
                         android:background="@drawable/morsalin_button_bg"
                         app:backgroundTint="@null"
+                        android:drawableStart="@drawable/ic_content_copy"
+                        app:drawableTint="@color/white"
+                        android:drawablePadding="2dp"
                         android:text="COPY"
                         android:textAllCaps="false"
                         android:textColor="@color/white"
-                        android:textSize="12sp"
+                        android:textSize="11.5sp"
                         android:textStyle="bold" />
 
                     <Button
@@ -394,10 +616,13 @@
                         android:layout_weight="1"
                         android:background="@drawable/morsalin_button_bg"
                         app:backgroundTint="@null"
+                        android:drawableStart="@drawable/ic_share"
+                        app:drawableTint="@color/white"
+                        android:drawablePadding="2dp"
                         android:text="SHARE"
                         android:textAllCaps="false"
                         android:textColor="@color/white"
-                        android:textSize="12sp"
+                        android:textSize="11.5sp"
                         android:textStyle="bold" />
                 </LinearLayout>
             </LinearLayout>

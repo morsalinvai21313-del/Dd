@@ -4,7 +4,10 @@
 
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.VIBRATE" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.flash" android:required="false" />
 
     <application
         android:name=".MorsalinApp"
@@ -178,9 +181,35 @@
             android:label="Image Encrypt / Decrypt" />
 
         <activity
+            android:name=".activities.FileEncryptDecryptActivity"
+            android:exported="false"
+            android:label="File &amp; DEX Encrypt / Decrypt" />
+
+        <activity
+            android:name=".activities.HashCalculatorActivity"
+            android:exported="false"
+            android:label="Hash &amp; Checksum Verifier" />
+
+        <activity
+            android:name=".activities.SmaliObfuscatorActivity"
+            android:exported="false"
+            android:label="Smali String Obfuscator" />
+
+        <activity
             android:name=".activities.QrScannerActivity"
             android:exported="false"
             android:label="QR Scanner" />
+
+        <activity
+            android:name=".activities.QrGeneratorActivity"
+            android:exported="false"
+            android:label="QR &amp; Barcode Studio"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".activities.QrHistoryActivity"
+            android:exported="false"
+            android:label="QR History &amp; Logs" />
 
         <activity
             android:name=".activities.AppUtilitiesCategoryActivity"

@@ -163,7 +163,7 @@
                 android:drawablePadding="12dp"
                 android:gravity="start|center_vertical"
                 android:paddingHorizontal="16dp"
-                android:text="Text Encrypt / Decrypt"
+                android:text="Text Encrypt / Decrypt (10+ Ciphers)"
                 android:textAllCaps="false"
                 android:textColor="@color/white"
                 android:textSize="15sp"
@@ -183,7 +183,67 @@
                 android:drawablePadding="12dp"
                 android:gravity="start|center_vertical"
                 android:paddingHorizontal="16dp"
-                android:text="Image Encrypt / Decrypt"
+                android:text="Image Encrypt / Decrypt (PNG/JPG)"
+                android:textAllCaps="false"
+                android:textColor="@color/white"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <include layout="@layout/view_rainbow_separator" />
+
+            <!-- Tool 3: File & DEX Encrypt / Decrypt -->
+            <Button
+                android:id="@+id/btn_tool_file_encrypt"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:background="@drawable/morsalin_button_bg"
+                app:backgroundTint="@null"
+                android:drawableStart="@drawable/ic_crypto_lock"
+                app:drawableTint="@color/white"
+                android:drawablePadding="12dp"
+                android:gravity="start|center_vertical"
+                android:paddingHorizontal="16dp"
+                android:text="File &amp; DEX Crypto (.menc Container)"
+                android:textAllCaps="false"
+                android:textColor="@color/white"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <include layout="@layout/view_rainbow_separator" />
+
+            <!-- Tool 4: Hash & Checksum Verifier -->
+            <Button
+                android:id="@+id/btn_tool_hash_calculator"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:background="@drawable/morsalin_button_bg"
+                app:backgroundTint="@null"
+                android:drawableStart="@drawable/ic_crypto_hash"
+                app:drawableTint="@color/white"
+                android:drawablePadding="12dp"
+                android:gravity="start|center_vertical"
+                android:paddingHorizontal="16dp"
+                android:text="Hash &amp; Checksum Verifier (MD5/SHA)"
+                android:textAllCaps="false"
+                android:textColor="@color/white"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <include layout="@layout/view_rainbow_separator" />
+
+            <!-- Tool 5: Smali String Obfuscator -->
+            <Button
+                android:id="@+id/btn_tool_smali_obfuscator"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:background="@drawable/morsalin_button_bg"
+                app:backgroundTint="@null"
+                android:drawableStart="@drawable/ic_cat_code"
+                app:drawableTint="@color/white"
+                android:drawablePadding="12dp"
+                android:gravity="start|center_vertical"
+                android:paddingHorizontal="16dp"
+                android:text="Smali String Obfuscator (Bytecode)"
                 android:textAllCaps="false"
                 android:textColor="@color/white"
                 android:textSize="15sp"
