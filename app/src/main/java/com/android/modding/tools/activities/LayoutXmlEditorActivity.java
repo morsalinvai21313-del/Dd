@@ -296,6 +296,9 @@ public class LayoutXmlEditorActivity extends AppCompatActivity {
         scrollCodeVertical = findViewById(R.id.scroll_code_vertical);
         scrollCodeHorizontal = findViewById(R.id.scroll_code_horizontal);
         etGeneratedXml = findViewById(R.id.et_generated_xml);
+        if (etGeneratedXml != null) {
+            etGeneratedXml.setTextColor(android.graphics.Color.parseColor("#00FF88"));
+        }
 
         // Smooth code box scroll
         XmlFormatter.enableCodeBoxScroll(etGeneratedXml, scrollCodeVertical, scrollCodeHorizontal);

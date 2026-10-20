@@ -331,6 +331,9 @@ public class GradientEditorActivity extends AppCompatActivity {
         scrollCodeHorizontal = findViewById(R.id.scroll_code_horizontal);
         scrollCodeVertical = findViewById(R.id.scroll_code_vertical);
         etGeneratedXml = findViewById(R.id.et_generated_xml);
+        if (etGeneratedXml != null) {
+            etGeneratedXml.setTextColor(android.graphics.Color.parseColor("#00FF88"));
+        }
 
         // Enable smooth, isolated scrolling inside the code box
         XmlFormatter.enableCodeBoxScroll(etGeneratedXml, scrollCodeVertical, scrollCodeHorizontal);

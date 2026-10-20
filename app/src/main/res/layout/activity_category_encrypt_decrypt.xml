@@ -152,102 +152,167 @@
             <include layout="@layout/view_rainbow_separator" />
 
             <!-- Tool 1: Text Encrypt / Decrypt -->
-            <Button
+            <LinearLayout
                 android:id="@+id/btn_tool_text_encrypt"
                 android:layout_width="match_parent"
-                android:layout_height="52dp"
+                android:layout_height="58dp"
                 android:background="@drawable/morsalin_button_bg"
-                app:backgroundTint="@null"
-                android:drawableStart="@drawable/ic_code_convert"
-                app:drawableTint="@color/white"
-                android:drawablePadding="12dp"
-                android:gravity="start|center_vertical"
-                android:paddingHorizontal="16dp"
-                android:text="Text Encrypt / Decrypt (10+ Ciphers)"
-                android:textAllCaps="false"
-                android:textColor="@color/white"
-                android:textSize="15sp"
-                android:textStyle="bold" />
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="14dp">
+
+                <ImageView
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:contentDescription="Text Encrypt / Decrypt"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/badge_crypto_lock_1792490661231" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/comic_neue"
+                    android:gravity="center"
+                    android:text="Text Encrypt / Decrypt"
+                    android:textColor="@color/white"
+                    android:textSize="17.5sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
 
             <include layout="@layout/view_rainbow_separator" />
 
             <!-- Tool 2: Image Encrypt / Decrypt -->
-            <Button
+            <LinearLayout
                 android:id="@+id/btn_tool_image_encrypt"
                 android:layout_width="match_parent"
-                android:layout_height="52dp"
+                android:layout_height="58dp"
                 android:background="@drawable/morsalin_button_bg"
-                app:backgroundTint="@null"
-                android:drawableStart="@drawable/ic_save"
-                app:drawableTint="@color/white"
-                android:drawablePadding="12dp"
-                android:gravity="start|center_vertical"
-                android:paddingHorizontal="16dp"
-                android:text="Image Encrypt / Decrypt (PNG/JPG)"
-                android:textAllCaps="false"
-                android:textColor="@color/white"
-                android:textSize="15sp"
-                android:textStyle="bold" />
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="14dp">
+
+                <ImageView
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:contentDescription="Image Encrypt / Decrypt"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/badge_crypto_photo_1792494739628" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/comic_neue"
+                    android:gravity="center"
+                    android:text="Image Encrypt / Decrypt"
+                    android:textColor="@color/white"
+                    android:textSize="17.5sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
 
             <include layout="@layout/view_rainbow_separator" />
 
             <!-- Tool 3: File & DEX Encrypt / Decrypt -->
-            <Button
+            <LinearLayout
                 android:id="@+id/btn_tool_file_encrypt"
                 android:layout_width="match_parent"
-                android:layout_height="52dp"
+                android:layout_height="58dp"
                 android:background="@drawable/morsalin_button_bg"
-                app:backgroundTint="@null"
-                android:drawableStart="@drawable/ic_crypto_lock"
-                app:drawableTint="@color/white"
-                android:drawablePadding="12dp"
-                android:gravity="start|center_vertical"
-                android:paddingHorizontal="16dp"
-                android:text="File &amp; DEX Crypto (.menc Container)"
-                android:textAllCaps="false"
-                android:textColor="@color/white"
-                android:textSize="15sp"
-                android:textStyle="bold" />
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="14dp">
+
+                <ImageView
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:contentDescription="File Crypto"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/badge_crypto_dex_file_1792494722924" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/comic_neue"
+                    android:gravity="center"
+                    android:text="File &amp; DEX Crypto"
+                    android:textColor="@color/white"
+                    android:textSize="17.5sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
 
             <include layout="@layout/view_rainbow_separator" />
 
             <!-- Tool 4: Hash & Checksum Verifier -->
-            <Button
+            <LinearLayout
                 android:id="@+id/btn_tool_hash_calculator"
                 android:layout_width="match_parent"
-                android:layout_height="52dp"
+                android:layout_height="58dp"
                 android:background="@drawable/morsalin_button_bg"
-                app:backgroundTint="@null"
-                android:drawableStart="@drawable/ic_crypto_hash"
-                app:drawableTint="@color/white"
-                android:drawablePadding="12dp"
-                android:gravity="start|center_vertical"
-                android:paddingHorizontal="16dp"
-                android:text="Hash &amp; Checksum Verifier (MD5/SHA)"
-                android:textAllCaps="false"
-                android:textColor="@color/white"
-                android:textSize="15sp"
-                android:textStyle="bold" />
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="14dp">
+
+                <ImageView
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:contentDescription="Hash Verifier"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/badge_crypto_hash_1792492774178" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/comic_neue"
+                    android:gravity="center"
+                    android:text="Hash &amp; Checksum Verifier"
+                    android:textColor="@color/white"
+                    android:textSize="17.5sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
 
             <include layout="@layout/view_rainbow_separator" />
 
             <!-- Tool 5: Smali String Obfuscator -->
-            <Button
+            <LinearLayout
                 android:id="@+id/btn_tool_smali_obfuscator"
                 android:layout_width="match_parent"
-                android:layout_height="52dp"
+                android:layout_height="58dp"
                 android:background="@drawable/morsalin_button_bg"
-                app:backgroundTint="@null"
-                android:drawableStart="@drawable/ic_cat_code"
-                app:drawableTint="@color/white"
-                android:drawablePadding="12dp"
-                android:gravity="start|center_vertical"
-                android:paddingHorizontal="16dp"
-                android:text="Smali String Obfuscator (Bytecode)"
-                android:textAllCaps="false"
-                android:textColor="@color/white"
-                android:textSize="15sp"
-                android:textStyle="bold" />
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="14dp">
+
+                <ImageView
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:contentDescription="Smali String Obfuscator"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/badge_crypto_obf_1792492794792" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/comic_neue"
+                    android:gravity="center"
+                    android:text="Smali String Obfuscator"
+                    android:textColor="@color/white"
+                    android:textSize="17.5sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
 
             <include layout="@layout/view_rainbow_separator" />
 

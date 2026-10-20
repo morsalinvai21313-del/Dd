@@ -168,7 +168,7 @@
                     android:layout_height="42dp"
                     android:contentDescription="Code Editor"
                     android:scaleType="fitCenter"
-                    android:src="@drawable/cat_code_editor_3d_1792164877112" />
+                    android:src="@drawable/badge_editor_notepad_1792492736039" />
 
                 <TextView
                     android:layout_width="0dp"
@@ -201,7 +201,7 @@
                     android:layout_height="42dp"
                     android:contentDescription="Java To Kotlin"
                     android:scaleType="fitCenter"
-                    android:src="@drawable/hero_converter" />
+                    android:src="@drawable/badge_java_kotlin_trans_1792494672287" />
 
                 <TextView
                     android:layout_width="0dp"
@@ -234,7 +234,7 @@
                     android:layout_height="42dp"
                     android:contentDescription="Class To Smali"
                     android:scaleType="fitCenter"
-                    android:src="@drawable/cat_java_tools_3d_1792164904995" />
+                    android:src="@drawable/badge_java_to_smali_1792494640424" />
 
                 <TextView
                     android:layout_width="0dp"

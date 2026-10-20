@@ -178,107 +178,167 @@
             <include layout="@layout/view_rainbow_separator" />
 
             <!-- Option 1: Simple Smali Dialog Maker -->
-            <Button
+            <LinearLayout
                 android:id="@+id/btn_tool_simple_smali_dialog"
                 android:layout_width="match_parent"
-                android:layout_height="54dp"
+                android:layout_height="58dp"
                 android:background="@drawable/morsalin_button_bg"
-                app:backgroundTint="@null"
-                android:drawableStart="@drawable/ic_code_convert"
-                app:drawableTint="@color/white"
-                android:drawablePadding="12dp"
-                android:gravity="center"
-                android:paddingHorizontal="16dp"
-                android:fontFamily="@font/comic_neue"
-                android:text="Simple Smali Dialog Maker"
-                android:textAllCaps="false"
-                android:textColor="@color/white"
-                android:textSize="16.5sp"
-                android:textStyle="bold" />
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="14dp">
+
+                <ImageView
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:contentDescription="Simple Smali Dialog Maker"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/badge_dialog_simple_1792490586868" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/comic_neue"
+                    android:gravity="center"
+                    android:text="Simple Smali Dialog Maker"
+                    android:textColor="@color/white"
+                    android:textSize="17.5sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
 
             <include layout="@layout/view_rainbow_separator" />
 
             <!-- Option 2: Colorful Dialog Maker -->
-            <Button
+            <LinearLayout
                 android:id="@+id/btn_tool_colorful_dialog"
                 android:layout_width="match_parent"
-                android:layout_height="54dp"
+                android:layout_height="58dp"
                 android:background="@drawable/morsalin_button_bg"
-                app:backgroundTint="@null"
-                android:drawableStart="@drawable/ic_toast_palette"
-                app:drawableTint="@color/white"
-                android:drawablePadding="12dp"
-                android:gravity="center"
-                android:paddingHorizontal="16dp"
-                android:fontFamily="@font/comic_neue"
-                android:text="Colorful Dialog Maker"
-                android:textAllCaps="false"
-                android:textColor="@color/white"
-                android:textSize="16.5sp"
-                android:textStyle="bold" />
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="14dp">
+
+                <ImageView
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:contentDescription="Colorful Dialog Maker"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/badge_dialog_color_1792492825013" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/comic_neue"
+                    android:gravity="center"
+                    android:text="Colorful Dialog Maker"
+                    android:textColor="@color/white"
+                    android:textSize="17.5sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
 
             <include layout="@layout/view_rainbow_separator" />
 
             <!-- Option 3: Profile Dialog Maker -->
-            <Button
+            <LinearLayout
                 android:id="@+id/btn_tool_profile_dialog"
                 android:layout_width="match_parent"
-                android:layout_height="54dp"
+                android:layout_height="58dp"
                 android:background="@drawable/morsalin_button_bg"
-                app:backgroundTint="@null"
-                android:drawableStart="@drawable/ic_dialog_profile"
-                app:drawableTint="@color/white"
-                android:drawablePadding="12dp"
-                android:gravity="center"
-                android:paddingHorizontal="16dp"
-                android:fontFamily="@font/comic_neue"
-                android:text="Profile Dialog Maker"
-                android:textAllCaps="false"
-                android:textColor="@color/white"
-                android:textSize="16.5sp"
-                android:textStyle="bold" />
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="14dp">
+
+                <ImageView
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:contentDescription="Profile Dialog Maker"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/badge_dialog_custom_1792490610557" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/comic_neue"
+                    android:gravity="center"
+                    android:text="Profile Dialog Maker"
+                    android:textColor="@color/white"
+                    android:textSize="17.5sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
 
             <include layout="@layout/view_rainbow_separator" />
 
             <!-- Option 4: Notice Dialog Maker -->
-            <Button
+            <LinearLayout
                 android:id="@+id/btn_tool_notice_dialog"
                 android:layout_width="match_parent"
-                android:layout_height="54dp"
+                android:layout_height="58dp"
                 android:background="@drawable/morsalin_button_bg"
-                app:backgroundTint="@null"
-                android:drawableStart="@drawable/ic_dialog_notice"
-                app:drawableTint="@color/white"
-                android:drawablePadding="12dp"
-                android:gravity="center"
-                android:paddingHorizontal="16dp"
-                android:fontFamily="@font/comic_neue"
-                android:text="Notice Dialog Maker"
-                android:textAllCaps="false"
-                android:textColor="@color/white"
-                android:textSize="16.5sp"
-                android:textStyle="bold" />
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="14dp">
+
+                <ImageView
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:contentDescription="Notice Dialog Maker"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/badge_dialog_notice_1792492810842" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/comic_neue"
+                    android:gravity="center"
+                    android:text="Notice Dialog Maker"
+                    android:textColor="@color/white"
+                    android:textSize="17.5sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
 
             <include layout="@layout/view_rainbow_separator" />
 
             <!-- Option 5: Custom Dialog Maker -->
-            <Button
+            <LinearLayout
                 android:id="@+id/btn_tool_custom_dialog"
                 android:layout_width="match_parent"
-                android:layout_height="54dp"
+                android:layout_height="58dp"
                 android:background="@drawable/morsalin_button_bg"
-                app:backgroundTint="@null"
-                android:drawableStart="@drawable/ic_settings_anim"
-                app:drawableTint="@color/white"
-                android:drawablePadding="12dp"
-                android:gravity="center"
-                android:paddingHorizontal="16dp"
-                android:fontFamily="@font/comic_neue"
-                android:text="Custom Dialog Maker"
-                android:textAllCaps="false"
-                android:textColor="@color/white"
-                android:textSize="16.5sp"
-                android:textStyle="bold" />
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="14dp">
+
+                <ImageView
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:contentDescription="Custom Dialog Maker"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/cat_dialog_maker_3d_1792164848697" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/comic_neue"
+                    android:gravity="center"
+                    android:text="Custom Dialog Maker"
+                    android:textColor="@color/white"
+                    android:textSize="17.5sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
 
             <include layout="@layout/view_rainbow_separator" />
 

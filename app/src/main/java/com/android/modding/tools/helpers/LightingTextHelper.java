@@ -74,7 +74,11 @@ public class LightingTextHelper {
                         state.shader = null;
                     }
                     tv.getPaint().setShader(null);
-                    tv.setTextColor(Color.WHITE);
+                    if (isCodeView(tv)) {
+                        tv.setTextColor(Color.parseColor("#00FF88"));
+                    } else {
+                        tv.setTextColor(Color.WHITE);
+                    }
                 }
                 iterator.remove();
             }
@@ -204,6 +208,13 @@ public class LightingTextHelper {
             TextView tv = entry.getKey();
             ViewState state = entry.getValue();
             if (tv != null && state != null) {
+                if (isButtonLike(tv)) {
+                    state.shader = null;
+                    tv.getPaint().setShader(null);
+                    tv.setTextColor(Color.WHITE);
+                    tv.invalidate();
+                    continue;
+                }
                 Context ctx = tv.getContext();
                 if (!LightingTextAnimationManager.isEnabled(ctx)) {
                     state.shader = null;
@@ -253,22 +264,63 @@ public class LightingTextHelper {
         }
     }
 
+    public static boolean isButtonLike(TextView tv) {
+        if (tv == null) return false;
+        if (tv instanceof Button) return true;
+
+        Object tag = tv.getTag();
+        if (tag != null && ("button".equalsIgnoreCase(tag.toString()) || "btn".equalsIgnoreCase(tag.toString()))) {
+            return true;
+        }
+
+        int id = tv.getId();
+        if (id != View.NO_ID && tv.getResources() != null) {
+            try {
+                String name = tv.getResources().getResourceEntryName(id).toLowerCase();
+                if (name.startsWith("btn_") || name.contains("button") || name.startsWith("tab_") || name.contains("btn")) {
+                    return true;
+                }
+            } catch (Exception ignored) {}
+        }
+
+        View parent = (View) tv.getParent();
+        if (parent != null) {
+            Object parentTag = parent.getTag();
+            if (parentTag != null && ("button".equalsIgnoreCase(parentTag.toString()) || "btn".equalsIgnoreCase(parentTag.toString()))) {
+                return true;
+            }
+            int parentId = parent.getId();
+            if (parentId != View.NO_ID && parent.getResources() != null) {
+                try {
+                    String pName = parent.getResources().getResourceEntryName(parentId).toLowerCase();
+                    if (pName.startsWith("btn_") || pName.contains("button") || pName.startsWith("card_") || pName.startsWith("tab_") || pName.contains("tool_")) {
+                        return true;
+                    }
+                } catch (Exception ignored) {}
+            }
+            if (parent.isClickable()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /**
-     * Attaches lighting animation to a specific TextView, unless it's identified as a code view.
+     * Attaches lighting animation to a specific TextView, unless it's identified as a code view or button.
      */
     public static void attach(TextView textView) {
         if (textView == null) return;
         if (textView instanceof EditText) return; // Strictly exclude user editable inputs
-        if (textView instanceof Button) {
-            // Buttons always have crisp white text
+        if (isButtonLike(textView)) {
+            // Buttons always have crisp white text, never animated with color gradients
             textView.getPaint().setShader(null);
             textView.setTextColor(Color.WHITE);
             return;
         }
         if (isCodeView(textView)) {
-            // Strictly exclude code and ensure clean white text rendering
+            // Strictly exclude code and ensure clean green text rendering
             textView.getPaint().setShader(null);
-            textView.setTextColor(Color.WHITE);
+            textView.setTextColor(Color.parseColor("#00FF88"));
             return;
         }
 
@@ -337,8 +389,12 @@ public class LightingTextHelper {
         }
 
         if (root instanceof TextView) {
-            if (!(root instanceof EditText)) {
-                attach((TextView) root);
+            TextView tv = (TextView) root;
+            if (!(tv instanceof EditText) && !isButtonLike(tv)) {
+                attach(tv);
+            } else if (isButtonLike(tv)) {
+                tv.getPaint().setShader(null);
+                tv.setTextColor(Color.WHITE);
             }
         }
 

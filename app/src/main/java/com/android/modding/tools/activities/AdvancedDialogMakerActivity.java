@@ -53,34 +53,29 @@ public class AdvancedDialogMakerActivity extends AppCompatActivity {
         // Bind social buttons
         SocialButtonAnimationHelper.bindSocialButtons(findViewById(android.R.id.content), this);
 
-        // 5 Dedicated Dialog Builders
-        Button btnSimple = findViewById(R.id.btn_tool_simple_smali_dialog);
+        // 5 Dedicated Dialog Builders matching XML Creator horizontal icon style
+        View btnSimple = findViewById(R.id.btn_tool_simple_smali_dialog);
         if (btnSimple != null) {
-            btnSimple.setTextColor(Color.WHITE);
             btnSimple.setOnClickListener(v -> launchTool(SimpleSmaliDialogMakerActivity.class));
         }
 
-        Button btnColorful = findViewById(R.id.btn_tool_colorful_dialog);
+        View btnColorful = findViewById(R.id.btn_tool_colorful_dialog);
         if (btnColorful != null) {
-            btnColorful.setTextColor(Color.WHITE);
             btnColorful.setOnClickListener(v -> launchTool(ColorfulDialogMakerActivity.class));
         }
 
-        Button btnProfile = findViewById(R.id.btn_tool_profile_dialog);
+        View btnProfile = findViewById(R.id.btn_tool_profile_dialog);
         if (btnProfile != null) {
-            btnProfile.setTextColor(Color.WHITE);
             btnProfile.setOnClickListener(v -> launchTool(ProfileDialogMakerActivity.class));
         }
 
-        Button btnNotice = findViewById(R.id.btn_tool_notice_dialog);
+        View btnNotice = findViewById(R.id.btn_tool_notice_dialog);
         if (btnNotice != null) {
-            btnNotice.setTextColor(Color.WHITE);
             btnNotice.setOnClickListener(v -> launchTool(NoticeDialogMakerActivity.class));
         }
 
-        Button btnCustom = findViewById(R.id.btn_tool_custom_dialog);
+        View btnCustom = findViewById(R.id.btn_tool_custom_dialog);
         if (btnCustom != null) {
-            btnCustom.setTextColor(Color.WHITE);
             btnCustom.setOnClickListener(v -> launchTool(CustomDialogMakerActivity.class));
         }
     }

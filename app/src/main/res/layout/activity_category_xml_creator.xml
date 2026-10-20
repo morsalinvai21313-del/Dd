@@ -270,7 +270,7 @@
                     android:layout_height="42dp"
                     android:contentDescription="Advance XML"
                     android:scaleType="fitCenter"
-                    android:src="@drawable/img_3d_xml_badge_1790824603123" />
+                    android:src="@drawable/badge_xml_advance_1792494980703" />
 
                 <TextView
                     android:layout_width="0dp"

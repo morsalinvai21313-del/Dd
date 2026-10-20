@@ -70,10 +70,10 @@ public class MorsalinViewInflater extends AppCompatViewInflater {
     public static void applyStylingAndTextColor(TextView tv) {
         if (tv == null) return;
         applyCustomFont(tv);
-        if (tv instanceof Button) {
+        if (tv instanceof Button || LightingTextHelper.isButtonLike(tv)) {
             tv.setTextColor(android.graphics.Color.WHITE);
         } else if (LightingTextHelper.isCodeView(tv)) {
-            tv.setTextColor(android.graphics.Color.WHITE);
+            tv.setTextColor(android.graphics.Color.parseColor("#00FF88"));
         } else if (!(tv instanceof AppCompatEditText)) {
             tv.setTextColor(android.graphics.Color.WHITE);
         }
