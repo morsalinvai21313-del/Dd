@@ -48,6 +48,9 @@ import java.util.Locale;
 
 public class JavaKotlinConverterActivity extends AppCompatActivity {
 
+    public static final String EXTRA_INITIAL_DIRECTION = "extra_initial_direction";
+    public static final String EXTRA_SCREEN_TITLE = "extra_screen_title";
+
     private Direction currentDirection = Direction.JAVA_TO_KOTLIN;
     private com.android.modding.tools.generators.ConversionPostProcessor.QualityMode currentQualityMode =
             com.android.modding.tools.generators.ConversionPostProcessor.QualityMode.BALANCED;
@@ -145,10 +148,26 @@ public class JavaKotlinConverterActivity extends AppCompatActivity {
         bindViews();
         setupEditors();
         setupClickListeners();
-        updateDirectionUI();
 
-        // Pre-populate sample Java code so user can test immediately or clear/import
-        setInputCodeProgrammatically(JavaKotlinConverterEngine.getSampleJavaCode(), "MyActivity.java", true);
+        String initDir = getIntent().getStringExtra(EXTRA_INITIAL_DIRECTION);
+        String customTitle = getIntent().getStringExtra(EXTRA_SCREEN_TITLE);
+        TextView tvTitle = findViewById(R.id.tv_converter_title);
+        if (customTitle != null && tvTitle != null) {
+            tvTitle.setText(customTitle);
+        }
+
+        if ("KOTLIN_TO_JAVA".equalsIgnoreCase(initDir)) {
+            currentDirection = Direction.KOTLIN_TO_JAVA;
+            currentInputFileName = "MainActivity.kt";
+            currentOutputFileName = "MainActivity.java";
+            setInputCodeProgrammatically(JavaKotlinConverterEngine.getSampleKotlinCode(), "MainActivity.kt", false);
+        } else {
+            currentDirection = Direction.JAVA_TO_KOTLIN;
+            currentInputFileName = "MyActivity.java";
+            currentOutputFileName = "MyActivity.kt";
+            setInputCodeProgrammatically(JavaKotlinConverterEngine.getSampleJavaCode(), "MyActivity.java", false);
+        }
+        updateDirectionUI();
     }
 
     private void bindViews() {

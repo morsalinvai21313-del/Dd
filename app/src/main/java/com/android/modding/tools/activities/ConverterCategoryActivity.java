@@ -43,8 +43,20 @@ public class ConverterCategoryActivity extends AppCompatActivity {
         if (btnCodeEditor != null) {
             btnCodeEditor.setOnClickListener(v -> launchTool(CodeEditorActivity.class));
         }
-        findViewById(R.id.btn_tool_java_kotlin).setOnClickListener(v -> launchTool(JavaKotlinConverterActivity.class));
-        findViewById(R.id.btn_tool_class_to_smali).setOnClickListener(v -> launchTool(ClassToSmaliActivity.class));
+        View btnJavaToKt = findViewById(R.id.btn_tool_java_to_kotlin);
+        if (btnJavaToKt != null) {
+            btnJavaToKt.setOnClickListener(v -> launchTool(JavaToKotlinActivity.class));
+        }
+
+        View btnKtToJava = findViewById(R.id.btn_tool_kotlin_to_java);
+        if (btnKtToJava != null) {
+            btnKtToJava.setOnClickListener(v -> launchTool(KotlinToJavaActivity.class));
+        }
+
+        View btnClassToSmali = findViewById(R.id.btn_tool_class_to_smali);
+        if (btnClassToSmali != null) {
+            btnClassToSmali.setOnClickListener(v -> launchTool(ClassToSmaliActivity.class));
+        }
     }
 
     private void launchTool(Class<?> activityClass) {

@@ -148,107 +148,167 @@
             <include layout="@layout/view_rainbow_separator" />
 
             <!-- Option 1: Text Editor -->
-            <Button
+            <LinearLayout
                 android:id="@+id/btn_tool_text_editor"
                 android:layout_width="match_parent"
-                android:layout_height="54dp"
+                android:layout_height="58dp"
                 android:background="@drawable/morsalin_button_bg"
-                app:backgroundTint="@null"
-                android:drawableStart="@drawable/ic_code_convert"
-                app:drawableTint="@color/white"
-                android:drawablePadding="12dp"
-                android:gravity="center"
-                android:paddingHorizontal="16dp"
-                android:fontFamily="@font/comic_neue"
-                android:text="Text Editor"
-                android:textAllCaps="false"
-                android:textColor="@color/white"
-                android:textSize="16.5sp"
-                android:textStyle="bold" />
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="14dp">
+
+                <ImageView
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:contentDescription="Text Editor"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/img_editor_text_badge" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/comic_neue"
+                    android:gravity="center"
+                    android:text="Text Editor"
+                    android:textColor="@color/white"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
 
             <include layout="@layout/view_rainbow_separator" />
 
             <!-- Option 2: Note Pad -->
-            <Button
+            <LinearLayout
                 android:id="@+id/btn_tool_notepad"
                 android:layout_width="match_parent"
-                android:layout_height="54dp"
+                android:layout_height="58dp"
                 android:background="@drawable/morsalin_button_bg"
-                app:backgroundTint="@null"
-                android:drawableStart="@drawable/ic_content_copy"
-                app:drawableTint="@color/white"
-                android:drawablePadding="12dp"
-                android:gravity="center"
-                android:paddingHorizontal="16dp"
-                android:fontFamily="@font/comic_neue"
-                android:text="Note Pad"
-                android:textAllCaps="false"
-                android:textColor="@color/white"
-                android:textSize="16.5sp"
-                android:textStyle="bold" />
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="14dp">
+
+                <ImageView
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:contentDescription="Note Pad"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/img_editor_notepad_badge" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/comic_neue"
+                    android:gravity="center"
+                    android:text="Note Pad"
+                    android:textColor="@color/white"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
 
             <include layout="@layout/view_rainbow_separator" />
 
             <!-- Option 3: HTML Editor -->
-            <Button
+            <LinearLayout
                 android:id="@+id/btn_tool_html_editor"
                 android:layout_width="match_parent"
-                android:layout_height="54dp"
+                android:layout_height="58dp"
                 android:background="@drawable/morsalin_button_bg"
-                app:backgroundTint="@null"
-                android:drawableStart="@drawable/ic_download"
-                app:drawableTint="@color/white"
-                android:drawablePadding="12dp"
-                android:gravity="center"
-                android:paddingHorizontal="16dp"
-                android:fontFamily="@font/comic_neue"
-                android:text="HTML Editor"
-                android:textAllCaps="false"
-                android:textColor="@color/white"
-                android:textSize="16.5sp"
-                android:textStyle="bold" />
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="14dp">
+
+                <ImageView
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:contentDescription="HTML Editor"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/img_editor_html_badge" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/comic_neue"
+                    android:gravity="center"
+                    android:text="HTML Editor"
+                    android:textColor="@color/white"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
 
             <include layout="@layout/view_rainbow_separator" />
 
             <!-- Option 4: XML Editor -->
-            <Button
+            <LinearLayout
                 android:id="@+id/btn_tool_xml_editor"
                 android:layout_width="match_parent"
-                android:layout_height="54dp"
+                android:layout_height="58dp"
                 android:background="@drawable/morsalin_button_bg"
-                app:backgroundTint="@null"
-                android:drawableStart="@drawable/ic_cat_layout"
-                app:drawableTint="@color/white"
-                android:drawablePadding="12dp"
-                android:gravity="center"
-                android:paddingHorizontal="16dp"
-                android:fontFamily="@font/comic_neue"
-                android:text="XML Editor"
-                android:textAllCaps="false"
-                android:textColor="@color/white"
-                android:textSize="16.5sp"
-                android:textStyle="bold" />
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="14dp">
+
+                <ImageView
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:contentDescription="XML Editor"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/img_editor_xml_badge" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/comic_neue"
+                    android:gravity="center"
+                    android:text="XML Editor"
+                    android:textColor="@color/white"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
 
             <include layout="@layout/view_rainbow_separator" />
 
             <!-- Option 5: Dex Editor -->
-            <Button
+            <LinearLayout
                 android:id="@+id/btn_tool_dex_editor"
                 android:layout_width="match_parent"
-                android:layout_height="54dp"
+                android:layout_height="58dp"
                 android:background="@drawable/morsalin_button_bg"
-                app:backgroundTint="@null"
-                android:drawableStart="@drawable/ic_settings_anim"
-                app:drawableTint="@color/white"
-                android:drawablePadding="12dp"
-                android:gravity="center"
-                android:paddingHorizontal="16dp"
-                android:fontFamily="@font/comic_neue"
-                android:text="Dex Editor"
-                android:textAllCaps="false"
-                android:textColor="@color/white"
-                android:textSize="16.5sp"
-                android:textStyle="bold" />
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="14dp">
+
+                <ImageView
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:contentDescription="Dex Editor"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/img_editor_dex_badge" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/comic_neue"
+                    android:gravity="center"
+                    android:text="Dex Editor"
+                    android:textColor="@color/white"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
 
             <include layout="@layout/view_rainbow_separator" />
 

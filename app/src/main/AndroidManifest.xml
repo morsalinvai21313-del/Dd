@@ -71,6 +71,16 @@
             android:label="@string/title_java_kotlin_converter" />
 
         <activity
+            android:name=".activities.JavaToKotlinActivity"
+            android:exported="false"
+            android:label="Java To Kotlin" />
+
+        <activity
+            android:name=".activities.KotlinToJavaActivity"
+            android:exported="false"
+            android:label="Kotlin To Java" />
+
+        <activity
             android:name=".activities.AnimationMakerActivity"
             android:exported="false"
             android:label="Android Animation Maker" />

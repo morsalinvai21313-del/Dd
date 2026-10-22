@@ -184,9 +184,9 @@
 
             <include layout="@layout/view_rainbow_separator" />
 
-            <!-- Tool 1: Java <-> Kotlin Converter -->
+            <!-- Tool 1: Java To Kotlin -->
             <LinearLayout
-                android:id="@+id/btn_tool_java_kotlin"
+                android:id="@+id/btn_tool_java_to_kotlin"
                 android:layout_width="match_parent"
                 android:layout_height="58dp"
                 android:background="@drawable/morsalin_button_bg"
@@ -201,7 +201,7 @@
                     android:layout_height="42dp"
                     android:contentDescription="Java To Kotlin"
                     android:scaleType="fitCenter"
-                    android:src="@drawable/hero_converter" />
+                    android:src="@drawable/img_convert_java_to_kotlin" />
 
                 <TextView
                     android:layout_width="0dp"
@@ -209,7 +209,40 @@
                     android:layout_weight="1"
                     android:fontFamily="@font/comic_neue"
                     android:gravity="center"
-                    android:text="Java ↔ Kotlin Converter"
+                    android:text="Java To Kotlin"
+                    android:textColor="@color/white"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <include layout="@layout/view_rainbow_separator" />
+
+            <!-- Tool 1.5: Kotlin To Java -->
+            <LinearLayout
+                android:id="@+id/btn_tool_kotlin_to_java"
+                android:layout_width="match_parent"
+                android:layout_height="58dp"
+                android:background="@drawable/morsalin_button_bg"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="14dp">
+
+                <ImageView
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:contentDescription="Kotlin To Java"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/img_convert_kotlin_to_java" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/comic_neue"
+                    android:gravity="center"
+                    android:text="Kotlin To Java"
                     android:textColor="@color/white"
                     android:textSize="18sp"
                     android:textStyle="bold" />

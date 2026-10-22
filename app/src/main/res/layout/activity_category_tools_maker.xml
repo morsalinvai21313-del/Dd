@@ -177,107 +177,167 @@
             <include layout="@layout/view_rainbow_separator" />
 
             <!-- Option 1: Simple Smali Toast Maker -->
-            <Button
+            <LinearLayout
                 android:id="@+id/btn_tool_simple_toast"
                 android:layout_width="match_parent"
-                android:layout_height="54dp"
+                android:layout_height="58dp"
                 android:background="@drawable/morsalin_button_bg"
-                app:backgroundTint="@null"
-                android:drawableStart="@drawable/ic_code_convert"
-                app:drawableTint="@color/white"
-                android:drawablePadding="12dp"
-                android:gravity="center"
-                android:paddingHorizontal="16dp"
-                android:fontFamily="@font/comic_neue"
-                android:text="Simple Smali Toast"
-                android:textAllCaps="false"
-                android:textColor="@color/white"
-                android:textSize="16.5sp"
-                android:textStyle="bold" />
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="14dp">
+
+                <ImageView
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:contentDescription="Simple Smali Toast"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/img_toast_simple_badge" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/comic_neue"
+                    android:gravity="center"
+                    android:text="Simple Smali Toast"
+                    android:textColor="@color/white"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
 
             <include layout="@layout/view_rainbow_separator" />
 
             <!-- Option 2: Base64 Smali Toast Maker -->
-            <Button
+            <LinearLayout
                 android:id="@+id/btn_tool_base64_toast"
                 android:layout_width="match_parent"
-                android:layout_height="54dp"
+                android:layout_height="58dp"
                 android:background="@drawable/morsalin_button_bg"
-                app:backgroundTint="@null"
-                android:drawableStart="@drawable/ic_toast_base64"
-                app:drawableTint="@color/white"
-                android:drawablePadding="12dp"
-                android:gravity="center"
-                android:paddingHorizontal="16dp"
-                android:fontFamily="@font/comic_neue"
-                android:text="Base64 Smali Toast"
-                android:textAllCaps="false"
-                android:textColor="@color/white"
-                android:textSize="16.5sp"
-                android:textStyle="bold" />
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="14dp">
+
+                <ImageView
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:contentDescription="Base64 Smali Toast"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/img_toast_base64_badge" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/comic_neue"
+                    android:gravity="center"
+                    android:text="Base64 Smali Toast"
+                    android:textColor="@color/white"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
 
             <include layout="@layout/view_rainbow_separator" />
 
             <!-- Option 3: Colorful Toast Maker -->
-            <Button
+            <LinearLayout
                 android:id="@+id/btn_tool_colorful_toast"
                 android:layout_width="match_parent"
-                android:layout_height="54dp"
+                android:layout_height="58dp"
                 android:background="@drawable/morsalin_button_bg"
-                app:backgroundTint="@null"
-                android:drawableStart="@drawable/ic_toast_palette"
-                app:drawableTint="@color/white"
-                android:drawablePadding="12dp"
-                android:gravity="center"
-                android:paddingHorizontal="16dp"
-                android:fontFamily="@font/comic_neue"
-                android:text="Colorful Toast Maker"
-                android:textAllCaps="false"
-                android:textColor="@color/white"
-                android:textSize="16.5sp"
-                android:textStyle="bold" />
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="14dp">
+
+                <ImageView
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:contentDescription="Colorful Toast Maker"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/img_toast_colorful_badge" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/comic_neue"
+                    android:gravity="center"
+                    android:text="Colorful Toast Maker"
+                    android:textColor="@color/white"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
 
             <include layout="@layout/view_rainbow_separator" />
 
             <!-- Option 4: Animated Toast Maker -->
-            <Button
+            <LinearLayout
                 android:id="@+id/btn_tool_animated_toast"
                 android:layout_width="match_parent"
-                android:layout_height="54dp"
+                android:layout_height="58dp"
                 android:background="@drawable/morsalin_button_bg"
-                app:backgroundTint="@null"
-                android:drawableStart="@drawable/ic_toast_anim"
-                app:drawableTint="@color/white"
-                android:drawablePadding="12dp"
-                android:gravity="center"
-                android:paddingHorizontal="16dp"
-                android:fontFamily="@font/comic_neue"
-                android:text="Animated Toast Maker"
-                android:textAllCaps="false"
-                android:textColor="@color/white"
-                android:textSize="16.5sp"
-                android:textStyle="bold" />
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="14dp">
+
+                <ImageView
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:contentDescription="Animated Toast Maker"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/img_toast_animated_badge" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/comic_neue"
+                    android:gravity="center"
+                    android:text="Animated Toast Maker"
+                    android:textColor="@color/white"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
 
             <include layout="@layout/view_rainbow_separator" />
 
             <!-- Option 5: Image Toast Maker -->
-            <Button
+            <LinearLayout
                 android:id="@+id/btn_tool_image_toast"
                 android:layout_width="match_parent"
-                android:layout_height="54dp"
+                android:layout_height="58dp"
                 android:background="@drawable/morsalin_button_bg"
-                app:backgroundTint="@null"
-                android:drawableStart="@drawable/ic_toast_image"
-                app:drawableTint="@color/white"
-                android:drawablePadding="12dp"
-                android:gravity="center"
-                android:paddingHorizontal="16dp"
-                android:fontFamily="@font/comic_neue"
-                android:text="Image Toast Maker"
-                android:textAllCaps="false"
-                android:textColor="@color/white"
-                android:textSize="16.5sp"
-                android:textStyle="bold" />
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="14dp">
+
+                <ImageView
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:contentDescription="Image Toast Maker"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/img_toast_image_badge" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/comic_neue"
+                    android:gravity="center"
+                    android:text="Image Toast Maker"
+                    android:textColor="@color/white"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
 
             <include layout="@layout/view_rainbow_separator" />
 

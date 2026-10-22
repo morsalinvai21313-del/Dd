@@ -52,10 +52,16 @@ public class JavaToolsCategoryActivity extends AppCompatActivity {
             btnDexToJava.setOnClickListener(v -> launchTool(DexToJavaActivity.class));
         }
 
-        // Tool 3: Java <-> Kotlin Converter
+        // Tool 3: Java To Kotlin
         View btnJavaToKotlin = findViewById(R.id.btn_tool_java_to_kotlin);
         if (btnJavaToKotlin != null) {
-            btnJavaToKotlin.setOnClickListener(v -> launchTool(JavaKotlinConverterActivity.class));
+            btnJavaToKotlin.setOnClickListener(v -> launchTool(JavaToKotlinActivity.class));
+        }
+
+        // Tool 4: Kotlin To Java
+        View btnKotlinToJava = findViewById(R.id.btn_tool_kotlin_to_java);
+        if (btnKotlinToJava != null) {
+            btnKotlinToJava.setOnClickListener(v -> launchTool(KotlinToJavaActivity.class));
         }
     }
 
