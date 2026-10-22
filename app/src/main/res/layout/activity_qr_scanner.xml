@@ -48,7 +48,7 @@
             app:drawableTint="@color/white"
             android:drawablePadding="4dp"
             android:paddingHorizontal="10dp"
-            android:text="Studio"
+            android:text="Creator"
             android:textColor="@color/white"
             android:textSize="11.5sp" />
 
@@ -566,7 +566,7 @@
                         android:drawableStart="@drawable/ic_cat_code"
                         app:drawableTint="@color/white"
                         android:drawablePadding="2dp"
-                        android:text="CODE STUDIO"
+                        android:text="CODE EDITOR"
                         android:textAllCaps="false"
                         android:textColor="@color/white"
                         android:textSize="11sp"

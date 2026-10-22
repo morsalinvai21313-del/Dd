@@ -899,7 +899,7 @@ public class ConversionAnimationView extends View {
     }
 
     // =========================================================================
-    // 6. NEURAL AI SYNAPSE & BIO-CORTEX
+    // 6. NEURAL SYNAPSE & BIO-CORTEX
     // =========================================================================
     private void drawNeuralSynapseCenter(Canvas canvas, float leftEdge, float rightEdge,
                                          float cx, float cy, float coreRadius, float density) {

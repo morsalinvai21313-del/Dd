@@ -456,7 +456,7 @@
             android:drawableStart="@drawable/ic_cat_code"
             android:drawablePadding="6dp"
             android:paddingHorizontal="8dp"
-            android:text="Pro Code Studio"
+            android:text="Pro Code Editor"
             android:textColor="@color/white"
             android:textSize="11.5sp"
             android:textStyle="bold" />

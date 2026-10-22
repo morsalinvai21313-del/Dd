@@ -268,7 +268,7 @@
                         android:layout_height="32dp"
                         android:background="@drawable/morsalin_button_bg"
                         app:backgroundTint="@null"
-                        android:text="💻 Code Studio"
+                        android:text="💻 Code Editor"
                         android:textColor="@color/white"
                         android:textSize="10.5sp" />
                 </LinearLayout>

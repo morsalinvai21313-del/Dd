@@ -270,7 +270,7 @@
                     android:layout_height="42dp"
                     android:contentDescription="Advance XML"
                     android:scaleType="fitCenter"
-                    android:src="@drawable/img_3d_xml_badge_1790824603123" />
+                    android:src="@drawable/img_advance_xml_badge" />
 
                 <TextView
                     android:layout_width="0dp"
@@ -303,7 +303,7 @@
                     android:layout_height="42dp"
                     android:contentDescription="Import XML"
                     android:scaleType="fitCenter"
-                    android:src="@drawable/hero_xml_creator" />
+                    android:src="@drawable/img_import_xml_badge" />
 
                 <TextView
                     android:layout_width="0dp"

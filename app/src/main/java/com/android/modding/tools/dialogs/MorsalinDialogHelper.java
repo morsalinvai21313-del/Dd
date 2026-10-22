@@ -129,7 +129,7 @@ public class MorsalinDialogHelper {
                     "as it is to my coding efforts.",
                     "",
                     "★ MX MORSALIN & DJ SANNY ★",
-                    "Android Modding & Creative Studio",
+                    "Android Modding & Creative Suite",
                     "All Rights Reserved 2025"
             });
         }

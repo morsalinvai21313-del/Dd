@@ -207,7 +207,7 @@ public class CodeEditorActivity extends AppCompatActivity {
         } else if (mode == MODE_HTML) {
             chips = new String[]{"<!DOCTYPE>", "<div class>", "<style>", "<button>", "<h1>", "<script>", "<p>", "<a>"};
             snippets = new String[]{
-                    "<!DOCTYPE html>\n<html>\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Morsalin Studio</title>\n</head>\n<body>\n</body>\n</html>",
+                    "<!DOCTYPE html>\n<html>\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Morsalin Suite</title>\n</head>\n<body>\n</body>\n</html>",
                     "<div class=\"card\">\n  <h2>Cyber Card</h2>\n</div>",
                     "<style>\n  body { background: #050C10; color: #00E5FF; font-family: sans-serif; }\n</style>",
                     "<button onclick=\"alert('Action triggered!')\">Click Me</button>",
@@ -354,7 +354,7 @@ public class CodeEditorActivity extends AppCompatActivity {
                     "# VERSION 1.0 RELEASE NOTES\n" +
                             "Date: " + new java.util.Date() + "\n\n" +
                             "### Features Added:\n" +
-                            "• Pro Code Studio with Live Review\n" +
+                            "• Pro Code Editor with Live Review\n" +
                             "• Enhanced QR Camera Scanner\n" +
                             "• Military-Grade AES Image Encryptor\n" +
                             "• 6+ Cinematic Micro-Interactions\n",
@@ -478,7 +478,7 @@ public class CodeEditorActivity extends AppCompatActivity {
             ws.setLoadWithOverviewMode(true);
             ws.setUseWideViewPort(true);
 
-            webView.loadDataWithBaseURL("https://local.morsalin.studio/", code, "text/html", "UTF-8", null);
+            webView.loadDataWithBaseURL("https://local.morsalin.app/", code, "text/html", "UTF-8", null);
 
         } else {
             tvTitle.setText("Notepad Insights & Analysis");
@@ -533,7 +533,7 @@ public class CodeEditorActivity extends AppCompatActivity {
         String fileName = "Code_" + System.currentTimeMillis() + ext;
 
         FileExporter.ExportResult res = GeneratedPackageExporter.saveSingleFileToDownloads(
-                this, "MorsalinXML/CodeStudio", fileName, mime, code.getBytes(StandardCharsets.UTF_8));
+                this, "MorsalinXML/CodeEditor", fileName, mime, code.getBytes(StandardCharsets.UTF_8));
 
         MorsalinToast.show(this, R.drawable.ic_download,
                 res.success ? "File Saved" : "Save Status", res.message);
@@ -596,7 +596,7 @@ public class CodeEditorActivity extends AppCompatActivity {
                 "</head>\n" +
                 "<body>\n" +
                 "  <div class=\"card\">\n" +
-                "    <h2>MORSALIN WEB STUDIO</h2>\n" +
+                "    <h2>MORSALIN WEB SUITE</h2>\n" +
                 "    <p>Live interactive HTML/CSS/JS preview in real time.</p>\n" +
                 "    <button class=\"btn\" onclick=\"alert('Interactive Web Review Verified!')\">TEST SCRIPT</button>\n" +
                 "  </div>\n" +
@@ -607,7 +607,7 @@ public class CodeEditorActivity extends AppCompatActivity {
     private String getDefaultNotepad() {
         return "# MORSALIN NOTEPAD & CODE SCRATCHPAD\n" +
                 "====================================\n\n" +
-                "[x] 1. XML Drawable & Layout Studio verified\n" +
+                "[x] 1. XML Drawable & Layout Suite verified\n" +
                 "[x] 2. Interactive HTML Web Review active\n" +
                 "[x] 3. Scratchpad persistent auto-save active\n\n" +
                 "Notes:\n" +

@@ -113,7 +113,7 @@
                     android:layout_weight="1"
                     android:contentDescription="Code Editor"
                     android:scaleType="fitCenter"
-                    android:src="@drawable/hero_converter" />
+                    android:src="@drawable/hero_code_editor_badge" />
 
                 <!-- Right Social Buttons -->
                 <LinearLayout

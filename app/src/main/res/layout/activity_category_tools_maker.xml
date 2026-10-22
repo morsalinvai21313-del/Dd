@@ -127,7 +127,7 @@
                         android:layout_marginTop="6dp"
                         android:fontFamily="@font/comic_neue"
                         android:gravity="center"
-                        android:text="Toast Maker Studio"
+                        android:text="Toast Maker Pro"
                         android:textColor="@color/white"
                         android:textSize="17.5sp"
                         android:textStyle="bold" />
