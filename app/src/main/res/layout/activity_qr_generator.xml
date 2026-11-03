@@ -425,7 +425,7 @@
                     android:background="@drawable/morsalin_button_bg"
                     app:backgroundTint="@null"
                     android:text="Cyan"
-                    android:textColor="#00E5FF"
+                    android:textColor="@color/white"
                     android:textSize="11sp"
                     android:textStyle="bold" />
 
@@ -438,7 +438,7 @@
                     android:background="@drawable/morsalin_button_bg"
                     app:backgroundTint="@null"
                     android:text="Green"
-                    android:textColor="#00FF88"
+                    android:textColor="@color/white"
                     android:textSize="11sp"
                     android:textStyle="bold" />
 
@@ -451,7 +451,7 @@
                     android:background="@drawable/morsalin_button_bg"
                     app:backgroundTint="@null"
                     android:text="Red"
-                    android:textColor="#FF1744"
+                    android:textColor="@color/white"
                     android:textSize="11sp"
                     android:textStyle="bold" />
 
@@ -464,7 +464,7 @@
                     android:background="@drawable/morsalin_button_bg"
                     app:backgroundTint="@null"
                     android:text="Gold"
-                    android:textColor="#FFD700"
+                    android:textColor="@color/white"
                     android:textSize="11sp"
                     android:textStyle="bold" />
 

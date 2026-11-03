@@ -77,10 +77,9 @@ public class MorsalinViewInflater extends AppCompatViewInflater {
             return;
         }
         applyCustomFont(tv);
-        if (tv instanceof Button) {
-            tv.setTextColor(android.graphics.Color.WHITE);
-        } else if (!(tv instanceof AppCompatEditText)) {
-            tv.setTextColor(android.graphics.Color.WHITE);
+        tv.setTextColor(android.graphics.Color.WHITE);
+        if (tv instanceof android.widget.EditText) {
+            ((android.widget.EditText) tv).setHintTextColor(android.graphics.Color.parseColor("#A0FFFFFF"));
         }
         try {
             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
@@ -123,6 +122,8 @@ public class MorsalinViewInflater extends AppCompatViewInflater {
             view.setTag("code");
         } else {
             applyStylingAndTextColor(view);
+            view.setTextColor(android.graphics.Color.WHITE);
+            view.setHintTextColor(android.graphics.Color.parseColor("#A0FFFFFF"));
         }
         return view;
     }

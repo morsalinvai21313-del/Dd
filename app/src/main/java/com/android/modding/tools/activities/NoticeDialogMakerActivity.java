@@ -64,6 +64,8 @@ public class NoticeDialogMakerActivity extends BaseDialogMakerActivity {
         c.cancelable = false;
         c.hasCountdownTimer = true;
         c.countdownSeconds = 15;
+        c.triggerMode = DialogConfig.TRIGGER_AFTER_DAYS;
+        c.triggerDaysDelay = 7;
         c.noticeBadgeText = "🚨 MANDATORY UPDATE (NO EXIT)";
         c.noticeBadgeBgHex = "#FF1744";
         c.noticeBadgeTextHex = "#FFFFFF";
@@ -87,31 +89,33 @@ public class NoticeDialogMakerActivity extends BaseDialogMakerActivity {
 
     private DialogConfig createCriticalAlertPreset() {
         DialogConfig c = DialogConfig.createNoticeDefault();
-        c.noticeBadgeText = "🚨 CRITICAL SECURITY ALERT";
+        c.triggerMode = DialogConfig.TRIGGER_ANTI_TAMPER_ALL;
+        c.triggerBlockAppOnTamper = true;
+        c.cancelable = false;
+        c.noticeBadgeText = "🚨 ANTI-TAMPER BREACH DETECTED";
         c.noticeBadgeBgHex = "#FF1744";
         c.noticeBadgeTextHex = "#FFFFFF";
         c.borderHex = "#FF1744";
         c.hasImage = true;
         c.iconName = "WARNING";
         c.iconResIndex = 6;
-        c.titleText = "Urgent Patch Required";
+        c.titleText = "Security Breach Detected";
         c.titleColorHex = "#FF5252";
-        c.subtitleText = "Vulnerability Detected in Build";
+        c.subtitleText = "Root / Re-sign / Frida Hook Blocked";
         c.subtitleColorHex = "#FF8A80";
-        c.messageText = "A critical security patch must be installed immediately to prevent service disruptions.";
+        c.messageText = "Security violation detected in this application (Root, Signature Mismatch, or Hook Framework). Execution is terminated to protect system integrity.";
         c.hasDontShowAgain = false;
-        c.buttonCount = 2;
-        c.btn1Text = "Later";
-        c.btn1Action = DialogConfig.ACTION_DISMISS;
-        c.btn3Text = "Patch Now";
-        c.btn3Action = DialogConfig.ACTION_OPEN_URL;
-        c.btn3Url = "https://t.me/anonymous_modder_king";
+        c.buttonCount = 1;
+        c.btn3Text = "Exit Protected App";
+        c.btn3Action = DialogConfig.ACTION_DISMISS;
         c.openAnimMode = "Bounce";
         return c;
     }
 
     private DialogConfig createUpdateAvailablePreset() {
         DialogConfig c = DialogConfig.createNoticeDefault();
+        c.triggerMode = DialogConfig.TRIGGER_AFTER_DAYS;
+        c.triggerDaysDelay = 3;
         c.noticeBadgeText = "🚀 NEW UPDATE AVAILABLE";
         c.noticeBadgeBgHex = "#FFB703";
         c.noticeBadgeTextHex = "#1A1708";
@@ -138,6 +142,8 @@ public class NoticeDialogMakerActivity extends BaseDialogMakerActivity {
 
     private DialogConfig createMaintenancePreset() {
         DialogConfig c = DialogConfig.createNoticeDefault();
+        c.triggerMode = DialogConfig.TRIGGER_SCHEDULED_DATE;
+        c.triggerScheduledDate = "2026-12-31";
         c.noticeBadgeText = "⚙️ SERVER MAINTENANCE";
         c.noticeBadgeBgHex = "#00E5FF";
         c.noticeBadgeTextHex = "#040E17";
@@ -161,6 +167,8 @@ public class NoticeDialogMakerActivity extends BaseDialogMakerActivity {
 
     private DialogConfig createChangelogPreset() {
         DialogConfig c = DialogConfig.createNoticeDefault();
+        c.triggerMode = DialogConfig.TRIGGER_LAUNCH_COUNT;
+        c.triggerLaunchTarget = 2;
         c.noticeBadgeText = "✨ RELEASE ANNOUNCEMENT";
         c.noticeBadgeBgHex = "#00FF88";
         c.noticeBadgeTextHex = "#051A10";
@@ -186,6 +194,8 @@ public class NoticeDialogMakerActivity extends BaseDialogMakerActivity {
 
     private DialogConfig createTelegramNoticePreset() {
         DialogConfig c = DialogConfig.createNoticeDefault();
+        c.triggerMode = DialogConfig.TRIGGER_LAUNCH_COUNT;
+        c.triggerLaunchTarget = 3;
         c.noticeBadgeText = "📢 OFFICIAL COMMUNITY";
         c.noticeBadgeBgHex = "#0088CC";
         c.noticeBadgeTextHex = "#FFFFFF";

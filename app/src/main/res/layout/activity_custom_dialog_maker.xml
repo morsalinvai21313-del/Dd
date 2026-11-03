@@ -81,6 +81,20 @@
                 android:orientation="vertical"
                 android:padding="16dp">
 
+                <!-- Smart Trigger Preview Indicator -->
+                <TextView
+                    android:id="@+id/tv_preview_trigger_badge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="5dp"
+                    android:background="@drawable/footer_dashed_badge_bg"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="3dp"
+                    android:text="⚡ TRIGGER: IMMEDIATE LAUNCH"
+                    android:textColor="@color/white"
+                    android:textSize="9.5sp"
+                    android:textStyle="bold" />
+
                 <TextView
                     android:id="@+id/tv_preview_badge"
                     android:layout_width="wrap_content"
@@ -761,6 +775,50 @@
                         android:textSize="11.5sp" />
                 </LinearLayout>
 
+                <!-- Subtitle Input -->
+                <EditText
+                    android:id="@+id/et_subtitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="40dp"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/morsalin_code_bg"
+                    android:hint="Dialog Subtitle / Status"
+                    android:paddingHorizontal="12dp"
+                    android:text="Version 2.5 Pro Build"
+                    android:textColor="@color/white"
+                    android:textColorHint="@color/morsalin_text_gray"
+                    android:textSize="12.5sp" />
+
+                <!-- Subtitle Styling Buttons -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:orientation="horizontal">
+                    <Button
+                        android:id="@+id/btn_toggle_subtitle"
+                        android:layout_width="0dp"
+                        android:layout_height="36dp"
+                        android:layout_marginEnd="3dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/morsalin_button_bg"
+                        app:backgroundTint="@null"
+                        android:text="Subtitle: ON"
+                        android:textColor="@color/white"
+                        android:textSize="11sp" />
+                    <Button
+                        android:id="@+id/btn_subtitle_color"
+                        android:layout_width="0dp"
+                        android:layout_height="36dp"
+                        android:layout_marginStart="3dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/morsalin_button_bg"
+                        app:backgroundTint="@null"
+                        android:text="Subtitle Color"
+                        android:textColor="@color/white"
+                        android:textSize="11sp" />
+                </LinearLayout>
+
                 <!-- Message Input -->
                 <EditText
                     android:id="@+id/et_message"
@@ -1095,17 +1153,97 @@
                     android:textSize="11.5sp"
                     android:textStyle="bold" />
 
-                <!-- Countdown Timer Toggle -->
-                <Button
-                    android:id="@+id/btn_toggle_countdown"
+                <!-- Notice Badge Section -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="🏷️ Top Notice / VIP Badge"
+                    android:textColor="@color/white"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <EditText
+                    android:id="@+id/et_notice_badge_text"
                     android:layout_width="match_parent"
                     android:layout_height="38dp"
-                    android:layout_marginTop="6dp"
-                    android:background="@drawable/morsalin_button_bg"
-                    app:backgroundTint="@null"
-                    android:text="⏱️ Countdown Timer: OFF"
+                    android:layout_marginTop="4dp"
+                    android:background="@drawable/morsalin_code_bg"
+                    android:hint="Badge Text (e.g. 🚨 CRITICAL NOTICE)"
+                    android:paddingHorizontal="10dp"
+                    android:text="IMPORTANT NOTICE"
                     android:textColor="@color/white"
-                    android:textSize="11.5sp" />
+                    android:textSize="12sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:orientation="horizontal">
+                    <Button
+                        android:id="@+id/btn_toggle_notice_badge"
+                        android:layout_width="0dp"
+                        android:layout_height="34dp"
+                        android:layout_marginEnd="2dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/morsalin_button_bg"
+                        app:backgroundTint="@null"
+                        android:text="Badge: ON"
+                        android:textColor="@color/white"
+                        android:textSize="10.5sp" />
+                    <Button
+                        android:id="@+id/btn_notice_badge_color"
+                        android:layout_width="0dp"
+                        android:layout_height="34dp"
+                        android:layout_marginHorizontal="2dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/morsalin_button_bg"
+                        app:backgroundTint="@null"
+                        android:text="Text Color"
+                        android:textColor="@color/white"
+                        android:textSize="10.5sp" />
+                    <Button
+                        android:id="@+id/btn_notice_badge_bg"
+                        android:layout_width="0dp"
+                        android:layout_height="34dp"
+                        android:layout_marginStart="2dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/morsalin_button_bg"
+                        app:backgroundTint="@null"
+                        android:text="Badge BG"
+                        android:textColor="@color/white"
+                        android:textSize="10.5sp" />
+                </LinearLayout>
+
+                <!-- Countdown Timer Toggle & Color -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="horizontal">
+                    <Button
+                        android:id="@+id/btn_toggle_countdown"
+                        android:layout_width="0dp"
+                        android:layout_height="38dp"
+                        android:layout_marginEnd="3dp"
+                        android:layout_weight="1.2"
+                        android:background="@drawable/morsalin_button_bg"
+                        app:backgroundTint="@null"
+                        android:text="⏱️ Countdown: OFF"
+                        android:textColor="@color/white"
+                        android:textSize="11sp" />
+                    <Button
+                        android:id="@+id/btn_countdown_color"
+                        android:layout_width="0dp"
+                        android:layout_height="38dp"
+                        android:layout_marginStart="3dp"
+                        android:layout_weight="0.8"
+                        android:background="@drawable/morsalin_button_bg"
+                        app:backgroundTint="@null"
+                        android:text="Timer Color"
+                        android:textColor="@color/white"
+                        android:textSize="11sp" />
+                </LinearLayout>
 
                 <!-- Quick Timer Presets (5s, 10s, 15s, 30s, 60s) -->
                 <LinearLayout
@@ -1168,6 +1306,263 @@
                         android:text="60s"
                         android:textColor="@color/white"
                         android:textSize="11sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- CARD 8B: TRIGGER CONDITIONS & SECURITY RULES (ডায়ালগ দেখানোর শর্তাবলী) -->
+            <LinearLayout
+                android:id="@+id/layout_trigger_rules_section"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp"
+                android:background="@drawable/dialog_neon_card_bg"
+                android:orientation="vertical"
+                android:padding="12dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+                    <TextView
+                        android:id="@+id/tv_trigger_card_title"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:fontFamily="@font/comic_neue"
+                        android:text="🛡️ TRIGGER &amp; SECURITY RULES"
+                        android:textColor="@color/white"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+                    <Button
+                        android:id="@+id/btn_test_trigger_simulation"
+                        android:layout_width="wrap_content"
+                        android:layout_height="32dp"
+                        android:background="@drawable/morsalin_button_bg"
+                        app:backgroundTint="@null"
+                        android:paddingHorizontal="10dp"
+                        android:text="🧪 Test Trigger"
+                        android:textColor="@color/white"
+                        android:textSize="11sp" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="Choose when this dialog should appear in the target app:"
+                    android:textColor="@color/white"
+                    android:textSize="10.5sp" />
+
+                <!-- Trigger Mode Switcher Button -->
+                <Button
+                    android:id="@+id/btn_trigger_mode"
+                    android:layout_width="match_parent"
+                    android:layout_height="40dp"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/morsalin_button_bg"
+                    app:backgroundTint="@null"
+                    android:text="Trigger: ⚡ Immediate On Launch ▾"
+                    android:textColor="@color/white"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <!-- Contextual Sub-controls for Time Delay -->
+                <LinearLayout
+                    android:id="@+id/layout_trigger_delay_controls"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:id="@+id/tv_trigger_delay_label"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="⏱️ Show After: 7 Days (168 Hours)"
+                        android:textColor="@color/white"
+                        android:textSize="11.5sp" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:orientation="horizontal">
+                        <Button
+                            android:id="@+id/btn_delay_1d"
+                            android:layout_width="0dp"
+                            android:layout_height="34dp"
+                            android:layout_marginEnd="2dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/morsalin_button_bg"
+                            app:backgroundTint="@null"
+                            android:text="1 Day"
+                            android:textColor="@color/white"
+                            android:textSize="11sp" />
+                        <Button
+                            android:id="@+id/btn_delay_3d"
+                            android:layout_width="0dp"
+                            android:layout_height="34dp"
+                            android:layout_marginHorizontal="2dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/morsalin_button_bg"
+                            app:backgroundTint="@null"
+                            android:text="3 Days"
+                            android:textColor="@color/white"
+                            android:textSize="11sp" />
+                        <Button
+                            android:id="@+id/btn_delay_7d"
+                            android:layout_width="0dp"
+                            android:layout_height="34dp"
+                            android:layout_marginHorizontal="2dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/morsalin_button_bg"
+                            app:backgroundTint="@null"
+                            android:text="7 Days"
+                            android:textColor="@color/white"
+                            android:textSize="11sp" />
+                        <Button
+                            android:id="@+id/btn_delay_15d"
+                            android:layout_width="0dp"
+                            android:layout_height="34dp"
+                            android:layout_marginHorizontal="2dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/morsalin_button_bg"
+                            app:backgroundTint="@null"
+                            android:text="15 Days"
+                            android:textColor="@color/white"
+                            android:textSize="11sp" />
+                        <Button
+                            android:id="@+id/btn_delay_30d"
+                            android:layout_width="0dp"
+                            android:layout_height="34dp"
+                            android:layout_marginStart="2dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/morsalin_button_bg"
+                            app:backgroundTint="@null"
+                            android:text="30 Days"
+                            android:textColor="@color/white"
+                            android:textSize="11sp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- Contextual Sub-controls for Launch Count -->
+                <LinearLayout
+                    android:id="@+id/layout_trigger_launch_controls"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:id="@+id/tv_trigger_launch_label"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="🔢 Trigger On: 3rd App Launch"
+                        android:textColor="@color/white"
+                        android:textSize="11.5sp" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:orientation="horizontal">
+                        <Button
+                            android:id="@+id/btn_launch_2"
+                            android:layout_width="0dp"
+                            android:layout_height="34dp"
+                            android:layout_marginEnd="2dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/morsalin_button_bg"
+                            app:backgroundTint="@null"
+                            android:text="2nd Open"
+                            android:textColor="@color/white"
+                            android:textSize="11sp" />
+                        <Button
+                            android:id="@+id/btn_launch_3"
+                            android:layout_width="0dp"
+                            android:layout_height="34dp"
+                            android:layout_marginHorizontal="2dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/morsalin_button_bg"
+                            app:backgroundTint="@null"
+                            android:text="3rd Open"
+                            android:textColor="@color/white"
+                            android:textSize="11sp" />
+                        <Button
+                            android:id="@+id/btn_launch_5"
+                            android:layout_width="0dp"
+                            android:layout_height="34dp"
+                            android:layout_marginHorizontal="2dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/morsalin_button_bg"
+                            app:backgroundTint="@null"
+                            android:text="5th Open"
+                            android:textColor="@color/white"
+                            android:textSize="11sp" />
+                        <Button
+                            android:id="@+id/btn_launch_10"
+                            android:layout_width="0dp"
+                            android:layout_height="34dp"
+                            android:layout_marginStart="2dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/morsalin_button_bg"
+                            app:backgroundTint="@null"
+                            android:text="10th Open"
+                            android:textColor="@color/white"
+                            android:textSize="11sp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- Contextual Sub-controls for Scheduled Date -->
+                <LinearLayout
+                    android:id="@+id/layout_trigger_date_controls"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="📅 Target Expiry Date (YYYY-MM-DD):"
+                        android:textColor="@color/white"
+                        android:textSize="11.5sp" />
+
+                    <EditText
+                        android:id="@+id/et_trigger_date"
+                        android:layout_width="match_parent"
+                        android:layout_height="38dp"
+                        android:layout_marginTop="4dp"
+                        android:background="@drawable/morsalin_code_bg"
+                        android:hint="2026-12-31"
+                        android:paddingHorizontal="10dp"
+                        android:text="2026-12-31"
+                        android:textColor="@color/white"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <!-- Contextual Sub-controls for Anti-Tamper Security -->
+                <LinearLayout
+                    android:id="@+id/layout_trigger_tamper_controls"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <Button
+                        android:id="@+id/btn_trigger_tamper_action"
+                        android:layout_width="match_parent"
+                        android:layout_height="38dp"
+                        android:background="@drawable/morsalin_button_bg"
+                        app:backgroundTint="@null"
+                        android:text="🚨 Action on Tamper: Block &amp; Force Exit App"
+                        android:textColor="@color/white"
+                        android:textSize="11.5sp" />
                 </LinearLayout>
             </LinearLayout>
 

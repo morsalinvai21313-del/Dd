@@ -103,6 +103,7 @@ public class DialogConfig implements Serializable {
     public boolean isForceUpdate = false; // When true: cancelable=false, no exit button, back button blocked
     public boolean hasCountdownTimer = false;
     public int countdownSeconds = 15; // 5, 10, 15, 30, 60 seconds
+    public String countdownColorHex = "#FFB703";
 
     // Don't Show Again Checkbox Feature
     public boolean hasDontShowAgain = false;
@@ -114,6 +115,22 @@ public class DialogConfig implements Serializable {
     public String noticeBadgeText = "IMPORTANT NOTICE";
     public String noticeBadgeBgHex = "#FF1744";
     public String noticeBadgeTextHex = "#FFFFFF";
+
+    // Smart Triggers & Activation Conditions (ট্রিগার শর্তাবলী ও অটো শো নিয়ম)
+    public static final String TRIGGER_ALWAYS = "ALWAYS";
+    public static final String TRIGGER_AFTER_DAYS = "AFTER_DAYS";
+    public static final String TRIGGER_LAUNCH_COUNT = "LAUNCH_COUNT";
+    public static final String TRIGGER_SCHEDULED_DATE = "SCHEDULED_DATE";
+    public static final String TRIGGER_ANTI_TAMPER_ROOT = "ANTI_TAMPER_ROOT";
+    public static final String TRIGGER_ANTI_TAMPER_SIGNATURE = "ANTI_TAMPER_SIGNATURE";
+    public static final String TRIGGER_ANTI_TAMPER_ALL = "ANTI_TAMPER_ALL";
+
+    public String triggerMode = TRIGGER_ALWAYS;
+    public int triggerDaysDelay = 7; // 1, 3, 7, 15, 30 days
+    public int triggerLaunchTarget = 3; // 2, 3, 5, 10 launches
+    public String triggerScheduledDate = "2026-12-31"; // YYYY-MM-DD
+    public String triggerExpectedSignature = ""; // Expected signature SHA-256 (optional)
+    public boolean triggerBlockAppOnTamper = true; // Block & force close app if tamper detected
 
     // 5. Buttons (1..3)
     public int buttonCount = 2;
@@ -452,6 +469,7 @@ public class DialogConfig implements Serializable {
             o.put("isForceUpdate", isForceUpdate);
             o.put("hasCountdownTimer", hasCountdownTimer);
             o.put("countdownSeconds", countdownSeconds);
+            o.put("countdownColorHex", countdownColorHex);
             o.put("hasDontShowAgain", hasDontShowAgain);
             o.put("dontShowAgainText", dontShowAgainText);
             o.put("dontShowAgainColorHex", dontShowAgainColorHex);
@@ -459,6 +477,12 @@ public class DialogConfig implements Serializable {
             o.put("noticeBadgeText", noticeBadgeText);
             o.put("noticeBadgeBgHex", noticeBadgeBgHex);
             o.put("noticeBadgeTextHex", noticeBadgeTextHex);
+            o.put("triggerMode", triggerMode);
+            o.put("triggerDaysDelay", triggerDaysDelay);
+            o.put("triggerLaunchTarget", triggerLaunchTarget);
+            o.put("triggerScheduledDate", triggerScheduledDate);
+            o.put("triggerExpectedSignature", triggerExpectedSignature);
+            o.put("triggerBlockAppOnTamper", triggerBlockAppOnTamper);
             o.put("buttonCount", buttonCount);
             o.put("btnOrientation", btnOrientation);
             o.put("btnPosition", btnPosition);
@@ -557,6 +581,7 @@ public class DialogConfig implements Serializable {
             c.isForceUpdate = o.optBoolean("isForceUpdate", c.isForceUpdate);
             c.hasCountdownTimer = o.optBoolean("hasCountdownTimer", c.hasCountdownTimer);
             c.countdownSeconds = o.optInt("countdownSeconds", c.countdownSeconds);
+            c.countdownColorHex = o.optString("countdownColorHex", c.countdownColorHex);
             c.hasDontShowAgain = o.optBoolean("hasDontShowAgain", c.hasDontShowAgain);
             c.dontShowAgainText = o.optString("dontShowAgainText", c.dontShowAgainText);
             c.dontShowAgainColorHex = o.optString("dontShowAgainColorHex", c.dontShowAgainColorHex);
@@ -564,6 +589,12 @@ public class DialogConfig implements Serializable {
             c.noticeBadgeText = o.optString("noticeBadgeText", c.noticeBadgeText);
             c.noticeBadgeBgHex = o.optString("noticeBadgeBgHex", c.noticeBadgeBgHex);
             c.noticeBadgeTextHex = o.optString("noticeBadgeTextHex", c.noticeBadgeTextHex);
+            c.triggerMode = o.optString("triggerMode", c.triggerMode);
+            c.triggerDaysDelay = o.optInt("triggerDaysDelay", c.triggerDaysDelay);
+            c.triggerLaunchTarget = o.optInt("triggerLaunchTarget", c.triggerLaunchTarget);
+            c.triggerScheduledDate = o.optString("triggerScheduledDate", c.triggerScheduledDate);
+            c.triggerExpectedSignature = o.optString("triggerExpectedSignature", c.triggerExpectedSignature);
+            c.triggerBlockAppOnTamper = o.optBoolean("triggerBlockAppOnTamper", c.triggerBlockAppOnTamper);
             c.buttonCount = o.optInt("buttonCount", c.buttonCount);
             c.btnOrientation = o.optString("btnOrientation", c.btnOrientation);
             c.btnPosition = o.optString("btnPosition", c.btnPosition);

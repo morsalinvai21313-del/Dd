@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.text.Editable;
@@ -28,6 +29,7 @@ import com.android.modding.tools.dialogmaker.DexValidator;
 import com.android.modding.tools.dialogmaker.DialogConfig;
 import com.android.modding.tools.dialogmaker.DialogPackageBuilder;
 import com.android.modding.tools.dialogmaker.DialogPreviewHelper;
+import com.android.modding.tools.dialogmaker.DialogTriggerEvaluator;
 import com.android.modding.tools.dialogmaker.FullScreenGenerationOverlayHelper;
 import com.android.modding.tools.dialogs.ColorPickerDialog;
 import com.android.modding.tools.helpers.ConversionAnimationView;
@@ -106,6 +108,9 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
     protected EditText etTitle;
     protected Button btnTitleColor, btnTitleFont, btnTitleAlign;
 
+    protected EditText etSubtitle;
+    protected Button btnSubtitleColor, btnToggleSubtitle;
+
     protected EditText etMessage;
     protected Button btnMessageColor, btnMessageFont, btnMessageAlign;
 
@@ -122,8 +127,25 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
 
     // Notice & Mandatory Update Controls
     protected View layoutNoticeUpdateSection;
-    protected Button btnToggleForceUpdate, btnToggleCountdown;
+    protected Button btnToggleForceUpdate, btnToggleCountdown, btnCountdownColor;
     protected Button btnTimer5s, btnTimer10s, btnTimer15s, btnTimer30s, btnTimer60s;
+    protected EditText etNoticeBadgeText;
+    protected Button btnNoticeBadgeColor, btnNoticeBadgeBg, btnToggleNoticeBadge;
+
+    // Smart Triggers & Activation Conditions
+    protected TextView tvPreviewTriggerBadge;
+    protected LinearLayout layoutTriggerRulesSection;
+    protected Button btnTriggerMode, btnTestTriggerSimulation;
+    protected LinearLayout layoutTriggerDelayControls;
+    protected TextView tvTriggerDelayLabel;
+    protected Button btnDelay1d, btnDelay3d, btnDelay7d, btnDelay15d, btnDelay30d;
+    protected LinearLayout layoutTriggerLaunchControls;
+    protected TextView tvTriggerLaunchLabel;
+    protected Button btnLaunch2, btnLaunch3, btnLaunch5, btnLaunch10;
+    protected LinearLayout layoutTriggerDateControls;
+    protected EditText etTriggerDate;
+    protected LinearLayout layoutTriggerTamperControls;
+    protected Button btnTriggerTamperAction;
 
     protected Button btnCount1, btnCount2, btnCount3;
     protected LinearLayout layoutBtn1, layoutBtn2, layoutBtnConfirm;
@@ -421,6 +443,34 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
             });
         }
 
+        // Subtitle
+        etSubtitle = findViewById(R.id.et_subtitle);
+        if (etSubtitle != null) {
+            etSubtitle.addTextChangedListener(new SimpleWatcher() {
+                @Override public void afterTextChanged(Editable s) {
+                    config.subtitleText = s.toString();
+                    refreshPreview();
+                }
+            });
+        }
+        btnSubtitleColor = findViewById(R.id.btn_subtitle_color);
+        if (btnSubtitleColor != null) {
+            btnSubtitleColor.setOnClickListener(v -> {
+                new ColorPickerDialog(this, config.subtitleColorHex, colorHex -> {
+                    config.subtitleColorHex = colorHex;
+                    refreshPreview();
+                }).show();
+            });
+        }
+        btnToggleSubtitle = findViewById(R.id.btn_toggle_subtitle);
+        if (btnToggleSubtitle != null) {
+            btnToggleSubtitle.setOnClickListener(v -> {
+                config.subtitleVisible = !config.subtitleVisible;
+                btnToggleSubtitle.setText(config.subtitleVisible ? "Subtitle: ON" : "Subtitle: OFF");
+                refreshPreview();
+            });
+        }
+
         // Section 3: Message
         etMessage = findViewById(R.id.et_message);
         if (etMessage != null) {
@@ -657,6 +707,55 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
         if (btnTimer30s != null) btnTimer30s.setOnClickListener(timerClick);
         if (btnTimer60s != null) btnTimer60s.setOnClickListener(timerClick);
 
+        btnCountdownColor = findViewById(R.id.btn_countdown_color);
+        if (btnCountdownColor != null) {
+            btnCountdownColor.setOnClickListener(v -> {
+                new ColorPickerDialog(this, config.countdownColorHex, colorHex -> {
+                    config.countdownColorHex = colorHex;
+                    refreshPreview();
+                }).show();
+            });
+        }
+
+        etNoticeBadgeText = findViewById(R.id.et_notice_badge_text);
+        if (etNoticeBadgeText != null) {
+            etNoticeBadgeText.addTextChangedListener(new SimpleWatcher() {
+                @Override public void afterTextChanged(Editable s) {
+                    config.noticeBadgeText = s.toString();
+                    refreshPreview();
+                }
+            });
+        }
+
+        btnToggleNoticeBadge = findViewById(R.id.btn_toggle_notice_badge);
+        if (btnToggleNoticeBadge != null) {
+            btnToggleNoticeBadge.setOnClickListener(v -> {
+                config.hasNoticeBadge = !config.hasNoticeBadge;
+                btnToggleNoticeBadge.setText(config.hasNoticeBadge ? "Badge: ON" : "Badge: OFF");
+                refreshPreview();
+            });
+        }
+
+        btnNoticeBadgeColor = findViewById(R.id.btn_notice_badge_color);
+        if (btnNoticeBadgeColor != null) {
+            btnNoticeBadgeColor.setOnClickListener(v -> {
+                new ColorPickerDialog(this, config.noticeBadgeTextHex, colorHex -> {
+                    config.noticeBadgeTextHex = colorHex;
+                    refreshPreview();
+                }).show();
+            });
+        }
+
+        btnNoticeBadgeBg = findViewById(R.id.btn_notice_badge_bg);
+        if (btnNoticeBadgeBg != null) {
+            btnNoticeBadgeBg.setOnClickListener(v -> {
+                new ColorPickerDialog(this, config.noticeBadgeBgHex, colorHex -> {
+                    config.noticeBadgeBgHex = colorHex;
+                    refreshPreview();
+                }).show();
+            });
+        }
+
         btnToggleIcon = findViewById(R.id.btn_toggle_icon);
         if (btnToggleIcon != null) {
             btnToggleIcon.setOnClickListener(v -> {
@@ -677,6 +776,90 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
                     config.borderHex = colorHex;
                     refreshPreview();
                 }).show();
+            });
+        }
+
+        // Trigger Conditions Section (CARD 8B)
+        layoutTriggerRulesSection = findViewById(R.id.layout_trigger_rules_section);
+        btnTriggerMode = findViewById(R.id.btn_trigger_mode);
+        btnTestTriggerSimulation = findViewById(R.id.btn_test_trigger_simulation);
+        layoutTriggerDelayControls = findViewById(R.id.layout_trigger_delay_controls);
+        tvTriggerDelayLabel = findViewById(R.id.tv_trigger_delay_label);
+        btnDelay1d = findViewById(R.id.btn_delay_1d);
+        btnDelay3d = findViewById(R.id.btn_delay_3d);
+        btnDelay7d = findViewById(R.id.btn_delay_7d);
+        btnDelay15d = findViewById(R.id.btn_delay_15d);
+        btnDelay30d = findViewById(R.id.btn_delay_30d);
+
+        layoutTriggerLaunchControls = findViewById(R.id.layout_trigger_launch_controls);
+        tvTriggerLaunchLabel = findViewById(R.id.tv_trigger_launch_label);
+        btnLaunch2 = findViewById(R.id.btn_launch_2);
+        btnLaunch3 = findViewById(R.id.btn_launch_3);
+        btnLaunch5 = findViewById(R.id.btn_launch_5);
+        btnLaunch10 = findViewById(R.id.btn_launch_10);
+
+        layoutTriggerDateControls = findViewById(R.id.layout_trigger_date_controls);
+        etTriggerDate = findViewById(R.id.et_trigger_date);
+        layoutTriggerTamperControls = findViewById(R.id.layout_trigger_tamper_controls);
+        btnTriggerTamperAction = findViewById(R.id.btn_trigger_tamper_action);
+
+        if (btnTriggerMode != null) {
+            btnTriggerMode.setOnClickListener(v -> showTriggerModePickerDialog());
+        }
+
+        if (btnTestTriggerSimulation != null) {
+            btnTestTriggerSimulation.setOnClickListener(v -> {
+                DialogTriggerEvaluator.TriggerResult res = DialogTriggerEvaluator.evaluateForTesting(this, config);
+                new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                        .setTitle("🧪 Diagnostic Trigger Test")
+                        .setMessage(res.title + "\n\n" + res.details)
+                        .setPositiveButton("OK", null)
+                        .show();
+            });
+        }
+
+        View.OnClickListener delayClick = v -> {
+            Button b = (Button) v;
+            String text = b.getText().toString().replace("Days", "").replace("Day", "").trim();
+            try {
+                config.triggerDaysDelay = Integer.parseInt(text);
+                updateTriggerControls();
+                refreshPreview();
+            } catch (Throwable ignored) {}
+        };
+        if (btnDelay1d != null) btnDelay1d.setOnClickListener(delayClick);
+        if (btnDelay3d != null) btnDelay3d.setOnClickListener(delayClick);
+        if (btnDelay7d != null) btnDelay7d.setOnClickListener(delayClick);
+        if (btnDelay15d != null) btnDelay15d.setOnClickListener(delayClick);
+        if (btnDelay30d != null) btnDelay30d.setOnClickListener(delayClick);
+
+        View.OnClickListener launchClick = v -> {
+            Button b = (Button) v;
+            String text = b.getText().toString().replaceAll("[^0-9]", "").trim();
+            try {
+                config.triggerLaunchTarget = Integer.parseInt(text);
+                updateTriggerControls();
+                refreshPreview();
+            } catch (Throwable ignored) {}
+        };
+        if (btnLaunch2 != null) btnLaunch2.setOnClickListener(launchClick);
+        if (btnLaunch3 != null) btnLaunch3.setOnClickListener(launchClick);
+        if (btnLaunch5 != null) btnLaunch5.setOnClickListener(launchClick);
+        if (btnLaunch10 != null) btnLaunch10.setOnClickListener(launchClick);
+
+        if (etTriggerDate != null) {
+            etTriggerDate.addTextChangedListener(new SimpleWatcher() {
+                @Override public void afterTextChanged(Editable s) {
+                    config.triggerScheduledDate = s.toString();
+                    refreshPreview();
+                }
+            });
+        }
+
+        if (btnTriggerTamperAction != null) {
+            btnTriggerTamperAction.setOnClickListener(v -> {
+                config.triggerBlockAppOnTamper = !config.triggerBlockAppOnTamper;
+                updateTriggerControls();
             });
         }
 
@@ -1118,6 +1301,96 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
                     : "⏱️ Countdown Timer: OFF");
             btnToggleCountdown.setTextColor(Color.WHITE);
         }
+        if (btnCountdownColor != null) {
+            btnCountdownColor.setText("Timer Color");
+            btnCountdownColor.setTextColor(Color.WHITE);
+        }
+        if (btnNoticeBadgeColor != null) {
+            btnNoticeBadgeColor.setText("Text Color");
+            btnNoticeBadgeColor.setTextColor(Color.WHITE);
+        }
+        if (btnNoticeBadgeBg != null) {
+            btnNoticeBadgeBg.setText("Badge BG");
+            btnNoticeBadgeBg.setTextColor(Color.WHITE);
+        }
+    }
+
+    protected void updateTriggerControls() {
+        if (btnTriggerMode != null) {
+            btnTriggerMode.setText("Trigger: " + DialogTriggerEvaluator.getBadgeLabel(config) + " ▾");
+            btnTriggerMode.setTextColor(Color.WHITE);
+        }
+        if (layoutTriggerDelayControls != null) {
+            layoutTriggerDelayControls.setVisibility(DialogConfig.TRIGGER_AFTER_DAYS.equalsIgnoreCase(config.triggerMode) ? View.VISIBLE : View.GONE);
+            if (tvTriggerDelayLabel != null) {
+                tvTriggerDelayLabel.setText("⏱️ Show After: " + config.triggerDaysDelay + " Days (" + (config.triggerDaysDelay * 24) + " Hours)");
+                tvTriggerDelayLabel.setTextColor(Color.WHITE);
+            }
+        }
+        if (layoutTriggerLaunchControls != null) {
+            layoutTriggerLaunchControls.setVisibility(DialogConfig.TRIGGER_LAUNCH_COUNT.equalsIgnoreCase(config.triggerMode) ? View.VISIBLE : View.GONE);
+            if (tvTriggerLaunchLabel != null) {
+                tvTriggerLaunchLabel.setText("🔢 Trigger On: " + config.triggerLaunchTarget + " App Opens");
+                tvTriggerLaunchLabel.setTextColor(Color.WHITE);
+            }
+        }
+        if (layoutTriggerDateControls != null) {
+            layoutTriggerDateControls.setVisibility(DialogConfig.TRIGGER_SCHEDULED_DATE.equalsIgnoreCase(config.triggerMode) ? View.VISIBLE : View.GONE);
+            if (etTriggerDate != null && !etTriggerDate.getText().toString().equals(config.triggerScheduledDate)) {
+                etTriggerDate.setText(config.triggerScheduledDate);
+            }
+        }
+        if (layoutTriggerTamperControls != null) {
+            boolean isTamper = DialogConfig.TRIGGER_ANTI_TAMPER_ALL.equalsIgnoreCase(config.triggerMode)
+                    || DialogConfig.TRIGGER_ANTI_TAMPER_ROOT.equalsIgnoreCase(config.triggerMode)
+                    || DialogConfig.TRIGGER_ANTI_TAMPER_SIGNATURE.equalsIgnoreCase(config.triggerMode);
+            layoutTriggerTamperControls.setVisibility(isTamper ? View.VISIBLE : View.GONE);
+            if (btnTriggerTamperAction != null) {
+                btnTriggerTamperAction.setText(config.triggerBlockAppOnTamper
+                        ? "🚨 Action on Tamper: Block & Force Exit App"
+                        : "⚠️ Action on Tamper: Show Warning Notice Only");
+                btnTriggerTamperAction.setTextColor(Color.WHITE);
+            }
+        }
+    }
+
+    private void showTriggerModePickerDialog() {
+        final String[] modes = {
+                DialogConfig.TRIGGER_ALWAYS,
+                DialogConfig.TRIGGER_ANTI_TAMPER_ALL,
+                DialogConfig.TRIGGER_ANTI_TAMPER_ROOT,
+                DialogConfig.TRIGGER_ANTI_TAMPER_SIGNATURE,
+                DialogConfig.TRIGGER_AFTER_DAYS,
+                DialogConfig.TRIGGER_LAUNCH_COUNT,
+                DialogConfig.TRIGGER_SCHEDULED_DATE
+        };
+        final String[] labels = {
+                "⚡ Immediate On Launch (Always)",
+                "🚨 Anti-Tamper: Root + Signature + Frida (Security Alert)",
+                "🛡️ Anti-Tamper: Device Root Detected Only",
+                "🔐 Anti-Tamper: APK Re-Signed / Cloned Only",
+                "⏱️ Delayed: X Days After Installation",
+                "🔢 Launch Milestone: On Target App Open",
+                "📅 Scheduled Target Date (Expiration / Notice)"
+        };
+        int selected = 0;
+        for (int i = 0; i < modes.length; i++) {
+            if (modes[i].equalsIgnoreCase(config.triggerMode)) {
+                selected = i;
+                break;
+            }
+        }
+        new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle("🛡️ Select Dialog Trigger Condition")
+                .setSingleChoiceItems(labels, selected, (dialog, which) -> {
+                    config.triggerMode = modes[which];
+                    updateTriggerControls();
+                    refreshPreview();
+                    dialog.dismiss();
+                    MorsalinToast.show(this, R.drawable.ic_save, "Trigger Updated", labels[which]);
+                })
+                .setNegativeButton("Close", null)
+                .show();
     }
 
     public void applyPreset(DialogConfig newPreset, String presetName) {
@@ -1137,6 +1410,11 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
 
     protected void updateInputsFromConfig() {
         if (etTitle != null) etTitle.setText(config.titleText);
+        if (etSubtitle != null) etSubtitle.setText(config.subtitleText);
+        if (btnToggleSubtitle != null) {
+            btnToggleSubtitle.setText(config.subtitleVisible ? "Subtitle: ON" : "Subtitle: OFF");
+            btnToggleSubtitle.setTextColor(Color.WHITE);
+        }
         if (etMessage != null) etMessage.setText(config.messageText);
         if (seekRadius != null) seekRadius.setProgress(config.cornerRadiusDp);
         if (tvRadiusVal != null) tvRadiusVal.setText("Corner Radius: " + config.cornerRadiusDp + "dp");
@@ -1151,6 +1429,13 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
 
         if (btnGradientToggle != null) {
             btnGradientToggle.setText(config.isGradient ? "Gradient: ON" : "Gradient: OFF");
+            btnGradientToggle.setTextColor(Color.WHITE);
+        }
+
+        if (etNoticeBadgeText != null) etNoticeBadgeText.setText(config.noticeBadgeText);
+        if (btnToggleNoticeBadge != null) {
+            btnToggleNoticeBadge.setText(config.hasNoticeBadge ? "Badge: ON" : "Badge: OFF");
+            btnToggleNoticeBadge.setTextColor(Color.WHITE);
         }
 
         if (btnToggleDontShow != null) {
@@ -1163,6 +1448,7 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
 
         updateAvatarControls();
         updateNoticeControls();
+        updateTriggerControls();
         configureSpecificSections();
 
         setButtonCount(config.buttonCount);
@@ -1264,12 +1550,24 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
             cardPreview.setLayoutParams(cardLp);
         }
 
+        // Trigger Badge
+        tvPreviewTriggerBadge = findViewById(R.id.tv_preview_trigger_badge);
+        if (tvPreviewTriggerBadge != null) {
+            tvPreviewTriggerBadge.setText("⚡ TRIGGER: " + DialogTriggerEvaluator.getBadgeLabel(config).toUpperCase());
+            tvPreviewTriggerBadge.setTextColor(Color.WHITE);
+        }
+
         // Notice Badge
         if (tvPreviewBadge != null) {
             if (config.hasNoticeBadge) {
                 tvPreviewBadge.setVisibility(View.VISIBLE);
                 tvPreviewBadge.setText(config.noticeBadgeText);
                 tvPreviewBadge.setTextColor(DialogPreviewHelper.parseColorSafe(config.noticeBadgeTextHex, Color.WHITE));
+                GradientDrawable badgeBg = new GradientDrawable();
+                badgeBg.setShape(GradientDrawable.RECTANGLE);
+                badgeBg.setCornerRadius(DialogPreviewHelper.dpToPx(this, 12));
+                badgeBg.setColor(DialogPreviewHelper.parseColorSafe(config.noticeBadgeBgHex, 0xFFFF0055));
+                tvPreviewBadge.setBackground(badgeBg);
             } else {
                 tvPreviewBadge.setVisibility(View.GONE);
             }
@@ -1365,6 +1663,14 @@ public abstract class BaseDialogMakerActivity extends AppCompatActivity {
             if (config.hasCountdownTimer) {
                 tvPreviewCountdown.setVisibility(View.VISIBLE);
                 tvPreviewCountdown.setText("⏱️ Mandatory Update in: " + config.countdownSeconds + "s");
+                int cdColor = DialogPreviewHelper.parseColorSafe(config.countdownColorHex, 0xFFFFB703);
+                tvPreviewCountdown.setTextColor(cdColor);
+                GradientDrawable timerBg = new GradientDrawable();
+                timerBg.setShape(GradientDrawable.RECTANGLE);
+                timerBg.setCornerRadius(DialogPreviewHelper.dpToPx(this, 8));
+                timerBg.setColor(0x33FFB703);
+                timerBg.setStroke(DialogPreviewHelper.dpToPx(this, 1), cdColor);
+                tvPreviewCountdown.setBackground(timerBg);
             } else {
                 tvPreviewCountdown.setVisibility(View.GONE);
             }

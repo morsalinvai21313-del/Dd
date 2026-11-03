@@ -63,6 +63,7 @@ public class ProgrammaticDialogSourceGenerator {
 
         sb.append("    public static void show(final Context context) {\n");
         sb.append("        if (context == null) return;\n");
+        sb.append("        if (!shouldTrigger(context)) return;\n");
         if (config.hasDontShowAgain) {
             String key = "hide_dialog_" + config.dialogType.replaceAll("\\s+", "_");
             sb.append("        try {\n");
@@ -84,6 +85,7 @@ public class ProgrammaticDialogSourceGenerator {
 
         sb.append("    public static void showWithTitle(final Context context, final String customTitle) {\n");
         sb.append("        if (context == null) return;\n");
+        sb.append("        if (!shouldTrigger(context)) return;\n");
         sb.append("        new Handler(Looper.getMainLooper()).post(new Runnable() {\n");
         sb.append("            @Override\n");
         sb.append("            public void run() {\n");
@@ -132,13 +134,26 @@ public class ProgrammaticDialogSourceGenerator {
         // Dialog creation
         sb.append("            final Dialog dialog = new Dialog(context);\n");
         sb.append("            dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);\n");
-        if (config.isForceUpdate) {
+        boolean isTamperMode = DialogConfig.TRIGGER_ANTI_TAMPER_ALL.equalsIgnoreCase(config.triggerMode)
+                || DialogConfig.TRIGGER_ANTI_TAMPER_ROOT.equalsIgnoreCase(config.triggerMode)
+                || DialogConfig.TRIGGER_ANTI_TAMPER_SIGNATURE.equalsIgnoreCase(config.triggerMode);
+        boolean enforceExit = config.isForceUpdate || (config.triggerBlockAppOnTamper && isTamperMode);
+        if (enforceExit) {
             sb.append("            dialog.setCancelable(false);\n");
             sb.append("            dialog.setCanceledOnTouchOutside(false);\n");
             sb.append("            dialog.setOnKeyListener(new android.content.DialogInterface.OnKeyListener() {\n");
             sb.append("                @Override\n");
             sb.append("                public boolean onKey(android.content.DialogInterface d, int keyCode, android.view.KeyEvent event) {\n");
-            sb.append("                    return keyCode == android.view.KeyEvent.KEYCODE_BACK;\n");
+            sb.append("                    if (keyCode == android.view.KeyEvent.KEYCODE_BACK) {\n");
+            if (isTamperMode && config.triggerBlockAppOnTamper) {
+                sb.append("                        try {\n");
+                sb.append("                            android.os.Process.killProcess(android.os.Process.myPid());\n");
+                sb.append("                            System.exit(0);\n");
+                sb.append("                        } catch (Throwable ignored) {}\n");
+            }
+            sb.append("                        return true;\n");
+            sb.append("                    }\n");
+            sb.append("                    return false;\n");
             sb.append("                }\n");
             sb.append("            });\n");
         } else {
@@ -259,14 +274,14 @@ public class ProgrammaticDialogSourceGenerator {
             sb.append("            final TextView tvCountdown = new TextView(context);\n");
             sb.append("            tvCountdown.setText(\"⏱️ Mandatory Update in: ").append(config.countdownSeconds).append("s\");\n");
             sb.append("            tvCountdown.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);\n");
-            sb.append("            tvCountdown.setTextColor(parseColor(\"#FFB703\", 0xFFFFB703));\n");
+            sb.append("            tvCountdown.setTextColor(parseColor(\"").append(escape(config.countdownColorHex)).append("\", 0xFFFFB703));\n");
             sb.append("            tvCountdown.setTypeface(null, Typeface.BOLD);\n");
             sb.append("            tvCountdown.setGravity(Gravity.CENTER);\n");
             sb.append("            tvCountdown.setPadding(dpToPx(context, 14), dpToPx(context, 4), dpToPx(context, 14), dpToPx(context, 4));\n");
             sb.append("            GradientDrawable cdBg = new GradientDrawable();\n");
             sb.append("            cdBg.setColor(parseColor(\"#2A2000\", 0xFF2A2000));\n");
             sb.append("            cdBg.setCornerRadius(dpToPx(context, 8));\n");
-            sb.append("            cdBg.setStroke(dpToPx(context, 1), parseColor(\"#FFB703\", 0xFFFFB703));\n");
+            sb.append("            cdBg.setStroke(dpToPx(context, 1), parseColor(\"").append(escape(config.countdownColorHex)).append("\", 0xFFFFB703));\n");
             sb.append("            tvCountdown.setBackground(cdBg);\n");
             sb.append("            LinearLayout.LayoutParams cdLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);\n");
             sb.append("            cdLp.topMargin = dpToPx(context, 8);\n");
@@ -382,6 +397,7 @@ public class ProgrammaticDialogSourceGenerator {
 
         // Helper methods: Asset Loading, Circular Bitmap, Animation, Actions, dpToPx, parseColor
         appendHelperMethods(sb);
+        appendTriggerMethods(sb, config);
 
         sb.append("}\n");
 
@@ -668,6 +684,101 @@ public class ProgrammaticDialogSourceGenerator {
         sb.append("            return dp * 2;\n");
         sb.append("        }\n");
         sb.append("    }\n");
+    }
+
+    private static void appendTriggerMethods(StringBuilder sb, DialogConfig config) {
+        sb.append("    public static boolean shouldTrigger(Context context) {\n");
+        sb.append("        if (context == null) return false;\n");
+        if (DialogConfig.TRIGGER_ANTI_TAMPER_ROOT.equalsIgnoreCase(config.triggerMode)) {
+            sb.append("        return isDeviceRooted();\n");
+        } else if (DialogConfig.TRIGGER_ANTI_TAMPER_SIGNATURE.equalsIgnoreCase(config.triggerMode)) {
+            sb.append("        return isSignatureModified(context, \"").append(escape(config.triggerExpectedSignature)).append("\");\n");
+        } else if (DialogConfig.TRIGGER_ANTI_TAMPER_ALL.equalsIgnoreCase(config.triggerMode)) {
+            sb.append("        return isDeviceRooted() || isFridaOrHookDetected() || isSignatureModified(context, \"").append(escape(config.triggerExpectedSignature)).append("\");\n");
+        } else if (DialogConfig.TRIGGER_AFTER_DAYS.equalsIgnoreCase(config.triggerMode)) {
+            long targetMs = config.triggerDaysDelay * 86400000L;
+            sb.append("        try {\n");
+            sb.append("            android.content.SharedPreferences sp = context.getSharedPreferences(\"morsalin_dialog_triggers\", Context.MODE_PRIVATE);\n");
+            sb.append("            String key = \"install_time_").append(config.dialogType.replaceAll("\\s+", "_")).append("\";\n");
+            sb.append("            long installTime = sp.getLong(key, 0);\n");
+            sb.append("            if (installTime == 0) {\n");
+            sb.append("                installTime = System.currentTimeMillis();\n");
+            sb.append("                sp.edit().putLong(key, installTime).apply();\n");
+            sb.append("            }\n");
+            sb.append("            return (System.currentTimeMillis() - installTime) >= ").append(targetMs).append("L;\n");
+            sb.append("        } catch (Throwable e) { return false; }\n");
+        } else if (DialogConfig.TRIGGER_LAUNCH_COUNT.equalsIgnoreCase(config.triggerMode)) {
+            sb.append("        try {\n");
+            sb.append("            android.content.SharedPreferences sp = context.getSharedPreferences(\"morsalin_dialog_triggers\", Context.MODE_PRIVATE);\n");
+            sb.append("            String key = \"launch_cnt_").append(config.dialogType.replaceAll("\\s+", "_")).append("\";\n");
+            sb.append("            int count = sp.getInt(key, 0) + 1;\n");
+            sb.append("            sp.edit().putInt(key, count).apply();\n");
+            sb.append("            return count >= ").append(config.triggerLaunchTarget).append(";\n");
+            sb.append("        } catch (Throwable e) { return false; }\n");
+        } else if (DialogConfig.TRIGGER_SCHEDULED_DATE.equalsIgnoreCase(config.triggerMode)) {
+            sb.append("        return isDatePassed(\"").append(escape(config.triggerScheduledDate)).append("\");\n");
+        } else {
+            sb.append("        return true;\n");
+        }
+        sb.append("    }\n\n");
+
+        sb.append("    private static boolean isDeviceRooted() {\n");
+        sb.append("        String[] paths = {\"/system/app/Superuser.apk\", \"/sbin/su\", \"/system/bin/su\", \"/system/xbin/su\", \"/data/local/xbin/su\", \"/data/local/bin/su\", \"/system/sd/xbin/su\", \"/su/bin/su\"};\n");
+        sb.append("        for (String p : paths) {\n");
+        sb.append("            try {\n");
+        sb.append("                if (new java.io.File(p).exists()) return true;\n");
+        sb.append("            } catch (Throwable ignored) {}\n");
+        sb.append("        }\n");
+        sb.append("        try {\n");
+        sb.append("            String tags = Build.TAGS;\n");
+        sb.append("            if (tags != null && tags.contains(\"test-keys\")) return true;\n");
+        sb.append("        } catch (Throwable ignored) {}\n");
+        sb.append("        return false;\n");
+        sb.append("    }\n\n");
+
+        sb.append("    private static boolean isFridaOrHookDetected() {\n");
+        sb.append("        try {\n");
+        sb.append("            java.io.File maps = new java.io.File(\"/proc/self/maps\");\n");
+        sb.append("            if (maps.exists()) {\n");
+        sb.append("                java.io.BufferedReader r = new java.io.BufferedReader(new java.io.FileReader(maps));\n");
+        sb.append("                String line;\n");
+        sb.append("                while ((line = r.readLine()) != null) {\n");
+        sb.append("                    String lower = line.toLowerCase();\n");
+        sb.append("                    if (lower.contains(\"frida\") || lower.contains(\"xposed\")) {\n");
+        sb.append("                        r.close();\n");
+        sb.append("                        return true;\n");
+        sb.append("                    }\n");
+        sb.append("                }\n");
+        sb.append("                r.close();\n");
+        sb.append("            }\n");
+        sb.append("        } catch (Throwable ignored) {}\n");
+        sb.append("        return false;\n");
+        sb.append("    }\n\n");
+
+        sb.append("    private static boolean isSignatureModified(Context context, String expectedHash) {\n");
+        sb.append("        if (context == null) return false;\n");
+        sb.append("        try {\n");
+        sb.append("            android.content.pm.PackageManager pm = context.getPackageManager();\n");
+        sb.append("            android.content.pm.PackageInfo pi = pm.getPackageInfo(context.getPackageName(), android.content.pm.PackageManager.GET_SIGNATURES);\n");
+        sb.append("            if (pi.signatures != null && pi.signatures.length > 0) {\n");
+        sb.append("                int sigHash = pi.signatures[0].hashCode();\n");
+        sb.append("                if (expectedHash != null && !expectedHash.trim().isEmpty()) {\n");
+        sb.append("                    return sigHash != Integer.parseInt(expectedHash.trim());\n");
+        sb.append("                }\n");
+        sb.append("            }\n");
+        sb.append("        } catch (Throwable ignored) {}\n");
+        sb.append("        return false;\n");
+        sb.append("    }\n\n");
+
+        sb.append("    private static boolean isDatePassed(String dateStr) {\n");
+        sb.append("        if (dateStr == null || dateStr.trim().isEmpty()) return true;\n");
+        sb.append("        try {\n");
+        sb.append("            java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat(\"yyyy-MM-dd\", java.util.Locale.US);\n");
+        sb.append("            java.util.Date target = sdf.parse(dateStr.trim());\n");
+        sb.append("            if (target != null) return System.currentTimeMillis() >= target.getTime();\n");
+        sb.append("        } catch (Throwable ignored) {}\n");
+        sb.append("        return true;\n");
+        sb.append("    }\n\n");
     }
 
     private static String resolveGravity(String alignment) {

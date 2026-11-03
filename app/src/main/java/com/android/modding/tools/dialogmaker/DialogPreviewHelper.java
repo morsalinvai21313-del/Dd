@@ -184,12 +184,23 @@ public class DialogPreviewHelper {
         Dialog dialog = new Dialog(activity, R.style.Theme_MyApplication_Dialog);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
 
+        boolean isAntiTamper = (config.triggerMode == DialogConfig.TRIGGER_ANTI_TAMPER_ALL
+                || config.triggerMode == DialogConfig.TRIGGER_ANTI_TAMPER_ROOT
+                || config.triggerMode == DialogConfig.TRIGGER_ANTI_TAMPER_SIGNATURE);
         boolean forceUpdateMode = config.isForceUpdate
                 || (DialogConfig.TYPE_NOTICE.equalsIgnoreCase(config.dialogType) && config.isForceUpdate);
-        dialog.setCancelable(!forceUpdateMode && config.cancelable);
-        if (forceUpdateMode) {
+        boolean shouldLockExit = forceUpdateMode || (isAntiTamper && config.triggerBlockAppOnTamper);
+
+        dialog.setCancelable(!shouldLockExit && config.cancelable);
+        if (shouldLockExit) {
             dialog.setCanceledOnTouchOutside(false);
             dialog.setOnKeyListener((d, keyCode, event) -> keyCode == android.view.KeyEvent.KEYCODE_BACK);
+        }
+
+        // Informative notification for developer simulation
+        if (config.triggerMode != null && !DialogConfig.TRIGGER_ALWAYS.equalsIgnoreCase(config.triggerMode)) {
+            DialogTriggerEvaluator.TriggerResult tr = DialogTriggerEvaluator.evaluateForTesting(activity, config);
+            MorsalinToast.show(activity, tr.badgeLabel, tr.title);
         }
 
         LinearLayout root = new LinearLayout(activity);
@@ -277,14 +288,14 @@ public class DialogPreviewHelper {
             final TextView tvCountdown = new TextView(activity);
             tvCountdown.setText("⏱️ Mandatory Update in: " + config.countdownSeconds + "s");
             tvCountdown.setTextSize(12.5f);
-            tvCountdown.setTextColor(parseColorSafe("#FFB703", Color.YELLOW));
+            tvCountdown.setTextColor(parseColorSafe(config.countdownColorHex, 0xFFFFB703));
             tvCountdown.setTypeface(null, Typeface.BOLD);
             tvCountdown.setGravity(Gravity.CENTER);
             tvCountdown.setPadding(dpToPx(activity, 14), dpToPx(activity, 4), dpToPx(activity, 14), dpToPx(activity, 4));
             GradientDrawable timerBg = new GradientDrawable();
             timerBg.setColor(parseColorSafe("#2A2000", 0xFF2A2000));
             timerBg.setCornerRadius(dpToPx(activity, 8));
-            timerBg.setStroke(dpToPx(activity, 1), parseColorSafe("#FFB703", Color.YELLOW));
+            timerBg.setStroke(dpToPx(activity, 1), parseColorSafe(config.countdownColorHex, 0xFFFFB703));
             tvCountdown.setBackground(timerBg);
             LinearLayout.LayoutParams cdLp = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);

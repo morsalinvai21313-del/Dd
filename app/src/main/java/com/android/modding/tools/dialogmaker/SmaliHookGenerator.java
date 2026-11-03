@@ -20,12 +20,29 @@ public class SmaliHookGenerator {
         sb.append("# Architecture   : Sanny & Morsalin (Anonymous Modder King)\n");
         sb.append("# Telegram       : https://t.me/anonymous_modder_king\n");
         sb.append("# YouTube        : https://www.youtube.com/@apk.modding\n");
+                sb.append("# Trigger Mode   : ").append(DialogTriggerEvaluator.getModeDisplayName(config.triggerMode)).append("\n");
+        if (config.triggerMode != DialogConfig.TRIGGER_ALWAYS) {
+            sb.append("# Trigger Detail : ");
+            if (config.triggerMode == DialogConfig.TRIGGER_AFTER_DAYS) {
+                sb.append("Delayed trigger - appears ").append(config.triggerDaysDelay).append(" days after app installation\n");
+            } else if (config.triggerMode == DialogConfig.TRIGGER_LAUNCH_COUNT) {
+                sb.append("Delayed trigger - appears on launch #").append(config.triggerLaunchTarget).append("\n");
+            } else if (config.triggerMode == DialogConfig.TRIGGER_SCHEDULED_DATE) {
+                sb.append("Scheduled trigger - appears on/after ").append(config.triggerScheduledDate).append("\n");
+            } else if (config.triggerMode == DialogConfig.TRIGGER_ANTI_TAMPER_ALL) {
+                sb.append("Security Alert - triggers ONLY on Root, Re-signing, or Frida/Xposed hooks (Block=").append(config.triggerBlockAppOnTamper).append(")\n");
+            } else if (config.triggerMode == DialogConfig.TRIGGER_ANTI_TAMPER_ROOT) {
+                sb.append("Security Alert - triggers ONLY on Root detection (Block=").append(config.triggerBlockAppOnTamper).append(")\n");
+            } else if (config.triggerMode == DialogConfig.TRIGGER_ANTI_TAMPER_SIGNATURE) {
+                sb.append("Security Alert - triggers ONLY on signature tamper (Block=").append(config.triggerBlockAppOnTamper).append(")\n");
+            }
+        }
         sb.append("# ====================================================================\n\n");
 
         sb.append("# --------------------------------------------------------------------\n");
         sb.append("# 📦 GENERATED PACKAGE CONTENTS\n");
         sb.append("# --------------------------------------------------------------------\n");
-        sb.append("# 1. classes.dex          -> Compiled Dalvik bytecode (Lcom/morsalin/...)\n");
+        sb.append("# 1. classes.dex          -> Compiled Dalvik bytecode (Lcom/morsalin/dialog/...)\n");
         sb.append("# 2. classes_rename.dex   -> Identical bytecode (rename to classes2/3.dex)\n");
         sb.append("# 3. ReadMe.smali         -> This Smali hook instruction file\n");
         sb.append("# 4. GUIDE.txt            -> Complete bilingual integration guide\n");
@@ -70,7 +87,7 @@ public class SmaliHookGenerator {
 
         sb.append(".line 1\n");
         sb.append("# Context register: p0 inside Activity (or v0)\n");
-        sb.append("invoke-static {p0}, Lcom/morsalin/xmlcreator/MorsalinCustomDialog;->show(Landroid/content/Context;)V\n\n");
+        sb.append("invoke-static {p0}, Lcom/morsalin/dialog/MorsalinCustomDialog;->show(Landroid/content/Context;)V\n\n");
 
         sb.append("# ====================================================================\n");
         sb.append("# 🎯 >>>>>>>>>>>>>>>>>> DIALOG HOOK CODE END <<<<<<<<<<<<<<<<<<\n");
@@ -81,10 +98,10 @@ public class SmaliHookGenerator {
         sb.append("# --------------------------------------------------------------------\n");
         sb.append("# Option A: Trigger Dialog with custom Title string override:\n");
         sb.append("# const-string v0, \"").append(escapeSmaliString(config.titleText)).append("\"\n");
-        sb.append("# invoke-static {p0, v0}, Lcom/morsalin/xmlcreator/MorsalinCustomDialog;->showWithTitle(Landroid/content/Context;Ljava/lang/String;)V\n\n");
+        sb.append("# invoke-static {p0, v0}, Lcom/morsalin/dialog/MorsalinCustomDialog;->showWithTitle(Landroid/content/Context;Ljava/lang/String;)V\n\n");
 
         sb.append("# Option B: Programmatically dismiss dialog from any method:\n");
-        sb.append("# invoke-static {}, Lcom/morsalin/xmlcreator/MorsalinCustomDialog;->dismissDialog()V\n\n");
+        sb.append("# invoke-static {}, Lcom/morsalin/dialog/MorsalinCustomDialog;->dismissDialog()V\n\n");
 
         sb.append("# --------------------------------------------------------------------\n");
         sb.append("# 🔍 DEX INTEGRITY VALIDATION DETAILS\n");
