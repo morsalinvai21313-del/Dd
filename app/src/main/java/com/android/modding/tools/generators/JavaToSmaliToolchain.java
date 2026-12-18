@@ -222,6 +222,8 @@ public class JavaToSmaliToolchain {
             ecjArgs.add("-target");
             ecjArgs.add("1.8");
             ecjArgs.add("-nowarn");
+            ecjArgs.add("-encoding");
+            ecjArgs.add("UTF-8");
             ecjArgs.add("-proc:none");
             ecjArgs.add("-cp");
             ecjArgs.add(androidJar.getAbsolutePath());
@@ -233,6 +235,8 @@ public class JavaToSmaliToolchain {
 
             AndroidEcjBatchCompiler ecjMain = new AndroidEcjBatchCompiler(out, err, false);
             boolean compiled = ecjMain.compile(ecjArgs.toArray(new String[0]));
+            out.flush();
+            err.flush();
 
             if (!compiled) {
                 String errorRaw = errWriter.toString().trim();
@@ -289,7 +293,10 @@ public class JavaToSmaliToolchain {
                     DexFile loadedDex = DexFileFactory.loadDexFile(df, Opcodes.forApi(21));
                     BaksmaliOptions options = new BaksmaliOptions();
                     options.apiLevel = 21;
-                    Baksmali.disassembleDexFile(loadedDex, smaliDir, 1, options);
+                    if (!Baksmali.disassembleDexFile(loadedDex, smaliDir, 1, options)) {
+                        return CompilationResult.failure("Smali Disassembly Failed",
+                                "Baksmali could not disassemble every class in " + df.getName(), null);
+                    }
                 } catch (Exception bsmEx) {
                     return CompilationResult.failure("Smali Disassembly Failed",
                             "Baksmali disassembly error: " + bsmEx.getMessage(), null);
@@ -433,7 +440,8 @@ public class JavaToSmaliToolchain {
                 reportProgress(listener, 30, "Converting .class bytecode to DEX using D8...");
                 File classDir = new File(workDir, "classes");
                 classDir.mkdirs();
-                File classFile = new File(classDir, fileName.endsWith(".class") ? fileName : fileName + ".class");
+                String safeName = new File(fileName == null ? "Input.class" : fileName).getName();
+                File classFile = new File(classDir, safeName.endsWith(".class") ? safeName : safeName + ".class");
                 try (FileOutputStream fos = new FileOutputStream(classFile)) {
                     fos.write(binaryBytes);
                 }
@@ -458,7 +466,10 @@ public class JavaToSmaliToolchain {
             DexFile loadedDex = DexFileFactory.loadDexFile(targetDexFile, Opcodes.forApi(21));
             BaksmaliOptions options = new BaksmaliOptions();
             options.apiLevel = 21;
-            Baksmali.disassembleDexFile(loadedDex, smaliDir, 1, options);
+            if (!Baksmali.disassembleDexFile(loadedDex, smaliDir, 1, options)) {
+                return CompilationResult.failure("Smali Disassembly Failed",
+                        "Baksmali could not disassemble every class in the input.", null);
+            }
 
             List<File> smaliFiles = new ArrayList<>();
             collectFilesRecursively(smaliDir, ".smali", smaliFiles);
@@ -493,7 +504,7 @@ public class JavaToSmaliToolchain {
                     allSmaliMap,
                     dexBytes,
                     zipBytes,
-                    true,
+                    false, // no round-trip assemble check on this path; do not claim verified
                     allSmaliMap.size(),
                     totalMethods,
                     totalFields,
@@ -592,14 +603,17 @@ public class JavaToSmaliToolchain {
     }
 
     private static String extractClassName(String code, String preferredFileName) {
-        if (preferredFileName != null && preferredFileName.endsWith(".java")) {
-            String name = preferredFileName.replace(".java", "").trim();
-            if (!name.isEmpty() && !name.equals("CustomCode")) return name;
-        }
-
-        Matcher publicClass = Pattern.compile("public\\s+(?:final\\s+|abstract\\s+)?class\\s+([a-zA-Z0-9_]+)").matcher(code);
+        // A public top-level type must live in a file of the same name, so it
+        // always wins over the caller-supplied file name.
+        Matcher publicClass = Pattern.compile("public\\s+(?:final\\s+|abstract\\s+)?(?:class|interface|enum)\\s+([A-Za-z_$][A-Za-z0-9_$]*)").matcher(code);
         if (publicClass.find()) {
             return publicClass.group(1).trim();
+        }
+
+        if (preferredFileName != null && preferredFileName.toLowerCase().endsWith(".java")) {
+            String name = new File(preferredFileName).getName();
+            name = name.substring(0, name.length() - 5).trim();
+            if (name.matches("[A-Za-z_$][A-Za-z0-9_$]*") && !name.equals("CustomCode")) return name;
         }
 
         Matcher anyClass = Pattern.compile("(?:class|interface|enum)\\s+([a-zA-Z0-9_]+)").matcher(code);
@@ -747,6 +761,7 @@ public class JavaToSmaliToolchain {
             }
             return baos.toByteArray();
         } catch (Exception e) {
+            android.util.Log.e("JavaToSmaliToolchain", "Failed to read " + file, e);
             return new byte[0];
         }
     }

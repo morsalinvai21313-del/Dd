@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="620" viewBox="0 0 1080 620">
+<defs><linearGradient id="g" x1="0" x2="1"><stop offset="0%" stop-color="#0d1b2a"/><stop offset="100%" stop-color="#1b263b"/></linearGradient></defs>
+<rect width="1080" height="620" rx="28" fill="url(#g)"/>
+<rect x="24" y="24" width="1032" height="572" rx="20" fill="none" stroke="#00E5FF" stroke-width="3"/>
+<text x="48" y="92" font-family="sans-serif" font-size="40" font-weight="bold" fill="#00E5FF">⚡ Android Modding Tools</text>
+<text x="48" y="150" font-family="sans-serif" font-size="26" fill="#e6edf3">🎨 Dialog Maker — custom, colorful, advanced</text>
+<text x="48" y="192" font-family="sans-serif" font-size="26" fill="#e6edf3">🍞 Toast Maker — animated, image, Base64 Smali</text>
+<text x="48" y="234" font-family="sans-serif" font-size="26" fill="#e6edf3">🔄 Java ↔ Kotlin · Java → Smali · Dex → Java</text>
+<text x="48" y="276" font-family="sans-serif" font-size="26" fill="#e6edf3">🧩 Class → Smali · Smali Obfuscator</text>
+<text x="48" y="318" font-family="sans-serif" font-size="26" fill="#e6edf3">🔐 Encrypt / Decrypt · Hash Calculator</text>
+<text x="48" y="360" font-family="sans-serif" font-size="26" fill="#e6edf3">📝 Code Editor · Layout XML Editor</text>
+<text x="48" y="402" font-family="sans-serif" font-size="26" fill="#e6edf3">🔳 QR Scanner &amp; Generator</text>
+<text x="48" y="444" font-family="sans-serif" font-size="26" fill="#e6edf3">✨ Animation &amp; Gradient Designers</text>
+
+<text x="48" y="575" font-family="sans-serif" font-size="20" fill="#8b949e">Android Modding Tools · com.android.modding.tools</text>
+</svg>

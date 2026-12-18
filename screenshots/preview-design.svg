@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="620" viewBox="0 0 1080 620">
+<defs><linearGradient id="g" x1="0" x2="1"><stop offset="0%" stop-color="#0d1b2a"/><stop offset="100%" stop-color="#1b263b"/></linearGradient></defs>
+<rect width="1080" height="620" rx="28" fill="url(#g)"/>
+<rect x="24" y="24" width="1032" height="572" rx="20" fill="none" stroke="#FF6D00" stroke-width="3"/>
+<text x="48" y="92" font-family="sans-serif" font-size="40" font-weight="bold" fill="#FF6D00">🎨 Design Tools</text>
+<text x="48" y="150" font-family="sans-serif" font-size="26" fill="#e6edf3">💬 Dialog Maker with live preview</text>
+<text x="48" y="192" font-family="sans-serif" font-size="26" fill="#e6edf3">🍞 Toast Maker with animations</text>
+<text x="48" y="234" font-family="sans-serif" font-size="26" fill="#e6edf3">🌈 Gradient Editor</text>
+<text x="48" y="276" font-family="sans-serif" font-size="26" fill="#e6edf3">🎬 Animation Maker (100+ animations)</text>
+<text x="48" y="318" font-family="sans-serif" font-size="26" fill="#e6edf3">🔔 Notification Designer</text>
+<text x="48" y="360" font-family="sans-serif" font-size="26" fill="#e6edf3">🧊 3D Editor</text>
+
+<text x="48" y="575" font-family="sans-serif" font-size="20" fill="#8b949e">Android Modding Tools · com.android.modding.tools</text>
+</svg>

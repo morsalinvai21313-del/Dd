@@ -492,7 +492,13 @@ public class JavaKotlinConverterEngine {
         String restoreForKotlin(String code) {
             String result = code;
             for (int i = strings.size() - 1; i >= 0; i--) {
-                result = result.replace("__STR_TOKEN_" + i + "__", strings.get(i));
+                // Java string literals are literal text: escape $ so Kotlin
+                // does not turn "Hello $name" into a string template.
+                String literal = strings.get(i);
+                if (literal.startsWith("\"")) {
+                    literal = literal.replaceAll("(?<!\\\\)\\$(?=[A-Za-z_{])", "\\\\\\$");
+                }
+                result = result.replace("__STR_TOKEN_" + i + "__", literal);
             }
             for (int i = comments.size() - 1; i >= 0; i--) {
                 result = result.replace("__CMT_TOKEN_" + i + "__", comments.get(i));

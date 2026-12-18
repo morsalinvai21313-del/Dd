@@ -129,17 +129,17 @@ public class MorsalinSmaliGenerator {
             sb.append("    aput v4, v2, v3\n");
             sb.append("    invoke-static {p0, v1, v2}, Landroid/animation/ObjectAnimator;->ofFloat(Ljava/lang/Object;Ljava/lang/String;[F)Landroid/animation/ObjectAnimator;\n");
             sb.append("    move-result-object v1\n");
-            sb.append("    const-wide/16 v2, ").append(toHexLong(s.durationMs)).append("\n");
+            sb.append(constWide("v2", s.durationMs));
             sb.append("    invoke-virtual {v1, v2, v3}, Landroid/animation/ObjectAnimator;->setDuration(J)Landroid/animation/ObjectAnimator;\n");
 
             if (s.delayMs > 0) {
-                sb.append("    const-wide/16 v2, ").append(toHexLong(s.delayMs)).append("\n");
+                sb.append(constWide("v2", s.delayMs));
                 sb.append("    invoke-virtual {v1, v2, v3}, Landroid/animation/ObjectAnimator;->setStartDelay(J)V\n");
             }
 
             if (s.repeatCount != 0) {
                 int rc = (s.repeatCount == ValueAnimator.INFINITE) ? -1 : s.repeatCount;
-                sb.append("    const/4 v2, ").append(toHexInt(rc)).append("\n");
+                sb.append(constInt("v2", rc));
                 sb.append("    invoke-virtual {v1, v2}, Landroid/animation/ObjectAnimator;->setRepeatCount(I)V\n");
                 int rm = s.repeatReverse ? 2 : 1; // REVERSE=2, RESTART=1
                 sb.append("    const/4 v2, ").append(toHexInt(rm)).append("\n");
@@ -168,7 +168,7 @@ public class MorsalinSmaliGenerator {
                 sb.append("    aput v4, v2, v3\n");
                 sb.append("    invoke-static {p0, v1, v2}, Landroid/animation/ObjectAnimator;->ofFloat(Ljava/lang/Object;Ljava/lang/String;[F)Landroid/animation/ObjectAnimator;\n");
                 sb.append("    move-result-object v1\n");
-                sb.append("    const-wide/16 v2, ").append(toHexLong(s.durationMs)).append("\n");
+                sb.append(constWide("v2", s.durationMs));
                 sb.append("    invoke-virtual {v1, v2, v3}, Landroid/animation/ObjectAnimator;->setDuration(J)Landroid/animation/ObjectAnimator;\n");
                 sb.append("    invoke-interface {v0, v1}, Ljava/util/List;->add(Ljava/lang/Object;)Z\n\n");
             }
@@ -305,7 +305,7 @@ public class MorsalinSmaliGenerator {
         sb.append("    move-result-wide v0\n");
         sb.append("    iget-wide v2, p0, Lcom/morsalin/xmlcreator/MorsalinAnimatedTextView;->startTimeMs:J\n");
         sb.append("    sub-long/2addr v0, v2\n");
-        sb.append("    const-wide/16 v2, ").append(toHexLong(Math.max(400, durationMs))).append("\n");
+        sb.append(constWide("v2", Math.max(400, durationMs)));
         sb.append("    rem-long/2addr v0, v2\n");
         sb.append("    long-to-float v0, v0\n");
         sb.append("    long-to-float v1, v2\n");
@@ -457,7 +457,7 @@ public class MorsalinSmaliGenerator {
         sb.append("    const/16 v4, 0x11\n");
         sb.append("    invoke-virtual {v3, v4}, Landroid/widget/LinearLayout;->setGravity(I)V\n");
         int padPx = paddingDp * 3;
-        sb.append("    const/16 v4, ").append(toHexInt(padPx)).append("\n");
+        sb.append(constInt("v4", padPx));
         sb.append("    invoke-virtual {v3, v4, v4, v4, v4}, Landroid/widget/LinearLayout;->setPadding(IIII)V\n\n");
 
         sb.append("    # Dialog Background GradientDrawable\n");
@@ -469,7 +469,7 @@ public class MorsalinSmaliGenerator {
         sb.append("    invoke-virtual {v4, v5}, Landroid/graphics/drawable/GradientDrawable;->setColor(I)V\n");
         sb.append("    const v5, ").append(toFloatHex(cornerRadiusDp * 3f)).append("\n");
         sb.append("    invoke-virtual {v4, v5}, Landroid/graphics/drawable/GradientDrawable;->setCornerRadius(F)V\n");
-        sb.append("    const/16 v5, ").append(toHexInt(Math.max(1, borderWidthDp * 3))).append("\n");
+        sb.append(constInt("v5", Math.max(1, borderWidthDp * 3)));
         sb.append("    const-string v6, \"").append(borderHex).append("\"\n");
         sb.append("    invoke-static {v6}, Landroid/graphics/Color;->parseColor(Ljava/lang/String;)I\n");
         sb.append("    move-result v6\n");
@@ -532,13 +532,15 @@ public class MorsalinSmaliGenerator {
         sb.append("    const/4 v6, 0x0\n");
         sb.append("    invoke-virtual {v5, v6}, Landroid/widget/LinearLayout;->setOrientation(I)V\n\n");
 
-        if (buttonCount >= 2) {
+        if (buttonCount >= 1) {
             appendDialogButtonSmali(sb, sBtn1, btnBgHex, borderHex, textHex);
         }
-        if (buttonCount == 3) {
+        if (buttonCount >= 2) {
             appendDialogButtonSmali(sb, sBtn2, btnBgHex, borderHex, textHex);
         }
-        appendDialogButtonSmali(sb, sBtn3, btnBgHex, borderHex, titleHex);
+        if (buttonCount >= 3) {
+            appendDialogButtonSmali(sb, sBtn3, btnBgHex, borderHex, titleHex);
+        }
 
         sb.append("    invoke-virtual {v3, v5}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V\n");
         sb.append("    invoke-virtual {v0, v3}, Landroid/app/Dialog;->setContentView(Landroid/view/View;)V\n\n");
@@ -701,7 +703,7 @@ public class MorsalinSmaliGenerator {
             sb.append("    invoke-virtual {v3, v4}, Landroid/app/Notification$Builder;->setStyle(Landroid/app/Notification$Style;)Landroid/app/Notification$Builder;\n\n");
         } else if ("Progress".equals(style)) {
             sb.append("    const/16 v4, 0x64\n");
-            sb.append("    const/16 v5, ").append(toHexInt(progressVal)).append("\n");
+            sb.append(constInt("v5", progressVal));
             sb.append("    const/4 v6, 0x0\n");
             sb.append("    invoke-virtual {v3, v4, v5, v6}, Landroid/app/Notification$Builder;->setProgress(IIZ)Landroid/app/Notification$Builder;\n\n");
         }
@@ -768,6 +770,31 @@ public class MorsalinSmaliGenerator {
     }
 
     private static String toHexLong(long val) {
+        if (val < 0) {
+            return String.format(Locale.US, "-0x%xL", -val);
+        }
         return String.format(Locale.US, "0x%xL", val);
+    }
+
+    /** Emits the narrowest valid const instruction for the value. */
+    private static String constInt(String reg, int val) {
+        if (val >= -8 && val <= 7) {
+            return "    const/4 " + reg + ", " + toHexInt(val) + "\n";
+        }
+        if (val >= -32768 && val <= 32767) {
+            return "    const/16 " + reg + ", " + toHexInt(val) + "\n";
+        }
+        return "    const " + reg + ", " + toHexInt(val) + "\n";
+    }
+
+    /** Emits the narrowest valid const-wide instruction for the value. */
+    private static String constWide(String reg, long val) {
+        if (val >= -32768 && val <= 32767) {
+            return "    const-wide/16 " + reg + ", " + toHexLong(val) + "\n";
+        }
+        if (val >= Integer.MIN_VALUE && val <= Integer.MAX_VALUE) {
+            return "    const-wide/32 " + reg + ", " + toHexLong(val) + "\n";
+        }
+        return "    const-wide " + reg + ", " + toHexLong(val) + "\n";
     }
 }

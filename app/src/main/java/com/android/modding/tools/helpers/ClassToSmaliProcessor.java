@@ -379,7 +379,7 @@ public class ClassToSmaliProcessor {
             sb.append(".class ").append(meta.accessFlagsString).append(" L").append(meta.className).append(";\n");
 
             if (!meta.superClassName.isEmpty()) {
-                sb.append(".super ").append(meta.superClassName).append(";\n");
+                sb.append(".super ").append(meta.superClassName.endsWith(";") ? meta.superClassName : meta.superClassName + ";").append("\n");
             }
             if (!meta.sourceFile.isEmpty()) {
                 sb.append(".source \"").append(meta.sourceFile).append("\"\n");
@@ -433,7 +433,7 @@ public class ClassToSmaliProcessor {
         boolean isNative = (m.accessFlags & 0x0100) != 0;
 
         sb.append("\n.method ").append(formatMethodAccessFlags(m.accessFlags));
-        if (isConstructor) {
+        if (isConstructor || isStaticInit) {
             sb.append(" constructor");
         }
         sb.append(" ").append(m.name).append(m.descriptor).append("\n");
@@ -445,11 +445,14 @@ public class ClassToSmaliProcessor {
 
         // Calculate registers
         int paramCount = m.parameterTypes.size();
-        int paramRegs = paramCount + (isStatic ? 0 : 1);
+        int paramRegs = isStatic ? 0 : 1;
+        for (String pt : m.parameterTypes) {
+            paramRegs += ("J".equals(pt) || "D".equals(pt)) ? 2 : 1; // wide types take 2 registers
+        }
         int localRegs = Math.max(2, m.maxLocals);
         int totalRegisters = Math.max(paramRegs + 2, localRegs + paramRegs);
 
-        sb.append("    .registers ").append(Math.min(16, totalRegisters)).append("\n");
+        sb.append("    .registers ").append(totalRegisters).append("\n");
 
         // Parameters annotations
         int pIndex = 0;
@@ -460,7 +463,7 @@ public class ClassToSmaliProcessor {
         for (int i = 0; i < paramCount; i++) {
             sb.append("    .param p").append(pIndex).append(", \"arg").append(i).append("\"    # ")
                     .append(m.parameterTypes.get(i)).append("\n");
-            pIndex++;
+            pIndex += ("J".equals(m.parameterTypes.get(i)) || "D".equals(m.parameterTypes.get(i))) ? 2 : 1;
         }
         sb.append("\n");
 
@@ -537,7 +540,7 @@ public class ClassToSmaliProcessor {
                 case 0x10: // bipush
                     if (pc + 1 < code.length) {
                         int bVal = code[pc + 1];
-                        lines.add("const/16 v0, 0x" + Integer.toHexString(bVal & 0xFF));
+                        lines.add("const/16 v0, " + (bVal < 0 ? "-0x" + Integer.toHexString(-bVal) : "0x" + Integer.toHexString(bVal)));
                         pc += 2;
                     } else {
                         lines.add("nop");
@@ -546,8 +549,8 @@ public class ClassToSmaliProcessor {
                     break;
                 case 0x11: // sipush
                     if (pc + 2 < code.length) {
-                        int sVal = ((code[pc + 1] & 0xFF) << 8) | (code[pc + 2] & 0xFF);
-                        lines.add("const/16 v0, 0x" + Integer.toHexString(sVal));
+                        int sVal = (short) (((code[pc + 1] & 0xFF) << 8) | (code[pc + 2] & 0xFF));
+                        lines.add("const/16 v0, " + (sVal < 0 ? "-0x" + Integer.toHexString(-sVal) : "0x" + Integer.toHexString(sVal)));
                         pc += 3;
                     } else {
                         pc++;
@@ -600,10 +603,13 @@ public class ClassToSmaliProcessor {
                     pc++;
                     break;
                 case 0xAC: // ireturn
-                case 0xAD: // lreturn
                 case 0xAE: // freturn
-                case 0xAF: // dreturn
                     lines.add("return v0");
+                    pc++;
+                    break;
+                case 0xAD: // lreturn
+                case 0xAF: // dreturn
+                    lines.add("return-wide v0");
                     pc++;
                     break;
                 case 0xB6: // invokevirtual
@@ -750,18 +756,37 @@ public class ClassToSmaliProcessor {
         return null;
     }
 
+    private static String escapeSmali(String s) {
+        if (s == null) return "";
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < s.length(); i++) {
+            char ch = s.charAt(i);
+            switch (ch) {
+                case '\\': out.append("\\\\"); break;
+                case '"': out.append("\\\""); break;
+                case '\n': out.append("\\n"); break;
+                case '\r': out.append("\\r"); break;
+                case '\t': out.append("\\t"); break;
+                default:
+                    if (ch < 0x20) out.append(String.format("\\u%04x", (int) ch));
+                    else out.append(ch);
+            }
+        }
+        return out.toString();
+    }
+
     private static String formatConstantValue(Object[] cp, int valIndex) {
         if (valIndex <= 0 || valIndex >= cp.length) return null;
         Object o = cp[valIndex];
-        if (o instanceof String) return "\"" + o + "\"";
-        if (o instanceof Integer) return "0x" + Integer.toHexString((Integer) o);
-        if (o instanceof Long) return "0x" + Long.toHexString((Long) o) + "L";
-        if (o instanceof Float) return o + "f";
-        if (o instanceof Double) return String.valueOf(o);
+        if (o instanceof String) return "\"" + escapeSmali((String) o) + "\"";
+        if (o instanceof Integer) { int v = (Integer) o; return v < 0 ? "-0x" + Integer.toHexString(-v) : "0x" + Integer.toHexString(v); }
+        if (o instanceof Long) { long v = (Long) o; return (v < 0 ? "-0x" + Long.toHexString(-v) : "0x" + Long.toHexString(v)) + "L"; }
+        if (o instanceof Float) return "0x" + Integer.toHexString(Float.floatToRawIntBits((Float) o)) + "f";
+        if (o instanceof Double) return "0x" + Long.toHexString(Double.doubleToRawLongBits((Double) o)) + "L";
         if (o instanceof int[]) {
             int[] entry = (int[]) o;
             if (entry[0] == CONSTANT_String) {
-                return "\"" + resolveUtf8(cp, entry[1]) + "\"";
+                return "\"" + escapeSmali(resolveUtf8(cp, entry[1])) + "\"";
             }
         }
         return null;

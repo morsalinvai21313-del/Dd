@@ -478,6 +478,28 @@ public class ConversionPostProcessor {
         return String.join("\n", lines);
     }
 
+
+    /**
+     * Merges "a" + "b" into "ab", but first wraps a trailing $var template in
+     * braces when the next literal starts with an identifier character, so
+     * "Score: $score" + "pts" becomes "Score: ${score}pts", not "$scorepts".
+     */
+    private static String mergeAdjacentStringLiterals(String line) {
+        Matcher merge = Pattern.compile("\"([^\"]*)\"\\s*\\+\\s*\"([^\"]*)\"").matcher(line);
+        StringBuffer out = new StringBuffer();
+        while (merge.find()) {
+            String left = merge.group(1);
+            String right = merge.group(2);
+            Matcher tail = Pattern.compile("\\$([A-Za-z_][A-Za-z0-9_]*)$").matcher(left);
+            if (tail.find() && !right.isEmpty() && Character.isJavaIdentifierPart(right.charAt(0))) {
+                left = left.substring(0, tail.start()) + "${" + tail.group(1) + "}";
+            }
+            merge.appendReplacement(out, Matcher.quoteReplacement("\"" + left + right + "\""));
+        }
+        merge.appendTail(out);
+        return out.toString();
+    }
+
     private static String convertStringConcatenationToTemplates(String code) {
         String[] lines = code.split("\n", -1);
         for (int i = 0; i < lines.length; i++) {
@@ -491,7 +513,7 @@ public class ConversionPostProcessor {
                 String lit = exprM.group(1);
                 String expr = exprM.group(2);
                 line = line.substring(0, exprM.start()) + "\"" + lit + "${" + expr + "}\"" + line.substring(exprM.end());
-                line = line.replaceAll("\"([^\"]*)\"\\s*\\+\\s*\"([^\"]*)\"", "\"$1$2\"");
+                line = mergeAdjacentStringLiterals(line);
                 exprM = Pattern.compile("\"([^\"\\\\]*(?:\\\\.[^\"\\\\]*)*)\"\\s*\\+\\s*([A-Za-z_][A-Za-z0-9_]*(?:\\??\\.[A-Za-z_][A-Za-z0-9_]*(?:\\(\\))?)+)").matcher(line);
             }
 
@@ -504,7 +526,7 @@ public class ConversionPostProcessor {
                 String templateVar = (m.end() < line.length() && Character.isJavaIdentifierPart(line.charAt(m.end())))
                         ? "${" + var + "}" : "$" + var;
                 line = line.substring(0, m.start()) + "\"" + lit + templateVar + "\"" + line.substring(m.end());
-                line = line.replaceAll("\"([^\"]*)\"\\s*\\+\\s*\"([^\"]*)\"", "\"$1$2\"");
+                line = mergeAdjacentStringLiterals(line);
                 m = Pattern.compile("\"([^\"\\\\]*(?:\\\\.[^\"\\\\]*)*)\"\\s*\\+\\s*([A-Za-z_][A-Za-z0-9_]*)\\b(?!\\s*[.(])").matcher(line);
             }
 

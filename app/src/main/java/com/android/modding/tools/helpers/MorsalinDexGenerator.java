@@ -184,7 +184,10 @@ public class MorsalinDexGenerator {
 
             int maxB64Len = PAYLOAD_TOTAL_LEN - PAYLOAD_PREFIX.length();
             if (b64.length() > maxB64Len) {
-                b64 = b64.substring(0, maxB64Len);
+                // Never silently truncate user config: fail so the UI can warn.
+                android.util.Log.e("MorsalinDexGenerator",
+                        "Config too large: " + b64.length() + " > " + maxB64Len + " chars");
+                return new byte[0];
             }
 
             StringBuilder padded = new StringBuilder(PAYLOAD_TOTAL_LEN);
@@ -196,9 +199,14 @@ public class MorsalinDexGenerator {
 
             byte[] needle = PAYLOAD_PREFIX.getBytes(StandardCharsets.US_ASCII);
             int idx = indexOf(dexBytes, needle);
-            if (idx >= 0 && idx + PAYLOAD_TOTAL_LEN <= dexBytes.length) {
-                System.arraycopy(replacementBytes, 0, dexBytes, idx, PAYLOAD_TOTAL_LEN);
+            if (idx < 0 || idx + PAYLOAD_TOTAL_LEN > dexBytes.length) {
+                // Template placeholder missing: returning the unpatched dex would
+                // silently ship the default config. Fail instead.
+                android.util.Log.e("MorsalinDexGenerator",
+                        "Payload placeholder not found in template " + templateFileName);
+                return new byte[0];
             }
+            System.arraycopy(replacementBytes, 0, dexBytes, idx, PAYLOAD_TOTAL_LEN);
 
             // Recompute SHA-1 signature over bytes [32 .. dexBytes.length - 1] -> write at [12 .. 31]
             MessageDigest sha1 = MessageDigest.getInstance("SHA-1");

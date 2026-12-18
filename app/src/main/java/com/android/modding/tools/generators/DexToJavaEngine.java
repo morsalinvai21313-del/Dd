@@ -191,7 +191,7 @@ public class DexToJavaEngine {
                 String simpleName = cleanTypeName.contains(".") ? cleanTypeName.substring(cleanTypeName.lastIndexOf('.') + 1) : cleanTypeName;
                 String pkgName = cleanTypeName.contains(".") ? cleanTypeName.substring(0, cleanTypeName.lastIndexOf('.')) : "";
 
-                if (primaryClassName.isEmpty() || !simpleName.contains("$")) {
+                if (primaryClassName.isEmpty() && !simpleName.contains("$")) {
                     primaryClassName = simpleName;
                     primaryPackageName = pkgName;
                 }
@@ -350,7 +350,7 @@ public class DexToJavaEngine {
 
     private static void appendField(StringBuilder sb, Field field, String currentPackage) {
         sb.append("    ");
-        sb.append(getAccessModifierString(field.getAccessFlags(), false));
+        sb.append(getAccessModifierString(field.getAccessFlags(), false, true));
         sb.append(formatTypeForSource(field.getType(), currentPackage)).append(" ");
         sb.append(field.getName());
 
@@ -378,7 +378,7 @@ public class DexToJavaEngine {
         }
 
         sb.append("    ");
-        sb.append(getAccessModifierString(access, false));
+        sb.append(getAccessModifierString(access, false, false));
 
         if (!isConstructor) {
             sb.append(formatTypeForSource(method.getReturnType(), currentPackage)).append(" ");
@@ -596,6 +596,10 @@ public class DexToJavaEngine {
     }
 
     private static String getAccessModifierString(int flags, boolean isClass) {
+        return getAccessModifierString(flags, isClass, false);
+    }
+
+    private static String getAccessModifierString(int flags, boolean isClass, boolean isField) {
         StringBuilder sb = new StringBuilder();
         if (AccessFlags.PUBLIC.isSet(flags)) sb.append("public ");
         if (AccessFlags.PROTECTED.isSet(flags)) sb.append("protected ");
@@ -604,8 +608,10 @@ public class DexToJavaEngine {
         if (AccessFlags.FINAL.isSet(flags)) sb.append("final ");
         if (AccessFlags.ABSTRACT.isSet(flags) && !AccessFlags.INTERFACE.isSet(flags)) sb.append("abstract ");
         if (AccessFlags.SYNCHRONIZED.isSet(flags)) sb.append("synchronized ");
-        if (AccessFlags.VOLATILE.isSet(flags)) sb.append("volatile ");
-        if (AccessFlags.TRANSIENT.isSet(flags)) sb.append("transient ");
+        // 0x40/0x80 mean volatile/transient on fields but bridge/varargs on
+        // methods, so only emit them for fields (never classes or methods).
+        if (isField && AccessFlags.VOLATILE.isSet(flags)) sb.append("volatile ");
+        if (isField && AccessFlags.TRANSIENT.isSet(flags)) sb.append("transient ");
         return sb.toString();
     }
 

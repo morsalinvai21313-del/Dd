@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="620" viewBox="0 0 1080 620">
+<defs><linearGradient id="g" x1="0" x2="1"><stop offset="0%" stop-color="#0d1b2a"/><stop offset="100%" stop-color="#1b263b"/></linearGradient></defs>
+<rect width="1080" height="620" rx="28" fill="url(#g)"/>
+<rect x="24" y="24" width="1032" height="572" rx="20" fill="none" stroke="#00FF88" stroke-width="3"/>
+<text x="48" y="92" font-family="sans-serif" font-size="40" font-weight="bold" fill="#00FF88">🔄 Converter Suite</text>
+<text x="48" y="150" font-family="sans-serif" font-size="26" fill="#e6edf3">☕ Java → Kotlin / Kotlin → Java</text>
+<text x="48" y="192" font-family="sans-serif" font-size="26" fill="#e6edf3">⚙️ Java → Smali (ECJ → D8 → Baksmali)</text>
+<text x="48" y="234" font-family="sans-serif" font-size="26" fill="#e6edf3">📦 Dex → Java decompiler</text>
+<text x="48" y="276" font-family="sans-serif" font-size="26" fill="#e6edf3">🧩 Class → Smali processor</text>
+<text x="48" y="318" font-family="sans-serif" font-size="26" fill="#e6edf3">🛡️ Smali Obfuscator &amp; Preview</text>
+<text x="48" y="360" font-family="sans-serif" font-size="26" fill="#e6edf3">📜 Conversion history &amp; export</text>
+
+<text x="48" y="575" font-family="sans-serif" font-size="20" fill="#8b949e">Android Modding Tools · com.android.modding.tools</text>
+</svg>
