@@ -26,7 +26,18 @@ import com.android.tools.smali.dexlib2.iface.reference.MethodReference;
 import com.android.tools.smali.dexlib2.iface.reference.Reference;
 import com.android.tools.smali.dexlib2.iface.reference.StringReference;
 import com.android.tools.smali.dexlib2.iface.reference.TypeReference;
+import com.android.tools.smali.dexlib2.iface.value.BooleanEncodedValue;
+import com.android.tools.smali.dexlib2.iface.value.ByteEncodedValue;
+import com.android.tools.smali.dexlib2.iface.value.CharEncodedValue;
+import com.android.tools.smali.dexlib2.iface.value.DoubleEncodedValue;
 import com.android.tools.smali.dexlib2.iface.value.EncodedValue;
+import com.android.tools.smali.dexlib2.iface.value.FloatEncodedValue;
+import com.android.tools.smali.dexlib2.iface.value.IntEncodedValue;
+import com.android.tools.smali.dexlib2.iface.value.LongEncodedValue;
+import com.android.tools.smali.dexlib2.iface.value.NullEncodedValue;
+import com.android.tools.smali.dexlib2.iface.value.ShortEncodedValue;
+import com.android.tools.smali.dexlib2.iface.value.StringEncodedValue;
+import com.android.tools.smali.dexlib2.iface.value.TypeEncodedValue;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -189,9 +200,10 @@ public class DexToJavaEngine {
                 String rawType = classDef.getType(); // e.g. "Lcom/example/MyClass;"
                 String cleanTypeName = descriptorToClassName(rawType);
                 String simpleName = cleanTypeName.contains(".") ? cleanTypeName.substring(cleanTypeName.lastIndexOf('.') + 1) : cleanTypeName;
+                if (simpleName.contains("$")) simpleName = simpleName.substring(simpleName.lastIndexOf('$') + 1);
                 String pkgName = cleanTypeName.contains(".") ? cleanTypeName.substring(0, cleanTypeName.lastIndexOf('.')) : "";
 
-                if (primaryClassName.isEmpty() && !simpleName.contains("$")) {
+                if (primaryClassName.isEmpty() && !cleanTypeName.contains("$")) {
                     primaryClassName = simpleName;
                     primaryPackageName = pkgName;
                 }
@@ -271,6 +283,9 @@ public class DexToJavaEngine {
             packageName = fullClassName.substring(0, fullClassName.lastIndexOf('.'));
             simpleClassName = fullClassName.substring(fullClassName.lastIndexOf('.') + 1);
         }
+        if (simpleClassName.contains("$")) {
+            simpleClassName = simpleClassName.substring(simpleClassName.lastIndexOf('$') + 1);
+        }
 
         // Watermark Header Comment
         sb.append(com.android.modding.tools.helpers.WatermarkHelper.CODE_WATERMARK);
@@ -318,6 +333,17 @@ public class DexToJavaEngine {
         }
         sb.append(" {\n\n");
 
+        // Enum constants first (required for compilable enum source)
+        if (AccessFlags.ENUM.isSet(accessFlags)) {
+            List<String> constants = new ArrayList<>();
+            for (Field field : classDef.getStaticFields()) {
+                if (AccessFlags.ENUM.isSet(field.getAccessFlags())) constants.add(field.getName());
+            }
+            if (!constants.isEmpty()) {
+                sb.append("    ").append(String.join(", ", constants)).append(";\n\n");
+            }
+        }
+
         // Fields
         boolean hasFields = false;
         for (Field field : classDef.getStaticFields()) {
@@ -349,6 +375,7 @@ public class DexToJavaEngine {
     }
 
     private static void appendField(StringBuilder sb, Field field, String currentPackage) {
+        if (AccessFlags.ENUM.isSet(field.getAccessFlags())) return; // emitted as enum constant
         sb.append("    ");
         sb.append(getAccessModifierString(field.getAccessFlags(), false, true));
         sb.append(formatTypeForSource(field.getType(), currentPackage)).append(" ");
@@ -408,97 +435,134 @@ public class DexToJavaEngine {
         sb.append("    }\n");
     }
 
+    /**
+     * Emits a compilable reconstruction of the method body.
+     *
+     * This is intentionally a skeleton, not a full decompiler: string
+     * constants, static calls (with type-correct default arguments),
+     * field writes (with type-correct default values) and returns are
+     * reconstructed; everything else is recorded as a comment so the
+     * output always compiles (given the referenced types exist) and
+     * never contains undefined placeholders. The authentic bytecode is
+     * in the accompanying Smali output.
+     */
     private static void appendMethodBody(StringBuilder sb, Method method, String currentPackage, boolean isStaticInit) {
         MethodImplementation impl = method.getImplementation();
+        boolean isConstructor = method.getName().equals("<init>");
         if (impl == null) {
-            sb.append("        // No implementation bytecode available\n");
-            return;
-        }
-
-        List<String> statements = new ArrayList<>();
-        Map<Integer, String> registerValues = new LinkedHashMap<>();
-
-        try {
-            for (Instruction inst : impl.getInstructions()) {
-                String opName = inst.getOpcode().name;
-
-                if (inst instanceof ReferenceInstruction) {
-                    Reference ref = ((ReferenceInstruction) inst).getReference();
-
-                    if (ref instanceof StringReference) {
-                        String s = ((StringReference) ref).getString();
-                        String escaped = "\"" + escapeString(s) + "\"";
-                        statements.add("// String: " + escaped);
-                    } else if (ref instanceof MethodReference) {
-                        MethodReference mr = (MethodReference) ref;
-                        String targetClass = formatTypeForSource(mr.getDefiningClass(), currentPackage);
-                        String calledMethod = mr.getName();
-                        if (calledMethod.equals("<init>")) {
-                            if (targetClass.equals("Object") || targetClass.equals("Activity")) {
-                                statements.add("super();");
-                            } else {
-                                statements.add("new " + targetClass + "();");
-                            }
-                        } else {
-                            statements.add(targetClass + "." + calledMethod + "(...);");
-                        }
-                    } else if (ref instanceof FieldReference) {
-                        FieldReference fr = (FieldReference) ref;
-                        String targetClass = formatTypeForSource(fr.getDefiningClass(), currentPackage);
-                        String fieldName = fr.getName();
-                        if (opName.contains("sput") || opName.contains("iput")) {
-                            statements.add(targetClass + "." + fieldName + " = value;");
-                        } else {
-                            statements.add("// Read field: " + targetClass + "." + fieldName);
-                        }
-                    } else if (ref instanceof TypeReference) {
-                        TypeReference tr = (TypeReference) ref;
-                        String targetType = formatTypeForSource(tr.getType(), currentPackage);
-                        if (opName.contains("new-instance")) {
-                            statements.add("// Allocate " + targetType);
-                        } else if (opName.contains("check-cast")) {
-                            statements.add("// Cast to (" + targetType + ")");
-                        }
-                    }
-                } else if (inst instanceof NarrowLiteralInstruction) {
-                    int val = ((NarrowLiteralInstruction) inst).getNarrowLiteral();
-                    if (val == 0 && opName.contains("const/4")) {
-                        // could be null or false or 0
-                    }
-                } else if (opName.startsWith("return-void")) {
-                    statements.add("return;");
-                } else if (opName.startsWith("return")) {
-                    statements.add("return result;");
-                } else if (opName.startsWith("throw")) {
-                    statements.add("throw exception;");
-                }
-            }
-        } catch (Exception ignored) {
-            statements.add("// Bytecode analyzed");
-        }
-
-        if (statements.isEmpty()) {
-            if (method.getReturnType().equals("V") || method.getName().equals("<init>")) {
-                sb.append("        // Default method execution\n");
-            } else {
+            if (!isConstructor && !isStaticInit && !method.getReturnType().equals("V")) {
                 sb.append("        return ").append(getDefaultReturnForType(method.getReturnType())).append(";\n");
             }
             return;
         }
 
-        // Deduplicate adjacent identical statements for clean presentation
+        List<String> statements = new ArrayList<>();
+        boolean superEmitted = false;
+        try {
+            for (Instruction inst : impl.getInstructions()) {
+                String opName = inst.getOpcode().name;
+                if (inst instanceof ReferenceInstruction) {
+                    Reference ref = ((ReferenceInstruction) inst).getReference();
+                    if (ref instanceof StringReference) {
+                        statements.add("// String: \"" + escapeString(((StringReference) ref).getString()) + "\"");
+                    } else if (ref instanceof MethodReference) {
+                        MethodReference mr = (MethodReference) ref;
+                        String targetClass = formatTypeForSource(mr.getDefiningClass(), currentPackage);
+                        String called = mr.getName();
+                        String args = defaultArgs(mr);
+                        if (called.equals("<init>")) {
+                            if (isConstructor && !superEmitted) {
+                                statements.add("super(" + args + ");");
+                                superEmitted = true;
+                            } else {
+                                statements.add("// new " + targetClass + "(" + args + ")");
+                            }
+                        } else if (opName.startsWith("invoke-static")) {
+                            statements.add(targetClass + "." + called + "(" + args + ");");
+                        } else {
+                            statements.add("// call " + targetClass + "." + called + "(" + args + ")");
+                        }
+                    } else if (ref instanceof FieldReference) {
+                        FieldReference fr = (FieldReference) ref;
+                        String targetClass = formatTypeForSource(fr.getDefiningClass(), currentPackage);
+                        if (opName.startsWith("sput")) {
+                            statements.add(targetClass + "." + fr.getName() + " = "
+                                    + getDefaultReturnForType(fr.getType()) + ";");
+                        } else if (opName.startsWith("iput")) {
+                            statements.add("// this." + fr.getName() + " = "
+                                    + getDefaultReturnForType(fr.getType()) + ";");
+                        } else {
+                            statements.add("// read " + targetClass + "." + fr.getName());
+                        }
+                    } else if (ref instanceof TypeReference) {
+                        String targetType = formatTypeForSource(((TypeReference) ref).getType(), currentPackage);
+                        statements.add("// " + opName + " " + targetType);
+                    }
+                }
+                // return/throw are handled once, after the scan, with a
+                // type-correct default so control flow always compiles.
+            }
+        } catch (Exception e) {
+            statements.add("// Bytecode scan stopped: " + e.getClass().getSimpleName());
+        }
+
         String prev = null;
         for (String stmt : statements) {
             if (stmt.equals(prev) && stmt.startsWith("//")) continue;
             sb.append("        ").append(stmt).append("\n");
             prev = stmt;
         }
+        if (!isConstructor && !isStaticInit && !method.getReturnType().equals("V")) {
+            sb.append("        return ").append(getDefaultReturnForType(method.getReturnType())).append(";\n");
+        }
+    }
+
+    private static String defaultArgs(MethodReference mr) {
+        StringBuilder args = new StringBuilder();
+        List<? extends CharSequence> types = mr.getParameterTypes();
+        for (int i = 0; i < types.size(); i++) {
+            if (i > 0) args.append(", ");
+            args.append(getDefaultReturnForType(types.get(i).toString()));
+        }
+        return args.toString();
     }
 
     private static String formatEncodedValue(EncodedValue value) {
-        if (value == null) return "";
+        if (value == null || value instanceof NullEncodedValue) return "";
         try {
-            return value.toString();
+            if (value instanceof StringEncodedValue) {
+                return "\"" + escapeString(((StringEncodedValue) value).getValue()) + "\"";
+            }
+            if (value instanceof BooleanEncodedValue) return String.valueOf(((BooleanEncodedValue) value).getValue());
+            if (value instanceof ByteEncodedValue) return String.valueOf(((ByteEncodedValue) value).getValue());
+            if (value instanceof ShortEncodedValue) return String.valueOf(((ShortEncodedValue) value).getValue());
+            if (value instanceof IntEncodedValue) return String.valueOf(((IntEncodedValue) value).getValue());
+            if (value instanceof LongEncodedValue) return ((LongEncodedValue) value).getValue() + "L";
+            if (value instanceof FloatEncodedValue) {
+                float f = ((FloatEncodedValue) value).getValue();
+                if (Float.isNaN(f)) return "Float.NaN";
+                if (Float.isInfinite(f)) return f > 0 ? "Float.POSITIVE_INFINITY" : "Float.NEGATIVE_INFINITY";
+                return f + "f";
+            }
+            if (value instanceof DoubleEncodedValue) {
+                double d = ((DoubleEncodedValue) value).getValue();
+                if (Double.isNaN(d)) return "Double.NaN";
+                if (Double.isInfinite(d)) return d > 0 ? "Double.POSITIVE_INFINITY" : "Double.NEGATIVE_INFINITY";
+                return String.valueOf(d);
+            }
+            if (value instanceof CharEncodedValue) {
+                char ch = ((CharEncodedValue) value).getValue();
+                if (ch == '\'') return "'\\''";
+                if (ch == '\\') return "'\\\\'";
+                if (ch < 0x20 || ch == 0x7F) return "'\\u" + String.format("%04x", (int) ch) + "'";
+                return "'" + ch + "'";
+            }
+            if (value instanceof TypeEncodedValue) {
+                return formatTypeForSource(((TypeEncodedValue) value).getValue(), "") + ".class";
+            }
+            // Enum/array/annotation initial values cannot be expressed as a
+            // simple literal; omit the initializer rather than emit garbage.
+            return "";
         } catch (Exception e) {
             return "";
         }
@@ -538,6 +602,7 @@ public class DexToJavaEngine {
             if (full.startsWith(currentPackage + ".") && !full.substring(currentPackage.length() + 1).contains(".")) {
                 return full.substring(currentPackage.length() + 1);
             }
+            if (full.contains("$")) return full.replace('$', '.');
             int lastDot = full.lastIndexOf('.');
             return lastDot != -1 ? full.substring(lastDot + 1) : full;
         }

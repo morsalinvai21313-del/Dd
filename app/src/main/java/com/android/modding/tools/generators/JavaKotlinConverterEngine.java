@@ -489,6 +489,17 @@ public class JavaKotlinConverterEngine {
             return out.toString();
         }
 
+        String restorePlain(String code) {
+            String result = code;
+            for (int i = strings.size() - 1; i >= 0; i--) {
+                result = result.replace("__STR_TOKEN_" + i + "__", strings.get(i));
+            }
+            for (int i = comments.size() - 1; i >= 0; i--) {
+                result = result.replace("__CMT_TOKEN_" + i + "__", comments.get(i));
+            }
+            return result;
+        }
+
         String restoreForKotlin(String code) {
             String result = code;
             for (int i = strings.size() - 1; i >= 0; i--) {
@@ -623,6 +634,21 @@ public class JavaKotlinConverterEngine {
                 .matcher(pre).replaceAll("charArrayOf($1)");
         pre = Pattern.compile("\\bnew\\s+[A-Za-z0-9_<>]+\\s*\\[\\s*\\]\\s*\\{([^;{}]*)\\}", Pattern.DOTALL)
                 .matcher(pre).replaceAll("arrayOf($1)");
+
+        // Expand one-line method/constructor bodies:
+        //   public int add(int a, int b) { return a + b; }
+        // into header / body / closing-brace lines so the line-based
+        // declaration matchers below can see them. Literals/comments are
+        // already masked, so braces here are real code braces.
+        pre = Pattern.compile(
+                "(?m)^(\\s*(?:@[A-Za-z0-9_]+\\s+)*(?:(?:public|private|protected|static|final|abstract|synchronized)\\s+)*"
+                        + "[A-Za-z0-9_<>\\[\\]., ?]+\\s+[A-Za-z0-9_]+\\s*\\([^)]*\\))"
+                        + "\\s*\\{\\s*([^{}]*)\\s*\\}\\s*$")
+                .matcher(pre).replaceAll("$1 {\n$2\n}");
+        pre = Pattern.compile(
+                "(?m)^(\\s*(?:(?:public|private|protected)\\s+)?[A-Z][A-Za-z0-9_]*\\s*\\([^)]*\\))"
+                        + "\\s*\\{\\s*([^{}]*)\\s*\\}\\s*$")
+                .matcher(pre).replaceAll("$1 {\n$2\n}");
 
         String[] rawLines = pre.split("\n", -1);
         List<String> normalized = new ArrayList<>();
@@ -2687,7 +2713,11 @@ public class JavaKotlinConverterEngine {
     }
 
     private static String formatIndentation(String rawCode) {
-        String[] lines = rawCode.split("\n", -1);
+        // Mask literals/comments so braces inside them cannot skew indent
+        // and raw-string interiors are never trimmed.
+        LiteralVault vault = new LiteralVault();
+        String masked = vault.maskLiteralsAndComments(rawCode);
+        String[] lines = masked.split("\n", -1);
         StringBuilder out = new StringBuilder();
         int indent = 0;
         int blankStreak = 0;
@@ -2723,6 +2753,6 @@ public class JavaKotlinConverterEngine {
                 indent = Math.max(0, indent + net);
             }
         }
-        return out.toString().trim() + "\n";
+        return vault.restorePlain(out.toString().trim() + "\n");
     }
 }

@@ -16,6 +16,74 @@ import java.util.regex.Pattern;
  */
 public class ConversionPostProcessor {
 
+
+    // =====================================================================
+    // LITERAL & COMMENT VAULT — every regex pass in this class runs on
+    // masked code so string/char literals and comments are never rewritten
+    // (e.g. a string containing "public void" or "val x =" stays intact).
+    // =====================================================================
+    private static class LiteralVault {
+        private final List<String> literals = new ArrayList<>();
+        private final List<String> comments = new ArrayList<>();
+
+        String mask(String input) {
+            StringBuilder out = new StringBuilder(input.length());
+            int n = input.length(), i = 0;
+            while (i < n) {
+                char c = input.charAt(i);
+                if (c == '/' && i + 1 < n && input.charAt(i + 1) == '*') {
+                    int start = i; i += 2;
+                    while (i + 1 < n && !(input.charAt(i) == '*' && input.charAt(i + 1) == '/')) i++;
+                    i = Math.min(n, i + 2);
+                    comments.add(input.substring(start, i));
+                    out.append("__CMT_TOKEN_").append(comments.size() - 1).append("__");
+                    continue;
+                }
+                if (c == '/' && i + 1 < n && input.charAt(i + 1) == '/') {
+                    int start = i;
+                    while (i < n && input.charAt(i) != '\n') i++;
+                    comments.add(input.substring(start, i));
+                    out.append("__CMT_TOKEN_").append(comments.size() - 1).append("__");
+                    continue;
+                }
+                if (c == '"' && i + 2 < n && input.charAt(i + 1) == '"' && input.charAt(i + 2) == '"') {
+                    int start = i; i += 3;
+                    while (i + 2 < n && !(input.charAt(i) == '"' && input.charAt(i + 1) == '"' && input.charAt(i + 2) == '"')) i++;
+                    i = Math.min(n, i + 3);
+                    literals.add(input.substring(start, i));
+                    out.append("__STR_TOKEN_").append(literals.size() - 1).append("__");
+                    continue;
+                }
+                if (c == '"' || c == '\'') {
+                    char quote = c; int start = i; i++;
+                    while (i < n) {
+                        char cur = input.charAt(i);
+                        if (cur == '\\') { i += 2; continue; }
+                        if (cur == quote) { i++; break; }
+                        if (cur == '\n') break;
+                        i++;
+                    }
+                    literals.add(input.substring(start, Math.min(n, i)));
+                    out.append("__STR_TOKEN_").append(literals.size() - 1).append("__");
+                    continue;
+                }
+                out.append(c); i++;
+            }
+            return out.toString();
+        }
+
+        String restore(String code) {
+            String result = code;
+            for (int i = literals.size() - 1; i >= 0; i--) {
+                result = result.replace("__STR_TOKEN_" + i + "__", literals.get(i));
+            }
+            for (int i = comments.size() - 1; i >= 0; i--) {
+                result = result.replace("__CMT_TOKEN_" + i + "__", comments.get(i));
+            }
+            return result;
+        }
+    }
+
     public enum QualityMode {
         FAST,
         BALANCED,
@@ -46,6 +114,8 @@ public class ConversionPostProcessor {
             return new PreprocessedJavaResult("", new LinkedHashSet<>(), new LinkedHashSet<>());
         }
         String code = javaCode.replace("\r\n", "\n").replace("\r", "\n");
+        LiteralVault vault = new LiteralVault();
+        code = vault.mask(code);
 
         // 1. Convert OuterClass.this -> __THIS_AT_OuterClass__ token so AST preserves it
         code = code.replaceAll("\\b([A-Z][A-Za-z0-9_]*)\\.this\\b", "__THIS_AT_$1__");
@@ -61,7 +131,7 @@ public class ConversionPostProcessor {
             code = collapseTrivialGettersAndSetters(code, getters, setters);
         }
 
-        return new PreprocessedJavaResult(code, getters, setters);
+        return new PreprocessedJavaResult(vault.restore(code), getters, setters);
     }
 
     private static void scanGettersAndSetters(String code, Set<String> getters, Set<String> setters) {
@@ -131,7 +201,8 @@ public class ConversionPostProcessor {
      */
     public static String refineGeneratedKotlin(String ktCode, QualityMode mode) {
         if (ktCode == null || ktCode.isEmpty()) return "";
-        String code = ktCode;
+        LiteralVault vault = new LiteralVault();
+        String code = vault.mask(ktCode);
 
         // 1. Restore this@OuterClass
         code = code.replaceAll("__THIS_AT_([A-Za-z0-9_]+)__", "this@$1");
@@ -145,11 +216,15 @@ public class ConversionPostProcessor {
         // 4. Fix getter return types if backing field is nullable
         code = reconcileGetterReturnNullability(code);
 
-        // 5. Convert string concatenations to idiomatic Kotlin templates
+        // 5. Restore literals, then convert string concatenations to
+        //    idiomatic Kotlin templates (this pass needs real strings)
+        code = vault.restore(code);
         code = convertStringConcatenationToTemplates(code);
 
-        // 6. Optimize listener lambda parameters and braces
-        code = optimizeLambdaParametersAndFormatting(code);
+        // 6. Optimize listener lambda parameters and braces (masked again
+        //    so literals/comments cannot be rewritten)
+        LiteralVault vault2 = new LiteralVault();
+        code = vault2.restore(optimizeLambdaParametersAndFormatting(vault2.mask(code)));
 
         return code;
     }
@@ -749,7 +824,8 @@ public class ConversionPostProcessor {
      * 10. Re-validate
      */
     public static RepairAndValidationReport validateAndRepairKotlin(String generatedKotlin, QualityMode mode) {
-        String current = generatedKotlin != null ? generatedKotlin : "";
+        LiteralVault vault = new LiteralVault();
+        String current = vault.mask(generatedKotlin != null ? generatedKotlin : "");
         List<String> warnings = new ArrayList<>();
 
         // Step 9: Run multi-pass semantic & syntax auto-repair (Steps 1 through 8)
@@ -762,6 +838,8 @@ public class ConversionPostProcessor {
                 break;
             }
         }
+
+        current = vault.restore(current);
 
         // Step 10: Re-validate the repaired Kotlin AST & semantic model
         KotlinSemanticModel finalModel = KotlinSemanticModel.parse(current);
@@ -1145,7 +1223,8 @@ public class ConversionPostProcessor {
     }
 
     public static RepairAndValidationReport validateAndRepairJava(String generatedJava, QualityMode mode) {
-        String current = generatedJava != null ? generatedJava : "";
+        LiteralVault vault = new LiteralVault();
+        String current = vault.mask(generatedJava != null ? generatedJava : "");
         List<String> warnings = new ArrayList<>();
 
         // Repair common leftover Kotlin tokens in Java output
@@ -1209,6 +1288,8 @@ public class ConversionPostProcessor {
             String cap = Character.toUpperCase(prop.charAt(0)) + prop.substring(1);
             current = current.replaceAll("\\b(?!this\\b)([a-z][A-Za-z0-9_]*)\\." + Pattern.quote(prop) + "\\b(?!\\s*[=(])", "$1.get" + cap + "()");
         }
+
+        current = vault.restore(current);
 
         boolean critical = false;
         StringBuilder criticalSb = new StringBuilder();

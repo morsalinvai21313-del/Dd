@@ -1,5 +1,9 @@
 package com.android.modding.tools.helpers;
 
+import android.content.Context;
+
+import com.android.modding.tools.generators.JavaToSmaliToolchain;
+
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
@@ -19,9 +23,16 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Pure Java/Android-compatible Class-to-Smali Bytecode Processor & Disassembler.
- * Parses compiled Java .class binaries (JVM bytecode) and produces authentic,
- * verified Dalvik Smali (.smali) code following MT Manager / Baksmali conventions.
+ * Class-to-Smali converter.
+ *
+ * Real .class/.dex input is converted with the authoritative toolchain
+ * (D8: JVM bytecode -> DEX, then Baksmali: DEX -> Smali), which produces
+ * exact Dalvik register code with real constant-pool references, branch
+ * targets and operand parsing. The hand-written JVM stack-bytecode walker
+ * below is kept only as a metadata/inspection helper; it is NOT used to
+ * produce Smali output, because stack->register translation done by hand
+ * silently produced wrong code. If the toolchain fails, conversion fails
+ * explicitly instead of emitting placeholder Smali.
  */
 public class ClassToSmaliProcessor {
 
@@ -352,8 +363,30 @@ public class ClassToSmaliProcessor {
      * Converts a Java .class binary into clean, readable, Baksmali-compatible Smali code.
      */
     public static ConversionResult convertClassToSmali(byte[] classBytes, String originalFileName) {
+        return convertClassToSmali(null, classBytes, originalFileName);
+    }
+
+    /**
+     * Converts a real .class or .dex binary to authentic Smali via
+     * D8 + Baksmali (see JavaToSmaliToolchain.convertBinary). Pass an
+     * Android Context when available so the android_apis.jar classpath
+     * can be extracted for classes that reference Android APIs.
+     * Invalid input fails explicitly; no placeholder Smali is emitted.
+     */
+    public static ConversionResult convertClassToSmali(Context context, byte[] classBytes, String originalFileName) {
         if (classBytes == null || classBytes.length == 0) {
             return ConversionResult.failure("Invalid File", "The selected file is empty.", null);
+        }
+        boolean isClass = classBytes.length >= 4
+                && (classBytes[0] & 0xFF) == 0xCA && (classBytes[1] & 0xFF) == 0xFE
+                && (classBytes[2] & 0xFF) == 0xBA && (classBytes[3] & 0xFF) == 0xBE;
+        boolean isDex = classBytes.length >= 4
+                && classBytes[0] == 'd' && classBytes[1] == 'e' && classBytes[2] == 'x';
+        if (!isClass && !isDex) {
+            return ConversionResult.failure("Invalid Class File",
+                    "The selected file is not a Java .class or Dalvik .dex binary "
+                            + "(bad magic bytes). Java source should go through the Java -> Smali converter.",
+                    null);
         }
 
         ClassMetadata meta;
@@ -364,65 +397,26 @@ public class ClassToSmaliProcessor {
                     "The selected file could not be parsed: " + e.getMessage(), null);
         }
 
-        try {
-            StringBuilder sb = new StringBuilder();
-            sb.append("# =====================================================================\n");
-            sb.append("# Disassembled by Morsalin XML Creator — Class → Smali Exporter\n");
-            sb.append("# Source Class  : ").append(meta.className).append("\n");
-            sb.append("# Target Smali  : ").append(meta.simpleName).append(".smali\n");
-            sb.append("# Java Version  : ").append(meta.javaVersion).append("\n");
-            sb.append("# Total Methods : ").append(meta.methodsCount).append(" | Fields: ").append(meta.fieldsCount).append("\n");
-            sb.append("# Verified for  : MT Manager / APKTool M / Dalvik / ART Runtime\n");
-            sb.append("# =====================================================================\n\n");
-
-            // Class Header
-            sb.append(".class ").append(meta.accessFlagsString).append(" L").append(meta.className).append(";\n");
-
-            if (!meta.superClassName.isEmpty()) {
-                sb.append(".super ").append(meta.superClassName.endsWith(";") ? meta.superClassName : meta.superClassName + ";").append("\n");
-            }
-            if (!meta.sourceFile.isEmpty()) {
-                sb.append(".source \"").append(meta.sourceFile).append("\"\n");
-            }
-
-            // Interfaces
-            if (!meta.interfaces.isEmpty()) {
-                sb.append("\n# --- Interfaces ---\n");
-                for (String iface : meta.interfaces) {
-                    sb.append(".implements ").append(iface).append("\n");
-                }
-            }
-
-            // Fields
-            if (!meta.fields.isEmpty()) {
-                sb.append("\n# =====================================================================\n");
-                sb.append("# Fields\n");
-                sb.append("# =====================================================================\n");
-                for (FieldInfo f : meta.fields) {
-                    sb.append(".field ").append(formatFieldAccessFlags(f.accessFlags)).append(" ")
-                            .append(f.name).append(":").append(f.descriptor);
-                    if (f.constantValue != null) {
-                        sb.append(" = ").append(f.constantValue);
-                    }
-                    sb.append("\n");
-                }
-            }
-
-            // Methods
-            sb.append("\n# =====================================================================\n");
-            sb.append("# Methods\n");
-            sb.append("# =====================================================================\n");
-            for (MethodInfo m : meta.methods) {
-                disassembleMethod(sb, meta, m);
-            }
-
-            String smaliOutput = sb.toString();
-            return ConversionResult.success(smaliOutput, meta);
-
-        } catch (Exception e) {
-            return ConversionResult.failure("Conversion Failed",
-                    "Disassembly error during bytecode analysis: " + e.getMessage(), null);
+        String fileName = originalFileName != null && !originalFileName.isEmpty()
+                ? originalFileName
+                : (meta.simpleName + (isDex ? ".dex" : ".class"));
+        JavaToSmaliToolchain.CompilationResult result =
+                JavaToSmaliToolchain.convertBinary(context, classBytes, fileName, null);
+        if (!result.success) {
+            return ConversionResult.failure(
+                    result.errorMessage != null ? result.errorMessage : "Conversion Failed",
+                    result.errorDetails != null ? result.errorDetails
+                            : "D8/Baksmali could not convert this binary. "
+                            + "It may reference classes that are not available on the classpath.",
+                    null);
         }
+
+        ConversionResult out = ConversionResult.success(result.primarySmaliContent, meta);
+        out.dexBytes = result.dexBytes;
+        out.zipBytes = result.zipBytes;
+        out.allSmaliFiles = new HashMap<>(result.allSmaliFiles);
+        out.roundTripValid = result.roundTripValid;
+        return out;
     }
 
     private static void disassembleMethod(StringBuilder sb, ClassMetadata meta, MethodInfo m) {
